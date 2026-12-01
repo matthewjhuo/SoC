@@ -21,6 +21,8 @@ tmp_github/
 .cache/
 .temp/
 .tmp/
+.openai/
+sites/
 
 # Editor & OS files
 .DS_Store

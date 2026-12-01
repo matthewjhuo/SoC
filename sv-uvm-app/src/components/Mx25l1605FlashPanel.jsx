@@ -183,10 +183,11 @@ export default function Mx25l1605FlashPanel() {
 
             <h4 style={{ marginBottom: '12px' }}>本機執行 smoke test</h4>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
-                <button className="btn btn-primary" onClick={runSmoke} disabled={isRunning} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <button className="btn btn-primary" onClick={runSmoke} disabled={isRunning || import.meta.env.PROD} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
                     <Play size={16} /> {isRunning ? '模擬中...' : '執行 MX25L1605 smoke test'}
                 </button>
             </div>
+            {import.meta.env.PROD && <p>公開版請使用下方指令，在已安裝 Icarus Verilog 的本機執行測試。</p>}
             {simLog && (
                 <div className="code-block-console" style={{ marginBottom: '16px' }}>
                     <div className="console-header"><TerminalSquare size={14} /> Icarus Verilog 模擬終端</div>

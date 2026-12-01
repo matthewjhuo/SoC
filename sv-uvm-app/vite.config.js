@@ -121,6 +121,7 @@ function localEdaApi() {
 }
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), localEdaApi(), mermaidVendorPlugin(), pwaPlugin()],
   // Do not expose the local simulation endpoint on the network by default.
   server: {

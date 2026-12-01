@@ -4,12 +4,15 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import './index.css'
 
+const baseUrl = import.meta.env.BASE_URL || '/';
+const routerBase = baseUrl === '/' ? undefined : baseUrl.replace(/\/$/, '');
+
 // Preload the large chapter JSON datasets before mounting the app
 Promise.all([
-    fetch('./svChapters.json').then(r => r.json()),
-    fetch('./uvmChapters.json').then(r => r.json()),
-    fetch('./socChapters.json').then(r => r.json()),
-    fetch('./interviewData.json').then(r => r.json())
+    fetch(`${baseUrl}svChapters.json`).then(r => r.json()),
+    fetch(`${baseUrl}uvmChapters.json`).then(r => r.json()),
+    fetch(`${baseUrl}socChapters.json`).then(r => r.json()),
+    fetch(`${baseUrl}interviewData.json`).then(r => r.json())
 ]).then(([svChapters, uvmChapters, socChapters, interviewData]) => {
     window.svChapters = svChapters;
     window.uvmChapters = uvmChapters;
@@ -21,7 +24,7 @@ Promise.all([
 
     ReactDOM.createRoot(document.getElementById('root')).render(
         <React.StrictMode>
-            <BrowserRouter>
+            <BrowserRouter basename={routerBase}>
                 <App />
             </BrowserRouter>
         </React.StrictMode>,
@@ -34,7 +37,7 @@ Promise.all([
     window.interviewData = { sv: [], uvm: [] };
     ReactDOM.createRoot(document.getElementById('root')).render(
         <React.StrictMode>
-            <BrowserRouter>
+            <BrowserRouter basename={routerBase}>
                 <App />
             </BrowserRouter>
         </React.StrictMode>,

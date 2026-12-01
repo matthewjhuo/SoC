@@ -749,14 +749,15 @@ export default function SocSpiProjectPage() {
                     </p>
 
                     <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-                        <button className="btn btn-primary" onClick={handleRunSim} disabled={isRunning} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <button className="btn btn-primary" onClick={handleRunSim} disabled={isRunning || import.meta.env.PROD} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
                             <Play size={16} /> {isRunning ? '模擬中...' : '執行 APB-SPI 模擬'}
                         </button>
-                        <button className="btn btn-secondary" onClick={handleWaveform} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <button className="btn btn-secondary" onClick={handleWaveform} disabled={import.meta.env.PROD} style={{ padding: '10px 20px', display: 'flex', gap: '8px', alignItems: 'center' }}>
                             <Activity size={16} /> 開啟 GTKWave 波形視窗
                         </button>
                     </div>
 
+                    {import.meta.env.PROD && <p>公開版可閱讀與複製範例。實際編譯與波形檢視需要下載專案，在本機安裝 Icarus Verilog 與 GTKWave，執行 npm run dev。</p>}
                     {simLog && (
                         <div className="code-block-console" style={{ marginTop: '16px' }}>
                             <div className="console-header"><TerminalSquare size={14} /> Icarus Verilog 模擬終端</div>

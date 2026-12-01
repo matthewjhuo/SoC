@@ -1,4 +1,6 @@
 const CACHE = __CACHE_NAME__;
+const BASE = __BASE_URL__;
+const INDEX_URL = __INDEX_URL__;
 const URLS = __PRECACHE_URLS__;
 self.addEventListener('install', event => {
     // A failed download rejects installation, keeping the previous working version.
@@ -15,10 +17,10 @@ self.addEventListener('message', event => {
 });
 self.addEventListener('fetch', event => {
     const url = new URL(event.request.url);
-    if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+    if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith(`${BASE}api/`) || url.pathname.startsWith('/api/')) return;
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
-        if (event.request.mode === 'navigate') return (await cache.match('/index.html')) || fetch(event.request);
+        if (event.request.mode === 'navigate') return (await cache.match(INDEX_URL)) || fetch(event.request);
         return (await cache.match(url.pathname)) || fetch(event.request);
     })());
 });

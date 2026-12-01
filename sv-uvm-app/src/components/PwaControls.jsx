@@ -44,7 +44,7 @@ export default function PwaControls() {
         window.addEventListener('focus', onFocus);
         if (import.meta.env.PROD && 'serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('controllerchange', onController);
-            navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+            navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: 'none' }).then(reg => {
                 if (!alive) return;
                 registration = reg;
                 if (reg.active) setStatus('離線教材已備妥');

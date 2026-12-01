@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 let mermaidPromise;
 function loadMermaid() {
-    const url = '/vendor/mermaid/mermaid.js';
+    const url = `${import.meta.env.BASE_URL}vendor/mermaid/mermaid.js`;
     if (!mermaidPromise) mermaidPromise = import(/* @vite-ignore */ url).then(({ default: mermaid }) => {
 
 mermaid.initialize({

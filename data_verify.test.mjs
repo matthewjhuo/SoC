@@ -1,4 +1,5 @@
-import { socChapters } from './sv-uvm-app/src/data/socChapters.js';
+import fs from 'node:fs';
+const socChapters = JSON.parse(fs.readFileSync(new URL('./sv-uvm-app/public/socChapters.json', import.meta.url), 'utf8'));
 
 let errors = [];
 

@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 
 // Isolate Mermaid's large diagram graph from Rollup's Windows build crash.
@@ -9,12 +10,14 @@ export function mermaidVendorPlugin() {
         name: 'local-mermaid-vendor',
         configResolved(config) { root = config.root; },
         async buildStart() {
+            const outdir = path.join(root, 'public/vendor/mermaid');
+            await fs.rm(outdir, { recursive: true, force: true });
             await build({
                 absWorkingDir: root,
                 entryPoints: { mermaid: 'mermaid' },
                 bundle: true,
                 format: 'esm',
-                outdir: path.join(root, 'public/vendor/mermaid'),
+                outdir,
                 splitting: true,
                 minify: true,
                 target: 'es2020'

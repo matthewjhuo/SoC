@@ -104,7 +104,7 @@ export default function ChapterPage({ type }) {
                         )}
                         {sec.img && (
                             <div style={{ textAlign: 'center', margin: '2rem 0' }}>
-                                <img src={sec.img} alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                                <img src={/^https?:\/\//.test(sec.img) ? sec.img : `${import.meta.env.BASE_URL}${sec.img.replace(/^\//, '')}`} alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                             </div>
                         )}
                         {sec.mermaid && <MermaidChart chart={sec.mermaid} />}
