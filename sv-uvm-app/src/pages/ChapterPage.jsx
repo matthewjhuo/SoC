@@ -107,7 +107,7 @@ export default function ChapterPage({ type }) {
                                 <img src={/^https?:\/\//.test(sec.img) ? sec.img : `${import.meta.env.BASE_URL}${sec.img.replace(/^\//, '')}`} alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                             </div>
                         )}
-                        {sec.mermaid && <MermaidChart chart={sec.mermaid} />}
+                        {sec.mermaid && <MermaidChart chart={sec.mermaid} title={sec.title} />}
                         {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} />}
                     </section>
                 ))}

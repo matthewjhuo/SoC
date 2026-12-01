@@ -125,7 +125,7 @@ export default function Mx25l1605FlashPanel() {
             </div>
 
             <h4 style={{ marginBottom: '12px' }}>驗證環境架構</h4>
-            <MermaidChart chart={ARCH} />
+            <MermaidChart chart={ARCH} title="MX25L1605 SPI Flash 驗證環境架構" />
 
             <h4 style={{ margin: '28px 0 12px' }}>DUT 支援的 SPI 指令</h4>
             <div style={{ overflowX: 'auto' }}>
