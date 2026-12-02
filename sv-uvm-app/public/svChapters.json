@@ -4063,7 +4063,10 @@
         "explanation": "這與 C++ `class` 預設 `private` 截然不同！SystemVerilog `class` 的所有成員預設皆為 `public`，需要隱藏封裝時才需顯式加上 `local` 或 `protected`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-77",
@@ -4148,7 +4151,10 @@
         "explanation": "GC 只回收「不可達物件」！Scoreboard 或 Logger 若把物件推進 Queue/Assoc Array 卻忘記比對後刪除，是長跑 Regression 爆記憶體的主因。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-78",
@@ -4233,7 +4239,10 @@
         "explanation": "這是經典 OOP 工程陷阱（與 Java/C# 相同）：應避免在父類建構子內呼叫可被子類覆寫的 `virtual` 方法，改在物件建構完成後的 `build`/`init` 階段呼叫！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-79",
@@ -4319,7 +4328,10 @@
         "explanation": "SV 方法預設為非 `virtual`（需顯式標註 `virtual` 才有多型）；非 `virtual` 方法雖可被子類同名遮蔽，但透過父類 Handle 呼叫時不會動態派發。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-80",
@@ -4405,7 +4417,10 @@
         "explanation": "`virtual` 同樣適用於 `function` 與 `task`，且子類覆寫時 `function` 只能覆寫 `function`、`task` 只能覆寫 `task`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-81",
@@ -4490,7 +4505,10 @@
         "explanation": "`static` 方法沒有物件實例 (`this`)、建構子 `new()` 在物件建立當下即固定型別，兩者皆不可為 `virtual`；而 `protected`、`extern`、`task` 皆完全支援 `virtual`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-82",
@@ -4575,7 +4593,10 @@
         "explanation": "`pure virtual` 只有原型宣告沒有函式體，透過 `super` 呼叫無本體的方法會在編譯期立刻被攔截。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-83",
@@ -4660,7 +4681,10 @@
         "explanation": "回傳 `this` 讓連續設定呼叫串聯成單一語句，在建構測試交易或組態物件時大幅提升可讀性。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-84",
@@ -4745,7 +4769,10 @@
         "explanation": "變數宣告時可簡寫預設特化，但搭配 `::`（如 `Stack #()::cnt`）必須顯式加上 `#()` 以明確指代預設特化類別。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-85",
@@ -4830,7 +4857,10 @@
         "explanation": "`static` 與 `virtual` 在物件導向語意上互斥，同時使用必然導致編譯錯誤。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-86",
@@ -4915,7 +4945,10 @@
         "explanation": "對可能為 `null` 的子物件先檢查再複製，才能忠實還原「有或無」的原始結構且杜絕 Null dereference 崩潰。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-87",
@@ -5000,7 +5033,10 @@
         "explanation": "`$cast` 是通用的執行期檢查轉型，對類別向下轉型與 `enum` 合法性檢查最具不可替代性。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-88",
@@ -5080,7 +5116,10 @@
         "explanation": "Size Casting 將較寬向量縮小成較窄寬度時，一律截斷高位元、保留最低有效位元 (LSB)。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-89",
@@ -5165,7 +5204,10 @@
         "explanation": "不能建構抽象類實體，但抽象類 Handle 正是實現多型容器的核心！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-90",
@@ -5250,7 +5292,10 @@
         "explanation": "自我參照（Self-referential class，如鏈結串列/樹節點）不需前向宣告；只有**兩個不同類別**互相參照時才需要 `typedef class`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-91",
@@ -5335,7 +5380,10 @@
         "explanation": "切記區別：`parameter`/`localparam` 是編譯期常數；`const` 是執行期唯讀變數（可由函式回傳值初始化），不能拿來當作硬體向量位寬！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-140",
@@ -5420,7 +5468,10 @@
         "explanation": "類別內部定義的 `enum` 常數屬於該類別的作用域，外部使用 `ClassName::ENUM_VAL` 即可直接存取（完全不需建立類別實例！）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-141",
@@ -5505,7 +5556,10 @@
         "explanation": "`extern` 是對編譯器的明確承諾，未提供對應實作主體必報編譯錯誤。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-142",
@@ -5590,7 +5644,10 @@
         "explanation": "`local function new()` 封鎖所有外部與子類直接 `new()`；`protected function new()` 則封鎖外部但仍允許子類呼叫 `super.new()`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-143",
@@ -5675,7 +5732,10 @@
         "explanation": "`input` 允許相容型別自動轉型；`ref` 由於直接綁定原記憶體位址，必須型別嚴格一致！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-144",
@@ -5755,7 +5815,10 @@
         "explanation": "「單一 Package 內 `` `include `` 一次 + 全局 `import` 重用」是所有專業 SV/UVM 專案架構的黃金準則！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-146",
@@ -5841,7 +5904,10 @@
         "explanation": "若該鉤子可能涉及時序延遲或等待握手事件，一律宣告成 `virtual task`；僅做純資料修改/統計的鉤子才宣告成 `virtual function`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch5",
@@ -8855,7 +8921,7 @@
     ],
     "quiz": [
       {
-        "question": "若在 `tb_cv131_disable_fork` 中拿掉外層的 `fork begin : iso_guard ... end join`，直接在 `initial` 層級呼叫 `disable fork;`，請問 30ns 的 `[BROTHER]` 執行緒還會印出嗎？",
+        "question": "在同一個 `initial` 區塊中，先以 `fork #30 $display(\"[BROTHER]\"); join_none` 啟動背景兄弟執行緒，接著沒有加外層隔離罩 `fork begin ... end join` 就直接執行 `fork #5; #10; join_any disable fork;`，請問 30ns 的 `[BROTHER]` 執行緒還會印出嗎？",
         "options": [
           "會，因為 `[BROTHER]` 用的是 `join_none`",
           "會，因為 `[BROTHER]` 在另外一個 `fork` 裡",
