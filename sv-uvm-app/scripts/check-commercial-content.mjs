@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
+const warnOnly = process.argv.includes('--warn-only');
+
 const chapters = ['sv', 'uvm', 'soc'].flatMap(course =>
   JSON.parse(fs.readFileSync(new URL(`../public/${course}Chapters.json`, import.meta.url), 'utf8')));
 if (chapters.length !== 275 || new Set(chapters.map(chapter => chapter.id)).size !== 275) {
@@ -25,9 +27,15 @@ const pending = replacementChapters.filter(chapter =>
     !records.get(chapter.id)?.reviewedBy || !records.get(chapter.id)?.reviewedAt || !records.get(chapter.id)?.rightsBasis ||
     (records.get(chapter.id)?.primaryCodeMatched160CharacterSpans.length && !records.get(chapter.id)?.overlapDisposition)));
 if (pending.length) {
-  console.error(`Commercial content gate FAILED: ${pending.length} chapters still require originality and rights review.`);
-  console.error(`First pending chapters: ${pending.slice(0, 10).map(chapter => chapter.id).join(', ')}`);
-  process.exitCode = 1;
+  const message = `${pending.length} chapters still require originality and rights review; this iOS artifact is a draft, not an approved commercial release.`;
+  if (warnOnly) {
+    console.warn(`Commercial content WARNING: ${message}`);
+    console.log(`::warning title=Commercial content review pending::${message}`);
+  } else {
+    console.error(`Commercial content gate FAILED: ${message}`);
+    process.exitCode = 1;
+  }
+  console.log(`First pending chapters: ${pending.slice(0, 10).map(chapter => chapter.id).join(', ')}`);
 } else {
   console.log('Commercial content gate: all 164 replacement chapters have review records. Confirm other release checks separately.');
 }

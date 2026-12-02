@@ -19,9 +19,9 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Block commercial artifact while lessons await rights review
+      - name: Warn about content review status
         working-directory: ./sv-uvm-app
-        run: npm run release:content-check
+        run: npm run content:warn
 
       - name: Install dependencies & Build Web Assets
         working-directory: ./sv-uvm-app

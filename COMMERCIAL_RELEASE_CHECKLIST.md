@@ -1,7 +1,7 @@
 # 商業化 App 上架前檢查清單
 
 此文件是產品與工程檢查清單，不是法律意見；目前狀態**不是已可上架**。
-原生 iOS 產物流程會先執行 `npm run release:content-check`；只要仍有待審章節，就停止打包，避免把草稿誤作商用 App 產物。
+原生 iOS 產物流程會先執行 `npm run content:warn`：待審章節會顯示 GitHub Actions 警告，但不阻擋草稿 App 打包。正式商業上架前仍須另外執行會失敗的 `npm run release:content-check`，不能把草稿產物當成已核准版本。
 
 ## 發布前阻擋項目
 

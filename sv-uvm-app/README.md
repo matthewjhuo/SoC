@@ -10,7 +10,7 @@
 - 商業上架前仍須完成[權利、隱私、原生測試與模擬證據檢查](../COMMERCIAL_RELEASE_CHECKLIST.md)。
 - 164 個原本匯入的章節已移除補充教材、改以獨立主範例命名並重新分組排序；它們仍帶有 `pending-originality-review` 標記，不能因此宣稱商業權利已清楚。
 - 這 164 章現各有一段原創工程設計說明，並在根目錄 `CONTENT_RIGHTS_AUDIT.json` 有逐章雜湊與相似度紀錄。文字草稿不等於權利核准，仍需人工審查主範例、題目及原始碼歷史。
-- `npm run release:content-check` 是商用內容門檻；164 章未完成審核前會刻意回傳失敗，原生 iOS 打包流程也會被擋下。
+- iOS 草稿打包使用 `npm run content:warn`：164 章未完成審核時會在 Actions 顯示警告，但不阻擋打包。正式商業上架仍須執行嚴格的 `npm run release:content-check`，待審時會回傳失敗。
 - 正式建置使用 Node 22.3+ 或 24.22+；Node 24.4.1 在此工作區曾於 Vite 轉換後異常退出，現在 `prebuild` 會先顯示版本錯誤而不是留下不明原因的失敗。
 
 ## 常用指令
