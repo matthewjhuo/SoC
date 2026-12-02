@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { getQuizMetrics, readLearningProgress, recordQuizAttempt, setChapterCompleted,
+    PROGRESS_KEY, LEGACY_PROGRESS_KEY } from '../src/utils/learningProgress.js';
+
+const values = new Map();
+const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+};
+
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {} });
+values.set(LEGACY_PROGRESS_KEY, JSON.stringify({ 'sv-ch1': true, 'sv-ch2': false }));
+assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true });
+assert.equal(setChapterCompleted(storage, 'uvm-ch1', true).saved, true);
+assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true, 'uvm-ch1': true });
+assert.equal(setChapterCompleted(storage, 'sv-ch1', false).saved, true);
+assert.deepEqual(readLearningProgress(storage).completed, { 'uvm-ch1': true });
+
+recordQuizAttempt(storage, 'uvm-ch1', 2, 5, 100);
+recordQuizAttempt(storage, 'uvm-ch1', 4, 5, 200);
+recordQuizAttempt(storage, 'uvm-ch1', 3, 5, 300);
+const record = readLearningProgress(storage).quizzes['uvm-ch1'];
+assert.deepEqual(record.first, { score: 2, total: 5 });
+assert.deepEqual(record.latest, { score: 3, total: 5 });
+assert.deepEqual(record.best, { score: 4, total: 5 });
+assert.equal(record.attempts, 3);
+assert.deepEqual(getQuizMetrics([{ id: 'uvm-ch1' }], readLearningProgress(storage)),
+    { attempted: 1, first: 40, latest: 60, improvement: 20 });
+assert.deepEqual(getQuizMetrics([{ id: 'sv-ch2' }], readLearningProgress(storage)),
+    { attempted: 0, first: null, latest: null, improvement: null });
+assert.throws(() => recordQuizAttempt(storage, 'sv-ch2', 6, 5), RangeError);
+values.set(PROGRESS_KEY, '{broken');
+assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true });
+values.set(PROGRESS_KEY, JSON.stringify({ version: 1, completed: { 'sv-ch1': true }, quizzes: { broken: { attempts: 1 } } }));
+assert.deepEqual(readLearningProgress(storage).quizzes, {});
+const blockedStorage = { getItem: () => { throw new Error('Storage blocked'); }, setItem: () => { throw new Error('Storage blocked'); } };
+assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {} });
+assert.equal(setChapterCompleted(blockedStorage, 'sv-ch1', true).saved, false);
+console.log('Learning progress migration, scoring and recovery passed.');

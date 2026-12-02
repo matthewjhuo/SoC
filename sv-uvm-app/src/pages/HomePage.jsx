@@ -4,6 +4,7 @@ import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowR
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { getQuizMetrics, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -23,11 +24,16 @@ export default function HomePage() {
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
-    const [progress, setProgress] = useState({});
+    const [progress, setProgress] = useState(() => readLearningProgress());
 
     useEffect(() => {
-        const saved = localStorage.getItem('sv_uvm_progress');
-        if (saved) setProgress(JSON.parse(saved));
+        const refresh = () => setProgress(readLearningProgress());
+        window.addEventListener(PROGRESS_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(PROGRESS_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
     }, []);
 
     if (!svChapters?.length || !uvmChapters?.length || !socChapters?.length) {
@@ -42,11 +48,12 @@ export default function HomePage() {
         );
     }
 
-    const svDone = svChapters.filter(c => progress[c.id]).length;
-    const uvmDone = uvmChapters.filter(c => progress[c.id]).length;
-    const socDone = socChapters.filter(c => progress[c.id]).length;
+    const svDone = svChapters.filter(c => progress.completed[c.id]).length;
+    const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
+    const socDone = socChapters.filter(c => progress.completed[c.id]).length;
     const totalDone = svDone + uvmDone + socDone;
     const totalChapters = svChapters.length + uvmChapters.length + socChapters.length;
+    const quizMetrics = getQuizMetrics([...svChapters, ...uvmChapters, ...socChapters], progress);
 
     return (
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -83,32 +90,45 @@ export default function HomePage() {
             <section className="animate-in animate-in-delay-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '48px' }}>
                 <div className="card stat-card card-glow-cyan">
                     <div className="stat-value gradient-cyan">{svDone}/{svChapters.length}</div>
-                    <div className="stat-label">SystemVerilog 完成度</div>
+                    <div className="stat-label">SystemVerilog 閱讀進度</div>
                     <div className="progress-bar" style={{ marginTop: '12px' }}>
                         <div className="progress-fill" style={{ width: `${(svDone / svChapters.length) * 100}%` }} />
                     </div>
                 </div>
                 <div className="card stat-card card-glow-purple">
                     <div className="stat-value gradient-purple">{uvmDone}/{uvmChapters.length}</div>
-                    <div className="stat-label">UVM 完成度</div>
+                    <div className="stat-label">UVM 閱讀進度</div>
                     <div className="progress-bar" style={{ marginTop: '12px' }}>
                         <div className="progress-fill purple" style={{ width: `${(uvmDone / uvmChapters.length) * 100}%` }} />
                     </div>
                 </div>
                 <div className="card stat-card card-glow-cyan" style={{ borderColor: 'rgba(6,214,160,0.2)' }}>
                     <div className="stat-value" style={{ color: 'var(--color-accent-blue)' }}>{socDone}/{socChapters.length}</div>
-                    <div className="stat-label">SoC 設計完成度</div>
+                    <div className="stat-label">SoC 設計閱讀進度</div>
                     <div className="progress-bar" style={{ marginTop: '12px' }}>
                         <div className="progress-fill blue" style={{ width: `${(socDone / socChapters.length) * 100}%`, backgroundColor: 'var(--color-accent-blue)' }} />
                     </div>
                 </div>
                 <div className="card stat-card card-glow-pink">
                     <div className="stat-value gradient-warm">{Math.round((totalDone / totalChapters) * 100)}%</div>
-                    <div className="stat-label">總編譯進度</div>
+                    <div className="stat-label">總閱讀進度</div>
                     <div className="progress-bar" style={{ marginTop: '12px' }}>
                         <div className="progress-fill warm" style={{ width: `${(totalDone / totalChapters) * 100}%` }} />
                     </div>
                 </div>
+            </section>
+
+            <section className="card learning-results" aria-label="測驗成績追蹤">
+                <div>
+                    <h2>測驗進步紀錄</h2>
+                    <p>已作答 {quizMetrics.attempted} / {totalChapters} 章；首次與最近一次成績以同一批已作答章節比較。</p>
+                </div>
+                <div className="learning-results-numbers">
+                    <span>首次平均 <strong>{quizMetrics.first === null ? '—' : `${quizMetrics.first}%`}</strong></span>
+                    <span>最近平均 <strong>{quizMetrics.latest === null ? '—' : `${quizMetrics.latest}%`}</strong></span>
+                    <span>變化 <strong>{quizMetrics.improvement === null ? '—' : `${quizMetrics.improvement >= 0 ? '+' : ''}${quizMetrics.improvement} 個百分點`}</strong></span>
+                </div>
+                <small>閱讀進度與測驗成績分開計算。紀錄只儲存在此裝置的瀏覽器中，清除網站資料後無法復原。</small>
             </section>
 
             {/* Learning Path */}
@@ -131,10 +151,21 @@ export default function HomePage() {
                     </div>
                     <div className={`path-connector ${socDone === socChapters.length ? 'active' : ''}`} />
                     <div className="path-node">
-                        <div className={`path-node-circle ${progress['soc-spi-project-complete'] ? 'complete' : 'active'}`}>🎯</div>
+                        <div className={`path-node-circle ${progress.completed['soc-spi-project-complete'] ? 'complete' : 'active'}`}>🎯</div>
                         <div className="path-node-label">整合模擬實戰</div>
                     </div>
                 </div>
+            </section>
+
+            <section className="card cross-course-path" aria-label="跨課程實戰路線">
+                <h2>跨課程實戰路線</h2>
+                <p>用同一個 APB 週邊串接協定、檢查與可重用驗證架構，而不只分別讀完三門課。</p>
+                <ol>
+                    <li><Link to="/soc/soc-ch3">SoC：理解 APB SETUP／ACCESS 與等待週期</Link></li>
+                    <li><Link to="/sv/sv-ch10">SV：以斷言檢查握手與時序</Link></li>
+                    <li><Link to="/uvm/uvm-ch10">UVM：用 Scoreboard 比對交易並檢查遺漏</Link></li>
+                    <li><Link to="/soc-spi-project">整合專案：觀察 APB-to-SPI 驗證工作區</Link></li>
+                </ol>
             </section>
 
             {/* Core Course Cards */}

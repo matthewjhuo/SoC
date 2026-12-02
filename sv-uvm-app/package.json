@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
+    "test": "node tests/learning_progress.test.mjs && node tests/curriculum_provenance.test.mjs && node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
     "test:labs": "node tests/independent_labs.test.mjs",
+    "release:content-check": "node scripts/check-commercial-content.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/check-build-node.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "ios:setup": "npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 && npx cap add ios --packagemanager SPM",

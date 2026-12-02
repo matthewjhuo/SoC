@@ -4,6 +4,7 @@ import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Me
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -28,7 +29,7 @@ export default function Sidebar() {
     const [uvmOpen, setUvmOpen] = useState(true);
     const [socOpen, setSocOpen] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [progress, setProgress] = useState({});
+    const [progress, setProgress] = useState(() => readLearningProgress());
     const [activeSvGroup, setActiveSvGroup] = useState(null);
     const [activeUvmGroup, setActiveUvmGroup] = useState(null);
     const [activeSocGroup, setActiveSocGroup] = useState(null);
@@ -52,15 +53,20 @@ export default function Sidebar() {
     const isDataLoading = !svChapters?.length || !uvmChapters?.length || !socChapters?.length;
 
     useEffect(() => {
-        const saved = localStorage.getItem('sv_uvm_progress');
-        if (saved) setProgress(JSON.parse(saved));
+        const refresh = () => setProgress(readLearningProgress());
+        window.addEventListener(PROGRESS_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(PROGRESS_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
     }, []);
 
     useEffect(() => { setMobileOpen(false); }, [location]);
 
-    const svDone = svChapters.filter(c => progress[c.id]).length;
-    const uvmDone = uvmChapters.filter(c => progress[c.id]).length;
-    const socDone = socChapters.filter(c => progress[c.id]).length;
+    const svDone = svChapters.filter(c => progress.completed[c.id]).length;
+    const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
+    const socDone = socChapters.filter(c => progress.completed[c.id]).length;
 
     return (
         <>
@@ -114,7 +120,7 @@ export default function Sidebar() {
                                                     <NavLink key={ch.id} to={`/sv/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
                                                         <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
                                                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
+                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
                                                     </NavLink>
                                                 ))}
                                             </div>
@@ -152,7 +158,7 @@ export default function Sidebar() {
                                                     <NavLink key={ch.id} to={`/uvm/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
                                                         <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
                                                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress[ch.id] && <span style={{ color: 'var(--color-accent-purple)', fontSize: '10px' }}>✓</span>}
+                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-purple)', fontSize: '10px' }}>✓</span>}
                                                     </NavLink>
                                                 ))}
                                             </div>
@@ -190,7 +196,7 @@ export default function Sidebar() {
                                                     <NavLink key={ch.id} to={`/soc/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
                                                         <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
                                                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
+                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
                                                     </NavLink>
                                                 ))}
                                             </div>

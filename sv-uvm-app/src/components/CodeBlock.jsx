@@ -4,11 +4,18 @@ import { highlightCode } from '../utils/highlightCode';
 
 export default function CodeBlock({ code, lang = 'verilog', title, simulator }) {
     const [copied, setCopied] = useState(false);
+    const [copyError, setCopyError] = useState('');
 
     const handleCopy = async () => {
-        await navigator.clipboard.writeText(code);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        try {
+            await navigator.clipboard.writeText(code);
+            setCopyError('');
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            setCopied(false);
+            setCopyError('複製失敗，請長按或選取程式碼後手動複製。');
+        }
     };
 
     const [simLog, setSimLog] = useState('');
@@ -61,6 +68,7 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator }) 
             <div className="code-block-body">
                 {simulator === 'full-systemverilog' && <p style={{ padding: '8px 16px' }}>此範例不適用內建 Icarus 模擬。請複製完整程式，依章節說明使用支援所需功能的 SystemVerilog 模擬器。</p>}
                 {lang === 'verilog' && import.meta.env.PROD && <p style={{ padding: '8px 16px' }}>公開版提供程式碼閱讀與複製；執行模擬與 GTKWave 請使用本機版。</p>}
+                {copyError && <p role="alert" className="copy-error">{copyError}</p>}
                 <pre><code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} /></pre>
             </div>
             {simLog && (

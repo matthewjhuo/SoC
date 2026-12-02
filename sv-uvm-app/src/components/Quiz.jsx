@@ -51,12 +51,14 @@ export default function Quiz({ questions, onComplete }) {
                                 cls += ' selected';
                             }
                             return (
-                                <div key={optIdx} className={cls} onClick={() => handleSelect(qIdx, optIdx)}>
+                                <button key={optIdx} type="button" className={cls}
+                                    aria-pressed={!submitted && answers[qIdx] === optIdx}
+                                    disabled={submitted} onClick={() => handleSelect(qIdx, optIdx)}>
                                     <span className="option-letter">{letters[optIdx]}</span>
                                     <span>{opt}</span>
                                     {submitted && optIdx === q.answer && <CheckCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-cyan)' }} />}
                                     {submitted && answers[qIdx] === optIdx && optIdx !== q.answer && <XCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-pink)' }} />}
-                                </div>
+                                </button>
                             );
                         })}
                     </div>

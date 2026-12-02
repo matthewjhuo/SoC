@@ -7,10 +7,12 @@ import MermaidChart from '../components/MermaidChart';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { readLearningProgress, recordQuizAttempt, setChapterCompleted } from '../utils/learningProgress';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
-    const [progress, setProgress] = useState({});
+    const [progress, setProgress] = useState(() => readLearningProgress());
+    const [storageError, setStorageError] = useState('');
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
@@ -32,20 +34,21 @@ export default function ChapterPage({ type }) {
     const nextCh = chapterIdx < chapters.length - 1 ? chapters[chapterIdx + 1] : null;
 
     useEffect(() => {
-        try {
-            const saved = localStorage.getItem('sv_uvm_progress');
-            if (saved) setProgress(JSON.parse(saved));
-        } catch {
-            // A manually edited or old value must not prevent a chapter from rendering.
-            localStorage.removeItem('sv_uvm_progress');
-        }
+        setProgress(readLearningProgress());
+        setStorageError('');
         window.scrollTo(0, 0);
     }, [chapterId]);
 
     const toggleComplete = () => {
-        const updated = { ...progress, [chapterId]: !progress[chapterId] };
-        setProgress(updated);
-        localStorage.setItem('sv_uvm_progress', JSON.stringify(updated));
+        const result = setChapterCompleted(undefined, chapterId, !progress.completed[chapterId]);
+        if (result.saved) setProgress(result.progress);
+        setStorageError(result.saved ? '' : '無法儲存閱讀進度，請檢查此裝置的網站儲存空間。');
+    };
+
+    const handleQuizComplete = (score, total) => {
+        const result = recordQuizAttempt(undefined, chapterId, score, total);
+        if (result.saved) setProgress(result.progress);
+        setStorageError(result.saved ? '' : '測驗成績尚未儲存；請檢查此裝置的網站儲存空間。');
     };
 
     if (!chapter) {
@@ -61,6 +64,12 @@ export default function ChapterPage({ type }) {
     const isSV = type === 'sv';
     const isUVM = type === 'uvm';
     const isSOC = type === 'soc';
+    const supplementary = chapter.sections.filter(sec => sec.code && sec.exampleRole !== 'primary');
+    const collapseReferences = supplementary.length >= 5;
+    const visibleSections = collapseReferences
+        ? chapter.sections.filter(sec => !supplementary.includes(sec))
+        : chapter.sections;
+    const quizRecord = progress.quizzes[chapterId];
 
     return (
         <div className="chapter-page animate-in">
@@ -80,53 +89,35 @@ export default function ChapterPage({ type }) {
             </div>
             <h1 style={{ marginBottom: '8px' }}>{chapter.title}</h1>
             <p style={{ color: 'var(--color-text-secondary)', fontSize: '1.1rem', marginBottom: '32px' }}>{chapter.desc}</p>
+            {chapter.editorialStatus === 'pending-originality-review' && <p className="editorial-review-notice" role="status">
+                本章已移除舊版擷取的補充教材，改以獨立實驗編排；文字、圖解與題目仍待逐章編輯及來源審核，尚不能視為商業授權已完成。
+            </p>}
 
             {/* Content */}
             <div className="chapter-content">
-                {chapter.sections.map((sec, idx) => (
-                    <section key={idx}>
-                        <h2>{sec.title}</h2>
-                        {sec.exampleRole === 'primary' && <p>{sec.simulator === 'full-systemverilog'
-                            ? '獨立主範例：需完整 SystemVerilog 模擬器；本專案環境尚未完成實際模擬驗證。'
-                            : '獨立主範例：附單檔執行方式、自檢驗與預期結果。'}</p>}
-                        {sec.content && sec.content.split('\n').map((p, i) => {
-                            if (p.trim().startsWith('```')) return null;
-                            if (p.trim().startsWith('- ')) {
-                                return <li key={i} style={{ marginLeft: '16px' }}>{renderInlineCode(p.replace(/^- /, ''))}</li>;
-                            }
-                            if (p.trim()) {
-                                return <p key={i}>{renderInlineCode(p)}</p>;
-                            }
-                            return null;
-                        })}
-                        {sec.table && (
-                            <table className="info-table">
-                                <thead><tr>{sec.table.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
-                                <tbody>{sec.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
-                            </table>
-                        )}
-                        {sec.img && (
-                            <div style={{ textAlign: 'center', margin: '2rem 0' }}>
-                                <img src={/^https?:\/\//.test(sec.img) ? sec.img : `${import.meta.env.BASE_URL}${sec.img.replace(/^\//, '')}`} alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                            </div>
-                        )}
-                        {sec.mermaid && <MermaidChart chart={sec.mermaid} title={sec.title} />}
-                        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} />}
-                        {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} />}
-                    </section>
-                ))}
+                {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} />)}
+                {collapseReferences && <details className="reference-examples">
+                    <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
+                    <p>以下片段用於觀察語法或對照教材輸出；未列入獨立範例的模擬通過數。</p>
+                    {supplementary.map((sec, idx) => <ChapterSection key={`${chapter.id}-ref-${idx}`} sec={sec} />)}
+                </details>}
             </div>
 
             {/* Quiz */}
-            {chapter.quiz && chapter.quiz.length > 0 && (
-                <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} />
-            )}
+            {chapter.quiz && chapter.quiz.length > 0 && <>
+                {quizRecord && <div className="quiz-history" aria-label="本章測驗紀錄">
+                    首次 {quizRecord.first.score}/{quizRecord.first.total} · 最近 {quizRecord.latest.score}/{quizRecord.latest.total} · 最佳 {quizRecord.best.score}/{quizRecord.best.total} · 共 {quizRecord.attempts} 次
+                </div>}
+                <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} onComplete={handleQuizComplete} />
+            </>}
+
+            {storageError && <p role="alert" className="storage-error">{storageError}</p>}
 
             {/* Mark Complete */}
             <div style={{ textAlign: 'center', margin: '32px 0' }}>
-                <button className={`chapter-complete-btn ${progress[chapterId] ? 'completed' : ''}`} onClick={toggleComplete}>
+                <button className={`chapter-complete-btn ${progress.completed[chapterId] ? 'completed' : ''}`} onClick={toggleComplete}>
                     <CheckCircle size={18} />
-                    {progress[chapterId] ? '已完成 ✓' : '標記為已完成'}
+                    {progress.completed[chapterId] ? '已標記閱讀 ✓' : '標記為已閱讀'}
                 </button>
             </div>
 
@@ -146,11 +137,49 @@ export default function ChapterPage({ type }) {
                         <Link to={`/uvm/${uvmChapters[0].id}`} className="chapter-nav-btn" style={{ borderColor: 'var(--color-accent-purple)', color: 'var(--color-accent-purple)' }}>
                             進入 UVM 課程 <ChevronRight size={16} />
                         </Link>
-                    ) : <div />
+                    ) : type === 'uvm' ? (
+                        <Link to={`/soc/${socChapters[0].id}`} className="chapter-nav-btn">進入 SoC 系統設計 <ChevronRight size={16} /></Link>
+                    ) : (
+                        <Link to="/soc-spi-project" className="chapter-nav-btn">進入整合實戰專案 <ChevronRight size={16} /></Link>
+                    )
                 )}
             </div>
         </div>
     );
+}
+
+function ChapterSection({ sec }) {
+    const isReferenceLog = /Simulation Log|模擬輸出紀錄/i.test(sec.title);
+    const evidence = sec.exampleRole === 'primary'
+        ? sec.simulator === 'full-systemverilog'
+            ? { label: '尚未實際模擬：需完整 SystemVerilog／UVM 模擬器', kind: 'unverified' }
+            : { label: 'Icarus 主範例：已納入實際編譯與 PASS 回歸測試', kind: 'verified' }
+        : sec.code
+            ? isReferenceLog
+                ? { label: '教材參考輸出：非本站執行結果', kind: 'reference' }
+                : { label: '補充語法片段：未單獨模擬驗證', kind: 'reference' }
+            : null;
+
+    return <section>
+        <h2>{sec.title}</h2>
+        {evidence && <p className={`example-status ${evidence.kind}`}>{evidence.label}</p>}
+        {sec.content && sec.content.split('\n').map((p, i) => {
+            if (p.trim().startsWith('```')) return null;
+            if (p.trim().startsWith('- ')) return <li key={i} style={{ marginLeft: '16px' }}>{renderInlineCode(p.replace(/^- /, ''))}</li>;
+            return p.trim() ? <p key={i}>{renderInlineCode(p)}</p> : null;
+        })}
+        {sec.table && <table className="info-table">
+            <thead><tr>{sec.table.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+            <tbody>{sec.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+        </table>}
+        {sec.img && <div style={{ textAlign: 'center', margin: '2rem 0' }}>
+            <img src={/^https?:\/\//.test(sec.img) ? sec.img : `${import.meta.env.BASE_URL}${sec.img.replace(/^\//, '')}`}
+                alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+        </div>}
+        {sec.mermaid && <MermaidChart chart={sec.mermaid} title={sec.title} />}
+        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} />}
+        {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} />}
+    </section>;
 }
 
 function renderInlineCode(text) {

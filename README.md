@@ -10,6 +10,8 @@
 
 > **立即開始學習（免登入、免安裝、支援離線 PWA）**：**<https://matthewjhuo.github.io/SoC/>**
 
+> **商業化狀態**：這是公開網站與 App 原型，尚未完成商業上架審核。發布收費版本前，請先完成[教材權利、隱私、模擬證據與原生 App 測試清單](./COMMERCIAL_RELEASE_CHECKLIST.md)。164 章已移除舊版擷取片段並改為實驗導向編排，但仍待逐章原創性審核。275 個主範例中，52 個通過 Icarus 自動模擬，另 223 個尚未實測。
+
 從零開始，系統化掌握 **SystemVerilog (IEEE 1800)**、**UVM (IEEE 1800.2)** 與 **SoC 系統設計** 的互動式學習網站。結合各章節專屬的**實戰 RTL / Testbench 範例程式碼**、**精緻互動式 Mermaid 架構／時序／狀態圖**（支援縮放與全螢幕檢視）、**不重複多樣化章節測驗題庫**，以及 **APB-to-SPI Bridge & MX25L1605 SPI Flash 實戰驗證專案**，協助學習者系統性進階成為專業的 **SoC Design Verification (DV) Engineer**。
 
 ---
@@ -18,16 +20,16 @@
 
 | 模組 | 內容規模 | 重點主題 |
 | :--- | :--- | :--- |
-| **1. SystemVerilog 基礎與進階** (`/sv/:id`) | **147 章節 · 147 張專屬圖表 · 755 題唯一測驗** | 資料型別、Arrays/Queues、OOP 多型、CRV 約束隨機、Concurrency/IPC、Interface & Clocking Block、Functional Coverage、SVA 斷言、DPI-C 與 Callbacks（對標 IEEE 1800 與 [chipverify.md](./chipverify.md)） |
-| **2. UVM 驗證方法論** (`/uvm/:id`) | **117 章節 · 117 張專屬圖表 · 605 題唯一測驗** | UVM Component / Object 階層、Factory Override、`uvm_config_db`、12 Run-Time Phases & Objection、TLM 1.0/2.0 通訊、Sequence / Virtual Sequence / Arbitration、Scoreboard 與 RAL 暫存器模型（對標 IEEE 1800.2 與 [UVM.md](./UVM.md)） |
+| **1. SystemVerilog 基礎與進階** (`/sv/:id`) | **147 章節 · 147 張圖表 · 755 題測驗** | 以數位電路、資料容器、可複用物件、激勵、並行控制、介面、覆蓋率及斷言組成工程能力路線；舊版外部教材來源索引只保留在[權利清查資料](./chipverify.md)，不作為課程大綱。 |
+| **2. UVM 驗證方法論** (`/uvm/:id`) | **117 章節 · 117 張圖表 · 605 題測驗** | 以交易物件、代理元件、序列、生命週期、工廠與組態、TLM、RAL 和報告機制組成工程能力路線；技術術語依 IEEE 1800.2。 |
 | **3. SoC 系統設計** (`/soc/:id`) | **11 大核心章節 · 22 張專屬圖表 · 110 題唯一測驗** | Arm Cortex-M 架構、記憶體映射與 Bit-Banding、AMBA AHB5/APB4 協議、匯流排基礎設施、CoreSight 除錯系統、WIC/SRPG 低功耗設計、外設開發、DMA 混合訊號與 RTOS 移植（對標 [SoCDesign_referencebook.md](./SoCDesign_referencebook.md)） |
 | **4. APB-to-SPI & MX25L1605 實戰驗證專案** (`/soc-spi-project`) | **完整 RTL + UVM/SV TB** | 相容 Motorola S12SPIV3 之 `apb_spi.sv` 橋接器設計、UVM 驗證環境，以及整合自 `mx25l1605-spi-flash/` 的 16Mbit SPI Flash 驗證面板與 smoke test |
 | **5. 我的 DV 實務案例** (`/experience`) | **實戰案例 × 課程串聯** | SPI/QSPI ownership、UCIe PHY training、PVT/SCU 低功耗驗證、PLL/Clock/Reset 時序 checker、Frequency Monitor 與系統級整合案例 |
 | **6. DV 職涯指南與面試題庫** (`/career`, `/career-manager`, `/interview`) | **技能樹 + 實戰面試題庫** | IC 設計驗證工程師職涯路線、自我技能盤點管理、常見一線 IC 設計公司 SV/UVM 面試真題與詳解 |
 
 ### 🎨 教學內容品質亮點
-- **章節專屬實戰程式碼（1,500+ 範例區塊）**：依各章主題編寫完整、附詳細註解的 SystemVerilog / UVM / RTL / SVA / C 範例，支援 Prism 語法高亮與一鍵複製；本機開發模式另支援直接呼叫 Icarus Verilog 模擬與 GTKWave 波形檢視。
-- **高質感互動式 Mermaid 圖表（全站 286 張）**：全站 275 章皆配有專屬架構流程圖（`flowchart`）、時序互動圖（`sequenceDiagram`）、狀態轉移圖（`stateDiagram-v2`）或類別圖（`classDiagram`），搭配深色藍圖格線卡片、縮放（`60% ~ 200%`）與全螢幕檢視（支援 `Esc` 關閉），全數通過 Mermaid v11 Strict 語法驗證。
+- **章節專屬程式碼（289 個區塊）**：275 章各有一個獨立主範例；已移除舊版擷取的補充程式碼與靜態模擬輸出。支援 Prism 語法高亮與一鍵複製；本機開發模式另支援 Icarus Verilog 模擬與 GTKWave 波形檢視。僅 52 個 Icarus 相容主範例已納入自動模擬回歸。
+- **互動式 Mermaid 圖表（全站 286 張）**：275 章皆配有圖解；164 章改用新製的實驗流程圖。圖表支援縮放（`60% ~ 200%`）與全螢幕檢視（支援 `Esc` 關閉）。
 - **零重複多樣化測驗題庫（全站 1,470 題 100% 唯一）**：依各章實際語法與工程場景設計四選一測驗（涵蓋觀念辨析、程式碼輸出推演、Bug 除錯與實務取捨），杜絕模板重複題並附完整詳解。
 
 ---
@@ -65,7 +67,7 @@ SoC/
 
 - **公開網址**：<https://matthewjhuo.github.io/SoC/>（公開倉庫，任何人免登入即可直接以瀏覽器開啟）
 - **自動部署流程**（[.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml)）：
-  - 每次推送至 `main` 分支（或於 Actions 手動觸發），GitHub Actions 會自動執行 `npm ci`、以 `VITE_BASE_PATH=/SoC/` 建置正式版、執行 `node scripts/verify-integrity.mjs sv-uvm-app/dist` 驗證檔案完整性，並自動發佈至 GitHub Pages。
+  - 每次推送至 `main` 分支（或於 Actions 手動觸發），GitHub Actions 會自動執行 `npm ci`、`npm test`、安裝 Icarus 後執行 `npm run test:labs`、以 `VITE_BASE_PATH=/SoC/` 建置正式版、執行 `node scripts/verify-integrity.mjs sv-uvm-app/dist` 驗證檔案完整性，並自動發佈至 GitHub Pages。
   - 內建 `404.html` SPA 路由 fallback 與 `BASE_URL` 資源解析，直接分享任何章節連結（如 `/SoC/sv/sv-ch1`、`/SoC/uvm/uvm-ch1`、`/SoC/soc/soc-ch3`）皆可正常載入。
 
 ---
@@ -73,7 +75,8 @@ SoC/
 ## 🚀 本機開發與建置 (Getting Started)
 
 ### 1. 環境需求
-- **Node.js** 建議使用 **22 LTS（>= 22.3）**；目前套件的 Node.js 需求已不適用於 Node 18。
+- **Node.js** 使用 **22 LTS（>= 22.3）**；本機已驗證 24.22.3 可建置，24.4.1 會在 Vite 轉換後無訊息退出。根目錄 `.nvmrc` 固定 22，`prebuild` 會對未驗證的版本給出明確錯誤。
+- `scripts/verify-integrity.mjs` 只會把五個已知退役的來源檔列於 `deletedTracked`；其他追蹤檔若缺失仍列入 `errors`，避免掩蓋真正的檔案損壞。
 - **npm** `>= 9.x`
 - *(選用，僅本機執行模擬時需要)* **Icarus Verilog (`iverilog` / `vvp`)** 與 **GTKWave**
 
@@ -105,7 +108,7 @@ npm run preview
 
 目標是每章 1–2 個完整主範例，必要的語法片段保留；測驗題幹必須自備情境與程式片段，不依賴章內範例或其他題目。
 
-目前已重寫 **275 / 275 章**（SV 147 章、UVM 117 章、SoC 11 章），其中 **52 章實際模擬通過、223 章待完整 SV／UVM 模擬器驗證**。結構檢查通過不等於 HDL 編譯或模擬通過。
+目前保留 **275 / 275 章**（SV 147 章、UVM 117 章、SoC 11 章）。其中 164 章已移除舊版擷取素材並改為實驗導向框架，**仍待逐章原創性與技術內容審核**；52 章主範例實際模擬通過、223 章待完整 SV／UVM 模擬器驗證。結構檢查通過不等於 HDL 編譯、原創性或商用授權通過。
 
 | 章節 | 獨立主範例 | 驗證狀態 |
 | --- | --- | --- |
@@ -289,7 +292,7 @@ npm run preview
 - `npm run test:labs`：在回報的暫存目錄下，為每章建立獨立子目錄，匯出 275 份 `lab.sv`（DPI 章另附 `lab.c`）；以 Icarus 編譯並執行其可支援的 52 份（plusargs 章使用所需啟動參數）。另 223 份會列為 `SKIP / NOT VERIFIED`，不計為通過。
 - `npm run test:labs -- --require-all`：只要存在跳過項目便回傳非零狀態，防止將部分驗證當成全部通過。
 
-需完整 SV 模擬器的章節已附執行方式與預期結果；使用 Questa 時，首次在新工作目錄執行前先以 `vlib work` 建立 library，將該章完整程式存為 `lab.sv` 再依章節命令編譯與模擬（需自行具備模擬器及授權）。網站不會對這些主範例顯示不適用的 Icarus 執行按鈕。舊的 `rebuild_data.mjs` 尚未整合新版課程來源，請勿用它直接覆蓋現有教材。
+需完整 SV 模擬器的章節已附執行方式與預期結果；使用 Questa 時，首次在新工作目錄執行前先以 `vlib work` 建立 library，將該章完整程式存為 `lab.sv` 再依章節命令編譯與模擬（需自行具備模擬器及授權）。網站不會對這些主範例顯示不適用的 Icarus 執行按鈕。課程編排可由 `sv-uvm-app/scripts/rebuild-original-curriculum.mjs` 重建。
 
 ```bash
 # 1. 驗證 SoC 11 章節結構、程式碼語言標籤與 110 題測驗完整性
@@ -317,7 +320,7 @@ node scripts/verify-integrity.mjs sv-uvm-app/dist
 | JSON / Web Manifest | 14 份皆可解析 |
 | JavaScript / JSX / MJS | 62 份皆通過 UTF-8 解碼與語法解析 |
 | PDF | 8 份皆具備 PDF 檔頭與 EOF 標記；未逐頁檢查內容與排版 |
-| 課程資料 | 275 章、1,470 題、286 張 Mermaid 定義、1,538 個程式碼區塊；本機圖片引用無缺檔 |
+| 課程資料 | 275 章、1,470 題、286 張 Mermaid 定義、289 個程式碼區塊；本機圖片引用無缺檔 |
 | SoC 專用驗證 | 11 章、110 題與章節欄位驗證通過 |
 | 生產建置 | 成功；1,676 個模組，135 個離線預快取檔案 |
 | Flash smoke test | Icarus Verilog 編譯成功；Read ID、Read Status、Write Enable 共 3 / 3 通過，成功產生 VCD |

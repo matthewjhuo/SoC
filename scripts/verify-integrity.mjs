@@ -10,10 +10,22 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'sv-uvm-app/package.json'));
 const parser = require('@babel/parser');
 const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
-const result = { trackedFiles: files.length, readable: 0, json: 0, javascript: 0, pdf: 0, empty: [], errors: [], build: null };
+const retiredSourceFiles = new Set([
+    'sv-uvm-app/data_sources/chipverifyCourses.js',
+    'sv-uvm-app/data_sources/cvUvmCourses.js',
+    'sv-uvm-app/rebuild_data.mjs',
+    'sv-uvm-app/scrape_chipverify.mjs',
+    'sv-uvm-app/scrape_uvm.mjs'
+]);
+const result = { trackedFiles: files.length, readable: 0, deletedTracked: [], json: 0, javascript: 0, pdf: 0, empty: [], errors: [], build: null };
 const digest = b => createHash('sha256').update(b).digest('hex');
 const inventory = createHash('sha256');
 for (const file of files) {
+    if (!fs.existsSync(path.join(root, file))) {
+        if (retiredSourceFiles.has(file)) result.deletedTracked.push(file);
+        else result.errors.push({ file, error: 'Tracked file is missing' });
+        continue;
+    }
     try {
         const data = fs.readFileSync(path.join(root, file));
         result.readable++;

@@ -27,6 +27,10 @@ for (const [id, lab] of Object.entries(independentLabs).sort(([a], [b]) =>
   passed++;
 }
 console.log(`Simulation results: ${passed} passed, ${skipped} NOT VERIFIED (unsupported by this Icarus runner). Artifacts: ${directory}`);
+if (passed !== 52 || skipped !== 223) {
+  console.error(`Unexpected verification coverage: expected 52 passed and 223 explicitly unverified, got ${passed} and ${skipped}.`);
+  process.exitCode = 1;
+}
 if (skipped && process.argv.includes('--require-all')) {
   console.error('Full simulation verification is incomplete. Skips are not passes.');
   process.exitCode = 1;
