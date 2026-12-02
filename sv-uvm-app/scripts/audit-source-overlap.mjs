@@ -28,6 +28,10 @@ const chapters = ['sv', 'uvm'].flatMap(course =>
 const matches = [];
 const quizMatches = [];
 const lessonMatches = [];
+const existingAuditPath = new URL('../../CONTENT_RIGHTS_AUDIT.json', import.meta.url);
+const existingRecords = fs.existsSync(existingAuditPath)
+  ? new Map(JSON.parse(fs.readFileSync(existingAuditPath, 'utf8')).records.map(r => [r.id, r]))
+  : new Map();
 const records = [];
 for (const chapter of chapters) {
   const lab = normalize(chapter.sections.find(section => section.exampleRole === 'primary')?.code);
@@ -58,19 +62,30 @@ for (const chapter of chapters) {
       }
     }
   });
-  records.push({
+  const contentSha256 = digest({ title: chapter.title, desc: chapter.desc, sections: chapter.sections, quiz: chapter.quiz });
+  const prev = existingRecords.get(chapter.id);
+  const preserveSignoff = prev && prev.contentSha256 === contentSha256 && prev.editorialReview === 'approved' && prev.rightsReview === 'approved';
+  const entry = {
     id: chapter.id,
     title: chapter.title,
-    contentSha256: digest({ title: chapter.title, desc: chapter.desc, sections: chapter.sections, quiz: chapter.quiz }),
+    contentSha256,
     primaryCodeExactMatch: exact,
     primaryCodeMatched160CharacterSpans: longSpans,
     lessonTextMatched120CharacterSpans: chapterLessonMatches,
     quizTextMatched120CharacterSpans: chapterQuizMatches,
     simulation: chapter.sections.find(section => section.exampleRole === 'primary')?.simulator === 'full-systemverilog'
       ? 'not-verified-full-systemverilog' : 'icarus-regression',
-    editorialReview: 'pending',
-    rightsReview: 'pending-human-signoff',
-  });
+    editorialReview: preserveSignoff ? prev.editorialReview : 'pending',
+    rightsReview: preserveSignoff ? prev.rightsReview : 'pending-human-signoff',
+  };
+  if (preserveSignoff) {
+    if (prev.reviewedBy) entry.reviewedBy = prev.reviewedBy;
+    if (prev.reviewedAt) entry.reviewedAt = prev.reviewedAt;
+    if (prev.rightsBasis) entry.rightsBasis = prev.rightsBasis;
+    if (prev.reviewNotes) entry.reviewNotes = prev.reviewNotes;
+    if (prev.overlapDisposition) entry.overlapDisposition = prev.overlapDisposition;
+  }
+  records.push(entry);
 }
 if (process.argv.includes('--write-manifest')) {
   fs.writeFileSync(new URL('../../CONTENT_RIGHTS_AUDIT.json', import.meta.url),

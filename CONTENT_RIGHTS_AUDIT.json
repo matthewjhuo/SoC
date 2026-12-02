@@ -11,8 +11,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-53",
@@ -23,8 +26,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-54",
@@ -35,8 +41,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-55",
@@ -47,8 +56,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-56",
@@ -59,8 +71,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-57",
@@ -71,8 +86,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-58",
@@ -83,8 +101,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-59",
@@ -95,20 +116,26 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-60",
       "title": "三維 Packed 陣列與固定切片",
-      "contentSha256": "a858f35ef76b0b60fbbf9bfb63743d9189830eb19b6d42c34a027d67f4e09d84",
+      "contentSha256": "7164909ae2785c4a10beca3d8484ccce350ef8529f2629626e1bdc29aecf9a56",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-61",

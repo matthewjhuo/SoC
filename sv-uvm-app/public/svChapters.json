@@ -544,7 +544,10 @@
         "explanation": "只要事件佇列仍有排程中的事件（如 `always #5 clk = ~clk`），模擬器就會無限執行下去，直到明確執行 `$finish` 或 `$fatal`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-53",
@@ -624,7 +627,10 @@
         "explanation": "所有 2-state 整數型別預設初值皆為 `0`；4-state 變數 (`logic`/`reg`/`integer`/`time`) 預設初值為 `X`；未驅動的 `wire` 預設為 `Z`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-54",
@@ -704,7 +710,10 @@
         "explanation": "`logic` 是 4-state 型別，預設初值為全 `X`，因此 `a == 8'h00` 結果為 `1'bx`，`if (1'bx)` 不成立而跳入 `else` 分支。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-55",
@@ -784,7 +793,10 @@
         "explanation": "寬度擴展時取決於右側來源運算式的符號性：unsigned 做 Zero-Extension（補 0），signed 做 Sign-Extension（補最高位元符號位）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-56",
@@ -864,7 +876,10 @@
         "explanation": "不同於 C 字串以 `\u0000` 截斷，SystemVerilog `string` 不允許包含 `0x00`；從位元向量賦值給 `string` 時，所有 `0x00` 位元組會被直接剔除！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-57",
@@ -949,7 +964,10 @@
         "explanation": "`name[N:M] = start` 會產生編號從 `N` 到 `M` 的成員，數值從 `start` 開始依序遞增 1。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-58",
@@ -1029,7 +1047,10 @@
         "explanation": "具名賦值樣式大幅提升可維護性與重構安全性，是大型 RTL 與驗證團隊的必備規範。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-59",
@@ -1114,7 +1135,10 @@
         "explanation": "`alias` 讓 `a` 與 `b` 成為同一個電氣節點，同時施加相異強驅動自然會產生 `X` 衝突，與同一根 `wire` 雙驅動完全相同。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-60",
@@ -1175,7 +1199,7 @@
         "question": "下列哪一種型別**不能**作為 Packed Array 的基底元素型別？",
         "options": [
           "`logic`",
-          "`real`、`string` 與 `int` 之外的 `class` Handle（實際上連 `int` 雖為 32-bit 整數也不能再加左側 Packed 維度，僅 1-bit `bit`/`logic`/`reg` 與 `struct packed`/`enum` 可加）",
+          "`real`、`string`、`class` Handle，以及未經 `typedef` 的預定義整數型別（如 `int`）",
           "`typedef struct packed`",
           "`bit`"
         ],
@@ -1194,7 +1218,10 @@
         "explanation": "Packed Array 本質上就是連續單一的 32-bit 無號整數向量，加減運算會自然跨越內部維度進位！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch3",
