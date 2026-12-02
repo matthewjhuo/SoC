@@ -1,0 +1,67 @@
+name: Build Native Android App (.apk & Android Project)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'sv-uvm-app/**'
+      - '.github/workflows/android-build.yml'
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build Capacitor Android APK on Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: sv-uvm-app/package-lock.json
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Verify commercial content approval gate
+        working-directory: ./sv-uvm-app
+        run: npm run release:content-check
+
+      - name: Install dependencies & Build Web Assets
+        working-directory: ./sv-uvm-app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add & Sync Capacitor Android Platform
+        working-directory: ./sv-uvm-app
+        run: |
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 --no-save
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap copy android
+
+      - name: Build Debug APK via Gradle
+        working-directory: ./sv-uvm-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoC-DV-Android-APK
+          path: sv-uvm-app/android/app/build/outputs/apk/debug/app-debug.apk

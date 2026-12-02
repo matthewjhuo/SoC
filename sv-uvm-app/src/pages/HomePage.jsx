@@ -56,6 +56,11 @@ export default function HomePage() {
     const quizMetrics = getQuizMetrics([...svChapters, ...uvmChapters, ...socChapters], progress);
     const wrongCount = getWrongQuestionCount(progress);
     const streak = getStudyStreak(progress);
+    const bookmarkedChapters = [
+        ...svChapters.filter(c => progress.bookmarks?.[c.id]).map(c => ({ ...c, course: 'sv', label: 'SV' })),
+        ...uvmChapters.filter(c => progress.bookmarks?.[c.id]).map(c => ({ ...c, course: 'uvm', label: 'UVM' })),
+        ...socChapters.filter(c => progress.bookmarks?.[c.id]).map(c => ({ ...c, course: 'soc', label: 'SoC' })),
+    ];
 
     return (
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -140,6 +145,24 @@ export default function HomePage() {
                     閱讀進度與測驗成績分開計算，閱讀標記不代表能力認證。紀錄只儲存在此裝置的瀏覽器中，清除網站資料後無法復原；可至 <Link to="/privacy" style={{ color: 'var(--color-accent-cyan)' }}>隱私與資料管理</Link> 匯出或清除。
                 </small>
             </section>
+
+            {bookmarkedChapters.length > 0 && (
+                <section className="card" style={{ marginBottom: '32px', borderColor: 'rgba(255, 214, 10, 0.28)' }} aria-label="已收藏章節">
+                    <h2 style={{ marginBottom: '12px', fontSize: '1.1rem' }}>⭐ 我的收藏章節（{bookmarkedChapters.length}）</h2>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        {bookmarkedChapters.slice(0, 12).map(ch => (
+                            <Link
+                                key={`${ch.course}-${ch.id}`}
+                                to={`/${ch.course}/${ch.id}`}
+                                className="btn btn-secondary"
+                                style={{ fontSize: '0.82rem', padding: '6px 12px' }}
+                            >
+                                [{ch.label} Ch{ch.num}] {ch.title}
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             {/* Learning Path */}
             <section className="animate-in animate-in-delay-2" style={{ marginBottom: '48px' }}>

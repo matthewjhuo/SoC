@@ -4,11 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths:
+      - 'sv-uvm-app/**'
+      - '.github/workflows/ios-build.yml'
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-ios:
     name: Build Capacitor iOS App on macOS
     runs-on: macos-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -18,15 +26,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: sv-uvm-app/package-lock.json
 
-      - name: Warn about content review status
+      - name: Verify commercial content approval gate
         working-directory: ./sv-uvm-app
-        run: npm run content:warn
+        run: npm run release:content-check
 
       - name: Install dependencies & Build Web Assets
         working-directory: ./sv-uvm-app
         run: |
-          npm install
+          npm ci
           npm run build
 
       - name: Add & Sync Capacitor iOS Platform

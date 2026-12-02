@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
     clearLearningProgress,
     exportLearningProgressJson,
+    getBookmarkCount,
     getQuizMetrics,
     getStudyStreak,
     getWrongQuestionCount,
@@ -10,6 +11,7 @@ import {
     recordQuizAttempt,
     resolveWrongQuestion,
     setChapterCompleted,
+    toggleChapterBookmark,
     PROGRESS_KEY,
     LEGACY_PROGRESS_KEY,
 } from '../src/utils/learningProgress.js';
@@ -21,7 +23,7 @@ const storage = {
     removeItem: key => values.delete(key),
 };
 
-assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [] });
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
 values.set(LEGACY_PROGRESS_KEY, JSON.stringify({ 'sv-ch1': true, 'sv-ch2': false }));
 assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true });
 assert.equal(setChapterCompleted(storage, 'uvm-ch1', true, Date.parse('2026-12-01T10:00:00Z')).saved, true);
@@ -55,20 +57,29 @@ assert.deepEqual(getQuizMetrics([{ id: 'sv-ch2' }], readLearningProgress(storage
     { attempted: 0, first: null, latest: null, improvement: null });
 assert.throws(() => recordQuizAttempt(storage, 'sv-ch2', 6, 5), RangeError);
 
+const bm1 = toggleChapterBookmark(storage, 'soc-ch3');
+assert.equal(bm1.saved, true);
+assert.equal(bm1.bookmarked, true);
+assert.equal(getBookmarkCount(readLearningProgress(storage)), 1);
+
 const exportedText = exportLearningProgressJson(storage, '2026-12-02T00:00:00.000Z');
 const exported = JSON.parse(exportedText);
 assert.equal(exported.exportedAt, '2026-12-02T00:00:00.000Z');
 assert.equal(exported.storageKey, PROGRESS_KEY);
 assert.deepEqual(exported.wrongQuestions['uvm-ch1'], [2]);
+assert.equal(exported.bookmarks['soc-ch3'], true);
 
 assert.equal(clearLearningProgress(storage).cleared, true);
-assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [] });
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
 
 assert.equal(importLearningProgressJson(storage, '{broken').imported, false);
 assert.equal(importLearningProgressJson(storage, '{"version": 99}').imported, false);
 const restored = importLearningProgressJson(storage, exportedText);
 assert.equal(restored.imported, true);
 assert.deepEqual(readLearningProgress(storage).wrongQuestions['uvm-ch1'], [2]);
+assert.equal(readLearningProgress(storage).bookmarks['soc-ch3'], true);
+assert.equal(toggleChapterBookmark(storage, 'soc-ch3').bookmarked, false);
+assert.equal(getBookmarkCount(readLearningProgress(storage)), 0);
 assert.equal(readLearningProgress(storage).quizzes['uvm-ch1'].attempts, 3);
 
 values.set(PROGRESS_KEY, '{broken');
@@ -83,6 +94,6 @@ const blockedStorage = {
 };
 assert.equal(clearLearningProgress(blockedStorage).cleared, false);
 assert.equal(importLearningProgressJson(blockedStorage, exportedText).imported, false);
-assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [] });
+assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
 assert.equal(setChapterCompleted(blockedStorage, 'sv-ch1', true).saved, false);
-console.log('Learning progress migration, scoring, wrong-question bank, streak, export/import and recovery passed.');
+console.log('Learning progress migration, scoring, wrong-question bank, bookmarks, streak, export/import and recovery passed.');

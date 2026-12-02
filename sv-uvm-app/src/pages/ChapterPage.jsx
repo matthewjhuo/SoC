@@ -1,13 +1,13 @@
 import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle, Home } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, Home, Star } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { readLearningProgress, recordQuizAttempt, setChapterCompleted } from '../utils/learningProgress';
+import { readLearningProgress, recordQuizAttempt, setChapterCompleted, toggleChapterBookmark } from '../utils/learningProgress';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
@@ -43,6 +43,12 @@ export default function ChapterPage({ type }) {
         const result = setChapterCompleted(undefined, chapterId, !progress.completed[chapterId]);
         if (result.saved) setProgress(result.progress);
         setStorageError(result.saved ? '' : '無法儲存閱讀進度，請檢查此裝置的網站儲存空間。');
+    };
+
+    const toggleBookmark = () => {
+        const result = toggleChapterBookmark(undefined, chapterId);
+        if (result.saved) setProgress(result.progress);
+        setStorageError(result.saved ? '' : '無法儲存書籤，請檢查此裝置的網站儲存空間。');
     };
 
     const handleQuizComplete = (score, total, wrongIndices) => {
@@ -87,7 +93,25 @@ export default function ChapterPage({ type }) {
                     isUVM ? `🏗️ UVM: ${chapter.group || '框架結構'}` :
                         `⚡ SoC: ${chapter.group || '系統設計'}`} · 第 {chapter.num} 章
             </div>
-            <h1 style={{ marginBottom: '8px' }}>{chapter.title}</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                <h1 style={{ margin: 0 }}>{chapter.title}</h1>
+                <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={toggleBookmark}
+                    aria-pressed={Boolean(progress.bookmarks?.[chapterId])}
+                    style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        borderColor: progress.bookmarks?.[chapterId] ? 'rgba(255, 214, 10, 0.5)' : undefined,
+                        color: progress.bookmarks?.[chapterId] ? 'var(--color-accent-yellow)' : undefined,
+                    }}
+                >
+                    <Star size={15} fill={progress.bookmarks?.[chapterId] ? 'currentColor' : 'none'} />
+                    {progress.bookmarks?.[chapterId] ? '已收藏' : '收藏本章'}
+                </button>
+            </div>
             <p style={{ color: 'var(--color-text-secondary)', fontSize: '1.1rem', marginBottom: '32px' }}>{chapter.desc}</p>
             {chapter.editorialStatus === 'pending-originality-review' && <p className="editorial-review-notice" role="status">
                 本章已移除舊版擷取的補充教材，改以獨立實驗編排；文字、圖解與題目仍待逐章編輯及來源審核，尚不能視為商業授權已完成。

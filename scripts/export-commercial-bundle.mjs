@@ -1,0 +1,118 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT_ALLOWLIST = new Set([
+  '.gitignore',
+  '.nvmrc',
+  'README.md',
+  'COMMERCIAL_RELEASE_CHECKLIST.md',
+  'STORE_RELEASE_GUIDE.md',
+  'CONTENT_RIGHTS_AUDIT.json',
+  'CODE_BLOCKS_AUDIT.json',
+  'data_verify.test.mjs',
+  'scripts/verify-integrity.mjs',
+  'scripts/export-commercial-bundle.mjs',
+  '.github/workflows/deploy-pages.yml',
+  '.github/workflows/ios-build.yml',
+  '.github/workflows/android-build.yml',
+]);
+
+const APP_ROOT_ALLOWLIST = new Set([
+  'sv-uvm-app/.gitignore',
+  'sv-uvm-app/.nvmrc',
+  'sv-uvm-app/README.md',
+  'sv-uvm-app/capacitor.config.json',
+  'sv-uvm-app/index.html',
+  'sv-uvm-app/package.json',
+  'sv-uvm-app/package-lock.json',
+  'sv-uvm-app/vite.config.js',
+]);
+
+const APP_DIR_PREFIXES = [
+  'sv-uvm-app/src/',
+  'sv-uvm-app/public/',
+  'sv-uvm-app/scripts/',
+  'sv-uvm-app/tests/',
+  'sv-uvm-app/data_sources/',
+];
+
+const EXCLUDED_PATTERNS = [
+  /\.pdf$/i,
+  /(?:^|\/)node_modules\//,
+  /(?:^|\/)dist\//,
+  /(?:^|\/)public\/vendor\/mermaid\//,
+  /(?:^|\/)sim_workspace\//,
+  /(?:^|\/)tmp_github\//,
+  /\.(?:log|vcd|vvp)$/i,
+  /^sv-uvm-app\/src\/scripts\//,
+];
+
+export function selectCommercialFiles(rootDir) {
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: rootDir, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean);
+
+  const selected = [];
+  for (const rel of tracked) {
+    if (EXCLUDED_PATTERNS.some(re => re.test(rel))) continue;
+    const allowed =
+      ROOT_ALLOWLIST.has(rel) ||
+      APP_ROOT_ALLOWLIST.has(rel) ||
+      APP_DIR_PREFIXES.some(prefix => rel.startsWith(prefix));
+    if (allowed) selected.push(rel);
+  }
+  return selected.sort();
+}
+
+export function buildBundleManifest(rootDir) {
+  const files = selectCommercialFiles(rootDir);
+  let totalBytes = 0;
+  const entries = files.map(rel => {
+    const data = fs.readFileSync(path.join(rootDir, rel));
+    totalBytes += data.length;
+    return {
+      path: rel,
+      bytes: data.length,
+      sha256: createHash('sha256').update(data).digest('hex'),
+    };
+  });
+  return {
+    generatedAt: new Date().toISOString(),
+    fileCount: entries.length,
+    totalBytes,
+    files: entries,
+  };
+}
+
+export function exportCommercialBundle(rootDir, outDir) {
+  const resolvedOut = path.resolve(outDir);
+  if (resolvedOut === path.resolve(rootDir)) {
+    throw new Error('Output directory must not be the repository root.');
+  }
+  fs.rmSync(resolvedOut, { recursive: true, force: true });
+  fs.mkdirSync(resolvedOut, { recursive: true });
+  const manifest = buildBundleManifest(rootDir);
+  for (const entry of manifest.files) {
+    const src = path.join(rootDir, entry.path);
+    const dst = path.join(resolvedOut, entry.path);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+  }
+  fs.writeFileSync(path.join(resolvedOut, 'RELEASE_MANIFEST.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  return manifest;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const outIdx = process.argv.indexOf('--out');
+  if (outIdx >= 0 && process.argv[outIdx + 1]) {
+    const manifest = exportCommercialBundle(rootDir, process.argv[outIdx + 1]);
+    console.log(JSON.stringify({ outDir: path.resolve(process.argv[outIdx + 1]), fileCount: manifest.fileCount, totalBytes: manifest.totalBytes }, null, 2));
+  } else {
+    const manifest = buildBundleManifest(rootDir);
+    console.log(JSON.stringify({ dryRun: true, fileCount: manifest.fileCount, totalBytes: manifest.totalBytes }, null, 2));
+  }
+}

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw } from 'lucide-react';
+import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { getBookmarkCount, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -34,6 +34,8 @@ export default function Sidebar() {
     const [activeUvmGroup, setActiveUvmGroup] = useState(null);
     const [activeSocGroup, setActiveSocGroup] = useState(null);
     const [iosGuideOpen, setIosGuideOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
     const isStandalone = typeof window !== 'undefined' && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
 
     // Group Extractor
@@ -68,6 +70,21 @@ export default function Sidebar() {
     const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
     const socDone = socChapters.filter(c => progress.completed[c.id]).length;
     const wrongCount = getWrongQuestionCount(progress);
+    const bookmarkCount = getBookmarkCount(progress);
+
+    const allIndexedChapters = [
+        ...svChapters.map(ch => ({ ...ch, course: 'sv', badge: 'SV' })),
+        ...uvmChapters.map(ch => ({ ...ch, course: 'uvm', badge: 'UVM' })),
+        ...socChapters.map(ch => ({ ...ch, course: 'soc', badge: 'SoC' })),
+    ];
+    const trimmedQuery = searchQuery.trim().toLowerCase();
+    const filteredChapters = (trimmedQuery || showBookmarksOnly)
+        ? allIndexedChapters.filter(ch => {
+            if (showBookmarksOnly && !progress.bookmarks?.[ch.id]) return false;
+            if (!trimmedQuery) return true;
+            return `${ch.id} ${ch.title} ${ch.group || ''} ${ch.desc || ''}`.toLowerCase().includes(trimmedQuery);
+        })
+        : [];
 
     return (
         <>
@@ -80,7 +97,73 @@ export default function Sidebar() {
                     <div className="sidebar-logo-icon"><Cpu size={20} /></div>
                     <span className="sidebar-logo-text">SV & UVM 學習平台</span>
                 </div>
+                <div style={{ padding: '10px 12px 6px', borderBottom: '1px solid var(--color-border)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--color-border)', borderRadius: '8px', padding: '6px 10px' }}>
+                        <Search size={14} color="var(--color-text-muted)" />
+                        <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={e => setSearchQuery(e.target.value)}
+                            placeholder="搜尋 275 章關鍵字..."
+                            aria-label="搜尋全站章節"
+                            style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--color-text-primary)', fontSize: '0.8rem', outline: 'none', minWidth: 0 }}
+                        />
+                        {searchQuery && (
+                            <button type="button" onClick={() => setSearchQuery('')} aria-label="清除搜尋" style={{ background: 'none', border: 'none', color: 'var(--color-text-muted)', cursor: 'pointer', padding: 0, display: 'inline-flex' }}>
+                                <X size={13} />
+                            </button>
+                        )}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowBookmarksOnly(v => !v)}
+                        style={{
+                            marginTop: '6px',
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '5px 10px',
+                            borderRadius: '7px',
+                            border: `1px solid ${showBookmarksOnly ? 'rgba(255, 214, 10, 0.45)' : 'var(--color-border)'}`,
+                            background: showBookmarksOnly ? 'rgba(255, 214, 10, 0.12)' : 'transparent',
+                            color: showBookmarksOnly ? 'var(--color-accent-yellow)' : 'var(--color-text-secondary)',
+                            fontSize: '0.76rem',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <Star size={12} fill={showBookmarksOnly ? 'currentColor' : 'none'} /> 僅顯示書籤收藏
+                        </span>
+                        <span>{bookmarkCount}</span>
+                    </button>
+                </div>
                 <nav className="sidebar-nav">
+                    {(trimmedQuery || showBookmarksOnly) && (
+                        <div className="sidebar-section">
+                            <div className="sidebar-section-title" style={{ cursor: 'default' }}>
+                                <span>{showBookmarksOnly && !trimmedQuery ? '已收藏章節' : '搜尋結果'} ({filteredChapters.length})</span>
+                            </div>
+                            {filteredChapters.length === 0 ? (
+                                <p style={{ padding: '6px 16px', fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>
+                                    {showBookmarksOnly && !trimmedQuery ? '尚未收藏任何章節。可在章節頁點擊「收藏」加入。' : '找不到相符章節，請試試其他關鍵字。'}
+                                </p>
+                            ) : (
+                                filteredChapters.slice(0, 25).map(ch => (
+                                    <NavLink key={`${ch.course}-${ch.id}`} to={`/${ch.course}/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '14px', fontSize: '0.75rem' }}>
+                                        <span className="chapter-num" style={{ minWidth: '30px' }}>{ch.badge}</span>
+                                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
+                                        {progress.bookmarks?.[ch.id] && <Star size={11} color="var(--color-accent-yellow)" fill="var(--color-accent-yellow)" />}
+                                    </NavLink>
+                                ))
+                            )}
+                            {filteredChapters.length > 25 && (
+                                <p style={{ padding: '4px 16px', fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                                    僅顯示前 25 筆，請輸入更精確關鍵字縮小範圍。
+                                </p>
+                            )}
+                        </div>
+                    )}
                     {/* Home */}
                     <div className="sidebar-section">
                         <NavLink to="/career-manager" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>

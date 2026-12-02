@@ -2,7 +2,7 @@ export const PROGRESS_KEY = 'soc_learning_progress_v1';
 export const LEGACY_PROGRESS_KEY = 'sv_uvm_progress';
 export const PROGRESS_EVENT = 'soc-learning-progress-changed';
 
-const emptyProgress = () => ({ version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [] });
+const emptyProgress = () => ({ version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
 const isDateKey = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -31,6 +31,11 @@ function sanitizeStudyDays(raw) {
     return [...new Set(raw.filter(isDateKey))].sort();
 }
 
+function sanitizeBookmarks(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(Object.entries(raw).filter(([, saved]) => saved === true));
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -45,6 +50,7 @@ function sanitizeProgressObject(data) {
             Number.isInteger(record?.attempts) && record.attempts > 0)),
         wrongQuestions: sanitizeWrongQuestions(data.wrongQuestions),
         studyDays: sanitizeStudyDays(data.studyDays),
+        bookmarks: sanitizeBookmarks(data.bookmarks),
     };
 }
 
@@ -138,6 +144,18 @@ export function resolveWrongQuestion(storage, chapterId, questionIndex, now = Da
 
 export function getWrongQuestionCount(progress) {
     return Object.values(progress?.wrongQuestions || {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
+}
+
+export function toggleChapterBookmark(storage, chapterId) {
+    const next = readLearningProgress(storage);
+    next.bookmarks = { ...next.bookmarks };
+    if (next.bookmarks[chapterId]) delete next.bookmarks[chapterId];
+    else next.bookmarks[chapterId] = true;
+    return { progress: next, bookmarked: Boolean(next.bookmarks[chapterId]), saved: saveLearningProgress(storage, next) };
+}
+
+export function getBookmarkCount(progress) {
+    return Object.keys(progress?.bookmarks || {}).length;
 }
 
 export function getStudyStreak(progress, now = Date.now()) {
