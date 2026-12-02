@@ -36,7 +36,7 @@ function BusWaveform({ values, yTop, isBugMode }) {
     return values.map((val, i) => {
         const x0 = LABEL_W + i * CYCLE_W;
         const x1 = x0 + CYCLE_W;
-        const isAlert = isBugMode && /BUG|ERR|TRUNC|LATE|MISS|1-CYC|1-FF|DEAD/i.test(String(val));
+        const isAlert = isBugMode && /BUG|ERR|TRUNC|LATE|MISS|1-CYC|1-FF|DEAD|EARLY|BAD|DROP|CORRUPT/i.test(String(val));
         const stroke = isAlert ? '#f72585' : '#4cc9f0';
         const fill = isAlert ? 'rgba(247, 37, 133, 0.16)' : 'rgba(76, 201, 240, 0.09)';
         const pts = `${x0 + bevel},${top} ${x1 - bevel},${top} ${x1},${mid} ${x1 - bevel},${bottom} ${x0 + bevel},${bottom} ${x0},${mid}`;

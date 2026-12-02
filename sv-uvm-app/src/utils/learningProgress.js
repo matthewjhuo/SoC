@@ -11,6 +11,7 @@ const emptyProgress = () => ({
     bookmarks: {},
     notes: {},
     examHistory: [],
+    interviewHistory: [],
 });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
@@ -71,6 +72,21 @@ function sanitizeExamHistory(raw) {
         .slice(0, 30);
 }
 
+function sanitizeInterviewHistory(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .filter(item =>
+            item && typeof item === 'object' &&
+            typeof item.presetId === 'string' &&
+            typeof item.label === 'string' &&
+            Number.isInteger(item.total) &&
+            item.total > 0 &&
+            Number.isInteger(item.readinessPercent) &&
+            item.readinessPercent >= 0 &&
+            item.readinessPercent <= 100)
+        .slice(0, 30);
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -88,6 +104,7 @@ function sanitizeProgressObject(data) {
         bookmarks: sanitizeBookmarks(data.bookmarks),
         notes: sanitizeNotes(data.notes),
         examHistory: sanitizeExamHistory(data.examHistory),
+        interviewHistory: sanitizeInterviewHistory(data.interviewHistory),
     };
 }
 
@@ -232,6 +249,28 @@ export function recordMockExamResult(storage, summary, wrongPairs = [], now = Da
             next.wrongQuestions[pair.chapterId] = merged;
         }
     }
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, entry, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordInterviewSession(storage, summary, now = Date.now()) {
+    if (!Number.isInteger(summary?.total) || summary.total <= 0) {
+        throw new RangeError('Invalid interview session summary');
+    }
+    const next = readLearningProgress(storage);
+    const entry = {
+        id: `interview-${now}`,
+        presetId: String(summary.presetId || 'whiteboard'),
+        label: String(summary.label || '白板面試實戰'),
+        total: summary.total,
+        strong: Math.max(0, Math.round(summary.strong || 0)),
+        medium: Math.max(0, Math.round(summary.medium || 0)),
+        weak: Math.max(0, Math.round(summary.weak || 0)),
+        readinessPercent: Math.max(0, Math.min(100, Math.round(summary.readinessPercent || 0))),
+        durationSec: Math.max(0, Math.round(summary.durationSec || 0)),
+        completedAt: now,
+    };
+    next.interviewHistory = [entry, ...(next.interviewHistory || [])].slice(0, 30);
     next.studyDays = appendStudyDay(next.studyDays, now);
     return { progress: next, entry, saved: saveLearningProgress(storage, next) };
 }

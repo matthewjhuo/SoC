@@ -208,43 +208,55 @@ export default function HomePage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
                     <h2 style={{ margin: 0 }}>🛠️ 專業 DV 實戰工具箱</h2>
                     <span style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
-                        100% 離線可用{latestExam ? ` · 最近模擬考 ${latestExam.percent}% (${latestExam.presetLabel})` : ''}{noteCount > 0 ? ` · 已撰寫 ${noteCount} 篇章節筆記` : ''}
+                        100% 離線可用{latestExam ? ` · 最近模擬考 ${latestExam.percent}% (${latestExam.label})` : ''}{noteCount > 0 ? ` · 已撰寫 ${noteCount} 篇章節筆記` : ''}
                     </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
                     <Link to="/mock-exam" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.32)', background: 'linear-gradient(135deg, rgba(255,214,10,0.08) 0%, rgba(15,23,42,0.4) 100%)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                             <Award size={22} style={{ color: 'var(--color-accent-yellow)' }} />
-                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>DV 全真模擬考場</h3>
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>DV 全真模擬考場</h3>
                         </div>
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
-                            從全站 1,470 道題庫即時抽題計時測驗，提供領域能力診斷、弱點章節導航，錯題自動同步至錯題本。
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            從全站 1,470 題即時抽題計時，提供領域能力診斷與弱點章節導航，錯題自動同步至錯題本。
                         </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-yellow)', fontSize: '0.84rem', fontWeight: 600 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-yellow)', fontSize: '0.83rem', fontWeight: 600 }}>
                             開始模擬考 <ArrowRight size={15} />
                         </div>
                     </Link>
                     <Link to="/waveform-lab" className="card card-glow-cyan" style={{ textDecoration: 'none', borderColor: 'rgba(0,180,216,0.35)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                             <Activity size={22} style={{ color: 'var(--color-accent-cyan)' }} />
-                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>互動協議波型 &amp; SVA 實驗室</h3>
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>協議波型 &amp; SVA 實驗室</h3>
                         </div>
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
-                            免 EDA 工具互動檢視 APB / AHB-Lite / SPI / SVA / 2-FF Reset 波型，一鍵注入協議錯誤並即時驗證 SVA 斷言。
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            8 組免 EDA 互動波型（APB / AHB / AXI4 Burst &amp; Outstanding / SPI / SVA / CDC），支援 Bug 注入除錯。
                         </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.84rem', fontWeight: 600 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.83rem', fontWeight: 600 }}>
                             開啟波型實驗室 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/ral-lab" className="card card-glow-pink" style={{ textDecoration: 'none', borderColor: 'rgba(247,37,133,0.35)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Layers size={22} style={{ color: 'var(--color-accent-pink)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>UVM RAL 暫存器實驗室</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            32-bit 位元計算器、RW/RO/WO/W1C/RC 權限模擬、Mirror 飄移偵測與自動生成 UVM 程式碼。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-pink)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            開啟 RAL 實驗室 <ArrowRight size={15} />
                         </div>
                     </Link>
                     <Link to="/cheatsheet" className="card card-glow-purple" style={{ textDecoration: 'none', borderColor: 'rgba(168,85,247,0.35)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                             <BookMarked size={22} style={{ color: 'var(--color-accent-purple)' }} />
-                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>DV 隨身速查手冊</h3>
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>DV 隨身速查手冊</h3>
                         </div>
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
-                            關鍵字即時搜尋 SV 資料型別、SVA 運算子、UVM Phase/Factory、AMBA/SPI 握手與除錯指令，一鍵複製範本。
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            離線搜尋 SV 型別、SVA 運算子、UVM Phase/Factory、AMBA/SPI 握手與除錯指令，一鍵複製範本。
                         </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-purple)', fontSize: '0.84rem', fontWeight: 600 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-purple)', fontSize: '0.83rem', fontWeight: 600 }}>
                             查閱速查手冊 <ArrowRight size={15} />
                         </div>
                     </Link>
@@ -322,7 +334,7 @@ export default function HomePage() {
                             <h3 style={{ fontSize: '1.25rem' }}>面試準備</h3>
                         </div>
                         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem', marginBottom: '16px' }}>
-                            精選 SV & UVM 面試題庫，翻卡式互動學習，助你輕鬆應對面試。
+                            精選 SV &amp; UVM 面試題庫，支援翻卡瀏覽與限時白板草稿自評模式，量化追蹤面試準備度。
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-accent-yellow)', fontSize: '0.875rem', fontWeight: 600 }}>
                             開始練習 <ArrowRight size={16} />

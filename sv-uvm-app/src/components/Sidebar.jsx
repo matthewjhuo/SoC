@@ -299,6 +299,9 @@ export default function Sidebar() {
                         <NavLink to="/waveform-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Activity size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} /> 協議波型實驗室
                         </NavLink>
+                        <NavLink to="/ral-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Layers size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-pink)' }} /> UVM RAL 暫存器實驗室
+                        </NavLink>
                         <NavLink to="/cheatsheet" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <BookMarked size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-purple)' }} /> DV 隨身速查手冊
                         </NavLink>

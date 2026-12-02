@@ -244,4 +244,199 @@ endproperty`,
             return checks;
         },
     },
+    {
+        id: 'axi4-read-burst',
+        title: 'AMBA AXI4 讀取 INCR 4-Beat Burst 與 RLAST / Stall 檢查',
+        category: 'AMBA AXI4',
+        relatedChapter: { course: 'soc', id: 'soc-ch3', label: 'SoC Ch3：AMBA 匯流排與突發傳輸' },
+        cycles: 10,
+        summary: '觀察 AXI4 AR 通道發出 ARLEN=3（共 4 拍）INCR Burst 後，R 通道遇到 Master 反壓（RREADY=0）時維持 RDATA 穩定，並精確在第 4 拍拉高 RLAST=1。',
+        bugDescription: '注入 Bug：1) Cycle 3 反壓期間 RDATA 在下一拍由 0xD001 突變為 0xBAD1；2) 第 3 拍（Cycle 5）提前拉高 RLAST=1，與 ARLEN=3（4 beats）長度不符！',
+        svaCode: `property p_axi_r_stable_when_stalled;
+  @(posedge ACLK) disable iff (!ARESETn)
+  (RVALID && !RREADY) |=> (RVALID && $stable(RDATA) && $stable(RLAST));
+endproperty
+property p_axi_rlast_matches_arlen;
+  @(posedge ACLK) disable iff (!ARESETn)
+  (RVALID && RREADY && RLAST) |-> (r_beat_cnt == arlen_q);
+endproperty`,
+        signals: {
+            normal: [
+                { name: 'ARVALID', type: 'bit', values: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'ARREADY', type: 'bit', values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+                { name: 'ARLEN', type: 'bus', values: ['-', '3(4B)', '-', '-', '-', '-', '-', '-', '-', '-'] },
+                { name: 'RVALID', type: 'bit', values: [0, 0, 1, 1, 1, 1, 1, 0, 0, 0] },
+                { name: 'RREADY', type: 'bit', values: [1, 1, 1, 0, 1, 1, 1, 1, 1, 1] },
+                { name: 'RLAST', type: 'bit', values: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+                { name: 'RDATA', type: 'bus', values: ['-', '-', '0xD000', '0xD001', '0xD001', '0xD002', '0xD003', '-', '-', '-'] },
+                { name: 'BEAT', type: 'bus', values: ['IDLE', 'AR_HS', 'B0', 'STALL', 'B1', 'B2', 'B3_LAST', 'IDLE', 'IDLE', 'IDLE'] },
+            ],
+            buggy: [
+                { name: 'ARVALID', type: 'bit', values: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'ARREADY', type: 'bit', values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+                { name: 'ARLEN', type: 'bus', values: ['-', '3(4B)', '-', '-', '-', '-', '-', '-', '-', '-'] },
+                { name: 'RVALID', type: 'bit', values: [0, 0, 1, 1, 1, 1, 0, 0, 0, 0] },
+                { name: 'RREADY', type: 'bit', values: [1, 1, 1, 0, 1, 1, 1, 1, 1, 1] },
+                { name: 'RLAST', type: 'bit', values: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0] },
+                { name: 'RDATA', type: 'bus', values: ['-', '-', '0xD000', '0xD001', '0xBAD1', '0xD002', '-', '-', '-', '-'] },
+                { name: 'BEAT', type: 'bus', values: ['IDLE', 'AR_HS', 'B0', 'STALL', 'BAD_D!', 'EARLY!', 'IDLE', 'IDLE', 'IDLE', 'IDLE'] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            let beats = 0;
+            const expectedBeats = 4;
+            for (let t = 0; t < 9; t++) {
+                if (byName.RVALID[t] && !byName.RREADY[t]) {
+                    const stable = byName.RVALID[t + 1] === 1 &&
+                        byName.RDATA[t + 1] === byName.RDATA[t] &&
+                        byName.RLAST[t + 1] === byName.RLAST[t];
+                    checks.push({
+                        cycle: t + 1,
+                        pass: stable,
+                        message: stable
+                            ? `Cycle ${t + 1}: PASS — RVALID && !RREADY 反壓期間 RDATA (${byName.RDATA[t + 1]}) 與 RLAST 保持不變`
+                            : `Cycle ${t + 1}: FAIL — 反壓期間 RDATA 由 ${byName.RDATA[t]} 異常變動為 ${byName.RDATA[t + 1]}，違反 AXI4 穩定性！`,
+                    });
+                }
+                if (byName.RVALID[t] && byName.RREADY[t]) {
+                    beats += 1;
+                    if (byName.RLAST[t] === 1) {
+                        const matchLen = beats === expectedBeats;
+                        checks.push({
+                            cycle: t,
+                            pass: matchLen,
+                            message: matchLen
+                                ? `Cycle ${t}: PASS — RLAST 於第 ${beats} 拍正確拉高（符合 ARLEN+1=${expectedBeats}）`
+                                : `Cycle ${t}: FAIL — RLAST 於第 ${beats} 拍過早結束，但 ARLEN=3 要求 ${expectedBeats} beats！`,
+                        });
+                    }
+                }
+            }
+            return checks;
+        },
+    },
+    {
+        id: 'axi4-write-outstanding',
+        title: 'AMBA AXI4 Outstanding 寫入通道分離與 BRESP 因果檢查',
+        category: 'AMBA AXI4',
+        relatedChapter: { course: 'uvm', id: 'uvm-ch10', label: 'UVM Ch10：Scoreboard 與 Outstanding 追蹤' },
+        cycles: 10,
+        summary: 'AXI4 允許 Master 連續發出多筆未完成寫入位址（ID1、ID2 Outstanding），但 Slave 必須等待對應交易的 WLAST 握手完成後才能回傳 BVALID，且 BVALID 在 BREADY=0 時不得自行拉低。',
+        bugDescription: '注入 Bug：Slave 於 Cycle 2（ID1 的 WLAST 尚未出現前）即違法提早拉高 BVALID，且在 Cycle 3（BREADY=0）提前撤除 BVALID！',
+        svaCode: `property p_axi_bvalid_hold_until_bready;
+  @(posedge ACLK) disable iff (!ARESETn)
+  (BVALID && !BREADY) |=> (BVALID && $stable(BID) && $stable(BRESP));
+endproperty
+property p_axi_bvalid_after_wlast;
+  @(posedge ACLK) disable iff (!ARESETn)
+  BVALID |-> (completed_wlast_cnt > completed_bresp_cnt);
+endproperty`,
+        signals: {
+            normal: [
+                { name: 'AWVALID', type: 'bit', values: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'AWID', type: 'bus', values: ['-', 'ID1', 'ID2', '-', '-', '-', '-', '-', '-', '-'] },
+                { name: 'WVALID', type: 'bit', values: [0, 0, 1, 1, 1, 1, 0, 0, 0, 0] },
+                { name: 'WLAST', type: 'bit', values: [0, 0, 0, 1, 0, 1, 0, 0, 0, 0] },
+                { name: 'BVALID', type: 'bit', values: [0, 0, 0, 0, 1, 1, 1, 0, 0, 0] },
+                { name: 'BREADY', type: 'bit', values: [1, 1, 1, 1, 0, 1, 1, 1, 1, 1] },
+                { name: 'BID', type: 'bus', values: ['-', '-', '-', '-', 'ID1', 'ID1', 'ID2', '-', '-', '-'] },
+                { name: 'BRESP', type: 'bus', values: ['-', '-', '-', '-', 'OKAY', 'OKAY', 'OKAY', '-', '-', '-'] },
+            ],
+            buggy: [
+                { name: 'AWVALID', type: 'bit', values: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'AWID', type: 'bus', values: ['-', 'ID1', 'ID2', '-', '-', '-', '-', '-', '-', '-'] },
+                { name: 'WVALID', type: 'bit', values: [0, 0, 1, 1, 1, 1, 0, 0, 0, 0] },
+                { name: 'WLAST', type: 'bit', values: [0, 0, 0, 1, 0, 1, 0, 0, 0, 0] },
+                { name: 'BVALID', type: 'bit', values: [0, 0, 1, 0, 0, 1, 1, 0, 0, 0] },
+                { name: 'BREADY', type: 'bit', values: [1, 1, 0, 1, 1, 1, 1, 1, 1, 1] },
+                { name: 'BID', type: 'bus', values: ['-', '-', 'ID1', '-', '-', 'ID1', 'ID2', '-', '-', '-'] },
+                { name: 'BRESP', type: 'bus', values: ['-', '-', 'EARLY!', 'DROP!', '-', 'OKAY', 'OKAY', '-', '-', '-'] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            let wlastDone = 0;
+            let brespDone = 0;
+            for (let t = 0; t < 9; t++) {
+                if (byName.WVALID[t] && byName.WLAST[t]) {
+                    wlastDone += 1;
+                }
+                if (byName.BVALID[t]) {
+                    const afterWlast = wlastDone > brespDone;
+                    checks.push({
+                        cycle: t,
+                        pass: afterWlast,
+                        message: afterWlast
+                            ? `Cycle ${t}: PASS — ${byName.BID[t]} 回應 BVALID 時已有對應 WLAST 完成（累計 WLAST=${wlastDone}）`
+                            : `Cycle ${t}: FAIL — 尚未收到 WLAST 即提前拉高 BVALID (${byName.BID[t]})，違反 AXI4 因果順序！`,
+                    });
+                    if (!byName.BREADY[t]) {
+                        const held = byName.BVALID[t + 1] === 1 && byName.BID[t + 1] === byName.BID[t];
+                        checks.push({
+                            cycle: t + 1,
+                            pass: held,
+                            message: held
+                                ? `Cycle ${t + 1}: PASS — BREADY=0 期間 BVALID 與 BID=${byName.BID[t + 1]} 維持穩定`
+                                : `Cycle ${t + 1}: FAIL — BREADY 尚未為 1 即提前拉低 BVALID，違反 AXI4 握手保持規則！`,
+                        });
+                    } else {
+                        brespDone += 1;
+                    }
+                }
+            }
+            return checks;
+        },
+    },
+    {
+        id: 'cdc-req-ack-handshake',
+        title: '跨時脈域（CDC）4-Phase Req/Ack 握手與資料穩定性檢查',
+        category: 'Clock & Reset / CDC',
+        relatedChapter: { course: 'soc', id: 'soc-ch1', label: 'SoC Ch1：時脈域跨越與握手同步' },
+        cycles: 10,
+        summary: '多 bit 匯流排跨時脈域（DMUX / Req-Ack）傳輸時，來源端在拉高 req_src 後直到收到同步回傳的 ack_sync2=1 前，data_bus 必須全程凍結保持不變。',
+        bugDescription: '注入 Bug：Cycle 3 目的地正準備擷取資料（ack_sync2 仍為 0），來源端即提前改寫 data_bus（0x5A → 0xDEAD），造成 CDC 資料撕裂（Data Incoherency）！',
+        svaCode: `property p_cdc_data_stable_during_req;
+  @(posedge src_clk) disable iff (!src_rst_n)
+  (req_src && !ack_sync2) |=> $stable(data_bus);
+endproperty
+assert property (p_cdc_data_stable_during_req);`,
+        signals: {
+            normal: [
+                { name: 'req_src', type: 'bit', values: [0, 1, 1, 1, 1, 1, 1, 0, 0, 0] },
+                { name: 'req_sync2', type: 'bit', values: [0, 0, 0, 1, 1, 1, 1, 1, 0, 0] },
+                { name: 'ack_dst', type: 'bit', values: [0, 0, 0, 0, 1, 1, 1, 1, 0, 0] },
+                { name: 'ack_sync2', type: 'bit', values: [0, 0, 0, 0, 0, 0, 1, 1, 1, 0] },
+                { name: 'data_bus', type: 'bus', values: ['0x00', '0x5A', '0x5A', '0x5A', '0x5A', '0x5A', '0x5A', '0x5A', '0xA5', '0xA5'] },
+                { name: 'PHASE', type: 'bus', values: ['IDLE', 'REQ_UP', 'SYNC1', 'DST_CAP', 'ACK_UP', 'SYNC2', 'ACK_RX', 'REQ_DN', 'NEXT_OK', 'IDLE'] },
+            ],
+            buggy: [
+                { name: 'req_src', type: 'bit', values: [0, 1, 1, 1, 1, 1, 1, 0, 0, 0] },
+                { name: 'req_sync2', type: 'bit', values: [0, 0, 0, 1, 1, 1, 1, 1, 0, 0] },
+                { name: 'ack_dst', type: 'bit', values: [0, 0, 0, 0, 1, 1, 1, 1, 0, 0] },
+                { name: 'ack_sync2', type: 'bit', values: [0, 0, 0, 0, 0, 0, 1, 1, 1, 0] },
+                { name: 'data_bus', type: 'bus', values: ['0x00', '0x5A', '0x5A', '0xDEAD', '0xDEAD', '0xDEAD', '0xDEAD', '0xDEAD', '0xA5', '0xA5'] },
+                { name: 'PHASE', type: 'bus', values: ['IDLE', 'REQ_UP', 'SYNC1', 'CORRUPT!', 'ACK_UP', 'SYNC2', 'ACK_RX', 'REQ_DN', 'NEXT_OK', 'IDLE'] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            for (let t = 0; t < 9; t++) {
+                if (byName.req_src[t] === 1 && byName.ack_sync2[t] === 0) {
+                    const stable = byName.data_bus[t + 1] === byName.data_bus[t];
+                    checks.push({
+                        cycle: t + 1,
+                        pass: stable,
+                        message: stable
+                            ? `Cycle ${t + 1}: PASS — 等待 ack_sync2 期間 data_bus 穩定維持 ${byName.data_bus[t + 1]}`
+                            : `Cycle ${t + 1}: FAIL — ack_sync2 尚未回傳，data_bus 即從 ${byName.data_bus[t]} 變動為 ${byName.data_bus[t + 1]}！`,
+                    });
+                }
+            }
+            return checks;
+        },
+    },
 ];
