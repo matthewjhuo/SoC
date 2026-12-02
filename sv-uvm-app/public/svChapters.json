@@ -1775,7 +1775,10 @@
         "explanation": "位元串接 `{p.prio, p.id}` 把高位優先鍵放在 MSB、次要鍵放在 LSB，完美達成多欄位複合排序！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-62",
@@ -1855,7 +1858,10 @@
         "explanation": "相較於 Verilog-2001 只能逐元素複製比較，SystemVerilog 原生支援同形狀 Unpacked 陣列的整體賦值與 `==`/`!=` 比較。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-63",
@@ -1940,7 +1946,10 @@
         "explanation": "`foreach` 嚴格遵循陣列宣告的左邊界到右邊界方向（`$left` -> `$right`），對 `[7:2]` 而言即為遞減 `7, 6, 5, 4, 3, 2`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-64",
@@ -2020,7 +2029,10 @@
         "explanation": "`pop_back()` 屬於破壞性取出（LIFO Stack 行為），`q[$]` 只是索引存取最後一筆元素。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-65",
@@ -2100,7 +2112,10 @@
         "explanation": "呼叫 `a.delete()`、`a = new[0];` 或 `a = '{};` 都能將動態陣列清空歸零，且後續可隨時再次 `new[N]` 重新配置。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-66",
@@ -2186,7 +2201,10 @@
         "explanation": "兩者完全等價，皆回傳目前有效鍵值對的總數。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch40",
@@ -2587,7 +2605,10 @@
         "explanation": "Associative Array 的鍵值可能是 `0x1000` 與 `0xFFFF_0000`，用 `0..size-1` 根本存取不到任何元素；`foreach` 會自動按鍵順序安全走訪全部有效項目！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-68",
@@ -2667,7 +2688,10 @@
         "explanation": "前遞增 `++i` 與後遞增 `i++` 只有在「同時讀取該運算式的值」（如 `a = i++` vs `a = ++i`）時才有差異，單獨作為 `for` 步進語句時效果完全相同。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-69",
@@ -2747,7 +2771,10 @@
         "explanation": "IEEE 1800 支援以空白預留位 `, ,` 省略不想迭代的特定維度，語法精簡優雅。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-70",
@@ -2827,7 +2854,10 @@
         "explanation": "`int` 是有號整數，負數直接視為 `<= 0` 而執行 0 次（但若誤用 `int unsigned n = -5` 則會變成超大無號正數，寫法仍需留意型別！）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-71",
@@ -2907,7 +2937,10 @@
         "explanation": "沒有阻塞等待的 `while (!stop)` 會在當前時間步霸佔 CPU，外部修改 `stop = 1` 的執行緒永遠拿不到排程機會，造成零延遲死鎖。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-72",
@@ -2992,7 +3025,10 @@
         "explanation": "不同於 `for` 迴圈有獨立步進段，`while` 迴圈的遞增若放在 `continue` 之後就會被略過，實務上需在 `continue` 前先遞增或改寫為 `for` 迴圈。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-73",
@@ -3077,7 +3113,10 @@
         "explanation": "`unique0` 專為「0 或 1 個條件成立（互斥但非必中）」場景量身打造！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-74",
@@ -3162,7 +3201,10 @@
         "explanation": "標準 `case` 採嚴格 4-state `===` 逐位元比對（這點與 `if (a == b)` 使用 `==` 不同！）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-75",
@@ -3242,7 +3284,10 @@
         "explanation": "單驅動原則禁止 `initial` 或其他 `always` 同時寫入 `always_ff` 的目標變數；ASIC RTL 的暫存器初值應透過 `rst_n` 條件賦予。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch4",
