@@ -9957,7 +9957,10 @@
         "explanation": "把外部系統 `clk`/`rst_n` 作為 `interface` 的輸入埠傳入，是最整潔的業界標準 VIP 介面設計慣例！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-121",
@@ -10042,7 +10045,10 @@
         "explanation": "`interface` 僅是連線與方向抽象，合成後自動展平為一般硬體繞線，零面積與零時序額外開銷！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-122",
@@ -10127,7 +10133,10 @@
         "explanation": "介面陣列埠的維度必須與實參匹配；傳入子區間時可使用 `u_lanes[0:2]` 精準對齊！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-123",
@@ -10212,7 +10221,10 @@
         "explanation": "`clocking` 屬於靜態時序結構，通常宣告在 `interface` 內並透過 `virtual interface` 給動態 `class`（Driver/Monitor）使用！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-124",
@@ -10297,7 +10309,10 @@
         "explanation": "`cb.sig <= ##0 val` 確保驅動永遠對齊到最近的 `cb` 時脈事件，絕不會在非同步時刻亂動訊號！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-125",
@@ -10382,7 +10397,10 @@
         "explanation": "RTL 與 VIP 都能善用 `modport`，尤其是 Monitor 宣告成 `virtual bus_if.MON vif` 可在編譯期 100% 杜絕 Monitor 意外驅動訊號！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch9",
@@ -10826,7 +10844,10 @@
         "explanation": "為表達式 `coverpoint` 加上標籤名稱（如 `cp_end_addr:`），既提升覆蓋率報表可讀性，也能直接送入 `cross` 交叉分析！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-112",
@@ -10911,7 +10932,10 @@
         "explanation": "避免在無效空拍重複觸發 `covergroup` 採樣，是大型 SoC 模擬加速的關鍵技巧之一！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-113",
@@ -10996,7 +11020,10 @@
         "explanation": "極重要規則：只要一個 `coverpoint` 內寫了任何一條顯式 `bins`（不含單純只有 `ignore_bins`/`illegal_bins`），模擬器就會停止建立自動分箱！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-114",
@@ -11082,7 +11109,10 @@
         "explanation": "`iff` 保護子句同時適用於 `coverpoint`、`bins` 與 `cross`，提供極細粒度的條件採樣控制！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch10",
@@ -11611,7 +11641,10 @@
         "explanation": "IEEE 1800-2009 明確規定 Concurrent Assertion 的後件序列預設為 `weak`（結束時未完成不報錯）；若要求「發出的請求在模擬結束前**必須**收到回應」，可包上 `strong(##[1:10] ack)`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-116",
@@ -11691,7 +11724,10 @@
         "explanation": "IEEE 1800 內建 `$assertoff(levels, scope)`、`$asserton` 與 `$assertkill`（區別：`$assertoff` 不殺已在跑的 attempt，只停新啟動；`$assertkill` 會連已在跑的都立刻中止！）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-117",
@@ -11777,7 +11813,10 @@
         "explanation": "切忌寫 `data != 'x`！檢查無 X/Z 一律用 `!$isunknown(data)`（也是業界 AXI/AHB VIP 必備的基本斷言之一）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-118",
@@ -11863,7 +11902,10 @@
         "explanation": "`$stable(e)` 定義為 `$past(e) === e`（4-state 嚴格相等），因此若要同時確保「穩定且不含 X」，請寫 `$stable(d) && !$isunknown(d)`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-119",
@@ -11949,7 +11991,10 @@
         "explanation": "牢記「前件全匹配檢查（需 `first_match` 防多觸發）、後件首匹配即過」的對稱邏輯！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch23",
@@ -12448,7 +12493,10 @@
         "explanation": "Scoreboard 扮演自動裁判角色，結合 Golden Reference Model 驗證資料完整度；協定時序違規則由 SVA 負責即時攔截。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-137",
@@ -12533,7 +12581,10 @@
         "explanation": "對外部設計變數採非阻塞賦值（於 Re-NBA 更新），正是 `program` 強制維持 Reactive/Active 邊界乾淨的規定。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-138",
@@ -12617,7 +12668,10 @@
         "explanation": "$value$plusargs 的格式字串寫 CNT=%d；命令列參數本身才帶 + 前綴。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-139",
@@ -12697,7 +12751,10 @@
         "explanation": "直接用 `$fscanf` 一旦檔案某處少了一個數字或出現註解文字，整個檔案串流就會錯位雪崩；`$fgets` + `$sscanf` 是工業級健壯 Parser 的黃金慣例！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-145",
@@ -12785,7 +12842,10 @@
         "explanation": "DPI-C 讓 SV 與 C 之間像同語言一般直覺互呼，取代了 90% 以上原本需要靠 PLI 實作的演算法與模型橋接工作！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-147",
@@ -12865,6 +12925,9 @@
         "explanation": "經典 Include Guard（`` `ifndef ... `define ... `endif ``）是 100% 遵循 IEEE 1800、全 EDA 模擬器通用的標頭檔防重入標準！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   }
 ]
