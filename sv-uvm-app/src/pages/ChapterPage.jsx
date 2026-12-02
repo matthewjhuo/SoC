@@ -45,8 +45,8 @@ export default function ChapterPage({ type }) {
         setStorageError(result.saved ? '' : '無法儲存閱讀進度，請檢查此裝置的網站儲存空間。');
     };
 
-    const handleQuizComplete = (score, total) => {
-        const result = recordQuizAttempt(undefined, chapterId, score, total);
+    const handleQuizComplete = (score, total, wrongIndices) => {
+        const result = recordQuizAttempt(undefined, chapterId, score, total, Date.now(), wrongIndices);
         if (result.saved) setProgress(result.progress);
         setStorageError(result.saved ? '' : '測驗成績尚未儲存；請檢查此裝置的網站儲存空間。');
     };

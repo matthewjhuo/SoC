@@ -5734,7 +5734,10 @@
         "explanation": "除 `run_phase` 與 12 個 Run-Time Sub-Phases 為 `task` 外，其餘全部階段皆為零時間 `function void`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-79",
@@ -5820,7 +5823,10 @@
         "explanation": "`display_objections()` 會以樹狀表格列出每個元件目前的 `count` 與 `total`，是排查死鎖的即時診斷利器！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-80",
@@ -5906,7 +5912,10 @@
         "explanation": "所有繼承自 `uvm_task_phase` 的階段都自動具備完整的 Objection 生命週期管理能力。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch38",
@@ -6624,7 +6633,10 @@
         "explanation": "型別句柄讓類別名稱在編譯期可檢查，也能處理參數化類別的註冊與覆寫。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-82",
@@ -6710,7 +6722,10 @@
         "explanation": "在 Agent 內部直接 `m_drv.cfg = cfg;`（因為 Driver 與 Monitor 就是 Agent 的緊密子元件）既快速又省去多餘的資料庫查詢！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-83",
@@ -6796,7 +6811,10 @@
         "explanation": "`dump()` 會傾印整個全域資源池（不論呼叫時模板參數寫什麼型別，底層都是同一個單例 `uvm_resource_pool`）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-84",
@@ -6882,7 +6900,10 @@
         "explanation": "雖然元件多在 `build_phase` 取出配置，但 Sequence 或動態調整邏輯也常在 `run_phase` 呼叫 `uvm_config_db::get()`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-85",
@@ -6968,7 +6989,10 @@
         "explanation": "將 `virtual interface` 納入 `agent_cfg` 是 Verification Academy 最推崇的現代 UVM 寫法，大幅簡化跨層級配線。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch9",
@@ -7591,7 +7615,10 @@
         "explanation": "一對多零耗時廣播正是 `uvm_analysis_port` 的專屬主場。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-87",
@@ -7677,7 +7704,10 @@
         "explanation": "所有 TLM Port / Export / Imp 建構時第二參數都必須傳入 `this` 以正確掛載於宿主元件之下。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-88",
@@ -7763,7 +7793,10 @@
         "explanation": "Driver 總是主動依硬體匯流排節奏向 Sequencer 拉取交易，正是標準的 Pull 模型！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-89",
@@ -7849,7 +7882,10 @@
         "explanation": "在 `check_phase` 檢查 `if (m_fifo.used() != 0)` 是 Scoreboard 揪出殘留未比對交易的經典寫法！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-90",
@@ -7935,7 +7971,10 @@
         "explanation": "`debug_connected_to()` 會順著呼叫鏈印出從此 Port 連出去的完整目標清單，`debug_provided_to()` 則反向印出誰連進來，除錯複雜多層 TLM 連線超好用！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-91",
@@ -8021,7 +8060,10 @@
         "explanation": "對外轉發 Analysis Port 一律使用外層 `uvm_analysis_port` 搭配「內部 Port -> 外部 Port」連線，可無限層往上暴露！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-92",
@@ -8107,7 +8149,10 @@
         "explanation": "所有非阻塞 TLM 介面皆為零耗時函式，藉此確保模擬器能以極低開銷處理多筆重疊的管線請求。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-93",
@@ -8193,7 +8238,10 @@
         "explanation": "這正是 `_decl` 巨集的巧妙之處：對上游發起端 100% 透明，發起端維持標準 `put()` / `write()` 介面完全無感！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-94",
@@ -8279,7 +8327,10 @@
         "explanation": "TLM 介面檢查遵循嚴格契約：目標端提供的介面集合必須涵蓋（超集合）發起端 Port 所要求的介面集合！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-95",
@@ -8365,7 +8416,10 @@
         "explanation": "Export-to-Export 可以串聯任意多層，讓超大型 SoC 的子系統驗證元件可以層層乾淨封裝。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-96",
@@ -8451,7 +8505,10 @@
         "explanation": "由明確知道測試結束點的一方（此例為收滿目標筆數的 Consumer，實務上多為頂層 Test）統一掌握 Objection 最不易出錯。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch28",
@@ -9393,7 +9450,10 @@
         "explanation": "正常存取應為 `UVM_IS_OK`；若是刻意測試非法存取的負面測試，則應斷言 `status == UVM_NOT_OK`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-109",
@@ -9479,7 +9539,10 @@
         "explanation": "在驗證 DMA Descriptor Ring 或網路 Buffer Header 時，用 `uvm_reg_vreg` 把 `uvm_mem` 切出欄位化視圖非常優雅！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-110",
@@ -9565,7 +9628,10 @@
         "explanation": "讓 Scoreboard 透過 RAL Mirror 讀取最新硬體組態（而非自己重寫一套暫存器解碼邏輯），是 RAL 結合 Scoreboard 的最高級應用！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-111",
@@ -9651,7 +9717,10 @@
         "explanation": "保持 `uvm_reg_adapter` 無狀態（Stateless）是業界最佳實踐，避免多條並發 Sequence 同時透過 Adapter 轉換時產生狀態互踩。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-112",
@@ -9738,7 +9807,10 @@
         "explanation": "Backdoor 的 HDL 路徑務必指向真正的時序儲存元件（Flip-Flop `reg`/`logic` 變數），指向 `wire` 會立刻被連續賦值蓋回去！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-113",
@@ -9825,7 +9897,10 @@
         "explanation": "暫存器無需把 32-bit 全部塞滿 Field；未定義的保留位 RAL 會自動忽略不參與比對。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-117",
@@ -9912,7 +9987,10 @@
         "explanation": "這是一個很實用的資深踩坑知識：遇到 2048-bit 寬的 SRAM Word 或超寬向量時，記得調整 `+define+UVM_HDL_MAX_WIDTH` 或改用位元切片路徑！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch37",
@@ -10426,7 +10504,10 @@
         "explanation": "零掛載近似零開銷的特性，讓主流商業 VIP（AXI/PCIe/USB/Ethernet）普遍在 Driver/Monitor 內建完整的 Callback Hook 體系。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-106",
@@ -10512,7 +10593,10 @@
         "explanation": "IEEE 1800.2 將 `uvm_event` 升級為 `class uvm_event #(type T=uvm_object)`，減少大量繁瑣的 `$cast` 樣板程式碼。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-107",
@@ -10598,6 +10682,9 @@
         "explanation": "善用簡寫 `uvm_event_pool::get_global(\"MY_EV\")` 可讓單實例測試的同步程式碼更加精簡俐落。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   }
 ]

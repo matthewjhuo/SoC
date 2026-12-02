@@ -2,9 +2,56 @@ export const PROGRESS_KEY = 'soc_learning_progress_v1';
 export const LEGACY_PROGRESS_KEY = 'sv_uvm_progress';
 export const PROGRESS_EVENT = 'soc-learning-progress-changed';
 
-const emptyProgress = () => ({ version: 1, completed: {}, quizzes: {} });
+const emptyProgress = () => ({ version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [] });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
+const isDateKey = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+export function formatDateKey(now = Date.now()) {
+    const d = new Date(now);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function sanitizeWrongQuestions(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [chapterId, indices] of Object.entries(raw)) {
+        if (!Array.isArray(indices)) continue;
+        const clean = [...new Set(indices.filter(n => Number.isInteger(n) && n >= 0))].sort((a, b) => a - b);
+        if (clean.length) out[chapterId] = clean;
+    }
+    return out;
+}
+
+function sanitizeStudyDays(raw) {
+    if (!Array.isArray(raw)) return [];
+    return [...new Set(raw.filter(isDateKey))].sort();
+}
+
+function sanitizeProgressObject(data) {
+    if (data?.version !== 1 || !data.completed || !data.quizzes ||
+        typeof data.completed !== 'object' || Array.isArray(data.completed) ||
+        typeof data.quizzes !== 'object' || Array.isArray(data.quizzes)) {
+        return null;
+    }
+    return {
+        version: 1,
+        completed: Object.fromEntries(Object.entries(data.completed).filter(([, done]) => done === true)),
+        quizzes: Object.fromEntries(Object.entries(data.quizzes).filter(([, record]) =>
+            isScore(record?.first) && isScore(record?.latest) && isScore(record?.best) &&
+            Number.isInteger(record?.attempts) && record.attempts > 0)),
+        wrongQuestions: sanitizeWrongQuestions(data.wrongQuestions),
+        studyDays: sanitizeStudyDays(data.studyDays),
+    };
+}
+
+function appendStudyDay(days, now) {
+    const key = formatDateKey(now);
+    return days.includes(key) ? days : [...days, key].sort();
+}
 
 export function readLearningProgress(storage) {
     try {
@@ -13,21 +60,15 @@ export function readLearningProgress(storage) {
         if (saved) {
             let data;
             try { data = JSON.parse(saved); } catch { /* Fall back to legacy progress. */ }
-            if (data?.version === 1 && data.completed && data.quizzes &&
-                typeof data.completed === 'object' && !Array.isArray(data.completed) &&
-                typeof data.quizzes === 'object' && !Array.isArray(data.quizzes)) {
-                return {
-                    version: 1,
-                    completed: Object.fromEntries(Object.entries(data.completed).filter(([, done]) => done === true)),
-                    quizzes: Object.fromEntries(Object.entries(data.quizzes).filter(([, record]) =>
-                        isScore(record?.first) && isScore(record?.latest) && isScore(record?.best) &&
-                        Number.isInteger(record?.attempts) && record.attempts > 0)),
-                };
-            }
+            const clean = sanitizeProgressObject(data);
+            if (clean) return clean;
         }
         const legacy = JSON.parse(source.getItem(LEGACY_PROGRESS_KEY) || 'null');
         if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
-            return { version: 1, completed: Object.fromEntries(Object.entries(legacy).filter(([, done]) => done === true)), quizzes: {} };
+            return {
+                ...emptyProgress(),
+                completed: Object.fromEntries(Object.entries(legacy).filter(([, done]) => done === true)),
+            };
         }
     } catch {
         // Corrupt or unavailable browser storage must never prevent a lesson from loading.
@@ -45,15 +86,19 @@ function saveLearningProgress(storage, progress) {
     }
 }
 
-export function setChapterCompleted(storage, chapterId, completed) {
+export function setChapterCompleted(storage, chapterId, completed, now = Date.now()) {
     const next = readLearningProgress(storage);
     next.completed = { ...next.completed };
-    if (completed) next.completed[chapterId] = true;
-    else delete next.completed[chapterId];
+    if (completed) {
+        next.completed[chapterId] = true;
+        next.studyDays = appendStudyDay(next.studyDays, now);
+    } else {
+        delete next.completed[chapterId];
+    }
     return { progress: next, saved: saveLearningProgress(storage, next) };
 }
 
-export function recordQuizAttempt(storage, chapterId, score, total, now = Date.now()) {
+export function recordQuizAttempt(storage, chapterId, score, total, now = Date.now(), wrongIndices = null) {
     if (!Number.isInteger(score) || !Number.isInteger(total) || total <= 0 || score < 0 || score > total) {
         throw new RangeError('Invalid quiz score');
     }
@@ -70,7 +115,57 @@ export function recordQuizAttempt(storage, chapterId, score, total, now = Date.n
             lastAt: now,
         },
     };
+    if (Array.isArray(wrongIndices)) {
+        const cleanWrong = [...new Set(wrongIndices.filter(n => Number.isInteger(n) && n >= 0 && n < total))].sort((a, b) => a - b);
+        next.wrongQuestions = { ...next.wrongQuestions };
+        if (cleanWrong.length) next.wrongQuestions[chapterId] = cleanWrong;
+        else delete next.wrongQuestions[chapterId];
+    }
+    next.studyDays = appendStudyDay(next.studyDays, now);
     return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function resolveWrongQuestion(storage, chapterId, questionIndex, now = Date.now()) {
+    const next = readLearningProgress(storage);
+    const current = next.wrongQuestions[chapterId] || [];
+    const remaining = current.filter(i => i !== questionIndex);
+    next.wrongQuestions = { ...next.wrongQuestions };
+    if (remaining.length) next.wrongQuestions[chapterId] = remaining;
+    else delete next.wrongQuestions[chapterId];
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function getWrongQuestionCount(progress) {
+    return Object.values(progress?.wrongQuestions || {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
+}
+
+export function getStudyStreak(progress, now = Date.now()) {
+    const days = sanitizeStudyDays(progress?.studyDays);
+    if (!days.length) return { currentStreak: 0, longestStreak: 0, totalDays: 0 };
+    const toEpochDay = key => Math.floor(Date.parse(`${key}T00:00:00Z`) / 86400000);
+    const epochDays = days.map(toEpochDay);
+    let longest = 1;
+    let run = 1;
+    for (let i = 1; i < epochDays.length; i++) {
+        if (epochDays[i] === epochDays[i - 1] + 1) {
+            run++;
+            if (run > longest) longest = run;
+        } else {
+            run = 1;
+        }
+    }
+    const today = toEpochDay(formatDateKey(now));
+    const last = epochDays[epochDays.length - 1];
+    let current = 0;
+    if (last === today || last === today - 1) {
+        current = 1;
+        for (let i = epochDays.length - 2; i >= 0; i--) {
+            if (epochDays[i] === epochDays[i + 1] - 1) current++;
+            else break;
+        }
+    }
+    return { currentStreak: current, longestStreak: longest, totalDays: days.length };
 }
 
 export function getQuizMetrics(chapters, progress) {
@@ -87,6 +182,23 @@ export function getQuizMetrics(chapters, progress) {
 export function exportLearningProgressJson(storage, exportedAt = new Date().toISOString()) {
     const progress = readLearningProgress(storage);
     return JSON.stringify({ exportedAt, storageKey: PROGRESS_KEY, ...progress }, null, 2);
+}
+
+export function importLearningProgressJson(storage, rawJson) {
+    let parsed;
+    try {
+        parsed = JSON.parse(String(rawJson || ''));
+    } catch {
+        return { imported: false, error: '檔案不是有效的 JSON 格式。' };
+    }
+    const clean = sanitizeProgressObject(parsed);
+    if (!clean) {
+        return { imported: false, error: 'JSON 缺少有效的學習進度結構（需為 version: 1）。' };
+    }
+    const saved = saveLearningProgress(storage, clean);
+    return saved
+        ? { imported: true, progress: clean }
+        : { imported: false, error: '無法寫入此裝置瀏覽器的儲存空間。' };
 }
 
 export function clearLearningProgress(storage) {

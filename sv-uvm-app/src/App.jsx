@@ -7,6 +7,7 @@ import CareerManagerPage from './pages/CareerManagerPage';
 import InterviewPage from './pages/InterviewPage';
 import SocSpiProjectPage from './pages/SocSpiProjectPage';
 import WorkExperiencePage from './pages/WorkExperiencePage';
+import WrongQuestionBankPage from './pages/WrongQuestionBankPage';
 import PrivacyDisclosurePage from './pages/PrivacyDisclosurePage';
 import PwaControls from './components/PwaControls';
 
@@ -28,6 +29,7 @@ export default function App() {
                     <Route path="/experience" element={<WorkExperiencePage />} />
                     <Route path="/interview" element={<InterviewPage />} />
                     <Route path="/soc-spi-project" element={<SocSpiProjectPage />} />
+                    <Route path="/review" element={<WrongQuestionBankPage />} />
                     <Route path="/privacy" element={<PrivacyDisclosurePage />} />
                 </Routes>
             </main>

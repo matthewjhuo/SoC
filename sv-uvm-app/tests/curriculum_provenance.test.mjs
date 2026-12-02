@@ -37,4 +37,5 @@ for (const [course, expected] of [['sv', 147], ['uvm', 117]]) {
 assert.equal(pending, 164);
 assert.equal(Object.keys(originalLessonNotes).length, 164);
 assert.equal(new Set(Object.values(originalLessonNotes)).size, 164, 'editorial notes must be unique');
-console.log('Curriculum provenance gate: 164 lab-led lessons remain pending editorial clearance; imported snippets absent.');
+const approvedCount = [...records.values()].filter(r => r.editorialReview === 'approved' && r.rightsReview === 'approved').length;
+console.log(`Curriculum provenance gate: ${approvedCount}/164 lab-led lessons cleared; imported snippets absent.`);

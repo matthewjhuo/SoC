@@ -13,8 +13,13 @@ export default function Quiz({ questions, onComplete }) {
     const handleSubmit = () => {
         setSubmitted(true);
         if (onComplete) {
-            const score = questions.reduce((acc, q, i) => acc + (answers[i] === q.answer ? 1 : 0), 0);
-            onComplete(score, questions.length);
+            const wrongIndices = [];
+            const score = questions.reduce((acc, q, i) => {
+                if (answers[i] === q.answer) return acc + 1;
+                wrongIndices.push(i);
+                return acc;
+            }, 0);
+            onComplete(score, questions.length, wrongIndices);
         }
     };
 

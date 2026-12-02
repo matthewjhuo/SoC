@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Shield, Database, Download, Trash2, ExternalLink, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Shield, Database, Download, Upload, Trash2, ExternalLink, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -7,6 +7,9 @@ import {
     clearLearningProgress,
     exportLearningProgressJson,
     getQuizMetrics,
+    getStudyStreak,
+    getWrongQuestionCount,
+    importLearningProgressJson,
     PROGRESS_EVENT,
     PROGRESS_KEY,
     readLearningProgress,
@@ -20,6 +23,7 @@ export default function PrivacyDisclosurePage() {
     const [progress, setProgress] = useState(() => readLearningProgress());
     const [confirmReset, setConfirmReset] = useState(false);
     const [statusMessage, setStatusMessage] = useState('');
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
         const refresh = () => setProgress(readLearningProgress());
@@ -33,6 +37,8 @@ export default function PrivacyDisclosurePage() {
 
     const completedCount = Object.keys(progress.completed || {}).length;
     const metrics = getQuizMetrics(allChapters, progress);
+    const wrongCount = getWrongQuestionCount(progress);
+    const streak = getStudyStreak(progress);
     const primarySections = allChapters.flatMap(ch => (ch.sections || []).filter(s => s.exampleRole === 'primary'));
     const icarusVerified = primarySections.filter(s => s.simulator !== 'full-systemverilog').length;
     const fullSvUnverified = primarySections.filter(s => s.simulator === 'full-systemverilog').length;
@@ -47,6 +53,24 @@ export default function PrivacyDisclosurePage() {
         link.click();
         URL.revokeObjectURL(url);
         setStatusMessage('已匯出本機學習與測驗紀錄 JSON 檔案。');
+    };
+
+    const handleImportFile = async event => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const result = importLearningProgressJson(undefined, text);
+            if (result.imported) {
+                setProgress(result.progress);
+                setStatusMessage('已成功還原學習紀錄、測驗分數與錯題本。');
+            } else {
+                setStatusMessage(`匯入失敗：${result.error}`);
+            }
+        } catch {
+            setStatusMessage('無法讀取所選檔案，請確認檔案為有效 JSON 備份。');
+        }
     };
 
     const handleClear = () => {
@@ -113,11 +137,25 @@ export default function PrivacyDisclosurePage() {
                         <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>最近平均</div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{metrics.latest === null ? '—' : `${metrics.latest}%`}</div>
                     </div>
+                    <div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>連續學習 / 待複習錯題</div>
+                        <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{streak.currentStreak} 天 · {wrongCount} 題</div>
+                    </div>
                 </div>
 
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    style={{ display: 'none' }}
+                    onChange={handleImportFile}
+                />
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <button type="button" className="btn btn-secondary" onClick={handleExport} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <Download size={15} /> 匯出本機學習紀錄 (.json)
+                    </button>
+                    <button type="button" className="btn btn-secondary" onClick={() => fileInputRef.current?.click()} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <Upload size={15} /> 匯入還原備份 (.json)
                     </button>
                     {!confirmReset ? (
                         <button

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield } from 'lucide-react';
+import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -67,6 +67,7 @@ export default function Sidebar() {
     const svDone = svChapters.filter(c => progress.completed[c.id]).length;
     const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
     const socDone = socChapters.filter(c => progress.completed[c.id]).length;
+    const wrongCount = getWrongQuestionCount(progress);
 
     return (
         <>
@@ -218,6 +219,22 @@ export default function Sidebar() {
                         </NavLink>
                         <NavLink to="/interview" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <MessageSquare size={18} className="sidebar-link-icon" /> 面試準備
+                        </NavLink>
+                        <NavLink to="/review" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <RotateCcw size={18} className="sidebar-link-icon" /> 個人錯題本
+                            {wrongCount > 0 && (
+                                <span style={{
+                                    marginLeft: 'auto',
+                                    padding: '1px 7px',
+                                    borderRadius: '999px',
+                                    fontSize: '0.7rem',
+                                    fontWeight: 700,
+                                    background: 'rgba(247, 37, 133, 0.2)',
+                                    color: '#f72585',
+                                }}>
+                                    {wrongCount}
+                                </span>
+                            )}
                         </NavLink>
                         <NavLink to="/privacy" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Shield size={18} className="sidebar-link-icon" /> 隱私與資料揭露

@@ -4,7 +4,8 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
-    "iosScheme": "capacitor"
+    "iosScheme": "capacitor",
+    "androidScheme": "https"
   },
   "ios": {
     "backgroundColor": "#0a0e1a",
@@ -12,6 +13,11 @@
     "preferredContentMode": "mobile",
     "allowsLinkPreview": false,
     "scrollEnabled": true
+  },
+  "android": {
+    "backgroundColor": "#0a0e1a",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
   }
 }
-

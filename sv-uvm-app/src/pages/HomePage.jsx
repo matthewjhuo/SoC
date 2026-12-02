@@ -4,7 +4,7 @@ import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowR
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { getQuizMetrics, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { getQuizMetrics, getStudyStreak, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -54,6 +54,8 @@ export default function HomePage() {
     const totalDone = svDone + uvmDone + socDone;
     const totalChapters = svChapters.length + uvmChapters.length + socChapters.length;
     const quizMetrics = getQuizMetrics([...svChapters, ...uvmChapters, ...socChapters], progress);
+    const wrongCount = getWrongQuestionCount(progress);
+    const streak = getStudyStreak(progress);
 
     return (
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -127,6 +129,12 @@ export default function HomePage() {
                     <span>首次平均 <strong>{quizMetrics.first === null ? '—' : `${quizMetrics.first}%`}</strong></span>
                     <span>最近平均 <strong>{quizMetrics.latest === null ? '—' : `${quizMetrics.latest}%`}</strong></span>
                     <span>變化 <strong>{quizMetrics.improvement === null ? '—' : `${quizMetrics.improvement >= 0 ? '+' : ''}${quizMetrics.improvement} 個百分點`}</strong></span>
+                    <span>連續學習 <strong>{streak.currentStreak} 天</strong></span>
+                    <span>
+                        <Link to="/review" style={{ color: wrongCount > 0 ? 'var(--color-accent-pink)' : 'var(--color-accent-cyan)', textDecoration: 'none', fontWeight: 600 }}>
+                            錯題本 ({wrongCount}) →
+                        </Link>
+                    </span>
                 </div>
                 <small>
                     閱讀進度與測驗成績分開計算，閱讀標記不代表能力認證。紀錄只儲存在此裝置的瀏覽器中，清除網站資料後無法復原；可至 <Link to="/privacy" style={{ color: 'var(--color-accent-cyan)' }}>隱私與資料管理</Link> 匯出或清除。

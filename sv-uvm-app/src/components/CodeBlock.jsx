@@ -8,13 +8,33 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator }) 
 
     const handleCopy = async () => {
         try {
-            await navigator.clipboard.writeText(code);
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(code);
+            } else {
+                throw new Error('Clipboard API unavailable');
+            }
             setCopyError('');
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            setCopied(false);
-            setCopyError('複製失敗，請長按或選取程式碼後手動複製。');
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = code;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (!ok) throw new Error('execCommand copy failed');
+                setCopyError('');
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            } catch {
+                setCopied(false);
+                setCopyError('複製失敗，請長按或選取程式碼後手動複製。');
+            }
         }
     };
 
