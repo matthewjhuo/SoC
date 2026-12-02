@@ -32,6 +32,10 @@ jobs:
         working-directory: ./sv-uvm-app
         run: npm ci
 
+      - name: Verify curriculum quality
+        working-directory: ./sv-uvm-app
+        run: npm test
+
       - name: Build production site for GitHub Pages
         working-directory: ./sv-uvm-app
         env:

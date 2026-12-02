@@ -91,7 +91,8 @@ if (process.argv[2]) {
             }
         }));
         for (const route of ['soc/soc-ch1', 'sv/sv-ch1', 'uvm/uvm-ch1']) {
-            const dataUrl = new URL('./socChapters.json', base);
+            const [course, chapterId] = route.split('/');
+            const dataUrl = new URL(`./${course}Chapters.json`, base);
             try {
                 const pageRes = await fetch(new URL(route, base), { signal: AbortSignal.timeout(30000) });
                 const pageText = await pageRes.text();
@@ -100,7 +101,7 @@ if (process.argv[2]) {
                 result.online.deepLinkData.push({
                     route,
                     pageOk: pageText.includes('<div id="root"></div>'),
-                    dataValid: dataRes.ok && Array.isArray(data) && data.length > 0
+                    dataValid: dataRes.ok && Array.isArray(data) && data.some(chapter => chapter.id === chapterId)
                 });
             } catch { result.online.deepLinkData.push({ route, pageOk: false, dataValid: false }); }
         }

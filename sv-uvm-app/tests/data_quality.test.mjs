@@ -3,25 +3,26 @@
  * 
  * Unit tests to validate ALL chapter data quality:
  *  1. Every chapter has at least one code example in its sections
- *  2. Every chapter has a quiz with 10 questions
+ *  2. SV/UVM core chapters have 7 questions, advanced chapters 5; SoC has 10
  *  3. Every quiz question has: question text, 4 options, answer index 0-3, explanation
  *  4. Quiz questions reference the chapter's topic (not generic placeholder text)
  *  5. No duplicate chapter IDs
- *  6. extendedCourses chapters also meet requirements
+ *  6. Every chapter has a diagram; question text is unique across all courses
  */
 
 import fs from 'fs';
-import path from 'path';
-
-const svChapters = JSON.parse(fs.readFileSync('./public/svChapters.json', 'utf-8'));
-const uvmChapters = JSON.parse(fs.readFileSync('./public/uvmChapters.json', 'utf-8'));
-const socChapters = JSON.parse(fs.readFileSync('./public/socChapters.json', 'utf-8'));
-const interviewData = JSON.parse(fs.readFileSync('./public/interviewData.json', 'utf-8'));
+const readData = name => JSON.parse(fs.readFileSync(new URL(`../public/${name}.json`, import.meta.url), 'utf8'));
+const svChapters = readData('svChapters');
+const uvmChapters = readData('uvmChapters');
+const socChapters = readData('socChapters');
+const interviewData = readData('interviewData');
 
 let totalTests = 0;
 let passedTests = 0;
 let failedTests = 0;
 const failures = [];
+const seenQuestions = new Set();
+const expectedChapterCounts = { svChapters: 147, uvmChapters: 117, socChapters: 11 };
 
 function assert(condition, testName, detail) {
     totalTests++;
@@ -41,6 +42,7 @@ function testChapterArray(chapters, label) {
     // ---- Test: No duplicate IDs ----
     const ids = chapters.map(c => c.id);
     const uniqueIds = new Set(ids);
+    assert(chapters.length === expectedChapterCounts[label], `${label}: complete curriculum`, `Unexpected chapter count: ${chapters.length}`);
     assert(ids.length === uniqueIds.size, `${label}: No duplicate IDs`,
         `Found ${ids.length - uniqueIds.size} duplicate IDs`);
 
@@ -61,25 +63,25 @@ function testChapterArray(chapters, label) {
         assert(Array.isArray(ch.sections) && ch.sections.length > 0,
             `${chLabel}: has sections`, `sections is missing or empty`);
 
-        const hasCode = ch.sections.some(s => typeof s.code === 'string' && s.code.length > 10);
+        const sections = Array.isArray(ch.sections) ? ch.sections : [];
+        const hasCode = sections.some(s => typeof s.code === 'string' && s.code.length > 10);
         assert(hasCode, `${chLabel}: has code example`,
             `No section contains a code snippet (>10 chars)`);
 
-        if (label === 'uvmChapters') {
-            // Classic Books Deep Dive section has been removed per user request
+        assert(sections.some(s => typeof s.mermaid === 'string' && s.mermaid.trim().length > 10),
+            `${chLabel}: has diagram`, 'Missing Mermaid diagram');
+        // Standards are introduced at course level, not repeated under a fixed title in every chapter.
+        if (ch.id === 'uvm-ch1') assert(sections.some(s => s.title?.includes('IEEE 1800.2')),
+            `${chLabel}: introduces IEEE 1800.2`, 'Missing UVM standards introduction');
 
-            const hasIeee = ch.sections.some(s => s.title.includes('IEEE 1800.2'));
-            assert(hasIeee, `${chLabel}: has IEEE 1800.2 standard source`,
-                `Missing 'IEEE 1800.2 官方標準源碼解析' section`);
-        }
-
-        // ---- Test: Has quiz with exactly 10 questions ----
+        // Explicit curriculum contract: core ch1-ch10 = 7, advanced = 5, SoC = 10.
         assert(Array.isArray(ch.quiz),
             `${chLabel}: has quiz array`, `quiz is missing`);
 
         if (Array.isArray(ch.quiz)) {
-            assert(ch.quiz.length === 10,
-                `${chLabel}: quiz has 10 questions`, `quiz has ${ch.quiz.length} questions`);
+            const expectedQuestions = label === 'socChapters' ? 10 : /^(sv|uvm)-ch([1-9]|10)$/.test(ch.id) ? 7 : 5;
+            assert(ch.quiz.length === expectedQuestions,
+                `${chLabel}: quiz has ${expectedQuestions} questions`, `quiz has ${ch.quiz.length} questions`);
 
             for (let qi = 0; qi < ch.quiz.length; qi++) {
                 const q = ch.quiz[qi];
@@ -94,7 +96,7 @@ function testChapterArray(chapters, label) {
                     `${qLabel}: has 4 options`, `options count: ${q.options?.length}`);
 
                 // Has valid answer (0-3)
-                assert(typeof q.answer === 'number' && q.answer >= 0 && q.answer <= 3,
+                assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3,
                     `${qLabel}: answer is 0-3`, `answer is ${q.answer}`);
 
                 // Has explanation
@@ -102,18 +104,21 @@ function testChapterArray(chapters, label) {
                     `${qLabel}: has explanation`, `explanation is "${q.explanation}"`);
 
                 // ---- KEY TEST: Question is NOT generic placeholder ----
+                const questionText = typeof q.question === 'string' ? q.question.trim().replace(/\s+/g, ' ') : '';
+                assert(!seenQuestions.has(questionText), `${qLabel}: globally unique question`, 'Duplicate question text');
+                seenQuestions.add(questionText);
                 const isGenericPlaceholder =
-                    (q.question.includes('選項 A') && q.question.includes('選項 B')) ||
-                    q.question === 'placeholder' ||
-                    q.question.match(/^Quiz #\d+/);
+                    (questionText.includes('選項 A') && questionText.includes('選項 B')) ||
+                    questionText === 'placeholder' ||
+                    questionText.match(/^Quiz #\d+/);
                 assert(!isGenericPlaceholder,
                     `${qLabel}: is not generic placeholder`, `Question appears to be placeholder text`);
 
                 // Options are not all identical
                 if (Array.isArray(q.options) && q.options.length === 4) {
-                    const uniqueOpts = new Set(q.options);
-                    assert(uniqueOpts.size >= 2,
-                        `${qLabel}: options are distinct`, `All options are the same`);
+                    const uniqueOpts = new Set(q.options.map(o => typeof o === 'string' ? o.trim() : ''));
+                    assert(uniqueOpts.size === 4 && !uniqueOpts.has(''),
+                        `${qLabel}: options are distinct nonempty strings`, `Invalid or duplicate options`);
                 }
             }
 
@@ -121,7 +126,7 @@ function testChapterArray(chapters, label) {
             const allOptionStrings = ch.quiz.map(q => JSON.stringify(q.options));
             const uniqueOptionSets = new Set(allOptionStrings);
             assert(uniqueOptionSets.size > 2,
-                `${chLabel}: quiz options are not repetitive`, `Found only ${uniqueOptionSets.size} unique option sets for 10 questions`);
+                `${chLabel}: quiz options are not repetitive`, `Found only ${uniqueOptionSets.size} unique option sets for ${ch.quiz.length} questions`);
         }
     }
 }

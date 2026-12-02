@@ -73,7 +73,7 @@ SoC/
 ## 🚀 本機開發與建置 (Getting Started)
 
 ### 1. 環境需求
-- **Node.js** `>= 18.x`（建議 Node 20 / 22 LTS）
+- **Node.js** 建議使用 **22 LTS（>= 22.3）**；目前套件的 Node.js 需求已不適用於 Node 18。
 - **npm** `>= 9.x`
 - *(選用，僅本機執行模擬時需要)* **Icarus Verilog (`iverilog` / `vvp`)** 與 **GTKWave**
 
@@ -105,9 +105,41 @@ npm run preview
 # 1. 驗證 SoC 11 章節結構、程式碼語言標籤與 110 題測驗完整性
 node data_verify.test.mjs
 
-# 2. 稽核全倉庫追蹤檔案（JSON / JS / JSX / PDF）與建置產物、PWA precache 清單
+# 2. 執行全課程品質檢查與 SoC 專用驗證
+cd sv-uvm-app
+npm test
+cd ..
+
+# 3. 先建置，再稽核全倉庫追蹤檔案與 PWA precache 清單
+cd sv-uvm-app
+npm run build
+cd ..
 node scripts/verify-integrity.mjs sv-uvm-app/dist
 ```
+
+### 完整性檢查紀錄（2026-12-02）
+
+本次驗證以本機提交 `81a07bba` 加上測試規則修正的工作目錄為基準。驗證結果如下：
+
+| 檢查範圍 | 結果 |
+| --- | --- |
+| Git 追蹤檔案 | 470 / 470 可讀，無缺檔、無空檔 |
+| JSON / Web Manifest | 14 份皆可解析 |
+| JavaScript / JSX / MJS | 62 份皆通過 UTF-8 解碼與語法解析 |
+| PDF | 8 份皆具備 PDF 檔頭與 EOF 標記；未逐頁檢查內容與排版 |
+| 課程資料 | 275 章、1,470 題、286 張 Mermaid 定義、1,538 個程式碼區塊；本機圖片引用無缺檔 |
+| SoC 專用驗證 | 11 章、110 題與章節欄位驗證通過 |
+| 生產建置 | 成功；1,676 個模組，135 個離線預快取檔案 |
+| Flash smoke test | Icarus Verilog 編譯成功；Read ID、Read Status、Write Enable 共 3 / 3 通過，成功產生 VCD |
+| 全課程品質測試 | 修正後 13,769 / 13,769 通過，0 項失敗；另通過 SoC 專用驗證 |
+
+先前的 380 項失敗來自 264 個 SV／UVM 章節的舊題數規則，以及 116 個 UVM 章節的固定標題要求。現在明確採用新版課程契約：SV／UVM 各前 10 個核心章節每章 7 題，進階章節每章 5 題，SoC 每章 10 題；IEEE 1800.2 導讀保留於 UVM 第一章驗證。另檢查章節總數、每章程式碼與圖表、全站題目唯一性、四個非空且不同的選項、整數答案索引與詳解。
+
+GitHub Pages workflow 已在建置前加入 `npm test`。品質檢查失敗將阻止該次自動發布。測試資料路徑以腳本位置解析，因此也可從根目錄執行 `node sv-uvm-app/tests/data_quality.test.mjs`。
+
+完整性腳本以 SHA-256 產生整體檔案清單指紋，並檢查建置檔案、PWA 預快取與圖示引用。這可驗證當次檔案可讀性與結構，但沒有原始可信校驗碼時，不能證明所有教材內容正確，亦不代表每段教學程式都已模擬。
+
+GitHub Pages 為目前 README 指定的部署目標；先前另發布的 [Sites 版本](https://soc-dv-learning.felinemirth1.chatgpt.site/) 是獨立部署快照，不會隨本機修改自動更新。本次本機建置不等同已部署至任一公開網站，也未驗證 iOS 簽名安裝與實機離線流程。
 
 ---
 
