@@ -2,7 +2,16 @@ export const PROGRESS_KEY = 'soc_learning_progress_v1';
 export const LEGACY_PROGRESS_KEY = 'sv_uvm_progress';
 export const PROGRESS_EVENT = 'soc-learning-progress-changed';
 
-const emptyProgress = () => ({ version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
+const emptyProgress = () => ({
+    version: 1,
+    completed: {},
+    quizzes: {},
+    wrongQuestions: {},
+    studyDays: [],
+    bookmarks: {},
+    notes: {},
+    examHistory: [],
+});
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
 const isDateKey = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -36,6 +45,32 @@ function sanitizeBookmarks(raw) {
     return Object.fromEntries(Object.entries(raw).filter(([, saved]) => saved === true));
 }
 
+function sanitizeNotes(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [chapterId, text] of Object.entries(raw)) {
+        if (typeof text !== 'string') continue;
+        const trimmed = text.slice(0, 4000);
+        if (trimmed.trim()) out[chapterId] = trimmed;
+    }
+    return out;
+}
+
+function sanitizeExamHistory(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .filter(item =>
+            item && typeof item === 'object' &&
+            typeof item.presetId === 'string' &&
+            typeof item.label === 'string' &&
+            Number.isInteger(item.score) &&
+            Number.isInteger(item.total) &&
+            item.total > 0 &&
+            item.score >= 0 &&
+            item.score <= item.total)
+        .slice(0, 30);
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -51,6 +86,8 @@ function sanitizeProgressObject(data) {
         wrongQuestions: sanitizeWrongQuestions(data.wrongQuestions),
         studyDays: sanitizeStudyDays(data.studyDays),
         bookmarks: sanitizeBookmarks(data.bookmarks),
+        notes: sanitizeNotes(data.notes),
+        examHistory: sanitizeExamHistory(data.examHistory),
     };
 }
 
@@ -156,6 +193,47 @@ export function toggleChapterBookmark(storage, chapterId) {
 
 export function getBookmarkCount(progress) {
     return Object.keys(progress?.bookmarks || {}).length;
+}
+
+export function setChapterNote(storage, chapterId, text, now = Date.now()) {
+    const next = readLearningProgress(storage);
+    next.notes = { ...next.notes };
+    const clean = String(text || '').slice(0, 4000);
+    if (clean.trim()) {
+        next.notes[chapterId] = clean;
+        next.studyDays = appendStudyDay(next.studyDays, now);
+    } else {
+        delete next.notes[chapterId];
+    }
+    return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordMockExamResult(storage, summary, wrongPairs = [], now = Date.now()) {
+    if (!Number.isInteger(summary?.score) || !Number.isInteger(summary?.total) || summary.total <= 0) {
+        throw new RangeError('Invalid mock exam summary');
+    }
+    const next = readLearningProgress(storage);
+    const entry = {
+        id: `exam-${now}`,
+        presetId: String(summary.presetId || 'custom'),
+        label: String(summary.label || 'DV 模擬考'),
+        score: summary.score,
+        total: summary.total,
+        percent: Math.round((summary.score / summary.total) * 100),
+        durationSec: Math.max(0, Math.round(summary.durationSec || 0)),
+        completedAt: now,
+    };
+    next.examHistory = [entry, ...(next.examHistory || [])].slice(0, 30);
+    if (Array.isArray(wrongPairs) && wrongPairs.length) {
+        next.wrongQuestions = { ...next.wrongQuestions };
+        for (const pair of wrongPairs) {
+            if (!pair?.chapterId || !Number.isInteger(pair.questionIndex) || pair.questionIndex < 0) continue;
+            const merged = [...new Set([...(next.wrongQuestions[pair.chapterId] || []), pair.questionIndex])].sort((a, b) => a - b);
+            next.wrongQuestions[pair.chapterId] = merged;
+        }
+    }
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, entry, saved: saveLearningProgress(storage, next) };
 }
 
 export function getStudyStreak(progress, now = Date.now()) {

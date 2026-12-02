@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2 } from 'lucide-react';
+import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -61,6 +61,8 @@ export default function HomePage() {
         ...uvmChapters.filter(c => progress.bookmarks?.[c.id]).map(c => ({ ...c, course: 'uvm', label: 'UVM' })),
         ...socChapters.filter(c => progress.bookmarks?.[c.id]).map(c => ({ ...c, course: 'soc', label: 'SoC' })),
     ];
+    const latestExam = progress.examHistory?.[0] || null;
+    const noteCount = Object.keys(progress.notes || {}).length;
 
     return (
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
@@ -199,6 +201,54 @@ export default function HomePage() {
                     <li><Link to="/uvm/uvm-ch10">UVM：用 Scoreboard 比對交易並檢查遺漏</Link></li>
                     <li><Link to="/soc-spi-project">整合專案：觀察 APB-to-SPI 驗證工作區</Link></li>
                 </ol>
+            </section>
+
+            {/* Professional DV Pro Tools */}
+            <section className="animate-in animate-in-delay-2" style={{ marginBottom: '48px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
+                    <h2 style={{ margin: 0 }}>🛠️ 專業 DV 實戰工具箱</h2>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
+                        100% 離線可用{latestExam ? ` · 最近模擬考 ${latestExam.percent}% (${latestExam.presetLabel})` : ''}{noteCount > 0 ? ` · 已撰寫 ${noteCount} 篇章節筆記` : ''}
+                    </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                    <Link to="/mock-exam" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.32)', background: 'linear-gradient(135deg, rgba(255,214,10,0.08) 0%, rgba(15,23,42,0.4) 100%)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Award size={22} style={{ color: 'var(--color-accent-yellow)' }} />
+                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>DV 全真模擬考場</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            從全站 1,470 道題庫即時抽題計時測驗，提供領域能力診斷、弱點章節導航，錯題自動同步至錯題本。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-yellow)', fontSize: '0.84rem', fontWeight: 600 }}>
+                            開始模擬考 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/waveform-lab" className="card card-glow-cyan" style={{ textDecoration: 'none', borderColor: 'rgba(0,180,216,0.35)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Activity size={22} style={{ color: 'var(--color-accent-cyan)' }} />
+                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>互動協議波型 &amp; SVA 實驗室</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            免 EDA 工具互動檢視 APB / AHB-Lite / SPI / SVA / 2-FF Reset 波型，一鍵注入協議錯誤並即時驗證 SVA 斷言。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.84rem', fontWeight: 600 }}>
+                            開啟波型實驗室 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/cheatsheet" className="card card-glow-purple" style={{ textDecoration: 'none', borderColor: 'rgba(168,85,247,0.35)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <BookMarked size={22} style={{ color: 'var(--color-accent-purple)' }} />
+                            <h3 style={{ fontSize: '1.1rem', margin: 0 }}>DV 隨身速查手冊</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.84rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            關鍵字即時搜尋 SV 資料型別、SVA 運算子、UVM Phase/Factory、AMBA/SPI 握手與除錯指令，一鍵複製範本。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-purple)', fontSize: '0.84rem', fontWeight: 600 }}>
+                            查閱速查手冊 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                </div>
             </section>
 
             {/* Core Course Cards */}

@@ -23,7 +23,7 @@ const storage = {
     removeItem: key => values.delete(key),
 };
 
-assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {}, notes: {}, examHistory: [] });
 values.set(LEGACY_PROGRESS_KEY, JSON.stringify({ 'sv-ch1': true, 'sv-ch2': false }));
 assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true });
 assert.equal(setChapterCompleted(storage, 'uvm-ch1', true, Date.parse('2026-12-01T10:00:00Z')).saved, true);
@@ -70,7 +70,7 @@ assert.deepEqual(exported.wrongQuestions['uvm-ch1'], [2]);
 assert.equal(exported.bookmarks['soc-ch3'], true);
 
 assert.equal(clearLearningProgress(storage).cleared, true);
-assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {}, notes: {}, examHistory: [] });
 
 assert.equal(importLearningProgressJson(storage, '{broken').imported, false);
 assert.equal(importLearningProgressJson(storage, '{"version": 99}').imported, false);
@@ -94,6 +94,6 @@ const blockedStorage = {
 };
 assert.equal(clearLearningProgress(blockedStorage).cleared, false);
 assert.equal(importLearningProgressJson(blockedStorage, exportedText).imported, false);
-assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {} });
+assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {}, wrongQuestions: {}, studyDays: [], bookmarks: {}, notes: {}, examHistory: [] });
 assert.equal(setChapterCompleted(blockedStorage, 'sv-ch1', true).saved, false);
 console.log('Learning progress migration, scoring, wrong-question bank, bookmarks, streak, export/import and recovery passed.');

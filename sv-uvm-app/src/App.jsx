@@ -9,6 +9,9 @@ import SocSpiProjectPage from './pages/SocSpiProjectPage';
 import WorkExperiencePage from './pages/WorkExperiencePage';
 import WrongQuestionBankPage from './pages/WrongQuestionBankPage';
 import PrivacyDisclosurePage from './pages/PrivacyDisclosurePage';
+import MockExamPage from './pages/MockExamPage';
+import WaveformLabPage from './pages/WaveformLabPage';
+import DvCheatSheetPage from './pages/DvCheatSheetPage';
 import PwaControls from './components/PwaControls';
 
 export default function App() {
@@ -29,6 +32,9 @@ export default function App() {
                     <Route path="/experience" element={<WorkExperiencePage />} />
                     <Route path="/interview" element={<InterviewPage />} />
                     <Route path="/soc-spi-project" element={<SocSpiProjectPage />} />
+                    <Route path="/mock-exam" element={<MockExamPage />} />
+                    <Route path="/waveform-lab" element={<WaveformLabPage />} />
+                    <Route path="/cheatsheet" element={<DvCheatSheetPage />} />
                     <Route path="/review" element={<WrongQuestionBankPage />} />
                     <Route path="/privacy" element={<PrivacyDisclosurePage />} />
                 </Routes>

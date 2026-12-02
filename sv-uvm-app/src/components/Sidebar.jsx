@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star } from 'lucide-react';
+import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -292,7 +292,17 @@ export default function Sidebar() {
                     </div>
                     {/* Other links */}
                     <div className="sidebar-section">
-                        <div className="sidebar-section-title">核心專案</div>
+                        <div className="sidebar-section-title">專業 DV 工具</div>
+                        <NavLink to="/mock-exam" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Award size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-yellow)' }} /> DV 全真模擬考場
+                        </NavLink>
+                        <NavLink to="/waveform-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Activity size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} /> 協議波型實驗室
+                        </NavLink>
+                        <NavLink to="/cheatsheet" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <BookMarked size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-purple)' }} /> DV 隨身速查手冊
+                        </NavLink>
+                        <div className="sidebar-section-title" style={{ marginTop: '16px' }}>核心專案</div>
                         <NavLink to="/soc-spi-project" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Cpu size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} /> SoC & SPI 驗證專案
                         </NavLink>

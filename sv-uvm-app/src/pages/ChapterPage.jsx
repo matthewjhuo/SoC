@@ -7,11 +7,13 @@ import MermaidChart from '../components/MermaidChart';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { readLearningProgress, recordQuizAttempt, setChapterCompleted, toggleChapterBookmark } from '../utils/learningProgress';
+import { readLearningProgress, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
     const [progress, setProgress] = useState(() => readLearningProgress());
+    const [noteDraft, setNoteDraft] = useState(() => readLearningProgress().notes?.[chapterId] || '');
+    const [noteStatus, setNoteStatus] = useState('');
     const [storageError, setStorageError] = useState('');
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
@@ -34,7 +36,10 @@ export default function ChapterPage({ type }) {
     const nextCh = chapterIdx < chapters.length - 1 ? chapters[chapterIdx + 1] : null;
 
     useEffect(() => {
-        setProgress(readLearningProgress());
+        const latest = readLearningProgress();
+        setProgress(latest);
+        setNoteDraft(latest.notes?.[chapterId] || '');
+        setNoteStatus('');
         setStorageError('');
         window.scrollTo(0, 0);
     }, [chapterId]);
@@ -49,6 +54,16 @@ export default function ChapterPage({ type }) {
         const result = toggleChapterBookmark(undefined, chapterId);
         if (result.saved) setProgress(result.progress);
         setStorageError(result.saved ? '' : '無法儲存書籤，請檢查此裝置的網站儲存空間。');
+    };
+
+    const handleSaveNote = () => {
+        const result = setChapterNote(undefined, chapterId, noteDraft);
+        if (result.saved) {
+            setProgress(result.progress);
+            setNoteStatus(noteDraft.trim() ? '✓ 筆記已儲存至本機（可於隱私頁匯出備份）' : '已清除本章筆記');
+        } else {
+            setStorageError('無法儲存個人筆記，請檢查此裝置的網站儲存空間。');
+        }
     };
 
     const handleQuizComplete = (score, total, wrongIndices) => {
@@ -136,6 +151,43 @@ export default function ChapterPage({ type }) {
             </>}
 
             {storageError && <p role="alert" className="storage-error">{storageError}</p>}
+
+            {/* Personal Engineering Notes */}
+            <section className="card" style={{ marginTop: '24px' }} aria-label="本章個人工程筆記">
+                <details open={Boolean(progress.notes?.[chapterId])}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.96rem' }}>
+                        📝 本章個人工程筆記 {progress.notes?.[chapterId] ? '（已有紀錄）' : '（點擊展開記錄心得或面試重點）'}
+                    </summary>
+                    <textarea
+                        value={noteDraft}
+                        onChange={e => { setNoteDraft(e.target.value); setNoteStatus(''); }}
+                        rows={4}
+                        maxLength={4000}
+                        placeholder="記錄本章重點、工作中踩過的坑、或面試回答草稿..."
+                        style={{
+                            width: '100%',
+                            marginTop: '12px',
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--color-border)',
+                            background: 'rgba(10, 14, 26, 0.75)',
+                            color: 'var(--color-text-primary)',
+                            fontFamily: 'var(--font-sans)',
+                            fontSize: '0.88rem',
+                            lineHeight: 1.6,
+                            resize: 'vertical',
+                        }}
+                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                        <span style={{ fontSize: '0.78rem', color: noteStatus ? 'var(--color-accent-cyan)' : 'var(--color-text-muted)' }}>
+                            {noteStatus || `${noteDraft.length} / 4000 字`}
+                        </span>
+                        <button type="button" className="btn btn-secondary" onClick={handleSaveNote} style={{ padding: '6px 14px', fontSize: '0.82rem' }}>
+                            儲存筆記
+                        </button>
+                    </div>
+                </details>
+            </section>
 
             {/* Mark Complete */}
             <div style={{ textAlign: 'center', margin: '32px 0' }}>
