@@ -7,6 +7,7 @@ import CareerManagerPage from './pages/CareerManagerPage';
 import InterviewPage from './pages/InterviewPage';
 import SocSpiProjectPage from './pages/SocSpiProjectPage';
 import WorkExperiencePage from './pages/WorkExperiencePage';
+import PrivacyDisclosurePage from './pages/PrivacyDisclosurePage';
 import PwaControls from './components/PwaControls';
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
                     <Route path="/experience" element={<WorkExperiencePage />} />
                     <Route path="/interview" element={<InterviewPage />} />
                     <Route path="/soc-spi-project" element={<SocSpiProjectPage />} />
+                    <Route path="/privacy" element={<PrivacyDisclosurePage />} />
                 </Routes>
             </main>
         </div>

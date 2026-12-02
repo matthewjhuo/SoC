@@ -4,10 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node tests/learning_progress.test.mjs && node tests/content_warning.test.mjs && node tests/curriculum_provenance.test.mjs && node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
+    "test": "node tests/learning_progress.test.mjs && node tests/content_warning.test.mjs && node tests/curriculum_provenance.test.mjs && node tests/review_chapter.test.mjs && node tests/code_blocks_audit.test.mjs && node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
     "test:labs": "node tests/independent_labs.test.mjs",
     "content:warn": "node scripts/check-commercial-content.mjs --warn-only",
     "release:content-check": "node scripts/check-commercial-content.mjs",
+    "review:status": "node scripts/review-chapter.mjs --status",
+    "audit:code-blocks": "node scripts/audit-code-blocks.mjs --write",
     "dev": "vite",
     "prebuild": "node scripts/check-build-node.mjs",
     "build": "vite build",

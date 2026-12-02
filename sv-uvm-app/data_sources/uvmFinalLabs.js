@@ -159,29 +159,33 @@ class apb_control_block extends uvm_reg_block;
 endclass
 class apb_reg_model_test extends uvm_test;
   \`uvm_component_utils(apb_reg_model_test)
-  virtual simple_apb_if vif;
-  apb_control_block model;
-  function new(string name, uvm_component parent); super.new(name,parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    if (!uvm_config_db#(virtual simple_apb_if)::get(this,"","vif",vif))
-      \`uvm_fatal("APB","Interface missing")
-    model=apb_control_block::type_id::create("model"); model.build();
+  virtual simple_apb_if apb_vif;
+  apb_control_block reg_blk;
+  function new(string inst = "apb_reg_model_test", uvm_component owner = null);
+    super.new(inst, owner);
   endfunction
-  task run_phase(uvm_phase phase);
-    logic [31:0] actual;
-    phase.raise_objection(this);
-    @(negedge vif.clk);
-    vif.psel=1; vif.penable=1; vif.pwrite=1; vif.paddr=8'h04; vif.pwdata='hCAFE;
-    @(posedge vif.clk); #1;
-    model.control.predict('hCAFE);
-    @(negedge vif.clk); vif.pwrite=0;
-    #1; actual=vif.prdata;
-    if (actual!='hCAFE || model.control.get_mirrored_value()!=actual)
-      \`uvm_fatal("APB","DUT readback and RAL mirror differ")
-    \`uvm_info("LAB","PASS: APB register readback equals RAL mirror",UVM_LOW)
-    vif.psel=0; vif.penable=0;
-    phase.drop_objection(this);
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    reg_blk = apb_control_block::type_id::create("reg_blk");
+    reg_blk.build();
+    if (!uvm_config_db#(virtual simple_apb_if)::get(this, "", "vif", apb_vif))
+      \`uvm_fatal("APB_RAL", "APB virtual interface handle not configured")
+  endfunction
+  task run_phase(uvm_phase ph);
+    logic [31:0] readback_word;
+    ph.raise_objection(this);
+    @(negedge apb_vif.clk);
+    apb_vif.psel = 1'b1; apb_vif.penable = 1'b1; apb_vif.pwrite = 1'b1;
+    apb_vif.paddr = 8'h04; apb_vif.pwdata = 32'h0000_CAFE;
+    @(posedge apb_vif.clk); #1;
+    reg_blk.control.predict(32'h0000_CAFE);
+    @(negedge apb_vif.clk); apb_vif.pwrite = 1'b0;
+    #1; readback_word = apb_vif.prdata;
+    if (readback_word !== 32'h0000_CAFE || reg_blk.control.get_mirrored_value() !== readback_word)
+      \`uvm_fatal("APB_RAL", "DUT readback value and RAL mirrored register diverged")
+    \`uvm_info("LAB", "PASS: APB register readback equals RAL mirror", UVM_LOW)
+    apb_vif.psel = 1'b0; apb_vif.penable = 1'b0;
+    ph.drop_objection(this);
   endtask
 endclass`, ['apb-rtl','ral-mirror']),
   'uvm-cv-114': entry('獨立主範例：get_next_item 與 item_done 配對', 'tb_uvm_pull_handshake', 'pull_handshake_test',

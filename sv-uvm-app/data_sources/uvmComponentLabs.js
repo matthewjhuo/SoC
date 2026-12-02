@@ -314,49 +314,58 @@ endclass`, ['sequence-launch', 'concurrent-sequences']),
 endclass
 class memory_scoreboard extends uvm_scoreboard;
   \`uvm_component_utils(memory_scoreboard)
-  uvm_analysis_imp #(memory_operation,memory_scoreboard) analysis_export;
-  int reference[int];
-  int reads,uninitialized_reads;
-  function new(string name, uvm_component parent); super.new(name,parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase); analysis_export=new("analysis_export",this);
+  uvm_analysis_imp #(memory_operation, memory_scoreboard) obs_imp;
+  int shadow_mem[int];
+  int reads, uninitialized_reads;
+  function new(string inst = "memory_scoreboard", uvm_component owner = null);
+    super.new(inst, owner);
+  endfunction
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    obs_imp = new("obs_imp", this);
   endfunction
   function void write(memory_operation op);
-    int expected;
-    if (op.write_op) reference[op.address]=op.value;
-    else begin
+    int expected_val;
+    if (op.write_op) begin
+      shadow_mem[op.address] = op.value;
+    end else begin
       reads++;
-      if (!reference.exists(op.address)) begin
-        expected=0; uninitialized_reads++;
-      end else expected=reference[op.address];
-      if (op.value!=expected) \`uvm_fatal("SCORE", "Read did not match reference memory")
+      if (!shadow_mem.exists(op.address)) begin
+        expected_val = 0;
+        uninitialized_reads++;
+      end else begin
+        expected_val = shadow_mem[op.address];
+      end
+      if (op.value != expected_val)
+        \`uvm_fatal("REFMEM_CHK", "Observed read data diverged from shadow memory")
     end
   endfunction
 endclass
 class refmem_test extends uvm_test;
   \`uvm_component_utils(refmem_test)
-  uvm_analysis_port #(memory_operation) actual;
-  memory_scoreboard scoreboard;
-  function new(string name, uvm_component parent); super.new(name,parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    actual=new("actual",this);
-    scoreboard=memory_scoreboard::type_id::create("scoreboard",this);
+  uvm_analysis_port #(memory_operation) actual_port;
+  memory_scoreboard sb;
+  function new(string inst = "refmem_test", uvm_component owner = null);
+    super.new(inst, owner);
   endfunction
-  function void connect_phase(uvm_phase phase);
-    actual.connect(scoreboard.analysis_export);
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    actual_port = new("actual_port", this);
+    sb = memory_scoreboard::type_id::create("sb", this);
   endfunction
-  task run_phase(uvm_phase phase);
-    memory_operation op=memory_operation::type_id::create("op");
-    phase.raise_objection(this);
-    op.address=3; op.write_op=0; op.value=0; actual.write(op);
-    op.write_op=1; op.value=42; actual.write(op);
-    op.write_op=0; op.value=42; actual.write(op);
-    if (scoreboard.reads!=2 || scoreboard.uninitialized_reads!=1 ||
-        scoreboard.reference[3]!=42)
-      \`uvm_fatal("SCORE", "Reference bookkeeping mismatch")
+  function void connect_phase(uvm_phase ph);
+    actual_port.connect(sb.obs_imp);
+  endfunction
+  task run_phase(uvm_phase ph);
+    memory_operation op = memory_operation::type_id::create("op");
+    ph.raise_objection(this);
+    op.address = 3; op.write_op = 0; op.value = 0; actual_port.write(op);
+    op.write_op = 1; op.value = 42; actual_port.write(op);
+    op.write_op = 0; op.value = 42; actual_port.write(op);
+    if (sb.reads != 2 || sb.uninitialized_reads != 1 || sb.shadow_mem[3] != 42)
+      \`uvm_fatal("REFMEM_CHK", "Shadow memory bookkeeping mismatch")
     \`uvm_info("LAB", "PASS: reset read then written read", UVM_LOW)
-    phase.drop_objection(this);
+    ph.drop_objection(this);
   endtask
 endclass`, ['uvm-scoreboard', 'reference-memory']),
   'uvm-cv-67': entry('獨立主範例：Active／Passive Agent 結構', 'tb_uvm_modes', 'agent_modes_test',

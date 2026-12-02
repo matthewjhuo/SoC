@@ -203,41 +203,46 @@ class first_sequence extends uvm_sequence #(first_item);
 endclass
 class first_driver extends uvm_driver #(first_item);
   \`uvm_component_utils(first_driver)
-  virtual tiny_if vif;
-  function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    if (!uvm_config_db#(virtual tiny_if)::get(this,"","vif",vif))
-      \`uvm_fatal("VIF", "Driver interface missing")
+  virtual tiny_if bus_vif;
+  function new(string inst = "first_driver", uvm_component owner = null);
+    super.new(inst, owner);
   endfunction
-  task run_phase(uvm_phase phase);
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    if (!uvm_config_db#(virtual tiny_if)::get(this, "", "vif", bus_vif))
+      \`uvm_fatal("TINY_VIF", "Driver virtual interface handle not configured")
+  endfunction
+  task run_phase(uvm_phase ph);
     forever begin
       seq_item_port.get_next_item(req);
-      @(negedge vif.clk); vif.valid<=1; vif.wdata<=req.value;
-      @(posedge vif.clk);
-      @(negedge vif.clk); vif.valid<=0;
+      @(negedge bus_vif.clk); bus_vif.valid <= 1'b1; bus_vif.wdata <= req.value;
+      @(posedge bus_vif.clk);
+      @(negedge bus_vif.clk); bus_vif.valid <= 1'b0;
       seq_item_port.item_done();
     end
   endtask
 endclass
 class first_monitor extends uvm_monitor;
   \`uvm_component_utils(first_monitor)
-  virtual tiny_if vif;
-  uvm_analysis_port #(first_item) ap;
-  function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    if (!uvm_config_db#(virtual tiny_if)::get(this,"","vif",vif))
-      \`uvm_fatal("VIF", "Monitor interface missing")
-    ap=new("ap",this);
+  virtual tiny_if bus_vif;
+  uvm_analysis_port #(first_item) obs_port;
+  function new(string inst = "first_monitor", uvm_component owner = null);
+    super.new(inst, owner);
   endfunction
-  task run_phase(uvm_phase phase);
-    first_item item;
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    obs_port = new("obs_port", this);
+    if (!uvm_config_db#(virtual tiny_if)::get(this, "", "vif", bus_vif))
+      \`uvm_fatal("TINY_VIF", "Monitor virtual interface handle not configured")
+  endfunction
+  task run_phase(uvm_phase ph);
+    first_item sampled;
     forever begin
-      @(posedge vif.clk);
-      if (vif.rst_n && vif.valid && vif.ready) begin
-        item=first_item::type_id::create("observed");
-        item.value=vif.wdata; ap.write(item);
+      @(posedge bus_vif.clk);
+      if (bus_vif.rst_n && bus_vif.valid && bus_vif.ready) begin
+        sampled = first_item::type_id::create("sampled");
+        sampled.value = bus_vif.wdata;
+        obs_port.write(sampled);
       end
     end
   endtask
@@ -246,8 +251,10 @@ class first_subscriber extends uvm_subscriber #(first_item);
   \`uvm_component_utils(first_subscriber)
   int count;
   bit [7:0] last;
-  function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function void write(first_item item); count++; last=item.value; endfunction
+  function new(string inst = "first_subscriber", uvm_component owner = null);
+    super.new(inst, owner);
+  endfunction
+  function void write(first_item t); count++; last = t.value; endfunction
 endclass
 class first_test extends uvm_test;
   \`uvm_component_utils(first_test)
@@ -255,17 +262,19 @@ class first_test extends uvm_test;
   first_driver driver;
   first_monitor monitor;
   first_subscriber subscriber;
-  function new(string name, uvm_component parent); super.new(name, parent); endfunction
-  function void build_phase(uvm_phase phase);
-    super.build_phase(phase);
-    sequencer=uvm_sequencer#(first_item)::type_id::create("sequencer",this);
-    driver=first_driver::type_id::create("driver",this);
-    monitor=first_monitor::type_id::create("monitor",this);
-    subscriber=first_subscriber::type_id::create("subscriber",this);
+  function new(string inst = "first_test", uvm_component owner = null);
+    super.new(inst, owner);
   endfunction
-  function void connect_phase(uvm_phase phase);
+  function void build_phase(uvm_phase ph);
+    super.build_phase(ph);
+    sequencer = uvm_sequencer#(first_item)::type_id::create("sequencer", this);
+    driver = first_driver::type_id::create("driver", this);
+    monitor = first_monitor::type_id::create("monitor", this);
+    subscriber = first_subscriber::type_id::create("subscriber", this);
+  endfunction
+  function void connect_phase(uvm_phase ph);
     driver.seq_item_port.connect(sequencer.seq_item_export);
-    monitor.ap.connect(subscriber.analysis_export);
+    monitor.obs_port.connect(subscriber.analysis_export);
   endfunction
   task run_phase(uvm_phase phase);
     first_sequence seq=first_sequence::type_id::create("seq");

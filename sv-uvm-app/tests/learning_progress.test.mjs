@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { getQuizMetrics, readLearningProgress, recordQuizAttempt, setChapterCompleted,
+import { clearLearningProgress, exportLearningProgressJson, getQuizMetrics, readLearningProgress, recordQuizAttempt, setChapterCompleted,
     PROGRESS_KEY, LEGACY_PROGRESS_KEY } from '../src/utils/learningProgress.js';
 
 const values = new Map();
 const storage = {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key),
 };
 
 assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {} });
@@ -33,7 +34,18 @@ values.set(PROGRESS_KEY, '{broken');
 assert.deepEqual(readLearningProgress(storage).completed, { 'sv-ch1': true });
 values.set(PROGRESS_KEY, JSON.stringify({ version: 1, completed: { 'sv-ch1': true }, quizzes: { broken: { attempts: 1 } } }));
 assert.deepEqual(readLearningProgress(storage).quizzes, {});
-const blockedStorage = { getItem: () => { throw new Error('Storage blocked'); }, setItem: () => { throw new Error('Storage blocked'); } };
+const exported = JSON.parse(exportLearningProgressJson(storage, '2026-12-02T00:00:00.000Z'));
+assert.equal(exported.exportedAt, '2026-12-02T00:00:00.000Z');
+assert.equal(exported.storageKey, PROGRESS_KEY);
+assert.equal(exported.completed['sv-ch1'], true);
+assert.equal(clearLearningProgress(storage).cleared, true);
+assert.deepEqual(readLearningProgress(storage), { version: 1, completed: {}, quizzes: {} });
+const blockedStorage = {
+    getItem: () => { throw new Error('Storage blocked'); },
+    setItem: () => { throw new Error('Storage blocked'); },
+    removeItem: () => { throw new Error('Storage blocked'); },
+};
+assert.equal(clearLearningProgress(blockedStorage).cleared, false);
 assert.deepEqual(readLearningProgress(blockedStorage), { version: 1, completed: {}, quizzes: {} });
 assert.equal(setChapterCompleted(blockedStorage, 'sv-ch1', true).saved, false);
-console.log('Learning progress migration, scoring and recovery passed.');
+console.log('Learning progress migration, scoring, export, reset and recovery passed.');

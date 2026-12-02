@@ -1205,11 +1205,9 @@
     {
       "id": "uvm-cv-56",
       "title": "小型 DUT 的端到端 UVM 平台",
-      "contentSha256": "993306c1ede6dadfe2b0f633fbf4551cb38bade580e89eaa4187900d133e0271",
+      "contentSha256": "0c80da2bc44721bae841680c91f4c7c42261a668c73682793d42008899727e11",
       "primaryCodeExactMatch": false,
-      "primaryCodeMatched160CharacterSpans": [
-        880
-      ],
+      "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
@@ -1375,11 +1373,9 @@
     {
       "id": "uvm-cv-66",
       "title": "初始化追蹤 Scoreboard",
-      "contentSha256": "f30ff392cd16b5f47842349ccdd19369f0e4595e1ae4ec4e76e9bc39bb0e3896",
+      "contentSha256": "113b1011655f7daff1baad7f01772ee012ac1ab65d3cf16628493c735aff58be",
       "primaryCodeExactMatch": false,
-      "primaryCodeMatched160CharacterSpans": [
-        480
-      ],
+      "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
@@ -1917,11 +1913,9 @@
     {
       "id": "uvm-cv-113",
       "title": "APB 寄存器與 RAL 對照",
-      "contentSha256": "fd9226691b92fdc48c673e2e21bb02b7198aee9e36aee785ac7b3051ceefd391",
+      "contentSha256": "dc988747669fe8d65be519ef340f5c1631b815e183bb7be6a0dd0f574be0ad5a",
       "primaryCodeExactMatch": false,
-      "primaryCodeMatched160CharacterSpans": [
-        1280
-      ],
+      "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",

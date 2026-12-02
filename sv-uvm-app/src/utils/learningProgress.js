@@ -83,3 +83,20 @@ export function getQuizMetrics(chapters, progress) {
     const latest = average('latest');
     return { attempted: records.length, first, latest, improvement: records.length ? latest - first : null };
 }
+
+export function exportLearningProgressJson(storage, exportedAt = new Date().toISOString()) {
+    const progress = readLearningProgress(storage);
+    return JSON.stringify({ exportedAt, storageKey: PROGRESS_KEY, ...progress }, null, 2);
+}
+
+export function clearLearningProgress(storage) {
+    try {
+        const target = storage ?? globalThis.localStorage;
+        target.removeItem?.(PROGRESS_KEY);
+        target.removeItem?.(LEGACY_PROGRESS_KEY);
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT));
+        return { progress: emptyProgress(), cleared: true };
+    } catch {
+        return { progress: readLearningProgress(storage), cleared: false };
+    }
+}
