@@ -506,7 +506,10 @@
         "explanation": "呼叫 `uvm_revision_string()` 可回傳當前編譯連結之 UVM 函式庫確切版本字串，非常適合用於 CI/CD 回歸環境稽核。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-54",
@@ -595,7 +598,10 @@
         "explanation": "規劃清晰的 Message ID 命名規範（如 `APB_DRV`、`DMA_SB`、`RAL_PRED`）是大型 SoC 驗證環境可除錯性的關鍵。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-55",
@@ -681,7 +687,10 @@
         "explanation": "`uvm_reg_predictor` 需要透過 TLM `bus_in` (`uvm_analysis_imp`) 連接 Monitor 並掛載於 `uvm_env` 樹下，因此它是 `uvm_component`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-56",
@@ -770,7 +779,10 @@
         "explanation": "Clocking Block 是 SystemVerilog 專為同步介面消除 Race Condition 設計的標準機制，永遠比手塞 `#1` 延遲更可靠！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-57",
@@ -857,7 +869,10 @@
         "explanation": "實務上強烈推薦使用 `` `uvm_info(ID, obj.sprint(), UVM_HIGH) `` 而非直接呼叫 `obj.print()`，避免在低 Verbosity 回歸時產生無法關掉的雜訊輸出！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-58",
@@ -944,7 +959,10 @@
         "explanation": "這是一個極佳的實戰細節：激勵欄位用 `bit`，而用來承接硬體回傳訊號的欄位（如 `rdata`）若改用 `logic` 就能完整保留 RTL 漏重置產生的 `X` 態給 Scoreboard 抓出來！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-59",
@@ -1031,7 +1049,10 @@
         "explanation": "在 `end_of_elaboration_phase` 對某個子系統 `m_dma_env` 呼叫 `set_report_verbosity_level_hier(UVM_DEBUG)`，即可一鍵打開該子系統全體元件的除錯訊息！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-71",
@@ -1117,7 +1138,10 @@
         "explanation": "`uvm_transaction::is_active()` 在 `begin_tr()` 呼叫後至 `end_tr()` 呼叫前會回傳 `1`，可用於監控正在飛行中的交易狀態。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-72",
@@ -1203,7 +1227,10 @@
         "explanation": "`uvm_component::new()` 內部若發現 `parent == null`（且自己不是 `uvm_root`），會自動將 `m_parent` 設為 `uvm_root::get()`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-73",
@@ -1289,7 +1316,10 @@
         "explanation": "這點非常關鍵！真實硬體封包不會平白無故多出 UVM 的 32-bit metadata 標頭，因此在對接硬體封包串流時應關閉 `use_metadata` 並透過手寫 `do_pack`/`do_unpack` 依標頭長度欄位精準解包！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-74",
@@ -1375,7 +1405,10 @@
         "explanation": "`uvm_object::compare()` 內建對 `rhs == null` 的防呆檢查，確保在 Scoreboard 比對異常空指標時也能安全上報錯誤。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-75",
@@ -1461,7 +1494,10 @@
         "explanation": "`do_print(uvm_printer printer)` 與三大內建列印器完全相容；而 `convert2string()` 則需由使用者自行在 `` `uvm_info `` 中主動呼叫。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-76",
@@ -1547,7 +1583,10 @@
         "explanation": "這就是為什麼 `uvm_component::build_phase` 建議呼叫 `super.build_phase(phase)`；不過現代最佳實踐更偏好顯式 `uvm_config_db::get()` 以兼顧效能與明確錯誤檢查。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-77",
@@ -1633,7 +1672,10 @@
         "explanation": "`UVM_NOCOPY` 讓 `copy()` 與 `clone()` 跳過該欄位，保留目標實例自己的局部狀態。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch3",
@@ -2452,7 +2494,10 @@
         "explanation": "`copy()` 不會複製 `sequence_id` 與 `transaction_id`！建立獨立 `rsp` 後「務必」呼叫 `rsp.set_id_info(req)`，否則 Sequencer 無法把 Response 交還給正確的發起 Sequence！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-61",
@@ -2539,7 +2584,10 @@
         "explanation": "監看器保持純粹被動與無 Objection 干擾，才能確保模擬在激勵與 Drain Time 結束時俐落收尾。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-62",
@@ -2627,7 +2675,10 @@
         "explanation": "`uvm_subscriber` 專為「單一輸入廣播流」簡化設計；多路輸入（如跨介面 Coverage 或 Scoreboard）應改用 `uvm_component` + 多 FIFO / `_decl`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-66",
@@ -2714,7 +2765,10 @@
         "explanation": "DPI-C 銜接現成的 C/C++ 演算法黃金模型不僅避免重造輪子，也確保硬體驗證標準與架構師規格書 100% 一致。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-67",
@@ -2801,7 +2855,10 @@
         "explanation": "注意不同 UVM 版本（1.1d vs 1.2/1800.2）對自動配置型別略有細微差異，因此如範例般在 `build_phase` 透過 Config Object 或顯式 `uvm_config_db#(uvm_active_passive_enum)::get()` 是最安全 100% 不踩坑的寫法！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-68",
@@ -2888,7 +2945,10 @@
         "explanation": "所有跨介面共享的驗證基礎設施都屬於 `uvm_env` 的職責範圍。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-69",
@@ -2975,7 +3035,10 @@
         "explanation": "在 `super.build_phase(phase)` 之前完成所有 Override 與 Config DB 設定，是最不容易踩順序雷的黃金習慣。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-70",
@@ -3062,7 +3125,10 @@
         "explanation": "`uvm_top.finish_on_completion` 預設為 `1`，UVM 會在 `final_phase` 完畢後主動呼叫 `$finish` 收尾；若想在 `run_test()` 之後執行額外 `tb_top` 收尾碼，可將其設為 `0`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-115",
@@ -3148,7 +3214,10 @@
         "explanation": "純資料型別陣列直接賦值即深拷貝；物件句柄陣列（`sub_obj arr[]`）則必須迴圈逐一 `clone()`，這是物件導向拷貝的經典考點！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch6",
@@ -3898,7 +3967,10 @@
         "explanation": "Driver 承擔 Transaction-to-Pin 的轉換責任；Monitor 則相反，負責 Pin-to-Transaction 的擷取還原。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-52",
@@ -3984,7 +4056,10 @@
         "explanation": "UVM 99% 以上皆為標準 SystemVerilog 原始碼，僅正則表達式匹配與 VPI Backdoor 存取透過 `uvm_dpi.cc` 銜接。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-63",
@@ -4071,7 +4146,10 @@
         "explanation": "`get_arbitration()` 回傳當前仲裁演算法，`current_grabber()` 回傳目前正持有 `lock`/`grab` 的 Sequence 句柄（無鎖時為 `null`）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-64",
@@ -4158,7 +4236,10 @@
         "explanation": "`start(m_sqr)` 會在執行 `pre_start()` 前將 `m_sequencer` 設為 `m_sqr`，供 `body()` 啟動子序列或讀取 Config DB 使用。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-65",
@@ -4245,7 +4326,10 @@
         "explanation": "手動 `seq.start()` 不會自動舉起 Objection，必須由 Test 在呼叫 `seq.start()` 前後包覆 `raise_objection` 與 `drop_objection`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-97",
@@ -4331,7 +4415,10 @@
         "explanation": "優雅結束（Graceful Shutdown via flag）能保證正在匯流排上的最後一筆交易完整走完 `item_done()`，絕不留下半殘狀態！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-98",
@@ -4417,7 +4504,10 @@
         "explanation": "可讀性、可除錯性與嚴格錯誤處理是現代 UVM 驗證規範推崇顯式 4 步驟寫法的三大理由。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-99",
@@ -4503,7 +4593,10 @@
         "explanation": "`create_item()` 會將當前 Sequencer 的 `get_full_name()` 作為 `contxt` 傳給 Factory，因此連針對特定 Sequencer 的交易 Instance Override 也能命中！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-100",
@@ -4589,7 +4682,10 @@
         "explanation": "所有 Sequence Action Macros 都同時支援 Item 與 Sub-sequence，對已手動配好參數的定向子序列用 `` `uvm_send ``（或直接 `sub_seq.start(m_sequencer, this)`）即可原汁原味執行！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-101",
@@ -4675,7 +4771,10 @@
         "explanation": "無特化參數的 `uvm_sequence`（或 `uvm_sequence #(uvm_sequence_item)`）明確傳達了「此類別為跨介面協調序列」的設計意圖。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-102",
@@ -4761,7 +4860,10 @@
         "explanation": "`uvm_sequencer::seq_item_export` 的 `min_size = 0`，因此 Virtual Sequencer 不連接任何 Driver 完全合法且不會報錯！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-103",
@@ -4847,7 +4949,10 @@
         "explanation": "永遠使用 SystemVerilog 執行緒穩定隨機機制（`randomize` / `randcase` / `$urandom`），遠離破壞隨機種子穩定性的舊 `$random`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-104",
@@ -4933,7 +5038,10 @@
         "explanation": "`is_relevant()` 與 `wait_for_relevant()` 是 UVM Sequence 的進階背壓感知機制，讓 Sequencer 自動跳過暫時無資格發包的序列！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-114",
@@ -5019,7 +5127,10 @@
         "explanation": "在亂序管線回應情境下，搭配 `req.get_transaction_id()` 與 `get_response(rsp, tx_id)` 可精準配對亂序回傳的 Response！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-cv-116",
@@ -5105,7 +5216,10 @@
         "explanation": "在管線化測試中，「發完 N 筆 ≠ 測完 N 筆」，必須等到收回全部 N 筆回應（`rsp_cnt == req_cnt`）才能結束 Sequence！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
     "id": "uvm-ch12",
