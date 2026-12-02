@@ -101,6 +101,196 @@ npm run preview
 
 ## 🧪 自動化資料與檔案完整性驗證
 
+### 獨立主範例重編進度
+
+目標是每章 1–2 個完整主範例，必要的語法片段保留；測驗題幹必須自備情境與程式片段，不依賴章內範例或其他題目。
+
+目前已重寫 **275 / 275 章**（SV 147 章、UVM 117 章、SoC 11 章），其中 **52 章實際模擬通過、223 章待完整 SV／UVM 模擬器驗證**。結構檢查通過不等於 HDL 編譯或模擬通過。
+
+| 章節 | 獨立主範例 | 驗證狀態 |
+| --- | --- | --- |
+| SV 1–3 | 飽和加法器、感測器型別與 X 值轉換、封包 Byte 矩陣 | Icarus 編譯及自檢驗通過 |
+| SV 4 | 配送計價策略：多型、靜態派發與 handle 別名 | 已重寫；待 class／virtual 方法模擬 |
+| SV 5 | 不跨頁的 DMA 描述子與 soft 約束覆寫 | 已重寫；待約束求解器模擬 |
+| SV 6 | 隔離 timeout 與背景工作 | Icarus 編譯及自檢驗通過（5ns／25ns／60ns） |
+| SV 7 | Interface／modport／virtual handle 計數器 | 已重寫；待完整介面及 class 模擬 |
+| SV 8 | Clocking block 取樣及驅動暫存器 | 已重寫；待 clocking block 模擬 |
+| SV 9 | 四組儲存交易的交叉覆蓋率 | 已重寫；待功能覆蓋率模擬 |
+| SV 10 | 一拍回應 SVA 與非空洞通過檢查 | 已重寫；待 concurrent SVA 模擬 |
+| SV 11 | 校準位址分箱與兩次命中門檻 | 已重寫；待功能覆蓋率模擬 |
+| SV 12 | 快取操作的有效交叉組合 | 已重寫；待 cross coverage 模擬 |
+| SV 13 | 感測器轉換路徑與命令遮罩 | 已重寫；待 transition／wildcard bins 模擬 |
+| SV 14 | 單鑰匙共享記憶體通道 | 已重寫；待 semaphore 模擬 |
+| SV 15 | 有界感測器樣本信箱 | 已重寫；待 typed mailbox 模擬 |
+| SV 16 | 感測器校準事件的同時槽等待 | 已重寫；待 named event 模擬 |
+| SV 17 | 授權訊號的即時與跨拍斷言 | 已重寫；待 concurrent SVA 模擬 |
+| SV 18 | 同拍與隔拍蘊含差異 | 已重寫；待 concurrent SVA 模擬 |
+| SV 19 | 三個連續 Beat 的 burst 序列 | 已重寫；待 sequence repetition 模擬 |
+| SV 20 | 晶片選擇保持整段傳輸 | 已重寫；待 throughout 模擬 |
+| SV 21 | 隔離交易 timeout 與背景工作 | Icarus 編譯及自檢驗通過（10ns／40ns） |
+| SV 22 | Process handle 精準中止單一工作者 | 已重寫；待 process class 模擬 |
+| SV 23 | DPI-C 計算設定字啟用位元 | 已重寫 SV／C 雙檔；待 DPI 模擬 |
+| SV 24 | C 回呼 SV 寄存器模型 | 已重寫 SV／C 雙檔；待 DPI 模擬 |
+| SV 25 | 異質警報多型與安全動態轉型 | 已重寫；待 class／cast 模擬 |
+| SV 26 | 抽象設備與 interface class 契約 | 已重寫；待 abstract／interface class 模擬 |
+| SV 27 | 定位重複交易 ID 與去重 | 已重寫；待 array locator 模擬 |
+| SV 28 | 優先級排序與總權重 | 已重寫；待 array ordering／reduction 模擬 |
+| SV 29 | 雙通道 virtual interface 綁定 | 已重寫；待完整介面模擬 |
+| SV 30 | Modport 與 clocking block 的資料傳送 | 已重寫；待完整介面模擬 |
+| SV 31 | 隨機交易的 pre／post hooks 與校驗碼 | 已重寫；待約束求解器模擬 |
+| SV 32 | soft 預設位址與 inline 覆寫 | 已重寫；待約束求解器模擬 |
+| SV 33 | 模式蘊含約束與求解順序 | 已重寫；待約束求解器模擬 |
+| SV 34 | 加權長度與互異優先級 | 已重寫；待約束求解器模擬 |
+| SV 35 | Packed union 控制暫存器雙視角 | Icarus 編譯及自檢驗通過 |
+| SV 36 | Enum 狀態巡覽 | 已重寫；待 enum method 模擬 |
+| SV 37 | 格式化日誌與字串欄位擷取 | Icarus 編譯及自檢驗通過 |
+| SV 38 | Queue 彈出與 Dynamic Array 擴容 | Icarus 編譯及自檢驗通過 |
+| SV 39 | Associative Array 稀疏暫存器 | 已重寫；待 associative array 模擬 |
+| SV 40 | Automatic task 的兩執行緒隔離 | Icarus 編譯及自檢驗通過 |
+| SV 41 | 泛型容器與 static 成員隔離 | 已重寫；待參數化 class 模擬 |
+| SV 42 | 巢狀物件的淺複製與深複製 | 已重寫；待 class 模擬 |
+| SV 43 | Forward typedef 的雙向物件關係 | 已重寫；待 class 模擬 |
+| SV 44 | 兩個 package 的同名常數 | Icarus 編譯及自檢驗通過 |
+| SV 45 | 自產 Hex 測試向量與雙讀取路徑 | Icarus 編譯及自檢驗通過 |
+| SV 46 | Plusargs 控制迴圈與日誌 | Icarus 編譯及自檢驗通過 |
+| SV 47 | Generate 建立三條加法通道 | Icarus 編譯及自檢驗通過 |
+| SV 48 | 組合 mux 與時序寄存器分工 | Icarus 編譯及自檢驗通過 |
+| SV 49 | Unique／priority 解碼意圖 | 已重寫；待完整語意模擬 |
+| SV 50 | Callback 鉤子注入一筆錯誤 | 已重寫；待 class 模擬 |
+| SV 進階 51 | 同步 Reset D 觸發器 | Icarus 編譯及自檢驗通過 |
+| SV 進階 52 | 四元件並行迷你 Testbench | 已重寫；待 typed mailbox 模擬 |
+| SV 進階 53 | 二態／四態初始化與型別寬度 | Icarus 編譯及自檢驗通過 |
+| SV 進階 54 | Logic 控制與 Wire 三態匯流排 | Icarus 編譯及自檢驗通過 |
+| SV 進階 55 | 有號延伸與無號 Byte 回捲 | Icarus 編譯及自檢驗通過 |
+| SV 進階 56 | 字串解析與十進位轉換 | Icarus 編譯及自檢驗通過 |
+| SV 進階 57 | Enum 跳步與回退 | 已重寫；待 enum method 模擬 |
+| SV 進階 58 | Packed Struct 封包欄位 | Icarus 編譯及自檢驗通過 |
+| SV 進階 59 | Typedef 陣列與 Alias Net | 已重寫；待 alias 模擬 |
+| SV 進階 60 | 三維 Packed 陣列與切片 | Icarus 編譯及自檢驗通過 |
+| SV 進階 61 | 陣列篩選、排序與條件總和 | 已重寫；待完整陣列方法模擬 |
+| SV 進階 62 | 二維 Unpacked 記憶矩陣 | Icarus 編譯及自檢驗通過 |
+| SV 進階 63 | 陣列邊界與 Streaming 打包 | 已重寫；待 streaming operator 模擬 |
+| SV 進階 64 | 四深度 Queue FIFO | Icarus 編譯及自檢驗通過 |
+| SV 進階 65 | Dynamic Array 擴容與值複製 | Icarus 編譯及自檢驗通過 |
+| SV 進階 66 | Associative Array 名稱表反向巡覽 | 已重寫；待 associative array 模擬 |
+| SV 進階 67 | 六種迴圈的計數與停止條件 | Icarus 編譯及自檢驗通過 |
+| SV 進階 68 | 雙指標 For 迴圈反轉封包 | Icarus 編譯及自檢驗通過 |
+| SV 進階 69 | Foreach 掃描二維矩陣 | Icarus 編譯及自檢驗通過 |
+| SV 進階 70 | Repeat 限制握手等待拍數 | Icarus 編譯及自檢驗通過 |
+| SV 進階 71 | Do-While 輪詢與 While 排空 | Icarus 編譯及自檢驗通過 |
+| SV 進階 72 | Continue 過濾與 Break 首錯即停 | 已重寫；待完整流程控制模擬 |
+| SV 進階 73 | Unique／Priority If 合法選擇 | 已重寫；待執行期語意模擬 |
+| SV 進階 74 | Unique Case Inside 位址解碼 | 已重寫；待 case inside 模擬 |
+| SV 進階 75 | 同步 Reset 移位暫存器與奇偶校驗 | Icarus 編譯及自檢驗通過 |
+| SV 進階 76 | 封包類別建構與欄位自檢 | 已重寫；待 class 模擬 |
+| SV 進階 77 | Handle 共享與物件獨立性 | 已重寫；待 class 模擬 |
+| SV 進階 78 | 子類建構子參數傳遞 | 已重寫；待 class 模擬 |
+| SV 進階 79 | 父子約束疊加 | 已重寫；待 class／constraint 模擬 |
+| SV 進階 80 | 異質訊息的 virtual 優先級 | 已重寫；待 class 模擬 |
+| SV 進階 81 | Virtual 方法跨兩層繼承 | 已重寫；待 class 模擬 |
+| SV 進階 82 | 三層 super 呼叫 | 已重寫；待 class 模擬 |
+| SV 進階 83 | this 解決參數遮蔽 | 已重寫；待 class 模擬 |
+| SV 進階 84 | 雙參數泛型 Stack | 已重寫；待 parameterized class 模擬 |
+| SV 進階 85 | Static 流水號與物件欄位 | 已重寫；待 class 模擬 |
+| SV 進階 86 | 巢狀物件 Deep Copy | 已重寫；待 class 模擬 |
+| SV 進階 87 | 安全 Dynamic Downcast | 已重寫；待 class／cast 模擬 |
+| SV 進階 88 | Static Cast 位寬與有號右移 | Icarus 編譯及自檢驗通過 |
+| SV 進階 89 | 抽象比對器策略 | 已重寫；待 abstract class 模擬 |
+| SV 進階 90 | Forward Typedef 與 extern 方法 | 已重寫；待 class 模擬 |
+| SV 進階 91 | Const Ref 緩衝校驗 | 已重寫；待 const ref 模擬 |
+| SV 進階 92 | 同種子約束隨機序列 | 已重寫；待約束求解器模擬 |
+| SV 進階 93 | Randc 八值完整循環 | 已重寫；待 randc 模擬 |
+| SV 進階 94 | Pre/Post Randomize Hooks | 已重寫；待 class 模擬 |
+| SV 進階 95 | Rand Mode 固定位址 | 已重寫；待 rand_mode 模擬 |
+| SV 進階 96 | Randcase 讀寫派送 | 已重寫；待 randcase 模擬 |
+| SV 進階 97 | 四段動態長度總和 100 | 已重寫；待約束求解器模擬 |
+| SV 進階 98 | Countones 旗標約束 | 已重寫；待約束求解器模擬 |
+| SV 進階 99 | Extern Constraint 通道範圍 | 已重寫；待約束求解器模擬 |
+| SV 進階 100 | Inline 兩筆位址指定 | 已重寫；待約束求解器模擬 |
+| SV 進階 101 | Inside 排除已佔用 ID | 已重寫；待約束求解器模擬 |
+| SV 進階 102 | 4KB 頁內二次冪搬移 | 已重寫；待約束求解器模擬 |
+| SV 進階 103 | 模式蘊含資料範圍 | 已重寫；待約束求解器模擬 |
+| SV 進階 104 | Solve Before 交易長度 | 已重寫；待約束求解器模擬 |
+| SV 進階 105 | Foreach 3×3 矩陣 | 已重寫；待約束求解器模擬 |
+| SV 進階 106 | Static Constraint 多物件限制 | 已重寫；待約束求解器模擬 |
+| SV 進階 107 | Soft 預設與 Inline 覆寫 | 已重寫；待約束求解器模擬 |
+| SV 進階 108 | Constraint Mode 注入對齊錯誤 | 已重寫；待約束求解器模擬 |
+| SV 進階 109 | 4KB 頁內匯流排交易 | 已重寫；待約束求解器模擬 |
+| SV 進階 110 | 三個 RAM 分區安全間距 | 已重寫；待約束求解器模擬 |
+| SV 進階 111 | Covergroup Stop/Start 控制 | 已重寫；待 coverage 模擬 |
+| SV 進階 112 | FIFO 水位邊界覆蓋 | 已重寫；待 coverage 模擬 |
+| SV 進階 113 | 逐值與整區間分箱 | 已重寫；待 coverage 模擬 |
+| SV 進階 114 | 操作／模式 Cross 過濾 | 已重寫；待 coverage 模擬 |
+| SV 進階 115 | 重疊請求一拍回應斷言 | 已重寫；待 SVA 模擬 |
+| SV 進階 116 | 即時 Assertion 資料範圍 | Icarus 編譯及自檢驗通過 |
+| SV 進階 117 | SVA Local Variable 資料快照 | 已重寫；待 SVA 模擬 |
+| SV 進階 118 | Rose/Fell/Stable 取樣 | 已重寫；待 SVA 模擬 |
+| SV 進階 119 | 固定兩拍回應 SVA | 已重寫；待 SVA 模擬 |
+| SV 進階 120 | Interface 內建寫入 Task | 已重寫；待完整介面模擬 |
+| SV 進階 121 | Interface 雙端點回環 | 已重寫；待完整介面模擬 |
+| SV 進階 122 | 三個 Interface 實例的資料隔離 | 已重寫；待介面陣列模擬 |
+| SV 進階 123 | Clocking Output Skew | 已重寫；待 clocking block 模擬 |
+| SV 進階 124 | Default Clocking 兩週期延遲 | 已重寫；待 clocking block 模擬 |
+| SV 進階 125 | Modport DUT／Monitor 方向 | 已重寫；待完整介面模擬 |
+| SV 進階 126 | Fork Join 三通道初始化 | Icarus 編譯及自檢驗通過 |
+| SV 進階 127 | 巢狀執行緒收尾 | Icarus 編譯及自檢驗通過 |
+| SV 進階 128 | Forever Monitor 安全退出 | 已重寫；待 break 語法模擬 |
+| SV 進階 129 | Join None Automatic 索引快照 | 已重寫；待完整執行緒模擬 |
+| SV 進階 130 | Join Any 回應與 Watchdog 競速 | Icarus 編譯及自檢驗通過 |
+| SV 進階 131 | Disable Fork 保護罩 | Icarus 編譯及自檢驗通過 |
+| SV 進階 132 | Wait Fork 等待背景作業 | Icarus 編譯及自檢驗通過 |
+| SV 進階 133 | Event／Mailbox／Semaphore 協同 | 已重寫；待完整 IPC 模擬 |
+| SV 進階 134 | Event 別名與非阻塞觸發 | 已重寫；待 named event 模擬 |
+| SV 進階 135 | 四鑰匙 Semaphore 配額 | 已重寫；待 semaphore 模擬 |
+| SV 進階 136 | Mailbox 非阻塞容量與讀取 | 已重寫；待 typed mailbox 模擬 |
+| SV 進階 137 | Program Block 觀察 NBA 更新 | 已重寫；待 reactive scheduling 模擬 |
+| SV 進階 138 | Plusargs 數量與模式解析 | Icarus 編譯及自檢驗通過 |
+| SV 進階 139 | CSV 報告寫入與解析 | Icarus 編譯及自檢驗通過 |
+| SV 進階 140 | Package／Static Scope Resolution | 已重寫；待 class 模擬 |
+| SV 進階 141 | Extern 類別方法 | 已重寫；待 class 模擬 |
+| SV 進階 142 | Local／Protected 封裝 | 已重寫；待 class 模擬 |
+| SV 進階 143 | Ref 交換與具名參數 | 已重寫；待 ref 語法模擬 |
+| SV 進階 144 | 雙 Package 顯式選取 | Icarus 編譯及自檢驗通過 |
+| SV 進階 145 | DPI-C 純計算與 Context 回呼 | 已重寫 SV／C 雙檔；待 DPI 模擬 |
+| SV 進階 146 | Callback 動態掛載與卸載 | 已重寫；待 class 模擬 |
+| SV 進階 147 | 參數巨集與 undef 作用域 | Icarus 編譯及自檢驗通過 |
+| UVM 1–5 | 最小 Test、Component 階層、Driver、Monitor、Agent | 已重寫；待 UVM 模擬器驗證 |
+| UVM 6–10 | Sequence／Sequencer、Environment、Test 繼承、TLM Put、Scoreboard | 已重寫；待 UVM 模擬器驗證 |
+| UVM 11–15 | 建構階段、Run-Time 子階段、Phase Jump、Custom Domain、Objection Drain | 已重寫；待 UVM 模擬器驗證 |
+| UVM 16–20 | Heartbeat、Blocking Get、Nonblocking Put、Analysis Subscriber、雙路 FIFO 比對 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 21–25 | TLM 2.0、Virtual Sequence／Sequencer、仲裁、Lock／Grab | 已重寫；待 UVM 模擬器驗證 |
+| UVM 26–30 | Layered Sequence、Sequence Library、RAL Field／Block／Address Map | 已重寫；待 UVM 模擬器驗證 |
+| UVM 31–35 | RAL Adapter、Predictor、Frontdoor、Backdoor、Mirror／Desired | 已重寫；待 UVM 模擬器驗證 |
+| UVM 36–40 | RAL Built-in Sequences、Callbacks、Factory 覆寫／除錯、參數化 Factory | 已重寫；待 UVM 模擬器驗證 |
+| UVM 41–45 | Config DB 優先權／追蹤、Resource DB、命令列、Reporting | 已重寫；待 UVM 模擬器驗證 |
+| UVM 46–50 | Report Catcher、Copy／Compare、Event／Barrier、亂序 Scoreboard | 已重寫；待 UVM 模擬器驗證 |
+| UVM 51–55 | TLP 交易、組合式 Sequence、安裝探測、Hello Test、類別庫 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 56–60 | 端到端 DUT 平台、Object Copy／Clone、Transaction、Component、重置 Driver | 已重寫；待 UVM 模擬器驗證 |
+| UVM 61–65 | Monitor、Subscriber、Sequencer、Sequence 生命週期與啟動 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 66–70 | Scoreboard、Agent、Environment、Test 繼承、Testbench Top | 已重寫；待 UVM 模擬器驗證 |
+| UVM 71–75 | Transaction、Root、Pack／Unpack、Compare、Print | 已重寫；待 UVM 模擬器驗證 |
+| UVM 76–80 | Utility／Field 巨集、Common Phases、Objection、Custom Phase | 已重寫；待 UVM 模擬器驗證 |
+| UVM 81–85 | Factory Override、配置物件、Resource DB、Config DB、Sequence 配置 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 86–90 | Blocking Transport／Put／Get、TLM FIFO、階層化 TLM 連線 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 91–95 | Analysis Port、TLM-2.0 Socket、雙 Imp 巨集、Nonblocking Put、Export | 已重寫；待 UVM 模擬器驗證 |
+| UVM 96–100 | Nonblocking Get、巢狀 Sequence、do_with／local::／send 巨集 | 已重寫；待 UVM 模擬器驗證 |
+| UVM 101–105 | Virtual Sequence／Sequencer、Sequence Library、仲裁、Callback | 已重寫；待 UVM 模擬器驗證 |
+| UVM 106–110 | Event／Event Pool、RAL 映射／類別／Environment | 已重寫；待 UVM 模擬器驗證 |
+| UVM 111–117 | Predictor 接線、RAL Backdoor、APB 暫存器、Driver 握手、交易物件、HDL 存取 | 已重寫；待 UVM 模擬器驗證 |
+| SoC 1–5 | 重置、Byte-Lane SRAM、APB、位址重映射、Debug ROM | Icarus 編譯及自檢驗通過 |
+| SoC 6–11 | 低功耗、AHB Default Slave、Timer、開機向量、DMA、向量重定位 | Icarus 編譯及自檢驗通過 |
+
+已完成 **50 處題目／詳解修訂**，補齊型別、時序單位、隨機化前置條件、virtual interface、process handle、約束求解範圍、UVM phase 與 forward class 情境，移除對舊主範例／前題的依賴。既有必要語法片段保留。
+
+主範例來源為 `sv-uvm-app/data_sources/independentLabs.js`，按主題拆至 `coverageLabs.js`、`ipcLabs.js`、`svaLabs.js`、`processLabs.js`、`collectionLabs.js`、`dpiLabs.js`、`interfaceLabs.js`、`randomizationLabs.js`、`containerLabs.js`、`objectModelLabs.js`、`rtlLabs.js`、`foundationsLabs.js`、`advancedTypeLabs.js`、`advancedArrayLabs.js`、`loopLabs.js`、`controlFlowLabs.js`、`classLabs.js`、`advancedClassLabs.js`、`constraintLabs.js`、`coverageConstraintLabs.js`、`advancedAssertionLabs.js`、`advancedInterfaceLabs.js`、`threadLabs.js`、`advancedUtilityLabs.js`、`finalSvLabs.js`、`uvmBasicsLabs.js`、`uvmPhasingLabs.js`、`uvmSequenceRalLabs.js`、`uvmRalFactoryLabs.js`、`uvmServicesLabs.js`、`uvmTutorialLabs.js`、`uvmComponentLabs.js`、`uvmObjectPhaseLabs.js`、`uvmConfigTlmLabs.js`、`uvmTlmMacroLabs.js`、`uvmVirtualEventLabs.js`、`uvmRalOverviewLabs.js`、`uvmFinalLabs.js` 與 `socIndependentLabs.js`；題目修訂來源為 `sv-uvm-app/data_sources/independentQuizEdits.js`。於 `sv-uvm-app` 執行：
+
+- `node scripts/apply-independent-labs.mjs`：套用已重編範例及題目，可重複執行。
+- `npm test`：檢查全課程資料，以及主範例來源與公開 JSON 是否一致；**不代表執行過 HDL**。
+- `npm run test:labs`：在回報的暫存目錄下，為每章建立獨立子目錄，匯出 275 份 `lab.sv`（DPI 章另附 `lab.c`）；以 Icarus 編譯並執行其可支援的 52 份（plusargs 章使用所需啟動參數）。另 223 份會列為 `SKIP / NOT VERIFIED`，不計為通過。
+- `npm run test:labs -- --require-all`：只要存在跳過項目便回傳非零狀態，防止將部分驗證當成全部通過。
+
+需完整 SV 模擬器的章節已附執行方式與預期結果；使用 Questa 時，首次在新工作目錄執行前先以 `vlib work` 建立 library，將該章完整程式存為 `lab.sv` 再依章節命令編譯與模擬（需自行具備模擬器及授權）。網站不會對這些主範例顯示不適用的 Icarus 執行按鈕。舊的 `rebuild_data.mjs` 尚未整合新版課程來源，請勿用它直接覆蓋現有教材。
+
 ```bash
 # 1. 驗證 SoC 11 章節結構、程式碼語言標籤與 110 題測驗完整性
 node data_verify.test.mjs

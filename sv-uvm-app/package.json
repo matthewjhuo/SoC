@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node tests/data_quality.test.mjs && node ../data_verify.test.mjs",
+    "test": "node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
+    "test:labs": "node tests/independent_labs.test.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

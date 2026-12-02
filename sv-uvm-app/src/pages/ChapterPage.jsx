@@ -86,6 +86,9 @@ export default function ChapterPage({ type }) {
                 {chapter.sections.map((sec, idx) => (
                     <section key={idx}>
                         <h2>{sec.title}</h2>
+                        {sec.exampleRole === 'primary' && <p>{sec.simulator === 'full-systemverilog'
+                            ? '獨立主範例：需完整 SystemVerilog 模擬器；本專案環境尚未完成實際模擬驗證。'
+                            : '獨立主範例：附單檔執行方式、自檢驗與預期結果。'}</p>}
                         {sec.content && sec.content.split('\n').map((p, i) => {
                             if (p.trim().startsWith('```')) return null;
                             if (p.trim().startsWith('- ')) {
@@ -108,14 +111,15 @@ export default function ChapterPage({ type }) {
                             </div>
                         )}
                         {sec.mermaid && <MermaidChart chart={sec.mermaid} title={sec.title} />}
-                        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} />}
+                        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} />}
+                        {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} />}
                     </section>
                 ))}
             </div>
 
             {/* Quiz */}
             {chapter.quiz && chapter.quiz.length > 0 && (
-                <Quiz questions={chapter.quiz} />
+                <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} />
             )}
 
             {/* Mark Complete */}

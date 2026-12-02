@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Copy, Check, Play, Activity, TerminalSquare } from 'lucide-react';
 
-export default function CodeBlock({ code, lang = 'verilog', title }) {
+export default function CodeBlock({ code, lang = 'verilog', title, simulator }) {
     const [copied, setCopied] = useState(false);
 
     const handleCopy = async () => {
@@ -64,7 +64,7 @@ export default function CodeBlock({ code, lang = 'verilog', title }) {
                     {title || lang}
                 </span>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    {lang === 'verilog' && import.meta.env.DEV && (
+                    {lang === 'verilog' && import.meta.env.DEV && simulator !== 'full-systemverilog' && (
                         <>
                             <button className="copy-btn" onClick={handleRun} disabled={isRunning} style={{ background: 'var(--color-accent-cyan)', color: '#000', borderColor: 'transparent' }}>
                                 <Play size={12} /> {isRunning ? 'Running...' : 'Run Simulation'}
@@ -80,6 +80,7 @@ export default function CodeBlock({ code, lang = 'verilog', title }) {
                 </div>
             </div>
             <div className="code-block-body">
+                {simulator === 'full-systemverilog' && <p style={{ padding: '8px 16px' }}>此範例不適用內建 Icarus 模擬。請複製完整程式，依章節說明使用支援所需功能的 SystemVerilog 模擬器。</p>}
                 {lang === 'verilog' && import.meta.env.PROD && <p style={{ padding: '8px 16px' }}>公開版提供程式碼閱讀與複製；執行模擬與 GTKWave 請使用本機版。</p>}
                 <pre><code dangerouslySetInnerHTML={{ __html: highlight(code) }} /></pre>
             </div>
