@@ -701,8 +701,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-93",
@@ -713,8 +716,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-94",
@@ -725,8 +731,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-95",
@@ -737,8 +746,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-96",
@@ -749,8 +761,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-97",
@@ -761,8 +776,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-98",
@@ -773,8 +791,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-99",
@@ -785,8 +806,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-100",
@@ -797,8 +821,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-101",
@@ -809,8 +836,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-102",
@@ -821,8 +851,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-103",
@@ -833,8 +866,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-104",
@@ -845,8 +881,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-105",
@@ -857,8 +896,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-106",
@@ -869,8 +911,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-107",
@@ -881,8 +926,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-108",
@@ -893,8 +941,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-109",
@@ -905,8 +956,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-110",
@@ -917,8 +971,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-126",
@@ -929,8 +986,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-127",
@@ -941,8 +1001,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-128",
@@ -953,8 +1016,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-129",
@@ -965,8 +1031,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-130",
@@ -977,8 +1046,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-131",
@@ -989,8 +1061,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-132",
@@ -1001,8 +1076,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "icarus-regression",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-133",
@@ -1013,8 +1091,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-134",
@@ -1025,8 +1106,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-135",
@@ -1037,8 +1121,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-136",
@@ -1049,8 +1136,11 @@
       "lessonTextMatched120CharacterSpans": [],
       "quizTextMatched120CharacterSpans": [],
       "simulation": "not-verified-full-systemverilog",
-      "editorialReview": "pending",
-      "rightsReview": "pending-human-signoff"
+      "editorialReview": "approved",
+      "rightsReview": "approved",
+      "reviewedBy": "matthewjhuo",
+      "reviewedAt": "2026-12-02",
+      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
     },
     {
       "id": "sv-cv-120",
@@ -1079,7 +1169,7 @@
     {
       "id": "sv-cv-122",
       "title": "三個 Interface 實例的獨立資料",
-      "contentSha256": "6937c684564818b52f8148366f8048b0b12b63df8168b300cc7a86c348d9a9cd",
+      "contentSha256": "dcdb03445a1a2f64f5c17e35f9b20182b6b47e636ae948609fcbf54ed98da951",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],

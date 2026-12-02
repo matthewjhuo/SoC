@@ -6439,7 +6439,10 @@
         "explanation": "階層式隨機化 (Hierarchical Randomization)：將子物件 Handle 標上 `rand`（並先於建構子 `new()` 好），即可跨父子物件一起聯立解約束！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-93",
@@ -6524,7 +6527,10 @@
         "explanation": "IEEE 1800 規定所有 `randc` 變數固定優先於 `rand` 變數求解（也因此 `randc` 變數不可放入 `solve...before` 與 `dist` 中）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-94",
@@ -6610,7 +6616,10 @@
         "explanation": "`randomize()` 本身是零時間 `function`，因此前後置回呼也必須是無參數、無回傳的 `function void`。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-95",
@@ -6695,7 +6704,10 @@
         "explanation": "先物件全關 `tr.rand_mode(0)`、再逐一打開想隨機的 1~2 個欄位 `tr.data.rand_mode(1)`，是大型交易類別（含數十個欄位）定向微調的超乾淨慣例！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-96",
@@ -6779,7 +6791,10 @@
         "explanation": "與 `case` 相同，`randcase` 只執行選中的單一分支，絕無 fall-through，不須寫 `break;`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-97",
@@ -6865,7 +6880,10 @@
         "explanation": "記住：`rand` 可用於陣列與子物件，但 `randc` 僅限單一離散整數/列舉變數！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-98",
@@ -6950,7 +6968,10 @@
         "explanation": "物件內所有處於啟用狀態 (`constraint_mode == 1`) 的不同名約束區塊全部取邏輯交集聯立求解。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-99",
@@ -7035,7 +7056,10 @@
         "explanation": "細粒度命名約束區塊是工業級 CRV Transaction 設計的黃金習慣，讓定向測試與錯誤注入極具彈性！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-100",
@@ -7120,7 +7144,10 @@
         "explanation": "Inline `with` 是一個完整的約束區塊，可自由使用 `dist`、`inside`、`foreach`、`unique`、`soft` 與 `solve...before`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-101",
@@ -7205,7 +7232,10 @@
         "explanation": "`inside` 是通用的 SystemVerilog 集合成員運算子，在 `if`、`assert`、`case ... inside` 與 `constraint` 中皆極具威力！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-102",
@@ -7290,7 +7320,10 @@
         "explanation": "`unique { a }` 保證互異，`a[i][1:0] == 2'b00` 比 `% 4 == 0` 更直觀貼近位元求解器，乾淨又高效！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-103",
@@ -7375,7 +7408,10 @@
         "explanation": "這在實戰中超常出事！寫完 `if-else` 條件約束後一定要檢查兩邊解空間大小是否懸殊，務必搭配 `solve is_err before code;` 或 `is_err dist {0:=90, 1:=10}`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-104",
@@ -7460,7 +7496,10 @@
         "explanation": "依模擬器實作與 IEEE 1800 規範，`dist` 權重與解空間大小同時作用時極易偏離預期比例，搭配 `solve a before b` 才能鎖死精確的 80/20 比例！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-105",
@@ -7545,7 +7584,10 @@
         "explanation": "只對第一維 `mat[r]` 迭代時，`mat[r]` 正是第 `r` 列的 1D 陣列，直接呼叫 `mat[r].sum() with (int'(item)) == 20` 俐落極了！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-106",
@@ -7630,7 +7672,10 @@
         "explanation": "不同通道需要獨立控制開關時一律用一般實例 `constraint`；唯有確定全晶片同一時間統一開關才用 `static constraint`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-107",
@@ -7715,7 +7760,10 @@
         "explanation": "黃金原則：真正的協定不變量應保持為 Hard Constraint（或用 `constraint_mode(0)` 刻意關掉做錯誤測試）；只有「預設偏好分布/範圍」才用 `soft`！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-108",
@@ -7800,7 +7848,10 @@
         "explanation": "子類實例可直接開關繼承自父類的約束區塊，且（對非 static 約束而言）只影響該實例本身。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-109",
@@ -7885,7 +7936,10 @@
         "explanation": "用條件蘊含加上 `solve write before wstrb`，既確保寫入有效又維持 50/50 讀寫分佈！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-110",
@@ -7970,7 +8024,10 @@
         "explanation": "將可用總容量直接減去保留區 `128`，即能簡潔確保尾端永遠留有至少 128 bytes 的安全空間！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch6",
@@ -8566,7 +8623,10 @@
         "explanation": "沒有子執行緒需等待時，`join` 條件立即滿足並繼續執行後續語句。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-127",
@@ -8646,7 +8706,10 @@
         "explanation": "每個分支獨立的 `automatic` 區域變數配置在各自獨立的執行緒堆疊上，徹底杜絕跨執行緒資料互相覆蓋！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-128",
@@ -8731,7 +8794,10 @@
         "explanation": "若把 `@(posedge clk);` 放在 `forever` 第一行，後面寫 `if (!valid) continue;` 既安全又極度清晰！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-129",
@@ -8816,7 +8882,10 @@
         "explanation": "使用事件或旗標 `wait (ready_flag)` 進行明確同步，遠比依賴 `#0` delta cycle 更健壯且易讀！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-130",
@@ -8896,7 +8965,10 @@
         "explanation": "`fork...join_none` + `done_cnt++` + `wait (done_cnt >= K)` 是實現「N 條執行緒等待其中 K 條完成」的萬用設計模式！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-131",
@@ -8976,7 +9048,10 @@
         "explanation": "沒有存活後代子執行緒時，`disable fork;` 就是個安全的空操作。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-132",
@@ -9056,7 +9131,10 @@
         "explanation": "`function` 禁止任何阻塞等待語句（包含 `#`、`@`、`wait`、`wait fork`、`join`、`join_any`）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-133",
@@ -9142,7 +9220,10 @@
         "explanation": "Handle 參照語意讓頂層 `env` 只要建立一個 `mbx = new()` 並分別傳給 Producer 與 Consumer，兩端就自動接通！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-134",
@@ -9228,7 +9309,10 @@
         "explanation": "`wait_order` 依事件觸發的因果先後順序檢核，不要求事件之間必須消耗模擬時間。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-135",
@@ -9313,7 +9397,10 @@
         "explanation": "固定加鎖順序 (Lock Ordering) 是作業系統與多執行緒 DV 平台杜絕 Deadlock 的黃金法則！"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-cv-136",
@@ -9398,7 +9485,10 @@
         "explanation": "`mailbox` 是點對點工作佇列 (Competing Consumers)，每筆資料只會被單一消費者取走（若要一對多廣播應使用多條信箱或 UVM `uvm_analysis_port`！）。"
       }
     ],
-    "editorialStatus": "pending-originality-review"
+    "editorialStatus": "approved",
+    "reviewedBy": "matthewjhuo",
+    "reviewedAt": "2026-12-02",
+    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
   },
   {
     "id": "sv-ch7",
@@ -9982,7 +10072,7 @@
     ],
     "quiz": [
       {
-        "question": "在 `tb_cv122_if_bundles` 中宣告 `lane_if u_lanes[3](clk);` 後，為何 `multi_lane_sink` 內部要用 `generate for (genvar i=0; i<N; i++)` 存取 `lanes[i]`，而不是直接寫 `always_ff` 裡面用執行期 `for (int i=0; ...)` 等待 `@(posedge lanes[i].clk)`？",
+        "question": "在頂層宣告介面陣列 `lane_if u_lanes[3](clk);` 並連入 `multi_lane_sink` 後，為何 `multi_lane_sink` 內部要用 `generate for (genvar i=0; i<N; i++)` 存取 `lanes[i]`，而不是直接寫 `always_ff` 裡面用執行期 `for (int i=0; ...)` 等待 `@(posedge lanes[i].clk)`？",
         "options": [
           "`lanes[i]` 屬於靜態介面實例陣列，在 `@(posedge lanes[i].clk)` 等靜態事件或實例連線處必須使用編譯期常數 `genvar` 展開；執行期變數不能動態索引實體介面實例！",
           "因為 `always_ff` 內部禁止寫 `for` 迴圈",
