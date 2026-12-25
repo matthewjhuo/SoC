@@ -42,8 +42,10 @@ export default function HomePage() {
                 <div className="card-glow-cyan" style={{ padding: '24px', borderRadius: '50%', display: 'inline-block' }}>
                     <Zap size={48} color="var(--color-accent-cyan)" />
                 </div>
-                <h2>正在準備學習資料...</h2>
-                <p style={{ color: 'var(--color-text-secondary)' }}>如果畫面卡住，請確認 Vite Dev Server 是否正常運行中。</p>
+                <h2>目前可用的課程</h2>
+                {[[svChapters, 'sv', 'SystemVerilog'], [uvmChapters, 'uvm', 'UVM'], [socChapters, 'soc', 'SoC']].map(
+                    ([list, route, title]) => list.length > 0 && <Link key={route} className="btn btn-primary" to={'/' + route + '/' + list[0].id}>{title}</Link>
+                )}
             </div>
         );
     }
@@ -274,7 +276,7 @@ export default function HomePage() {
                             <span className="skill-badge" style={{ background: 'var(--color-accent-purple)', color: '#fff', fontSize: '0.7rem', padding: '2px 8px', borderRadius: '4px', margin: 0 }}>精選專案</span>
                         </div>
                         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem', marginBottom: '16px' }}>
-                            結合 AMBA APB-to-SPI Bridge (S12SPIV3) 與 MX25L1605 16Mbit SPI Flash 驗證環境，涵蓋驗證計畫、RTL、UVM 元件、Debug 實戰與 Icarus Verilog 即時模擬。
+                            以 AMBA APB-to-SPI Bridge (S12SPIV3) 為例，從驗證計畫與 RTL 設計出發，練習 UVM 元件整合與除錯。
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-accent-cyan)', fontSize: '0.875rem', fontWeight: 600 }}>
                             進入專案驗證工作區 <ArrowRight size={16} />

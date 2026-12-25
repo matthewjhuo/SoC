@@ -1,26 +1,32 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
 import ChapterPage from './pages/ChapterPage';
-import DVCareerPage from './pages/DVCareerPage';
-import CareerManagerPage from './pages/CareerManagerPage';
-import InterviewPage from './pages/InterviewPage';
-import SocSpiProjectPage from './pages/SocSpiProjectPage';
-import WorkExperiencePage from './pages/WorkExperiencePage';
-import WrongQuestionBankPage from './pages/WrongQuestionBankPage';
-import PrivacyDisclosurePage from './pages/PrivacyDisclosurePage';
-import MockExamPage from './pages/MockExamPage';
-import WaveformLabPage from './pages/WaveformLabPage';
-import RalLabPage from './pages/RalLabPage';
-import DvCheatSheetPage from './pages/DvCheatSheetPage';
+const DVCareerPage = lazy(() => import('./pages/DVCareerPage'));
+const CareerManagerPage = lazy(() => import('./pages/CareerManagerPage'));
+const InterviewPage = lazy(() => import('./pages/InterviewPage'));
+const SocSpiProjectPage = lazy(() => import('./pages/SocSpiProjectPage'));
+const WorkExperiencePage = lazy(() => import('./pages/WorkExperiencePage'));
+const WrongQuestionBankPage = lazy(() => import('./pages/WrongQuestionBankPage'));
+const PrivacyDisclosurePage = lazy(() => import('./pages/PrivacyDisclosurePage'));
+const MockExamPage = lazy(() => import('./pages/MockExamPage'));
+const WaveformLabPage = lazy(() => import('./pages/WaveformLabPage'));
+const RalLabPage = lazy(() => import('./pages/RalLabPage'));
+const DvCheatSheetPage = lazy(() => import('./pages/DvCheatSheetPage'));
 import PwaControls from './components/PwaControls';
 
-export default function App() {
+export default function App({ missing = [] }) {
     return (
         <div className="app-layout">
             <Sidebar />
             <main className="main-content">
                 <PwaControls />
+                {missing.length > 0 && <div className="card" role="alert">
+                    暫時無法載入：{missing.join('、')}。其他已載入的教材仍可使用。
+                    <button className="btn btn-secondary" onClick={() => window.location.reload()}>重新載入</button>
+                </div>}
+                <Suspense fallback={<p role="status">載入中…</p>}>
                 <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/sv/:chapterId" element={<ChapterPage type="sv" />} />
@@ -40,6 +46,7 @@ export default function App() {
                     <Route path="/review" element={<WrongQuestionBankPage />} />
                     <Route path="/privacy" element={<PrivacyDisclosurePage />} />
                 </Routes>
+                </Suspense>
             </main>
         </div>
     );

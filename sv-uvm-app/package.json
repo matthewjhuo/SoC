@@ -23,10 +23,8 @@
     "android:open": "npx cap open android"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
     "lucide-react": "^0.511.0",
-    "mermaid": "^11.16.0",
-    "pdf-parse": "^2.4.5",
+    "mermaid": "^13.0.0",
     "prismjs": "^1.30.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -37,6 +35,8 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.2",
     "esbuild": "^0.28.1",
+    "parse5": "^8.0.0",
+    "pdf-parse": "^2.4.5",
     "vite": "^6.3.5"
   }
 }

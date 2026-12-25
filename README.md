@@ -10,7 +10,15 @@
 
 > **立即開始學習（免登入、免安裝、支援離線 PWA）**：**<https://matthewjhuo.github.io/SoC/>**
 
-> **商業化狀態**：這是公開網站與 App 原型，尚未完成商業上架審核。發布收費版本前，請先完成[教材權利、隱私、模擬證據與原生 App 測試清單](./COMMERCIAL_RELEASE_CHECKLIST.md)。164 章已移除舊版擷取片段並改為實驗導向編排，但仍待逐章原創性審核。275 個主範例中，52 個通過 Icarus 自動模擬，另 223 個尚未實測。
+> **商業化狀態**：目前為公開網站與 App 上架準備版本，尚未完成商店送審與原生實機驗收。164 章已具備審核紀錄且通過雜湊一致性檢查；此結果不等於獨立法律授權認證。275 個主範例中，52 個有 Icarus 模擬通過紀錄，另 223 個尚未實測。發布前請完成[商業化清單](./COMMERCIAL_RELEASE_CHECKLIST.md)與[實機驗收指南](./STORE_RELEASE_GUIDE.md)。
+
+### 最新功能與發布狀態（2026-12-03）
+
+- 全站搜尋、收藏、章節筆記、錯題本、首次／最近／最佳成績、學習連勝與 JSON 備份還原。
+- `/mock-exam`：限時模擬考與白板面試模式；`/waveform-lab`：協定波形／SVA 教學；`/ral-lab`：UVM RAL 互動教學；`/cheatsheet`：DV 速查表。
+- 互動波形與 RAL 工具是前端教學模型，不代表已執行商用 HDL／UVM 模擬器。
+- GitHub Actions 可產出未簽名 iOS IPA 與 Android debug APK；兩者均不是正式商店發布包。
+- iPhone 可先測 Safari／PWA；PWA、原生 iOS 與 Android 的驗收結果須分開記錄。
 
 從零開始，系統化掌握 **SystemVerilog (IEEE 1800)**、**UVM (IEEE 1800.2)** 與 **SoC 系統設計** 的互動式學習網站。結合各章節專屬的**實戰 RTL / Testbench 範例程式碼**、**精緻互動式 Mermaid 架構／時序／狀態圖**（支援縮放與全螢幕檢視）、**不重複多樣化章節測驗題庫**，以及 **APB-to-SPI Bridge & MX25L1605 SPI Flash 實戰驗證專案**，協助學習者系統性進階成為專業的 **SoC Design Verification (DV) Engineer**。
 
@@ -80,6 +88,8 @@ SoC/
 - **npm** `>= 9.x`
 - *(選用，僅本機執行模擬時需要)* **Icarus Verilog (`iverilog` / `vvp`)** 與 **GTKWave**
 
+完整專案可從根目錄執行 `node scripts/test-flash.mjs`，驗證 Flash ID、狀態暫存器與寫入致能。輸出留在 `.tmp/flash-*`。商業精簡版不包含這個第三方模型，匯出步驟見 [上架指南](STORE_RELEASE_GUIDE.md)。
+
 ### 2. 安裝與啟動開發伺服器
 
 ```bash
@@ -108,7 +118,7 @@ npm run preview
 
 目標是每章 1–2 個完整主範例，必要的語法片段保留；測驗題幹必須自備情境與程式片段，不依賴章內範例或其他題目。
 
-目前保留 **275 / 275 章**（SV 147 章、UVM 117 章、SoC 11 章）。其中 164 章已移除舊版擷取素材並改為實驗導向框架，**仍待逐章原創性與技術內容審核**；52 章主範例實際模擬通過、223 章待完整 SV／UVM 模擬器驗證。結構檢查通過不等於 HDL 編譯、原創性或商用授權通過。
+目前保留 **275 / 275 章**（SV 147 章、UVM 117 章、SoC 11 章）。其中 164 章已移除舊版擷取素材、改為實驗導向框架並具備審核紀錄；52 章主範例有實際模擬通過紀錄、223 章待完整 SV／UVM 模擬器驗證。結構及簽核紀錄檢查不等於全範例 HDL 驗證或獨立商用授權認證。
 
 | 章節 | 獨立主範例 | 驗證狀態 |
 | --- | --- | --- |
@@ -347,7 +357,7 @@ GitHub Pages 為目前 README 指定的部署目標；先前另發布的 [Sites 
 
 ### 方式二：透過 GitHub Actions 自動雲端打包原生 `.ipa` 與 Xcode 專案
 本倉庫內建 [.github/workflows/ios-build.yml](./.github/workflows/ios-build.yml)：
-1. 推送至 `main` 分支（或手動觸發 workflow），GitHub `macos-latest` 會自動同步 Capacitor 並編譯未簽名 `.ipa`。
+1. 推送至 `main` 且變動涉及 `sv-uvm-app/**` 或 iOS workflow（或手動觸發），GitHub `macos-latest` 會同步 Capacitor 並編譯未簽名 `.ipa`。草稿打包以 `content:warn` 提醒待審章節，正式上架前另跑 `npm run release:content-check`；新提交可取消同分支舊工作。這與執行機器分配失敗造成的取消是不同情況。
 2. 至 Actions Artifacts 下載 `SoC-DV-iOS-App`，可透過 **Sideloadly / AltStore** 安裝，或以 Xcode 開啟 `ios/` 專案。
 
 ---
@@ -356,6 +366,6 @@ GitHub Pages 為目前 README 指定的部署目標；先前另發布的 [Sites 
 
 - **前端框架**：React 19、React Router v7
 - **建置工具**：Vite 6、esbuild（Mermaid 離線分包）
-- **程式碼高亮與圖表**：PrismJS（SystemVerilog / Verilog / C / Bash）、Mermaid.js v11（支援縮放與全螢幕）
+- **程式碼高亮與圖表**：PrismJS（SystemVerilog / Verilog / C / Bash）、Mermaid.js v13（支援縮放與全螢幕）
 - **離線與行動支援**：自訂 PWA Service Worker 預快取外掛、Capacitor 7 iOS
-- **圖示與進度保存**：Lucide React、LocalStorage 學習進度追蹤 (`sv_uvm_progress`)
+- **圖示與進度保存**：Lucide React、LocalStorage 學習進度追蹤（新版 `soc_learning_progress_v1`，支援舊資料遷移）

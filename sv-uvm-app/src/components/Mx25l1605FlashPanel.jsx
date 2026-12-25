@@ -218,3 +218,5 @@ export default function Mx25l1605FlashPanel() {
     );
 }
 
+export const flashAvailable = Boolean(SOURCES[DUT_PATH] && SOURCES[SMOKE_PATH]);
+

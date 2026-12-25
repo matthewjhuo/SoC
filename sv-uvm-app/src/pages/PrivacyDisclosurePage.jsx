@@ -63,6 +63,7 @@ export default function PrivacyDisclosurePage() {
         if (!file) return;
         try {
             const text = await file.text();
+            if (!window.confirm('還原會取代目前的學習紀錄、筆記和收藏。已備份並確定繼續？')) return;
             const result = importLearningProgressJson(undefined, text);
             if (result.imported) {
                 setProgress(result.progress);
@@ -79,7 +80,7 @@ export default function PrivacyDisclosurePage() {
         const result = clearLearningProgress();
         setProgress(result.progress);
         setConfirmReset(false);
-        setStatusMessage(result.cleared ? '已清除此裝置瀏覽器中的所有閱讀與測驗紀錄。' : '無法存取瀏覽器儲存空間，請手動清除網站資料。');
+        setStatusMessage(result.cleared ? '已清除學習紀錄。職涯管理資料仍保留。' : '無法存取瀏覽器儲存空間，請手動清除網站資料。');
     };
 
     return (
@@ -99,7 +100,7 @@ export default function PrivacyDisclosurePage() {
                 <ul style={{ paddingLeft: '20px', lineHeight: 1.8, color: 'var(--color-text-secondary)' }}>
                     <li><strong>不收集個人識別資料</strong>：本平台無需註冊、無需登入帳號，也不會向伺服器上傳姓名、電子郵件或裝置識別碼。</li>
                     <li><strong>無第三方廣告與行為追蹤 SDK</strong>：公開靜態網站與離線 PWA 模式不包含廣告追蹤碼或使用者跨站追蹤。</li>
-                    <li><strong>外部資源說明</strong>：網頁於連線時會向 Google Fonts 載入字型樣式；首次下載離線快取完成後，教材、Mermaid 圖表引擎與測驗皆可離線運作。</li>
+                    <li><strong>外部資源說明</strong>：介面使用裝置字型；首次下載離線快取完成後，教材、Mermaid 圖表引擎與測驗皆可離線運作。</li>
                 </ul>
             </section>
 
@@ -110,6 +111,7 @@ export default function PrivacyDisclosurePage() {
                 <ul style={{ paddingLeft: '20px', lineHeight: 1.8, color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
                     <li><strong>僅存於此裝置瀏覽器</strong>：所有章節「已閱讀」標記、測驗分數、個人錯題本、書籤收藏、<strong>各章個人工程筆記</strong>、<strong>全真模擬考紀錄</strong>與<strong>白板面試自評紀錄</strong>均僅保存在本機瀏覽器的 <code>localStorage</code>（鍵名：<code>{PROGRESS_KEY}</code>）。</li>
                     <li><strong>無跨裝置雲端同步</strong>：更換裝置、使用無痕視窗或清除瀏覽器網站資料皆會遺失進度；如需留存請使用下方匯出按鈕備份（JSON 備份涵蓋上述全部資料）。</li>
+                    <li><strong>職涯管理資料另存</strong>：職缺、面試準備和升遷資料存於 soc_career_manager_v1。下方備份、還原及清除僅適用學習紀錄；職涯資料請到職涯管理站另行匯出或清除。</li>
                     <li><strong>閱讀與測驗分離計算</strong>：「標記為已閱讀」僅供自我閱讀追蹤，不代表能力認證；測驗前後對比僅比較已作答章節的首次與最近一次成績。</li>
                 </ul>
 
@@ -166,7 +168,7 @@ export default function PrivacyDisclosurePage() {
                             onClick={() => setConfirmReset(true)}
                             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderColor: 'rgba(239, 68, 68, 0.4)', color: '#fca5a5' }}
                         >
-                            <Trash2 size={15} /> 清除本機紀錄
+                            <Trash2 size={15} /> 清除學習紀錄
                         </button>
                     ) : (
                         <>
@@ -176,7 +178,7 @@ export default function PrivacyDisclosurePage() {
                                 onClick={handleClear}
                                 style={{ background: '#dc2626', color: '#fff', borderColor: 'transparent' }}
                             >
-                                確認清除全部本機紀錄
+                                確認清除學習紀錄（含筆記與收藏）
                             </button>
                             <button type="button" className="btn btn-secondary" onClick={() => setConfirmReset(false)}>
                                 取消

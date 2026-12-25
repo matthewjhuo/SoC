@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildBundleManifest } from '../../scripts/export-commercial-bundle.mjs';
+import { buildBundleManifest, exportCommercialBundle } from '../../scripts/export-commercial-bundle.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const manifest = buildBundleManifest(rootDir);
 const paths = new Set(manifest.files.map(f => f.path));
+const fixture = path.join(rootDir, '.tmp', 'export-test');
+for (const invalid of ['outside', 'commercial-releases/rc.1', 'commercial-releases/rc-1/nested']) {
+  assert.throws(() => exportCommercialBundle(fixture, path.join(fixture, invalid)), /version directory/);
+}
+assert.ok(![...paths].some(p => p.startsWith('mx25l1605-spi-flash/')));
 
 assert.ok(manifest.fileCount >= 80, `unexpectedly small commercial bundle: ${manifest.fileCount}`);
 assert.ok(paths.has('sv-uvm-app/package.json'));

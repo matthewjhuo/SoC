@@ -41,6 +41,10 @@ function localEdaApi() {
             body += chunk.toString('utf8')
           })
           req.on('end', () => {
+            if (simulationInProgress) {
+              sendJson(res, 429, { success: false, log: 'Simulation in progress. Please retry.' })
+              return
+            }
             if (bodyTooLarge) {
               sendJson(res, 413, { success: false, log: 'Source code exceeds the 256 KiB limit.' })
               return
@@ -104,13 +108,18 @@ function localEdaApi() {
             return
           }
 
-          const process = spawn('gtkwave', ['dump.vcd'], {
+          const viewer = spawn('gtkwave', ['dump.vcd'], {
             cwd: simDir,
             detached: true,
             stdio: 'ignore'
           })
-          process.unref()
-          sendJson(res, 200, { success: true, message: 'GTKWave launched on host machine.' })
+          viewer.once('error', error => {
+            if (!res.headersSent) sendJson(res, 500, { success: false, error: error.message })
+          })
+          viewer.once('spawn', () => {
+            viewer.unref()
+            sendJson(res, 200, { success: true, message: 'GTKWave launched on host machine.' })
+          })
           return
         }
 

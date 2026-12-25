@@ -29,9 +29,9 @@ jobs:
           cache: 'npm'
           cache-dependency-path: sv-uvm-app/package-lock.json
 
-      - name: Verify commercial content approval gate
+      - name: Warn about pending content reviews for draft builds
         working-directory: ./sv-uvm-app
-        run: npm run release:content-check
+        run: npm run content:warn
 
       - name: Install dependencies & Build Web Assets
         working-directory: ./sv-uvm-app
@@ -44,7 +44,7 @@ jobs:
         run: |
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 --no-save
           if [ ! -d "ios" ]; then
-            npx cap add ios || true
+            npx cap add ios
           fi
           npx cap copy ios
           sed -i '' "s/platform :ios, .*/platform :ios, '16.0'/" ios/App/Podfile

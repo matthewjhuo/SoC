@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { load } from 'cheerio';
+import { parseFragment } from 'parse5';
 import { highlightCode } from '../src/utils/highlightCode.js';
 
 function checkRenderedSource(source, lang, label) {
     const html = highlightCode(source, lang);
-    const $ = load(`<code>${html}</code>`);
-    const code = $('code');
-    assert.equal(code.text(), source, `${label}: visible code differs from source`);
-    assert.ok(code.find('*').toArray().every(node =>
-        node.name === 'span' && node.attribs.class?.split(' ').includes('token')
-    ), `${label}: unexpected or broken markup in highlighted code`);
+    function visible(node) {
+        if (node.nodeName === '#text') return node.value;
+        assert.ok(node.tagName === 'span' && node.attrs.length === 1 &&
+            node.attrs[0].name === 'class' && node.attrs[0].value.split(' ').includes('token'),
+            `${label}: unexpected markup`);
+        return node.childNodes.map(visible).join('');
+    }
+    assert.equal(parseFragment(html).childNodes.map(visible).join(''), source, `${label}: visible code differs from source`);
 }
 
 checkRenderedSource('module demo; logic [7:0] x; // class token\nendmodule', 'verilog', 'SV keywords and comments');

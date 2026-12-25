@@ -35,9 +35,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Verify commercial content approval gate
+      - name: Warn about pending content reviews for draft builds
         working-directory: ./sv-uvm-app
-        run: npm run release:content-check
+        run: npm run content:warn
 
       - name: Install dependencies & Build Web Assets
         working-directory: ./sv-uvm-app

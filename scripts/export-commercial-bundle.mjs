@@ -89,17 +89,22 @@ export function buildBundleManifest(rootDir) {
 
 export function exportCommercialBundle(rootDir, outDir) {
   const resolvedOut = path.resolve(outDir);
-  if (resolvedOut === path.resolve(rootDir)) {
-    throw new Error('Output directory must not be the repository root.');
+  const parent = path.resolve(rootDir, 'commercial-releases');
+  if (path.dirname(resolvedOut) !== parent || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(path.basename(resolvedOut))) {
+    throw new Error('Use a new version directory under commercial-releases/ (e.g. rc-001).');
   }
-  fs.rmSync(resolvedOut, { recursive: true, force: true });
-  fs.mkdirSync(resolvedOut, { recursive: true });
   const manifest = buildBundleManifest(rootDir);
+  fs.mkdirSync(parent, { recursive: true });
+  if (fs.lstatSync(parent).isSymbolicLink()) throw new Error('Release directory cannot be a symlink or junction.');
+  fs.mkdirSync(resolvedOut); // Exclusive: never replace an existing release.
   for (const entry of manifest.files) {
     const src = path.join(rootDir, entry.path);
     const dst = path.join(resolvedOut, entry.path);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.copyFileSync(src, dst);
+    fs.copyFileSync(src, dst, fs.constants.COPYFILE_EXCL);
+    if (createHash('sha256').update(fs.readFileSync(dst)).digest('hex') !== entry.sha256) {
+      throw new Error('Release copy mismatch: ' + entry.path);
+    }
   }
   fs.writeFileSync(path.join(resolvedOut, 'RELEASE_MANIFEST.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
   return manifest;

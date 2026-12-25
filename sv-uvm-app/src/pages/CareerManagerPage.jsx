@@ -35,6 +35,17 @@ function load() {
 
 export default function CareerManagerPage() {
     const [data, setData] = useState(load);
+    function clearCareer() {
+        if (!window.confirm('確定清除本機職缺、面試準備和升遷資料？此操作無法復原，不影響學習紀錄。')) return;
+        try {
+            localStorage.removeItem(KEY);
+            setData(load());
+            setForm(null);
+            setDeleteId(null);
+            setError('');
+            setNotice('已清除職涯管理資料。');
+        } catch { setError('無法清除職涯管理資料。'); }
+    }
     const [error, setError] = useState('');
     const [tab, setTab] = useState('jobs');
     const [form, setForm] = useState(null);
@@ -68,11 +79,11 @@ export default function CareerManagerPage() {
         <div className="chapter-tag">MATTHEW / CAREER WORKSPACE</div>
         <h1>職涯管理站</h1>
         <p>台灣 SoC / ASIC DV · 優先 3–5 年經驗 · 保留年資彈性的 Senior 機會</p>
-        <div className="cm-links"><Link to="/experience">我的 DV 實務案例 →</Link><Link to="/career">職涯指南 →</Link><Link to="/interview">面試題庫 →</Link><a href="https://chatgpt.com/share/6af5beef-a34c-83e8-9657-30743117f11b" target="_blank" rel="noopener noreferrer">原始討論 ↗</a></div>
+        <div className="cm-links"><Link to="/experience">我的 DV 實務案例 →</Link><Link to="/career">職涯指南 →</Link><Link to="/interview">面試題庫 →</Link></div>
         <p className="cm-muted">資料僅保存在目前瀏覽器，不會跨裝置同步。請定期匯出備份。職缺由你新增，尚未串接即時徵才或自動搜尋。</p>
         {(error || data.loadError) && <p role="alert" className="cm-error">{error || '既有資料無法讀取，已停止覆寫。'}</p>}
         <div className="cm-stats">{[[data.jobs.length, '追蹤職缺'], [data.jobs.filter(j => j.stage === '面試中').length, '進行中面試'], [`${done} / ${evidence.length}`, '已備妥升遷證據']].map(([n, label]) => <div className="card" key={label}><strong>{n}</strong><span>{label}</span></div>)}</div>
-        <div className="cm-toolbar" aria-label="管理分類">{[['jobs', '求職追蹤'], ['interview', '面試準備'], ['promotion', 'Senior 升遷']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} className={`btn ${tab === id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab(id)}>{label}</button>)}<button className="btn btn-secondary" onClick={backup}>匯出備份</button></div>
+        <div className="cm-toolbar" aria-label="管理分類">{[['jobs', '求職追蹤'], ['interview', '面試準備'], ['promotion', 'Senior 升遷']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} className={`btn ${tab === id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab(id)}>{label}</button>)}<button className="btn btn-secondary" onClick={backup}>匯出備份</button><button type="button" className="btn btn-secondary" onClick={clearCareer}>清除職涯資料</button></div>
         <p role="status">{notice}</p>
         {tab === 'jobs' && <>
             <div className="cm-toolbar"><label>搜尋公司／職稱／地點<input value={query} onChange={e => setQuery(e.target.value)} placeholder="例如 NVIDIA、SoC、台南" /></label><label>狀態<select value={stage} onChange={e => setStage(e.target.value)}>{['全部', ...stages].map(s => <option key={s}>{s}</option>)}</select></label><button className="btn btn-primary" onClick={() => { setForm({ ...emptyJob, skills: [] }); setError(''); }}>＋ 新增職缺</button></div>

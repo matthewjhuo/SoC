@@ -19,15 +19,6 @@ export default function ChapterPage({ type }) {
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
 
-    if (!svChapters?.length || !uvmChapters?.length || !socChapters?.length) {
-        return (
-            <div className="chapter-page animate-in" style={{ textAlign: 'center', padding: '100px' }}>
-                <h2>📚 資料載入中...</h2>
-                <p style={{ color: 'var(--color-text-secondary)' }}>正在讀取章節資料，請稍候。</p>
-            </div>
-        );
-    }
-
     let chapters = type === 'sv' ? svChapters : (type === 'uvm' ? uvmChapters : socChapters);
 
     let chapter = chapters.find(c => c.id === chapterId);
@@ -43,6 +34,8 @@ export default function ChapterPage({ type }) {
         setStorageError('');
         window.scrollTo(0, 0);
     }, [chapterId]);
+
+    if (!chapters.length) return <Link to="/" className="btn btn-secondary">查看可用課程</Link>;
 
     const toggleComplete = () => {
         const result = setChapterCompleted(undefined, chapterId, !progress.completed[chapterId]);
@@ -209,11 +202,11 @@ export default function ChapterPage({ type }) {
                         下一章：{nextCh.title} <ChevronRight size={16} />
                     </Link>
                 ) : (
-                    type === 'sv' ? (
+                    type === 'sv' && uvmChapters.length ? (
                         <Link to={`/uvm/${uvmChapters[0].id}`} className="chapter-nav-btn" style={{ borderColor: 'var(--color-accent-purple)', color: 'var(--color-accent-purple)' }}>
                             進入 UVM 課程 <ChevronRight size={16} />
                         </Link>
-                    ) : type === 'uvm' ? (
+                    ) : type === 'uvm' && socChapters.length ? (
                         <Link to={`/soc/${socChapters[0].id}`} className="chapter-nav-btn">進入 SoC 系統設計 <ChevronRight size={16} /></Link>
                     ) : (
                         <Link to="/soc-spi-project" className="chapter-nav-btn">進入整合實戰專案 <ChevronRight size={16} /></Link>

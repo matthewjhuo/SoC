@@ -7,39 +7,39 @@ import './index.css'
 const baseUrl = import.meta.env.BASE_URL || '/';
 const routerBase = baseUrl === '/' ? undefined : baseUrl.replace(/\/$/, '');
 
-// Preload the large chapter JSON datasets before mounting the app
-Promise.all([
-    fetch(`${baseUrl}svChapters.json`).then(r => r.json()),
-    fetch(`${baseUrl}uvmChapters.json`).then(r => r.json()),
-    fetch(`${baseUrl}socChapters.json`).then(r => r.json()),
-    fetch(`${baseUrl}interviewData.json`).then(r => r.json())
-]).then(([svChapters, uvmChapters, socChapters, interviewData]) => {
-    window.svChapters = svChapters;
-    window.uvmChapters = uvmChapters;
-    window.socChapters = socChapters;
-    window.interviewData = interviewData;
+const root = ReactDOM.createRoot(document.getElementById('root'));
+const sources = ['svChapters', 'uvmChapters', 'socChapters', 'interviewData'];
+const labels = ['SystemVerilog', 'UVM', 'SoC', '面試題庫'];
 
-    console.log(`[main.jsx] Data fetched successfully.`);
-    console.log(`svChapters: ${svChapters?.length}, window.svChapters: ${window.svChapters?.length}`);
+async function load(name) {
+    const control = new AbortController();
+    const timeout = setTimeout(() => control.abort(), 12000);
+    try {
+        const response = await fetch(baseUrl + name + '.json', { signal: control.signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (name === 'interviewData' ? !Array.isArray(data?.sv) || !Array.isArray(data?.uvm)
+            : !Array.isArray(data) || !data.length || !data.every(ch => ch?.id && Array.isArray(ch.sections))) {
+            throw new Error('Invalid dataset: ' + name);
+        }
+        return data;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
 
-    ReactDOM.createRoot(document.getElementById('root')).render(
+root.render(<p role="status">正在載入教材…</p>);
+Promise.allSettled(sources.map(load)).then(results => {
+    const missing = [];
+    results.forEach((result, i) => {
+        if (result.status === 'rejected') missing.push(labels[i]);
+        window[sources[i]] = result.status === 'fulfilled' ? result.value : i === 3 ? { sv: [], uvm: [] } : [];
+    });
+    root.render(
         <React.StrictMode>
             <BrowserRouter basename={routerBase}>
-                <App />
+                <App missing={missing} />
             </BrowserRouter>
-        </React.StrictMode>,
-    )
-}).catch(err => {
-    console.error('Failed to prefetch course/interview data:', err);
-    window.svChapters = [];
-    window.uvmChapters = [];
-    window.socChapters = [];
-    window.interviewData = { sv: [], uvm: [] };
-    ReactDOM.createRoot(document.getElementById('root')).render(
-        <React.StrictMode>
-            <BrowserRouter basename={routerBase}>
-                <App />
-            </BrowserRouter>
-        </React.StrictMode>,
-    )
+        </React.StrictMode>
+    );
 });

@@ -52,7 +52,6 @@ export default function Sidebar() {
     const groupedUvm = extractGroups(uvmChapters);
     const groupedSoc = extractGroups(socChapters);
 
-    const isDataLoading = !svChapters?.length || !uvmChapters?.length || !socChapters?.length;
 
     useEffect(() => {
         const refresh = () => setProgress(readLearningProgress());
@@ -181,10 +180,10 @@ export default function Sidebar() {
                     <div className="sidebar-section">
                         <div className="sidebar-section-title" onClick={() => setSvOpen(!svOpen)}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><BookOpen size={14} /> SystemVerilog</span>
-                            {isDataLoading && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>載入中</span>}
-                            {!isDataLoading && <ChevronRight size={14} className={`chevron ${svOpen ? 'open' : ''}`} />}
+                            {!svChapters.length && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>未載入</span>}
+                            {svChapters.length > 0 && <ChevronRight size={14} className={`chevron ${svOpen ? 'open' : ''}`} />}
                         </div>
-                        {svOpen && !isDataLoading && (
+                        {svOpen && svChapters.length > 0 && (
                             <>
                                 <div className="sidebar-progress-bar"><div className="sidebar-progress-fill cyan" style={{ width: `${(svDone / svChapters.length) * 100}%` }} /></div>
                                 {Object.entries(groupedSv).map(([groupName, chapters]) => (
@@ -219,10 +218,10 @@ export default function Sidebar() {
                     <div className="sidebar-section">
                         <div className="sidebar-section-title" onClick={() => setUvmOpen(!uvmOpen)}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Layers size={14} /> UVM</span>
-                            {isDataLoading && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>載入中</span>}
-                            {!isDataLoading && <ChevronRight size={14} className={`chevron ${uvmOpen ? 'open' : ''}`} />}
+                            {!uvmChapters.length && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>未載入</span>}
+                            {uvmChapters.length > 0 && <ChevronRight size={14} className={`chevron ${uvmOpen ? 'open' : ''}`} />}
                         </div>
-                        {uvmOpen && !isDataLoading && (
+                        {uvmOpen && uvmChapters.length > 0 && (
                             <>
                                 <div className="sidebar-progress-bar"><div className="sidebar-progress-fill purple" style={{ width: `${(uvmDone / uvmChapters.length) * 100}%` }} /></div>
                                 {Object.entries(groupedUvm).map(([groupName, chapters]) => (
@@ -257,10 +256,10 @@ export default function Sidebar() {
                     <div className="sidebar-section">
                         <div className="sidebar-section-title" onClick={() => setSocOpen(!socOpen)}>
                             <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Cpu size={14} /> SoC 設計</span>
-                            {isDataLoading && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>載入中</span>}
-                            {!isDataLoading && <ChevronRight size={14} className={`chevron ${socOpen ? 'open' : ''}`} />}
+                            {!socChapters.length && <span style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>未載入</span>}
+                            {socChapters.length > 0 && <ChevronRight size={14} className={`chevron ${socOpen ? 'open' : ''}`} />}
                         </div>
-                        {socOpen && !isDataLoading && (
+                        {socOpen && socChapters.length > 0 && (
                             <>
                                 <div className="sidebar-progress-bar"><div className="sidebar-progress-fill blue" style={{ width: `${(socDone / socChapters.length) * 100}%` }} /></div>
                                 {Object.entries(groupedSoc).map(([groupName, chapters]) => (

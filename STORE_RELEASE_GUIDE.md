@@ -24,9 +24,9 @@
 | 項目 | 申報內容 | 對應實作依據 |
 | :--- | :--- | :--- |
 | **資料收集 (Data Collected)** | **不收集任何使用者資料 (Data Not Collected)** | 無登入帳號、無後端遙測、無第三方廣告 SDK |
-| **本機資料儲存** | 僅儲存於裝置 `localStorage`（`soc_learning_progress_v1`） | 閱讀標記、前後測分數、錯題本、學習連勝日數；可於 `/privacy` 匯出與還原 `.json` 或清除 |
+| **本機資料儲存** | 僅儲存於裝置 `localStorage`（`soc_learning_progress_v1`、`soc_career_manager_v1`） | 閱讀標記、前後測分數、錯題本、學習連勝日數；學習資料可於 `/privacy` 匯出、還原或清除，職涯資料另於職涯管理站匯出或清除 |
 | **跨 App 追蹤 (ATT)** | **否（不需要 ATT 彈窗）** | 無 IDFA / Advertising ID 存取 |
-| **外部網路請求** | 僅首次下載離線快取與字型（Google Fonts）；無使用者資料上傳 | 離線完成後全站 275 章、Mermaid 圖表與 1,470 題可離線操作 |
+| **外部網路請求** | 網站下載教材與離線資源，介面使用裝置字型；外部連結另開 | 離線完成後全站 275 章、Mermaid 圖表與 1,470 題可離線操作 |
 
 ---
 
@@ -56,6 +56,28 @@
 
 ## 5. 送審前實機 QA 驗收清單（iOS & Android）
 
+### iPhone 優先驗收（2026-12-03）
+
+先測公開網站的 Safari 與加入主畫面後的 PWA，再另測正式簽章的原生 App。不得把瀏覽器／PWA 通過填入下表的「iOS 實機」原生欄位。現有未簽名 IPA 不能直接當作已安裝、已送審的證據。
+
+每次紀錄：提交 SHA、測試網址或原生版本／build、iPhone 型號、iOS 版本、執行模式（Safari／PWA／原生）、日期、測試人、PASS／FAIL／未測與截圖／錄影檔名。不要在證據中包含帳號密碼、簽章私鑰或個人資料。
+
+1. Safari 開啟公開網站，確認首頁與 SV／UVM／SoC 各一章；依頁面提示加入主畫面。
+2. 等待離線教材備妥，從主畫面開啟；切飛航模式，關閉後重開，確認章節、圖表及測驗仍可用。只看已開啟頁面不算通過。
+3. 收藏、寫入章節筆記、完成一章測驗；關閉重開後確認資料保留。測一次答錯題，再到錯題本複習。
+4. 匯出 JSON 備份並確認檔案可取得，再測匯入到空白測試環境；確認筆記、收藏、成績與考試紀錄。不可先清除唯一一份重要資料。
+5. 分別操作模擬考（計時、交卷、診斷）、白板面試、波形／SVA、RAL 與速查表。切背景再返回，檢查計時與顯示是否一致。
+6. 檢查橫向／直向、長程式碼捲動及複製、圖表縮放、外部連結、VoiceOver 與文字放大。
+
+目前以上項目均為**待實機執行**。PWA 通過後仍須對原生版本重跑，特別是離線首次啟動、檔案匯入匯出與剪貼簿。
+
+### 原生發布尚缺的外部條件
+
+- 確認 Apple Developer 帳號及 App Store Connect 操作權限；不需要把密碼或私鑰貼到聊天。
+- 建立正式簽章、版本／build 管理與測試分發流程；目前 CI 的 unsigned IPA 不是 TestFlight 成功紀錄。
+- 商店隱私、年齡分級與定價須由負責人依最終版本確認。上方欄位是準備草案，不是已完成的商店申報。
+- 廣告中的生成工程師畫面應與實錄分開標示；不得拿宣傳示意畫面代替商店要求的真實產品截圖。
+
 | 編號 | 測試項目 | 驗收標準 | iOS 實機 | Android 實機 |
 | :--- | :--- | :--- | :---: | :---: |
 | QA-01 | 首次啟動與離線快取 | 開啟首頁載入 275 章無白屏；切飛航模式仍可瀏覽 SV/UVM/SoC、圖表與作答 | [ ] | [ ] |
@@ -70,6 +92,8 @@
 
 ## 6. 正式簽章打包指令
 
+商業原始碼匯出：在根目錄執行 `node scripts/export-commercial-bundle.mjs --out commercial-releases/rc-001`，每次使用新版本名稱。未納入 Flash 第三方檔案時會隱藏對應面板。一般 CI 仍建置完整專案，不能直接當成此精簡版。
+
 ```bash
 # 1. 送審前完整自動化門檻（全部須 0 錯誤）
 cd sv-uvm-app
@@ -81,11 +105,11 @@ node scripts/verify-integrity.mjs
 
 # 2. 同步 iOS（需 macOS + Xcode + Apple Developer 憑證）
 cd sv-uvm-app
+npm run ios:setup  # 僅首次建立 iOS 專案
 npm run ios:sync
 npm run ios:open   # Xcode -> Product -> Archive -> Distribute App
 
-# 3. 同步 Android（需 Android Studio + Upload Keystore）
-cd sv-uvm-app
+# 3. 同步 Android（仍在 sv-uvm-app；需 Android Studio + Upload Keystore）
 npm run android:setup   # 首次執行
 npm run android:sync
 npm run android:open    # Android Studio -> Build -> Generate Signed App Bundle (.aab)
