@@ -5,12 +5,14 @@ import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { interviewData as getInterviewData } from '../data/interviewData';
+import { IP_PROTOCOLS } from '../data/ipProtocolsData';
 import { readTheme, setThemePreference } from '../utils/theme';
 
 export const OPEN_COMMAND_PALETTE_EVENT = 'soc-open-command-palette';
 
 const QUICK_COMMANDS = [
     { id: 'cmd-studio', type: '工具', title: 'DV 互動引擎與抓蟲工作室（SV 排程 / UVM Phase / Bug-Hunt）', route: '/dv-studio', keywords: 'event queue nba preponed uvm phase objection bug hunt studio' },
+    { id: 'cmd-protocols', type: '學院', title: 'IP Protocol 實戰學院（Peripheral / CPU / Memory / High-Speed 15 種協議）', route: '/ip-protocols', keywords: 'ip protocol peripheral cpu high speed pcie ddr5 usb4 ethernet ucie cxl i2c i3c uart can chi moesi gic dma' },
     { id: 'cmd-agentic', type: '工具', title: 'ADV 3.0 Agentic DV 閉環驗證實驗室', route: '/agentic-dv-lab', keywords: 'adv agentic spec triage waiver hitl qualification' },
     { id: 'cmd-wave', type: '工具', title: '協議波型 & SVA 除錯實驗室（APB/AHB/AXI4/SPI/CDC）', route: '/waveform-lab', keywords: 'waveform sva apb ahb axi spi cdc bug' },
     { id: 'cmd-ral', type: '工具', title: 'UVM RAL 32-bit 暫存器模擬器', route: '/ral-lab', keywords: 'ral register mirror predictor w1c ro rw poke peek' },
@@ -102,13 +104,22 @@ export default function CommandPalette() {
             })),
         ];
 
+        const protocolItems = IP_PROTOCOLS.map(p => ({
+            id: `proto-${p.id}`,
+            type: 'IP 協議',
+            title: p.name,
+            subtitle: `${p.speedClass} · ${p.subtitle}`,
+            route: `/ip-protocols?protocol=${p.id}`,
+            search: `protocol ip ${p.domainId} ${p.id} ${p.name} ${p.subtitle} ${p.speedClass}`.toLowerCase(),
+        }));
+
         const commands = QUICK_COMMANDS.map(cmd => ({
             ...cmd,
             subtitle: cmd.route || '即時介面操作',
             search: `${cmd.type} ${cmd.title} ${cmd.keywords}`.toLowerCase(),
         }));
 
-        return [...commands, ...sv, ...uvm, ...soc, ...interviewItems];
+        return [...commands, ...protocolItems, ...sv, ...uvm, ...soc, ...interviewItems];
     }, [open]);
 
     const results = useMemo(() => {

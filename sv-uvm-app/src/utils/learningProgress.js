@@ -14,6 +14,7 @@ const emptyProgress = () => ({
     interviewHistory: [],
     lastVisited: null,
     bugHuntSolved: {},
+    protocolsMastered: {},
 });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
@@ -106,6 +107,11 @@ function sanitizeBugHuntSolved(raw) {
     return Object.fromEntries(Object.entries(raw).filter(([k, v]) => typeof k === 'string' && k.length > 0 && v === true));
 }
 
+function sanitizeProtocolsMastered(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(Object.entries(raw).filter(([k, v]) => typeof k === 'string' && k.length > 0 && v === true));
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -126,6 +132,7 @@ function sanitizeProgressObject(data) {
         interviewHistory: sanitizeInterviewHistory(data.interviewHistory),
         lastVisited: sanitizeLastVisited(data.lastVisited),
         bugHuntSolved: sanitizeBugHuntSolved(data.bugHuntSolved),
+        protocolsMastered: sanitizeProtocolsMastered(data.protocolsMastered),
     };
 }
 
@@ -310,6 +317,16 @@ export function recordBugHuntSolved(storage, bugId, now = Date.now()) {
     }
     const next = readLearningProgress(storage);
     next.bugHuntSolved = { ...(next.bugHuntSolved || {}), [bugId.trim()]: true };
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordProtocolMastered(storage, protocolId, now = Date.now()) {
+    if (typeof protocolId !== 'string' || !protocolId.trim()) {
+        return { progress: readLearningProgress(storage), saved: false };
+    }
+    const next = readLearningProgress(storage);
+    next.protocolsMastered = { ...(next.protocolsMastered || {}), [protocolId.trim()]: true };
     next.studyDays = appendStudyDay(next.studyDays, now);
     return { progress: next, saved: saveLearningProgress(storage, next) };
 }

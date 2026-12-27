@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle } from 'lucide-react';
+import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle, Network } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -286,6 +286,18 @@ export default function HomePage() {
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.83rem', fontWeight: 600 }}>
                             進入互動工作室 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/ip-protocols" className="card card-glow-orange" style={{ textDecoration: 'none', borderColor: 'rgba(251,133,0,0.42)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Network size={22} style={{ color: 'var(--color-accent-orange)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>IP Protocol 實戰學院</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            5 大領域 × 15 種協議學習心法（I2C/UART/QSPI/CAN、AXI/CHI、CPU/MOESI/GIC、DDR5/DMA、PCIe/USB4/100G/UCIe-CXL）。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-orange)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            探索 15 種 IP 協議 <ArrowRight size={15} />
                         </div>
                     </Link>
                     <Link to="/mock-exam" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.32)', background: 'linear-gradient(135deg, rgba(255,214,10,0.08) 0%, rgba(15,23,42,0.4) 100%)' }}>

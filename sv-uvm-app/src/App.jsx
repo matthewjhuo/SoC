@@ -12,6 +12,7 @@ const WaveformLabPage = lazy(() => import('./pages/WaveformLabPage'));
 const RalLabPage = lazy(() => import('./pages/RalLabPage'));
 const DvCheatSheetPage = lazy(() => import('./pages/DvCheatSheetPage'));
 const DvStudioPage = lazy(() => import('./pages/DvStudioPage'));
+const IpProtocolAcademyPage = lazy(() => import('./pages/IpProtocolAcademyPage'));
 const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
 const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 import PwaControls from './components/PwaControls';
@@ -54,6 +55,7 @@ export default function App({ missing = [] }) {
                     <Route path="/waveform-lab" element={<WaveformLabPage />} />
                     <Route path="/ral-lab" element={<RalLabPage />} />
                     <Route path="/dv-studio" element={<DvStudioPage />} />
+                    <Route path="/ip-protocols" element={<IpProtocolAcademyPage />} />
                     <Route path="/agentic-dv-lab" element={<AgenticDvLabPage />} />
                     <Route path="/cheatsheet" element={<DvCheatSheetPage />} />
                     <Route path="/review" element={<WrongQuestionBankPage />} />

@@ -63,6 +63,7 @@ export const FEATURE_COMPARISON = Object.freeze([
     { feature: 'APB-to-SPI 專案 / 速查手冊', free: '完整開放', pro: '完整開放' },
     { feature: '協議波型 & SVA 互動實驗室', free: '前 2 組協定場景', pro: '全部 8 組（含 AXI4 / CDC / Bug 注入）' },
     { feature: 'DV 互動排程引擎與抓蟲工作室', free: '前 2 組事件排程 + UVM 視覺化 + 2 題抓蟲', pro: '全 4 組排程情境 + Objection 故障模擬 + 6 題工業抓蟲' },
+    { feature: 'IP Protocol 實戰學院（Peripheral / CPU / High-Speed）', free: '5 大領域代表協議 + 通用 5 步心法', pro: '全部 15 種工業協議（含 CHI / MOESI / USB4 / 100G / UCIe-CXL）' },
     { feature: 'UVM RAL 32-bit 暫存器模擬器', free: '第 1 組暫存器（SPI_CTRL）互動體驗', pro: '全部 5 組暫存器（含 W1C/RC/硬體注入）+ 程式碼生成' },
     { feature: 'ADV 3.0 Agentic DV 閉環實驗室', free: 'Stage 1 規格審查體驗', pro: '全 4 階段（Spec / Triage / Waiver / 資格矩陣）' },
     { feature: 'DV 全真模擬考與白板面試計時', free: 'SoC 15 題專項模擬考 + 面試題庫', pro: '全 4 組計時模擬考（含 30 題大廠綜合）+ 弱點診斷' },
@@ -197,6 +198,11 @@ export function canAccessDvStudioEventScenario(scenarioIndex, state = readEntitl
 export function canAccessDvStudioBugHunt(bugIndex, state = readEntitlement()) {
     if (isProActive(state)) return true;
     return Number.isInteger(bugIndex) && bugIndex >= 0 && bugIndex < FREE_DV_STUDIO_BUG_LIMIT;
+}
+
+export function canAccessIpProtocol(protocol, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return protocol?.tier === 'free';
 }
 
 export function canAccessProFeature(featureKey, state = readEntitlement()) {

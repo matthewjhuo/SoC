@@ -321,7 +321,24 @@ try {
         return `TOC=${tocLinks} links, Resume=true, Tracks=${homeMetrics.tracks}, Palette=${paletteItems} items`;
     });
 
-    await runCase('E2E-12', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
+    await runCase('E2E-12', 'IP Protocol Academy (/ip-protocols): 5-step playbook, PCIe Mermaid diagram, and Pro protocol Paywall gate', async () => {
+        await page.goto(`${server.baseUrl}/ip-protocols`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('IP Protocol')));
+        await page.waitFor(() => document.querySelectorAll('.mermaid-svg-stage svg, svg[id*="mermaid"]').length > 0, 15000);
+        assert.ok((await page.evaluate(() => document.body.textContent)).includes('通用 IP Protocol 5 步快速上手心法'));
+
+        // Switch to High-Speed Free flagship (PCIe Gen4/5/6) -> renders Mermaid SVG
+        await page.goto(`${server.baseUrl}/ip-protocols?protocol=pcie-gen456`);
+        await page.waitFor(() => Boolean(document.querySelector('h2')?.textContent?.includes('PCIe') || document.body.textContent.includes('PCIe Gen4 / Gen5 / Gen6')), 10000);
+        await page.waitFor(() => document.querySelectorAll('.mermaid-svg-stage svg, svg[id*="mermaid"]').length > 0, 15000);
+
+        // Switch to Pro protocol (UCIe & CXL) -> PaywallBanner in Free tier
+        await page.goto(`${server.baseUrl}/ip-protocols?protocol=ucie-cxl`);
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')), 10000);
+        return 'Playbook + I2C/PCIe Mermaid rendered; UCIe-CXL gated by Paywall in Free tier';
+    });
+
+    await runCase('E2E-13', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
         assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
         assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
         return '0 pageErrors, 0 consoleErrors';

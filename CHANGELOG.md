@@ -2,6 +2,11 @@
 
 All notable changes to the **SoC DV Commercial Learning Platform** (`com.matthewjhuo.socdv`) are documented in this file.
 
+## [1.2.1-rc.1] — 2026-12-27
+
+### Added (Cross-Domain IP Protocol Academy)
+- **IP Protocol Academy (`/ip-protocols`)**: Added Universal 5-Step IP Protocol Mastery Playbook plus 15 deep-dive industrial protocol guides across 5 domains — **Peripheral** (I2C/I3C, UART/RS-485, SPI/QSPI/OSPI, CAN/CAN-FD), **On-Chip Interconnect** (AMBA AXI4/Stream, AMBA CHI), **CPU & System** (RISC-V/ARM Pipeline & Hazards, MOESI Cache Coherency & Memory Ordering, GIC/PLIC/MSI-X Interrupts), **Memory & DMA** (DDR4/DDR5/LPDDR5, Scatter-Gather DMA), and **High-Speed SerDes / Chiplet** (PCIe Gen4/5/6, USB 3.x/USB4, 100G/400G Ethernet & RS-FEC, UCIe & CXL) — complete with 15 Mermaid diagrams, real-silicon bug traps, SVA checklists, 30 unique scenario quiz questions, mastery persistence (`protocolsMastered`), `⌘K` Command Palette deep-links, and mixed Free (5 flagship) / Pro (all 15) gating.
+
 ## [1.2.0-rc.1] — 2026-12-27
 
 ### Added (Learning Platform Experience & Interactive Engine Upgrade)

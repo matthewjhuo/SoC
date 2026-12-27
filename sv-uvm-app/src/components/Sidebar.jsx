@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon } from 'lucide-react';
+import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon, Network } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -336,6 +336,10 @@ export default function Sidebar() {
                         <NavLink to="/dv-studio" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Terminal size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} />
                             <span>DV 互動引擎與抓蟲</span>
+                        </NavLink>
+                        <NavLink to="/ip-protocols" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Network size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-orange)' }} />
+                            <span>IP Protocol 實戰學院</span>
                         </NavLink>
                         <NavLink to="/agentic-dv-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <ShieldCheck size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-blue)' }} />
