@@ -16,6 +16,11 @@ export const FREE_RAL_REGISTER_LIMIT = 1;
 export const FREE_MOCK_EXAM_PRESET_IDS = Object.freeze(['soc-focus']);
 export const FREE_DV_STUDIO_EVENT_LIMIT = 2;
 export const FREE_DV_STUDIO_BUG_LIMIT = 2;
+export const FREE_CALCULATOR_TABS = Object.freeze(['async-fifo', 'hs-bw']);
+export const FREE_INTERVIEW_TRACKS = Object.freeze(['sv', 'uvm', 'peripheral']);
+export const FREE_WHITEBOARD_PRESET_IDS = Object.freeze(['mixed-5', 'sv-5', 'uvm-5', 'full-10', 'ip-protocol-5']);
+export const FREE_VPLAN_TEMPLATES = Object.freeze(['axi4-dma', 'spi-qspi-ctrl']);
+export const FREE_SVA_PATTERNS = Object.freeze(['valid-ready-stable', 'req-ack-bounded', 'onehot-arbiter']);
 
 export const IAP_PLANS = Object.freeze([
     {
@@ -61,12 +66,14 @@ export const FEATURE_COMPARISON = Object.freeze([
     { feature: 'UVM 驗證方法論課程', free: 'Ch 1–10 完整開放', pro: '全部 117 章 · 605 題' },
     { feature: 'SoC 系統設計核心課程', free: 'Ch 1–4 完整開放', pro: '全部 11 章 · 110 題' },
     { feature: 'APB-to-SPI 專案 / 速查手冊', free: '完整開放', pro: '完整開放' },
-    { feature: '協議波型 & SVA 互動實驗室', free: '前 2 組協定場景', pro: '全部 8 組（含 AXI4 / CDC / Bug 注入）' },
+    { feature: '協議波型 & SVA 互動實驗室', free: '前 2 組協定場景', pro: '全部 12 組（含 AXI4 / CDC / I2C / CPU / DDR5 / PCIe）' },
     { feature: 'DV 互動排程引擎與抓蟲工作室', free: '前 2 組事件排程 + UVM 視覺化 + 2 題抓蟲', pro: '全 4 組排程情境 + Objection 故障模擬 + 6 題工業抓蟲' },
     { feature: 'IP Protocol 實戰學院（Peripheral / CPU / High-Speed）', free: '5 大領域代表協議 + 通用 5 步心法', pro: '全部 15 種工業協議（含 CHI / MOESI / USB4 / 100G / UCIe-CXL）' },
+    { feature: '晶片工程實戰計算機 & 每日 5 題挑戰 & 術語庫', free: 'FIFO / 高速頻寬計算 + 每日挑戰 + 54 筆雙語術語全開放', pro: '全部 5 大工程計算機（含 UART / DDR 時序 / AXI 4KB 拆包）' },
     { feature: 'UVM RAL 32-bit 暫存器模擬器', free: '第 1 組暫存器（SPI_CTRL）互動體驗', pro: '全部 5 組暫存器（含 W1C/RC/硬體注入）+ 程式碼生成' },
     { feature: 'ADV 3.0 Agentic DV 閉環實驗室', free: 'Stage 1 規格審查體驗', pro: '全 4 階段（Spec / Triage / Waiver / 資格矩陣）' },
-    { feature: 'DV 全真模擬考與白板面試計時', free: 'SoC 15 題專項模擬考 + 面試題庫', pro: '全 4 組計時模擬考（含 30 題大廠綜合）+ 弱點診斷' },
+    { feature: 'vPlan 驗證計畫與 SVA / Covergroup 產生器', free: 'AXI4-DMA / QSPI 範本 + 3 種 SVA 合成器', pro: '全部 6 大 IP vPlan 範本（含 I3C/PCIe5/DDR5/MOESI）+ 6 種 SVA 合成器' },
+    { feature: 'DV 全真模擬考與 6 領域白板面試題庫', free: 'SoC 模擬考 + SV / UVM / Peripheral 面試題庫', pro: '全 4 組計時模擬考 + Interconnect / CPU / High-Speed 高階面試題與全棧白板' },
     { feature: '離線 PWA 快取與 JSON 備份還原', free: '完整開放', pro: '完整開放（零追蹤、本機資料主權）' },
 ]);
 
@@ -203,6 +210,31 @@ export function canAccessDvStudioBugHunt(bugIndex, state = readEntitlement()) {
 export function canAccessIpProtocol(protocol, state = readEntitlement()) {
     if (isProActive(state)) return true;
     return protocol?.tier === 'free';
+}
+
+export function canAccessCalculatorTab(tabId, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return FREE_CALCULATOR_TABS.includes(tabId);
+}
+
+export function canAccessInterviewTrack(trackId, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return FREE_INTERVIEW_TRACKS.includes(trackId);
+}
+
+export function canAccessWhiteboardPreset(presetId, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return FREE_WHITEBOARD_PRESET_IDS.includes(presetId);
+}
+
+export function canAccessVplanTemplate(templateId, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return FREE_VPLAN_TEMPLATES.includes(templateId);
+}
+
+export function canAccessSvaPattern(patternId, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return FREE_SVA_PATTERNS.includes(patternId);
 }
 
 export function canAccessProFeature(featureKey, state = readEntitlement()) {

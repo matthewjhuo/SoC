@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle, Network } from 'lucide-react';
+import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle, Network, Calculator, Flame } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -300,6 +300,42 @@ export default function HomePage() {
                             探索 15 種 IP 協議 <ArrowRight size={15} />
                         </div>
                     </Link>
+                    <Link to="/dv-calculators" className="card card-glow-cyan" style={{ textDecoration: 'none', borderColor: 'rgba(76,201,240,0.38)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Calculator size={22} style={{ color: 'var(--color-accent-blue)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>晶片工程實戰計算機</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            離線即時運算異步 FIFO 深度、高速 SerDes 頻寬、UART 漂移容忍度、DDR ns↔CK 時序與 AXI 4KB 拆包。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-blue)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            開啟工程計算機 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/vplan-studio" className="card card-glow-purple" style={{ textDecoration: 'none', borderColor: 'rgba(155,93,229,0.42)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Code size={22} style={{ color: 'var(--color-accent-purple)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>vPlan 與 SVA / Covergroup 產生器</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            一鍵客製 6 大 IP 驗證計畫（Markdown）與 Covergroup 骨架，並即時合成防空洞通過的參數化 SVA 斷言。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-purple)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            開啟藍圖產生器 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/daily-challenge" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(251,133,0,0.36)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Flame size={22} style={{ color: 'var(--color-accent-orange)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>每日 5 題跨領域挑戰</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            每日自動混搭 SV / UVM / SoC / IP 協議精選 5 題，3 分鐘維持實戰連勝手感，錯題自動匯入錯題本。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-orange)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            開始今日挑戰 <ArrowRight size={15} />
+                        </div>
+                    </Link>
                     <Link to="/mock-exam" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.32)', background: 'linear-gradient(135deg, rgba(255,214,10,0.08) 0%, rgba(15,23,42,0.4) 100%)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                             <Award size={22} style={{ color: 'var(--color-accent-yellow)' }} />
@@ -318,7 +354,7 @@ export default function HomePage() {
                             <h3 style={{ fontSize: '1.05rem', margin: 0 }}>協議波型 &amp; SVA 實驗室</h3>
                         </div>
                         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
-                            8 組免 EDA 互動波型（APB / AHB / AXI4 Burst &amp; Outstanding / SPI / SVA / CDC），支援 Bug 注入除錯。
+                            12 組跨領域免 EDA 互動波型（APB / AHB / AXI4 / SPI / SVA / CDC / I2C / CPU 管線 / DDR5 / PCIe），支援 Bug 注入除錯。
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.83rem', fontWeight: 600 }}>
                             開啟波型實驗室 <ArrowRight size={15} />
@@ -358,6 +394,18 @@ export default function HomePage() {
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-purple)', fontSize: '0.83rem', fontWeight: 600 }}>
                             查閱速查手冊 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/glossary" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(6,214,160,0.38)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <BookOpen size={22} style={{ color: 'var(--color-accent-cyan)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>中英雙語專業術語庫</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            54 筆跨 SV / UVM / CDC / Peripheral / Interconnect / CPU / SerDes 雙語核心術語、踩坑筆記與實驗室直連。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            速查中英術語 <ArrowRight size={15} />
                         </div>
                     </Link>
                 </div>

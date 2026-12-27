@@ -6,6 +6,7 @@ import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { interviewData as getInterviewData } from '../data/interviewData';
 import { IP_PROTOCOLS } from '../data/ipProtocolsData';
+import { GLOSSARY_TERMS } from '../data/glossaryData';
 import { readTheme, setThemePreference } from '../utils/theme';
 
 export const OPEN_COMMAND_PALETTE_EVENT = 'soc-open-command-palette';
@@ -13,13 +14,17 @@ export const OPEN_COMMAND_PALETTE_EVENT = 'soc-open-command-palette';
 const QUICK_COMMANDS = [
     { id: 'cmd-studio', type: '工具', title: 'DV 互動引擎與抓蟲工作室（SV 排程 / UVM Phase / Bug-Hunt）', route: '/dv-studio', keywords: 'event queue nba preponed uvm phase objection bug hunt studio' },
     { id: 'cmd-protocols', type: '學院', title: 'IP Protocol 實戰學院（Peripheral / CPU / Memory / High-Speed 15 種協議）', route: '/ip-protocols', keywords: 'ip protocol peripheral cpu high speed pcie ddr5 usb4 ethernet ucie cxl i2c i3c uart can chi moesi gic dma' },
+    { id: 'cmd-calcs', type: '工具', title: '晶片工程實戰計算機（FIFO 深度 / SerDes 頻寬 / UART / DDR 時序 / AXI 4KB）', route: '/dv-calculators', keywords: 'calculator fifo depth gray code bandwidth pcie ddr uart baud axi 4kb split 計算機' },
+    { id: 'cmd-vplan', type: '產生器', title: 'vPlan 驗證計畫與 SVA / Covergroup 程式碼產生器', route: '/vplan-studio', keywords: 'vplan verification plan covergroup sva assertion generator markdown 驗證計畫 斷言 產生器' },
+    { id: 'cmd-daily', type: '挑戰', title: '每日 5 題跨領域 DV 挑戰（SV / UVM / SoC / IP Protocol）', route: '/daily-challenge', keywords: 'daily challenge sprint streak 每日 挑戰 連勝' },
     { id: 'cmd-agentic', type: '工具', title: 'ADV 3.0 Agentic DV 閉環驗證實驗室', route: '/agentic-dv-lab', keywords: 'adv agentic spec triage waiver hitl qualification' },
     { id: 'cmd-wave', type: '工具', title: '協議波型 & SVA 除錯實驗室（APB/AHB/AXI4/SPI/CDC）', route: '/waveform-lab', keywords: 'waveform sva apb ahb axi spi cdc bug' },
     { id: 'cmd-ral', type: '工具', title: 'UVM RAL 32-bit 暫存器模擬器', route: '/ral-lab', keywords: 'ral register mirror predictor w1c ro rw poke peek' },
     { id: 'cmd-exam', type: '工具', title: 'DV 全真模擬考場與弱點診斷', route: '/mock-exam', keywords: 'mock exam test quiz 模擬考' },
     { id: 'cmd-cheat', type: '工具', title: 'DV 隨身速查手冊（SV / CRV / SVA / UVM / AMBA）', route: '/cheatsheet', keywords: 'cheatsheet 速查 表 語法' },
+    { id: 'cmd-glossary', type: '辭典', title: '晶片設計與驗證中英雙語專業術語速查庫（54 筆）', route: '/glossary', keywords: 'glossary dictionary terms bilingual 術語 辭典 專有名詞 ltssm moesi skid buffer' },
     { id: 'cmd-review', type: '工具', title: '個人錯題本與連續學習統計', route: '/review', keywords: 'wrong review 錯題本 複習' },
-    { id: 'cmd-interview', type: '工具', title: '面試準備題庫與限時白板模式', route: '/interview', keywords: 'interview whiteboard 面試 白板' },
+    { id: 'cmd-interview', type: '工具', title: '跨領域面試題庫與限時白板模式（SV / UVM / Peripheral / AXI / CPU / PCIe）', route: '/interview', keywords: 'interview whiteboard peripheral interconnect cpu pcie 面試 白板' },
     { id: 'cmd-spi', type: '專案', title: 'APB-to-SPI & MX25L1605 整合實戰專案', route: '/soc-spi-project', keywords: 'spi apb flash project 專案' },
     { id: 'cmd-pro', type: '會員', title: 'SoC DV Pro 訂閱中心與恢復購買', route: '/pro', keywords: 'pro upgrade iap restore 升級 訂閱' },
     { id: 'cmd-theme', type: '設定', title: '切換深色 / 淺色介面主題', action: 'toggle-theme', keywords: 'theme dark light 主題 深色 淺色' },
@@ -113,13 +118,22 @@ export default function CommandPalette() {
             search: `protocol ip ${p.domainId} ${p.id} ${p.name} ${p.subtitle} ${p.speedClass}`.toLowerCase(),
         }));
 
+        const glossaryItems = GLOSSARY_TERMS.map(g => ({
+            id: `gloss-${g.id}`,
+            type: '術語',
+            title: `${g.term}（${g.zh}）`,
+            subtitle: g.shortDef.slice(0, 68),
+            route: `/glossary?q=${encodeURIComponent(g.term)}`,
+            search: `glossary term ${g.domain} ${g.term} ${g.zh} ${g.shortDef} ${g.dvPitfall}`.toLowerCase(),
+        }));
+
         const commands = QUICK_COMMANDS.map(cmd => ({
             ...cmd,
             subtitle: cmd.route || '即時介面操作',
             search: `${cmd.type} ${cmd.title} ${cmd.keywords}`.toLowerCase(),
         }));
 
-        return [...commands, ...protocolItems, ...sv, ...uvm, ...soc, ...interviewItems];
+        return [...commands, ...protocolItems, ...glossaryItems, ...sv, ...uvm, ...soc, ...interviewItems];
     }, [open]);
 
     const results = useMemo(() => {

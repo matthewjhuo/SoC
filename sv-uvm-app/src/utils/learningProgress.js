@@ -15,6 +15,7 @@ const emptyProgress = () => ({
     lastVisited: null,
     bugHuntSolved: {},
     protocolsMastered: {},
+    dailyChallenges: {},
 });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
@@ -112,6 +113,20 @@ function sanitizeProtocolsMastered(raw) {
     return Object.fromEntries(Object.entries(raw).filter(([k, v]) => typeof k === 'string' && k.length > 0 && v === true));
 }
 
+function sanitizeDailyChallenges(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [dateKey, rec] of Object.entries(raw)) {
+        if (!isDateKey(dateKey) || !isScore(rec)) continue;
+        out[dateKey] = {
+            score: rec.score,
+            total: rec.total,
+            completedAt: Number.isFinite(rec.completedAt) ? rec.completedAt : 0,
+        };
+    }
+    return out;
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -133,6 +148,7 @@ function sanitizeProgressObject(data) {
         lastVisited: sanitizeLastVisited(data.lastVisited),
         bugHuntSolved: sanitizeBugHuntSolved(data.bugHuntSolved),
         protocolsMastered: sanitizeProtocolsMastered(data.protocolsMastered),
+        dailyChallenges: sanitizeDailyChallenges(data.dailyChallenges),
     };
 }
 
@@ -327,6 +343,27 @@ export function recordProtocolMastered(storage, protocolId, now = Date.now()) {
     }
     const next = readLearningProgress(storage);
     next.protocolsMastered = { ...(next.protocolsMastered || {}), [protocolId.trim()]: true };
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordDailyChallengeResult(storage, dateKey, summary, wrongPairs = [], now = Date.now()) {
+    if (!isDateKey(dateKey) || !isScore(summary)) {
+        throw new RangeError('Invalid daily challenge result');
+    }
+    const next = readLearningProgress(storage);
+    next.dailyChallenges = {
+        ...(next.dailyChallenges || {}),
+        [dateKey]: { score: summary.score, total: summary.total, completedAt: now },
+    };
+    if (Array.isArray(wrongPairs) && wrongPairs.length) {
+        next.wrongQuestions = { ...next.wrongQuestions };
+        for (const pair of wrongPairs) {
+            if (!pair?.chapterId || !Number.isInteger(pair.questionIndex) || pair.questionIndex < 0) continue;
+            const merged = [...new Set([...(next.wrongQuestions[pair.chapterId] || []), pair.questionIndex])].sort((a, b) => a - b);
+            next.wrongQuestions[pair.chapterId] = merged;
+        }
+    }
     next.studyDays = appendStudyDay(next.studyDays, now);
     return { progress: next, saved: saveLearningProgress(storage, next) };
 }

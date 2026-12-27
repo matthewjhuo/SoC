@@ -1,3 +1,14 @@
+import { CROSS_DOMAIN_INTERVIEW_DATA } from '../data/crossDomainInterviewData.js';
+
+export const TRACK_LABELS = Object.freeze({
+    sv: 'SV',
+    uvm: 'UVM',
+    peripheral: 'PERIPHERAL',
+    interconnect: 'INTERCONNECT',
+    cpu_mem: 'CPU / MEM',
+    highspeed: 'HIGH-SPEED',
+});
+
 export const WHITEBOARD_PRESETS = [
     {
         id: 'mixed-5',
@@ -31,6 +42,22 @@ export const WHITEBOARD_PRESETS = [
         count: 10,
         perQuestionSec: 240,
     },
+    {
+        id: 'ip-protocol-5',
+        label: '跨領域 IP 協議白板（5 題 · 每題 4 分鐘）',
+        desc: '抽考 Peripheral（I2C/UART/SPI/CAN）、AXI4/CHI、CPU/DDR5 與 PCIe/SerDes 實戰架構題。',
+        tracks: ['peripheral', 'interconnect', 'cpu_mem', 'highspeed'],
+        count: 5,
+        perQuestionSec: 240,
+    },
+    {
+        id: 'senior-staff-10',
+        label: '資深晶片 DV / 架構全棧面試（10 題 · 每題 4 分鐘）',
+        desc: '一線晶片大廠 Senior / Staff 等級綜合白板：涵蓋 SV、UVM 與全 4 大 IP 協議領域。',
+        tracks: ['sv', 'uvm', 'peripheral', 'interconnect', 'cpu_mem', 'highspeed'],
+        count: 10,
+        perQuestionSec: 240,
+    },
 ];
 
 export const WHITEBOARD_RUBRIC_STEPS = [
@@ -49,16 +76,28 @@ function shuffleWithRng(list, rng) {
     return out;
 }
 
+export function mergeInterviewBanks(baseInterviewData) {
+    return {
+        sv: baseInterviewData?.sv || [],
+        uvm: baseInterviewData?.uvm || [],
+        peripheral: baseInterviewData?.peripheral || CROSS_DOMAIN_INTERVIEW_DATA.peripheral,
+        interconnect: baseInterviewData?.interconnect || CROSS_DOMAIN_INTERVIEW_DATA.interconnect,
+        cpu_mem: baseInterviewData?.cpu_mem || CROSS_DOMAIN_INTERVIEW_DATA.cpu_mem,
+        highspeed: baseInterviewData?.highspeed || CROSS_DOMAIN_INTERVIEW_DATA.highspeed,
+    };
+}
+
 export function buildWhiteboardDeck(interviewData, presetId = 'mixed-5', rng = Math.random) {
     const preset = WHITEBOARD_PRESETS.find(p => p.id === presetId) || WHITEBOARD_PRESETS[0];
+    const merged = mergeInterviewBanks(interviewData);
     const pool = [];
     for (const track of preset.tracks) {
-        const items = interviewData?.[track] || [];
+        const items = merged[track] || [];
         items.forEach((item, idx) => {
             if (!item?.q || !item?.a) return;
             pool.push({
                 id: `${track}-${idx}`,
-                track: track.toUpperCase(),
+                track: TRACK_LABELS[track] || track.toUpperCase(),
                 q: item.q,
                 a: item.a,
             });

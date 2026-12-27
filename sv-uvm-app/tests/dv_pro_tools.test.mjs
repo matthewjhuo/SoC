@@ -77,8 +77,8 @@ assert.equal(saved.examHistory[0].percent, 80);
 assert.deepEqual(saved.wrongQuestions['soc-ch3'], [1]);
 assert.deepEqual(saved.wrongQuestions['uvm-ch1'], [0]);
 
-// 3. Protocol Waveform & SVA Scenarios (including AXI4 & CDC)
-assert.equal(WAVEFORM_SCENARIOS.length, 8);
+// 3. Protocol Waveform & SVA Scenarios (12 cross-domain protocols: APB/AHB/AXI4/SPI/SVA/CDC/I2C/CPU/DDR5/PCIe)
+assert.equal(WAVEFORM_SCENARIOS.length, 12);
 for (const scenario of WAVEFORM_SCENARIOS) {
     const normalChecks = scenario.evaluate(scenario.signals.normal);
     assert.ok(normalChecks.length > 0, `${scenario.id}: normal checks empty`);

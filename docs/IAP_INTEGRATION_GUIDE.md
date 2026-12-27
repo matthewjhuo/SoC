@@ -24,9 +24,10 @@ Defined canonically in `sv-uvm-app/src/utils/entitlements.js`:
 | UVM Curriculum | Ch 1–10 (10 full chapters + quizzes) | All 117 chapters + 605 quizzes |
 | SoC System Design | Ch 1–4 (4 full chapters + quizzes) | All 11 chapters + 110 quizzes |
 | APB-to-SPI Project, Cheat Sheet, Command Palette, Competency Radar, Privacy Backup | Full access | Full access |
-| Protocol Waveform & SVA Lab | First 2 scenarios | All 8 scenarios + Bug Injection |
+| Protocol Waveform & SVA Lab | First 2 scenarios | All 12 cross-domain scenarios (APB/AHB/AXI4/SPI/SVA/CDC/I2C/CPU/DDR5/PCIe) + Bug Injection |
 | DV Interactive Studio (`/dv-studio`) | SV Event Queue 1–2, UVM Phase normal/missing-raise, Bug-Hunt #1–2 | All 4 Event Queue scenarios, Objection hang mode, all 6 Bug-Hunt labs |
 | IP Protocol Academy (`/ip-protocols`) | 5-Step Universal Playbook + 5 domain flagship protocols (I2C/I3C, AXI4, CPU Pipeline, DDR4/5, PCIe) | All 15 industrial protocols (adds UART, QSPI, CAN-FD, CHI, MOESI, GIC/MSI-X, DMA, USB4, 100G Ethernet, UCIe/CXL) |
+| Silicon Calculators (`/dv-calculators`) & Daily Challenge (`/daily-challenge`) | Async FIFO, High-Speed Link Bandwidth & Daily 5-Question Sprint | All 5 calculators (adds UART Drift, DDR ns↔CK Timing, AXI 4KB Boundary Splitter) |
 | Timed Mock Exam | `soc-focus` (15-question SoC preset) | All 4 presets (including 30-question full DV exam) + full diagnostics |
 | UVM RAL Interactive Simulator | Register #1 (`SPI_CTRL`) 32-bit interactive simulation | All 5 registers (`RW/RO/WO/W1C/RC` + HW event injection) & IEEE 1800.2 codegen |
 | **ADV 3.0 Agentic DV Closed-Loop Lab** | Stage 1 (Spec-to-Obligation) | All 4 industrial stages + qualification scoring |

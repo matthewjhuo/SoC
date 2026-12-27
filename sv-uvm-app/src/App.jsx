@@ -13,6 +13,10 @@ const RalLabPage = lazy(() => import('./pages/RalLabPage'));
 const DvCheatSheetPage = lazy(() => import('./pages/DvCheatSheetPage'));
 const DvStudioPage = lazy(() => import('./pages/DvStudioPage'));
 const IpProtocolAcademyPage = lazy(() => import('./pages/IpProtocolAcademyPage'));
+const SiliconCalculatorsPage = lazy(() => import('./pages/SiliconCalculatorsPage'));
+const DailyChallengePage = lazy(() => import('./pages/DailyChallengePage'));
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
+const VplanStudioPage = lazy(() => import('./pages/VplanStudioPage'));
 const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
 const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 import PwaControls from './components/PwaControls';
@@ -56,6 +60,10 @@ export default function App({ missing = [] }) {
                     <Route path="/ral-lab" element={<RalLabPage />} />
                     <Route path="/dv-studio" element={<DvStudioPage />} />
                     <Route path="/ip-protocols" element={<IpProtocolAcademyPage />} />
+                    <Route path="/dv-calculators" element={<SiliconCalculatorsPage />} />
+                    <Route path="/daily-challenge" element={<DailyChallengePage />} />
+                    <Route path="/glossary" element={<GlossaryPage />} />
+                    <Route path="/vplan-studio" element={<VplanStudioPage />} />
                     <Route path="/agentic-dv-lab" element={<AgenticDvLabPage />} />
                     <Route path="/cheatsheet" element={<DvCheatSheetPage />} />
                     <Route path="/review" element={<WrongQuestionBankPage />} />

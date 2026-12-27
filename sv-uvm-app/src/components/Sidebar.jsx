@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon, Network } from 'lucide-react';
+import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon, Network, Calculator, Flame } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -324,6 +324,9 @@ export default function Sidebar() {
                     {/* Other links */}
                     <div className="sidebar-section">
                         <div className="sidebar-section-title">專業 DV 工具</div>
+                        <NavLink to="/daily-challenge" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Flame size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-orange)' }} /> 每日 5 題挑戰
+                        </NavLink>
                         <NavLink to="/mock-exam" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Award size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-yellow)' }} /> DV 全真模擬考場
                         </NavLink>
@@ -341,6 +344,14 @@ export default function Sidebar() {
                             <Network size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-orange)' }} />
                             <span>IP Protocol 實戰學院</span>
                         </NavLink>
+                        <NavLink to="/dv-calculators" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Calculator size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} />
+                            <span>晶片工程計算機</span>
+                        </NavLink>
+                        <NavLink to="/vplan-studio" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Code size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-purple)' }} />
+                            <span>vPlan 與 SVA 產生器</span>
+                        </NavLink>
                         <NavLink to="/agentic-dv-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <ShieldCheck size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-blue)' }} />
                             <span>ADV 3.0 Agentic DV</span>
@@ -356,6 +367,9 @@ export default function Sidebar() {
                         </NavLink>
                         <NavLink to="/cheatsheet" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <BookMarked size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-purple)' }} /> DV 隨身速查手冊
+                        </NavLink>
+                        <NavLink to="/glossary" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <BookOpen size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} /> 中英雙語專業術語庫
                         </NavLink>
                         <NavLink to="/pro" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Crown size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-yellow)' }} />
@@ -376,7 +390,7 @@ export default function Sidebar() {
                         </NavLink>
                         <div className="sidebar-section-title" style={{ marginTop: '16px' }}>其他</div>
                         <NavLink to="/interview" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                            <MessageSquare size={18} className="sidebar-link-icon" /> 面試準備
+                            <MessageSquare size={18} className="sidebar-link-icon" /> 跨領域面試題庫與白板
                         </NavLink>
                         <NavLink to="/review" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <RotateCcw size={18} className="sidebar-link-icon" /> 個人錯題本

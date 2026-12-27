@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
     Network,
     Search,
@@ -10,6 +10,8 @@ import {
     BookOpen,
     Cpu,
     ShieldCheck,
+    Activity,
+    ArrowRight,
 } from 'lucide-react';
 import {
     IP_PROTOCOL_DOMAINS,
@@ -41,6 +43,15 @@ function renderRichText(text) {
     if (lastIndex < text.length) tokens.push(text.slice(lastIndex));
     return tokens;
 }
+
+const PROTOCOL_WAVEFORM_MAP = {
+    'i2c-i3c': 'i2c-start-ack-stability',
+    'spi-qspi-ospi': 'spi-mode0',
+    'amba-axi4': 'axi4-burst-wlast',
+    'cpu-pipeline': 'cpu-load-use-hazard',
+    'ddr4-ddr5': 'ddr5-row-conflict',
+    'pcie-gen456': 'pcie-credit-replay',
+};
 
 export default function IpProtocolAcademyPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -240,11 +251,22 @@ export default function IpProtocolAcademyPage() {
                         </div>
                         <h2 style={{ fontSize: '1.5rem', margin: 0 }}>{protocol.name}</h2>
                     </div>
-                    {masteredMap[protocol.id] && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-accent-cyan)' }}>
-                            <CheckCircle2 size={16} /> 已通過情境自檢
-                        </span>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        {PROTOCOL_WAVEFORM_MAP[protocol.id] && (
+                            <Link
+                                to={`/waveform-lab?scenario=${PROTOCOL_WAVEFORM_MAP[protocol.id]}`}
+                                className="btn btn-secondary"
+                                style={{ fontSize: '0.8rem', padding: '6px 12px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                            >
+                                <Activity size={14} /> 互動波型與 SVA 演練 <ArrowRight size={13} />
+                            </Link>
+                        )}
+                        {masteredMap[protocol.id] && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-accent-cyan)' }}>
+                                <CheckCircle2 size={16} /> 已通過情境自檢
+                            </span>
+                        )}
+                    </div>
                 </div>
                 <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.96rem', lineHeight: 1.7, marginBottom: '20px' }}>{protocol.subtitle}</p>
 

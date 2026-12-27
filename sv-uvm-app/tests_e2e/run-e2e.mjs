@@ -338,7 +338,79 @@ try {
         return 'Playbook + I2C/PCIe Mermaid rendered; UCIe-CXL gated by Paywall in Free tier';
     });
 
-    await runCase('E2E-13', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
+    await runCase('E2E-13', 'Silicon Calculators (/dv-calculators) Free/Pro tabs & Daily 5-Question Challenge (/daily-challenge)', async () => {
+        // Calculators: Async FIFO (Free) -> High-Speed BW (Free) -> UART Drift (Pro Paywall)
+        await page.goto(`${server.baseUrl}/dv-calculators`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('晶片工程實戰計算機')));
+        assert.ok((await page.evaluate(() => document.body.textContent)).includes('entries'));
+
+        await page.evaluate(() => {
+            const tab = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('UART'));
+            if (!tab) throw new Error('UART tab not found');
+            tab.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')), 5000);
+
+        // Daily Challenge: 5 questions loaded across SV/UVM/SoC/IP Protocol
+        await page.goto(`${server.baseUrl}/daily-challenge`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('每日 5 題')));
+        const qCount = await page.evaluate(() => document.querySelectorAll('.quiz-options').length);
+        assert.equal(qCount, 5, `Expected 5 daily challenge questions, got ${qCount}`);
+        return 'Calculators Free/Pro gate + Daily 5-question challenge verified';
+    });
+
+    await runCase('E2E-14', 'Cross-Domain Interview Bank (/interview 6 domains) & Bilingual Glossary (/glossary) search', async () => {
+        // Interview page: 6 domain tabs, Peripheral Free flashcard, High-Speed Pro Paywall
+        await page.goto(`${server.baseUrl}/interview`);
+        await page.waitFor(() => document.querySelectorAll('[role="tab"]').length === 6, 10000);
+
+        await page.evaluate(() => {
+            const periph = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('Peripheral'));
+            if (!periph) throw new Error('Peripheral interview tab not found');
+            periph.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('Clock Stretching'), 5000);
+
+        await page.evaluate(() => {
+            const hs = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('High-Speed'));
+            if (!hs) throw new Error('High-Speed interview tab not found');
+            hs.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')), 5000);
+
+        // Glossary page: bilingual search via URL ?q=LTSSM -> matches PCIe LTSSM
+        await page.goto(`${server.baseUrl}/glossary?q=LTSSM`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('術語速查庫')), 10000);
+        const glossaryText = await page.evaluate(() => document.body.textContent);
+        assert.ok(glossaryText.includes('PCIe LTSSM') && glossaryText.includes('鏈路訓練與狀態機'), 'Expected PCIe LTSSM glossary match');
+        return '6 interview tabs (Peripheral Free + High-Speed Pro gate) & Glossary bilingual search verified';
+    });
+
+    await runCase('E2E-15', 'vPlan & SVA Studio (/vplan-studio): AXI4-DMA Covergroup, PCIe Pro gate & SVA synthesizer', async () => {
+        await page.goto(`${server.baseUrl}/vplan-studio`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('vPlan')), 10000);
+        const bodyText = await page.evaluate(() => document.body.textContent);
+        assert.ok(bodyText.includes('DMA-001') && bodyText.includes('covergroup cg_axi4_dma_vplan'), 'Expected AXI4-DMA vPlan & covergroup');
+
+        // Click PCIe Gen5 template -> Pro PaywallBanner
+        await page.evaluate(() => {
+            const pcieTab = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('PCIe Gen5'));
+            if (!pcieTab) throw new Error('PCIe Gen5 vPlan tab not found');
+            pcieTab.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')), 5000);
+
+        // Switch to SVA synthesizer mode -> verify anti-vacuous cover property generated
+        await page.evaluate(() => {
+            const svaBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('SVA 參數化斷言合成器'));
+            if (!svaBtn) throw new Error('SVA synthesizer mode button not found');
+            svaBtn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('assert property') && document.body.textContent.includes('cover property'), 5000);
+        return 'AXI4-DMA vPlan + Covergroup, PCIe Pro gate, and SVA synthesizer verified';
+    });
+
+    await runCase('E2E-16', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
         assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
         assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
         return '0 pageErrors, 0 consoleErrors';

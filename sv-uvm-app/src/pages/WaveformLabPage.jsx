@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Activity, Bug, CheckCircle2, ChevronLeft, ChevronRight, ShieldAlert, ArrowRight, Lock, Terminal } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
 import PaywallBanner from '../components/PaywallBanner';
@@ -62,10 +62,21 @@ function BusWaveform({ values, yTop, isBugMode }) {
 }
 
 export default function WaveformLabPage() {
-    const [scenarioId, setScenarioId] = useState(WAVEFORM_SCENARIOS[0].id);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const initialScenario = WAVEFORM_SCENARIOS.find(s => s.id === searchParams.get('scenario'))?.id || WAVEFORM_SCENARIOS[0].id;
+    const [scenarioId, setScenarioId] = useState(initialScenario);
     const [injectBug, setInjectBug] = useState(false);
     const [cursorCycle, setCursorCycle] = useState(2);
     const [entitlement, setEntitlement] = useState(() => readEntitlement());
+
+    useEffect(() => {
+        const param = searchParams.get('scenario');
+        if (param && WAVEFORM_SCENARIOS.some(s => s.id === param)) {
+            setScenarioId(param);
+            setInjectBug(false);
+            setCursorCycle(2);
+        }
+    }, [searchParams]);
 
     useEffect(() => {
         const refresh = () => setEntitlement(readEntitlement());
@@ -94,6 +105,7 @@ export default function WaveformLabPage() {
         setScenarioId(id);
         setInjectBug(false);
         setCursorCycle(2);
+        setSearchParams({ scenario: id }, { replace: true });
     };
 
     return (
@@ -147,7 +159,7 @@ export default function WaveformLabPage() {
             {!scenarioUnlocked ? (
                 <PaywallBanner
                     title={`解鎖協議波型場景：${scenario.title}`}
-                    description="免費版開放前 2 組基礎協議波型；升級 SoC DV Pro 立即解鎖全部 8 組（含 AXI4 Burst & Outstanding、CDC 同步器與 Bug 注入 SVA 檢查）。"
+                    description={`免費版開放前 2 組基礎協議波型；升級 SoC DV Pro 立即解鎖全部 ${WAVEFORM_SCENARIOS.length} 組（含 AXI4、CDC、I2C、CPU Pipeline、DDR5、PCIe Replay 與 Bug 注入 SVA 檢查）。`}
                     highlights={[
                         '逐 Cycle 游標檢視與訊號狀態解析',
                         '一鍵注入真實硬體 Bug，觀察 SVA Assertion 捕捉點',

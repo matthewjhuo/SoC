@@ -2,6 +2,25 @@
 
 All notable changes to the **SoC DV Commercial Learning Platform** (`com.matthewjhuo.socdv`) are documented in this file.
 
+## [1.5.0-rc.1] — 2026-12-27
+
+### Added (vPlan & SVA / Covergroup Blueprint Studio)
+- **Verification Plan (vPlan) & Covergroup Generator (`/vplan-studio`)**: Added 6 industrial IP vPlan blueprints — **AXI4 + SG-DMA** (Free), **SPI/QSPI Flash** (Free), **I2C/MIPI I3C Master** (Pro), **PCIe Gen5 Endpoint** (Pro), **DDR5 Memory Controller** (Pro), and **Multi-Core MOESI Cache Coherency** (Pro) — with interactive scope toggles, methodology switcher (UVM / Formal SVA / Hybrid), one-click Markdown `.md` export, and auto-generated SystemVerilog `covergroup` `.sv` export.
+- **Parameterized SVA Assertion Synthesizer (`/vplan-studio`)**: Added 6 configurable SVA templates (Valid/Ready stability, Bounded Req→Ack, `$onehot0` arbiter, FIFO Overflow, CDC MCP data freeze, AXI4 4KB boundary check) with signal-name sanitization and mandatory anti-vacuous-pass `cover property` generation.
+
+## [1.4.0-rc.1] — 2026-12-27
+
+### Added (Cross-Domain Interview Bank & Bilingual Silicon Glossary)
+- **Cross-Domain Silicon & IP Interview Bank (`/interview`)**: Expanded from 2 domains (SV / UVM) to **6 engineering domains** by adding **32 senior-level structured Q&As** across **Peripheral** (I2C/I3C, UART/RS-485, SPI/QSPI, CAN-FD, WDT), **Interconnect** (AXI4 4KB, Skid Buffer, OoO/Deadlock, AHB 2-Cycle Error, AXI-Stream, CHI CompAck/PCrd, Exclusive Access, QoS), **CPU & Memory** (Load-Use Hazard, ROB/Precise Exception, MOESI/False Sharing, MSI-X Ordering, DDR5 Row Conflict/tFAW, SG-DMA/IOMMU, CDC), and **High-Speed** (PCIe Ordering, Ack/Nak Replay, LTSSM, PAM4, 128b/130b, USB4, 100G/400G RS-FEC, UCIe/CXL), plus in-bank search, rich inline code formatting, and 2 new whiteboard presets (`ip-protocol-5` Free + `senior-staff-10` Pro).
+- **Bilingual Silicon Design & Verification Glossary (`/glossary`)**: Added **54 offline EN + 繁體中文** engineering terms across 6 domains with real-silicon DV pitfall callouts, live bilingual search, `⌘K` Command Palette integration, and direct deep-links into matching interactive labs & calculators (100% Free).
+
+## [1.3.0-rc.1] — 2026-12-27
+
+### Added (Cross-Domain Silicon Calculators, Daily Challenge & 12-Protocol Waveform Lab)
+- **Protocol Waveform & SVA Lab Expansion (8 → 12 scenarios)**: Added interactive bug-injection & SVA waveform labs for **I2C Start/ACK/Glitch**, **CPU 5-Stage Pipeline Load-Use Hazard**, **DDR4/DDR5 Row Conflict (`tRP/tRCD/tCL`)**, and **PCIe Data Link LCRC NAK Replay & Flow Control Credits**, with URL deep-linking (`?scenario=<id>`) directly from `/ip-protocols`.
+- **Silicon Engineering Calculators Workbench (`/dv-calculators`)**: Added 5 offline deterministic calculators — Async FIFO Depth & Gray Pointer (Free), High-Speed SerDes/DDR Bandwidth & Bus Sizing (Free), UART Baud Drift Margin (Pro), DDR ns↔CK Timing & Refresh Overhead (Pro), and AXI4 4KB Boundary Auto-Splitter (Pro).
+- **Daily 5-Question Cross-Domain DV Challenge (`/daily-challenge`)**: Added date-seeded 5-question daily sprint blending SV, UVM, SoC, and IP Protocol questions with streak tracking (`dailyChallenges` in `learningProgress.js`) and automatic wrong-question bank sync.
+
 ## [1.2.1-rc.1] — 2026-12-27
 
 ### Added (Cross-Domain IP Protocol Academy)

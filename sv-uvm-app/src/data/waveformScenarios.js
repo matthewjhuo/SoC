@@ -439,4 +439,226 @@ assert property (p_cdc_data_stable_during_req);`,
             return checks;
         },
     },
+    {
+        id: 'i2c-start-ack-stability',
+        title: 'I2C Start / Address / ACK 與 SCL 高電位 SDA 穩定性檢查',
+        category: 'Peripheral · I2C',
+        relatedChapter: { course: 'soc', id: 'soc-ch3', label: 'SoC Ch3：週邊匯流排與控制協定' },
+        cycles: 10,
+        summary: 'I2C 規定在資料傳送階段，當 SCL=1（非 START/STOP）時 SDA 必須保持穩定，且每個 8-bit 之後 Slave 須於 ACK 拍將 SDA 拉低（0）回應。',
+        bugDescription: '注入 Bug：Cycle 5 處於 DATA_HOLD（SCL=1）期間 SDA 發生毛刺翻轉（DATA_A → GLITCH_ERR），觸發假 START/STOP 協定違規！',
+        svaCode: `property p_i2c_sda_stable_when_scl_high;
+  @(posedge sample_clk) disable iff (!rst_n)
+  (scl && !is_start && !is_stop && $past(scl)) |-> $stable(sda_bus);
+endproperty
+assert property (p_i2c_sda_stable_when_scl_high);`,
+        signals: {
+            normal: [
+                { name: 'SCL', type: 'bit', values: [1, 1, 0, 1, 0, 1, 0, 1, 0, 1] },
+                { name: 'SDA_BUSY', type: 'bit', values: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
+                { name: 'ACK_N', type: 'bit', values: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1] },
+                { name: 'SDA_FRAME', type: 'bus', values: ['IDLE', 'START', 'A7_WR', 'ACK_0', 'D_A5', 'D_A5', 'D_5A', 'ACK_0', 'PRE_P', 'STOP'] },
+                { name: 'SCL_HOLD', type: 'bit', values: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0] },
+            ],
+            buggy: [
+                { name: 'SCL', type: 'bit', values: [1, 1, 0, 1, 0, 1, 0, 1, 0, 1] },
+                { name: 'SDA_BUSY', type: 'bit', values: [0, 1, 1, 1, 1, 1, 1, 1, 1, 0] },
+                { name: 'ACK_N', type: 'bit', values: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1] },
+                { name: 'SDA_FRAME', type: 'bus', values: ['IDLE', 'START', 'A7_WR', 'ACK_0', 'D_A5', 'ERR_GLITCH', 'D_5A', 'ACK_0', 'PRE_P', 'STOP'] },
+                { name: 'SCL_HOLD', type: 'bit', values: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            for (let t = 1; t < 10; t++) {
+                if (byName.SCL_HOLD[t] === 1) {
+                    const stable = byName.SDA_FRAME[t] === byName.SDA_FRAME[t - 1];
+                    checks.push({
+                        cycle: t,
+                        pass: stable,
+                        message: stable
+                            ? `Cycle ${t}: PASS — SCL=1 取樣期間 SDA 穩定保持 ${byName.SDA_FRAME[t]}`
+                            : `Cycle ${t}: FAIL — SCL=1 非 START/STOP 期間 SDA 異常變動（${byName.SDA_FRAME[t - 1]} → ${byName.SDA_FRAME[t]}）！`,
+                    });
+                }
+                if (byName.SDA_FRAME[t] === 'ACK_0') {
+                    const ackOk = byName.ACK_N[t] === 0;
+                    checks.push({
+                        cycle: t,
+                        pass: ackOk,
+                        message: ackOk
+                            ? `Cycle ${t}: PASS — Slave 正確拉低 ACK_N=0 確認接收`
+                            : `Cycle ${t}: FAIL — 預期 ACK_N=0 但收到 NACK！`,
+                    });
+                }
+            }
+            return checks;
+        },
+    },
+    {
+        id: 'cpu-load-use-hazard',
+        title: 'CPU 5 級管線 Load-Use RAW Hazard 停頓（Stall / Bubble）驗證',
+        category: 'CPU · Pipeline',
+        relatedChapter: { course: 'soc', id: 'soc-ch1', label: 'SoC Ch1：處理器管線與系統架構' },
+        cycles: 9,
+        summary: '當 LW x1, 0(x2) 緊接 ADD x3, x1, x4 時，LW 要在 MEM 階段結束才拿到 x1；Hazard Unit 必須於 Cycle 3 插入 1 拍 Stall/Bubble，待 Cycle 4 再由 MEM/WB Forwarding 供數。',
+        bugDescription: '注入 Bug：Hazard Unit 漏偵測 Load-Use（Cycle 3 stall=0），導致 ADD 提早進入 EX 拿到尚未載入的舊暫存器值（STALE_X1）！',
+        svaCode: `property p_cpu_load_use_stall;
+  @(posedge clk) disable iff (!rst_n)
+  (id_ex_mem_read && (id_ex_rd != 0) &&
+   ((id_ex_rd == if_id_rs1) || (id_ex_rd == if_id_rs2)))
+  |-> (pc_stall && id_ex_bubble);
+endproperty
+assert property (p_cpu_load_use_stall);`,
+        signals: {
+            normal: [
+                { name: 'load_use_hit', type: 'bit', values: [0, 0, 1, 0, 0, 0, 0, 0, 0] },
+                { name: 'stall_bubble', type: 'bit', values: [0, 0, 1, 0, 0, 0, 0, 0, 0] },
+                { name: 'fwd_mem_wb', type: 'bit', values: [0, 0, 0, 1, 0, 0, 0, 0, 0] },
+                { name: 'EX_STAGE', type: 'bus', values: ['NOP', 'LW_ADDR', 'BUBBLE', 'ADD_OK', 'SUB', 'NOP', 'NOP', 'NOP', 'NOP'] },
+                { name: 'MEM_STAGE', type: 'bus', values: ['NOP', 'NOP', 'LW_RD', 'BUBBLE', 'ADD_WB', 'SUB', 'NOP', 'NOP', 'NOP'] },
+            ],
+            buggy: [
+                { name: 'load_use_hit', type: 'bit', values: [0, 0, 1, 0, 0, 0, 0, 0, 0] },
+                { name: 'stall_bubble', type: 'bit', values: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'fwd_mem_wb', type: 'bit', values: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'EX_STAGE', type: 'bus', values: ['NOP', 'LW_ADDR', 'BAD_STALE', 'SUB', 'NOP', 'NOP', 'NOP', 'NOP', 'NOP'] },
+                { name: 'MEM_STAGE', type: 'bus', values: ['NOP', 'NOP', 'LW_RD', 'BAD_STALE', 'SUB', 'NOP', 'NOP', 'NOP', 'NOP'] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            for (let t = 0; t < 8; t++) {
+                if (byName.load_use_hit[t] === 1) {
+                    const stalled = byName.stall_bubble[t] === 1 && byName.EX_STAGE[t] === 'BUBBLE';
+                    checks.push({
+                        cycle: t,
+                        pass: stalled,
+                        message: stalled
+                            ? `Cycle ${t}: PASS — 偵測 Load-Use Hazard，EX 階段正確插入 BUBBLE 並暫停 IF/ID`
+                            : `Cycle ${t}: FAIL — Load-Use Hazard 漏插 Stall，EX 誤用舊值（${byName.EX_STAGE[t]}）！`,
+                    });
+                    const fwdOk = byName.fwd_mem_wb[t + 1] === 1;
+                    checks.push({
+                        cycle: t + 1,
+                        pass: fwdOk,
+                        message: fwdOk
+                            ? `Cycle ${t + 1}: PASS — LW 完成記憶體讀取，透過 MEM/WB Forwarding 精準送入 ADD`
+                            : `Cycle ${t + 1}: FAIL — 缺少 MEM/WB Forwarding 轉發，資料計算錯誤！`,
+                    });
+                }
+            }
+            return checks;
+        },
+    },
+    {
+        id: 'ddr5-row-conflict',
+        title: 'DDR4 / DDR5 Row Conflict 時序（PRE → tRP → ACT → tRCD → RD）檢查',
+        category: 'Memory · DDR4/5',
+        relatedChapter: { course: 'soc', id: 'soc-ch2', label: 'SoC Ch2：記憶體子系統與位址映射' },
+        cycles: 10,
+        summary: '同 Bank 切換不同 Row 時，控制器必須先發 PRECHARGE 等待 tRP（本例 2 拍），再發 ACTIVATE 等待 tRCD（本例 2 拍），最後才能發出 READ 指令。',
+        bugDescription: '注入 Bug：ACTIVATE（Cycle 3）後僅隔 1 拍即在 Cycle 4 提前發出 READ（違反 tRCD >= 2 拍），導致感測放大器尚未就緒讀出損毀資料！',
+        svaCode: `property p_ddr_trcd_min2;
+  @(posedge ck) disable iff (!rst_n)
+  (cmd == CMD_ACT) |-> (cmd != CMD_RD)[*2];
+endproperty
+assert property (p_ddr_trcd_min2);`,
+        signals: {
+            normal: [
+                { name: 'CMD', type: 'bus', values: ['NOP', 'PRE', 'NOP', 'ACT', 'NOP', 'RD', 'NOP', 'NOP', 'DATA0', 'DATA1'] },
+                { name: 'BANK_STATE', type: 'bus', values: ['OPEN_R0', 'PRE_WAIT', 'IDLE', 'ACT_WAIT', 'ACT_WAIT', 'OPEN_R1', 'CAS_LAT', 'CAS_LAT', 'RD_BURST', 'RD_BURST'] },
+                { name: 'DQ_VALID', type: 'bit', values: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1] },
+            ],
+            buggy: [
+                { name: 'CMD', type: 'bus', values: ['NOP', 'PRE', 'NOP', 'ACT', 'RD_EARLY', 'NOP', 'NOP', 'CORRUPT', 'NOP', 'NOP'] },
+                { name: 'BANK_STATE', type: 'bus', values: ['OPEN_R0', 'PRE_WAIT', 'IDLE', 'ACT_WAIT', 'ERR_TRCD', 'OPEN_R1', 'CAS_LAT', 'CORRUPT', 'IDLE', 'IDLE'] },
+                { name: 'DQ_VALID', type: 'bit', values: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            const preIdx = byName.CMD.indexOf('PRE');
+            const actIdx = byName.CMD.indexOf('ACT');
+            if (preIdx >= 0 && actIdx >= 0) {
+                const trpOk = actIdx - preIdx >= 2;
+                checks.push({
+                    cycle: actIdx,
+                    pass: trpOk,
+                    message: trpOk
+                        ? `Cycle ${actIdx}: PASS — PRE → ACT 間隔 ${actIdx - preIdx} 拍，滿足 tRP >= 2`
+                        : `Cycle ${actIdx}: FAIL — PRE → ACT 間隔不足（違反 tRP）！`,
+                });
+            }
+            if (actIdx >= 0) {
+                const rdIdx = byName.CMD.findIndex((c, i) => i > actIdx && c.startsWith('RD'));
+                if (rdIdx >= 0) {
+                    const trcdOk = rdIdx - actIdx >= 2;
+                    checks.push({
+                        cycle: rdIdx,
+                        pass: trcdOk,
+                        message: trcdOk
+                            ? `Cycle ${rdIdx}: PASS — ACT → RD 間隔 ${rdIdx - actIdx} 拍，滿足 tRCD >= 2`
+                            : `Cycle ${rdIdx}: FAIL — ACT 後僅 ${rdIdx - actIdx} 拍即發 ${byName.CMD[rdIdx]}，違反 tRCD >= 2 紅線！`,
+                    });
+                }
+            }
+            return checks;
+        },
+    },
+    {
+        id: 'pcie-credit-replay',
+        title: 'PCIe Data Link LCRC 錯誤偵測、NAK 回應與 Replay Buffer 重傳',
+        category: 'High-Speed · PCIe',
+        relatedChapter: { course: 'sv', id: 'sv-ch10', label: 'SV Ch10：協議斷言與非空洞檢查' },
+        cycles: 10,
+        summary: 'PCIe 發送 TLP（Seq=1, 2）前須確保 Posted Credit > 0；當接收端檢出 Seq=2 LCRC 錯誤並回傳 NAK(1) 時，發送端須從 Replay Buffer 精準重傳 Seq=2。',
+        bugDescription: '注入 Bug：發送端在 Cycle 5 收到 NAK(1) 後未從 Replay Buffer 重傳 Seq=2，反而直接送出 Seq=3（造成封包永久遺失與序號斷層）！',
+        svaCode: `property p_pcie_nak_triggers_replay;
+  @(posedge link_clk) disable iff (!rst_n)
+  (rx_dllp == DLLP_NAK) |-> ##[1:2] (tx_tlp_seq == nak_seq + 1 && tx_is_replay);
+endproperty
+assert property (p_pcie_nak_triggers_replay);`,
+        signals: {
+            normal: [
+                { name: 'TX_TLP', type: 'bus', values: ['IDLE', 'TLP#1', 'TLP#2', 'IDLE', 'IDLE', 'IDLE', 'REPLAY#2', 'TLP#3', 'IDLE', 'IDLE'] },
+                { name: 'RX_DLLP', type: 'bus', values: ['INIT_FC', 'IDLE', 'ACK(1)', 'LCRC_ERR', 'NAK(1)', 'IDLE', 'IDLE', 'ACK(2)', 'ACK(3)', 'UPD_FC'] },
+                { name: 'REPLAY_EN', type: 'bit', values: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+                { name: 'FC_CRED', type: 'bus', values: ['4', '3', '2', '2', '2', '2', '2', '1', '1', '4'] },
+            ],
+            buggy: [
+                { name: 'TX_TLP', type: 'bus', values: ['IDLE', 'TLP#1', 'TLP#2', 'IDLE', 'IDLE', 'IDLE', 'DROP_TLP#3', 'IDLE', 'IDLE', 'IDLE'] },
+                { name: 'RX_DLLP', type: 'bus', values: ['INIT_FC', 'IDLE', 'ACK(1)', 'LCRC_ERR', 'NAK(1)', 'IDLE', 'SEQ_ERR', 'NAK(1)', 'IDLE', 'IDLE'] },
+                { name: 'REPLAY_EN', type: 'bit', values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+                { name: 'FC_CRED', type: 'bus', values: ['4', '3', '2', '2', '2', '2', '1', '1', '1', '1'] },
+            ],
+        },
+        evaluate(signals) {
+            const byName = Object.fromEntries(signals.map(s => [s.name, s.values]));
+            const checks = [];
+            const nakIdx = byName.RX_DLLP.indexOf('NAK(1)');
+            if (nakIdx >= 0) {
+                const replayed = byName.TX_TLP[nakIdx + 2] === 'REPLAY#2' && byName.REPLAY_EN[nakIdx + 2] === 1;
+                checks.push({
+                    cycle: nakIdx + 2,
+                    pass: replayed,
+                    message: replayed
+                        ? `Cycle ${nakIdx + 2}: PASS — 收到 NAK(1) 後由 Replay Buffer 精準重傳 TLP#2，無漏包`
+                        : `Cycle ${nakIdx + 2}: FAIL — 收到 NAK(1) 未重傳 TLP#2（發出 ${byName.TX_TLP[nakIdx + 2]}），導致序號斷層漏包！`,
+                });
+            }
+            const credUnderflow = byName.FC_CRED.some(v => Number(v) < 0);
+            checks.push({
+                cycle: 1,
+                pass: !credUnderflow,
+                message: !credUnderflow
+                    ? 'Cycle 1..9: PASS — 全程 Posted Flow Control Credit >= 0，無緩衝溢位'
+                    : 'Cycle 1..9: FAIL — Flow Control Credit 發生下溢！',
+            });
+            return checks;
+        },
+    },
 ];
