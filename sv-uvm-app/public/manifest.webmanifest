@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "SoC DV 學習與實務",
+  "name": "SoC DV — SV & UVM 驗證實戰",
   "short_name": "SoC DV",
-  "description": "SystemVerilog、UVM、SoC 課程與 Matthew 的 DV 實務案例",
+  "description": "SystemVerilog、UVM、SoC 系統設計與 ADV 3.0 互動式晶片驗證學習平台",
   "lang": "zh-TW",
   "start_url": "./",
   "scope": "./",

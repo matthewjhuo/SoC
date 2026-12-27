@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { auditRepoHygiene } from './audit-repo-hygiene.mjs';
 import { buildBundleManifest } from './export-commercial-bundle.mjs';
+import { validateDeviceQaEvidence } from './record-device-qa.mjs';
 
 function readJsonIfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
@@ -48,8 +49,9 @@ export function buildQualificationMatrix(rootDir, options = {}) {
   const tier2Passed = Boolean(e2eEvidence?.passed && e2eEvidence.failed === 0 && e2eEvidence.total > 0);
   const tier3Passed = Boolean(hygiene.passed && bundle.fileCount >= 80 && approvedChapters === totalAuditedChapters && totalAuditedChapters > 0);
 
-  const tier4Passed = Boolean(deviceQaEvidence?.iosSignedPassed && deviceQaEvidence?.androidSignedPassed && deviceQaEvidence?.sandboxIapPassed);
-  const tier5Passed = Boolean(deviceQaEvidence?.appStoreApproved && deviceQaEvidence?.googlePlayApproved);
+  const deviceQaValidation = deviceQaEvidence ? validateDeviceQaEvidence(deviceQaEvidence) : null;
+  const tier4Passed = Boolean(deviceQaValidation?.tier4Qualified);
+  const tier5Passed = Boolean(deviceQaValidation?.tier5Qualified);
 
   let classification = 'DEVELOPMENT BUILD';
   if (tier1Passed && tier2Passed && tier3Passed && tier4Passed && tier5Passed) {

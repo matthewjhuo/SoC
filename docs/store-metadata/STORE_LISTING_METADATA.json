@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "bundleId": "com.matthewjhuo.socdv",
+  "marketingVersion": "1.1.0",
+  "primaryCategory": "Education",
+  "secondaryCategory": "Developer Tools",
+  "ageRating": {
+    "ios": "4+",
+    "android": "Everyone"
+  },
+  "urls": {
+    "website": "https://matthewjhuo.github.io/SoC/",
+    "privacyPolicy": "https://matthewjhuo.github.io/SoC/privacy",
+    "support": "https://github.com/matthewjhuo/SoC/issues"
+  },
+  "privacyDeclarations": {
+    "iosDataNotCollected": true,
+    "iosTrackingEnabled": false,
+    "androidNoDataCollected": true,
+    "androidNoDataShared": true,
+    "accountRequired": false,
+    "localStorageKeys": [
+      "soc_learning_progress_v1",
+      "soc_career_manager_v1",
+      "soc_entitlement_state_v1",
+      "soc_ui_theme_v1"
+    ]
+  },
+  "inAppProducts": [
+    {
+      "key": "monthly",
+      "productId": "com.matthewjhuo.socdv.pro.monthly",
+      "type": "auto-renewable-subscription",
+      "period": "P1M",
+      "priceTwd": "NT$120",
+      "priceUsd": "US$3.99"
+    },
+    {
+      "key": "yearly",
+      "productId": "com.matthewjhuo.socdv.pro.yearly",
+      "type": "auto-renewable-subscription",
+      "period": "P1Y",
+      "introTrialDays": 7,
+      "priceTwd": "NT$890",
+      "priceUsd": "US$29.99"
+    },
+    {
+      "key": "lifetime",
+      "productId": "com.matthewjhuo.socdv.pro.lifetime",
+      "type": "non-consumable",
+      "priceTwd": "NT$1,690",
+      "priceUsd": "US$49.99"
+    }
+  ],
+  "locales": {
+    "zh-TW": {
+      "appName": "SoC DV — SV & UVM 驗證實戰",
+      "iosSubtitle": "SystemVerilog、UVM 與 SoC 互動課",
+      "androidShortDescription": "275 章 SV/UVM/SoC 離線課程、1470 題測驗、協議波型 SVA 與 RAL 實驗室",
+      "iosKeywords": "SystemVerilog,UVM,SoC,IC設計,晶片驗證,DV,SVA,AMBA,APB,AXI,RTL,Verilog,面試",
+      "promotionalText": "新增 ADV 3.0 Agentic DV 閉環驗證實驗室、深淺雙色主題與行動端底部導覽，離線完整學習晶片驗證。",
+      "description": "專為 IC 設計驗證（Design Verification, DV）工程師、電子電機研究所學生與轉職者打造的 100% 離線互動式學習平台。\n\n【免費開放內容（無須登入、零廣告追蹤）】\n• SystemVerilog 第 1–12 章、UVM 第 1–10 章、SoC 系統設計第 1–4 章完整閱讀與隨堂測驗\n• APB-to-SPI 整合專案導覽、DV 職涯技能樹、隨身速查手冊與面試翻卡題庫\n• 協議波型 & SVA 實驗室前 2 組場景、UVM RAL SPI_CTRL 暫存器模擬、ADV 3.0 Agentic DV Stage 1 體驗、SoC 專項模擬考\n• 完整本機學習進度追蹤、錯題本、書籤筆記與 JSON 備份還原\n\n【SoC DV Pro 進階解鎖】\n• 全部 275 章完整教材（SV 147 章、UVM 117 章、SoC 11 章）、286 張互動縮放架構圖與 1,470 題唯一測驗\n• 全部 8 組協議波型與 SVA Bug 注入（APB / AHB / AXI4 / SPI / SVA / CDC）\n• 全 5 組 32-bit UVM RAL 暫存器權限模擬（RW/RO/WO/W1C/RC）、硬體事件注入與 IEEE 1800.2 程式碼生成\n• ADV 3.0 Agentic DV 閉環實驗室全 4 階段（Spec 歧義審查、波形證據 Triage、Coverage Waiver 治理、安全護欄與五層資格矩陣）\n• 全 4 組大廠模擬考預設與領域弱點診斷\n\n【透明邊界聲明】\n本應用內之波型、RAL 與 Agentic DV 實驗室為離線前端確定性教學模型，供觀念演練與面試準備，不等同商用 EDA 工具（VCS / Verdi / Xcelium）實際模擬簽核結果。",
+      "releaseNotes": "v1.1.0：全新推出 ADV 3.0 Agentic DV 閉環驗證實驗室、Freemium 訂閱與恢復購買中心、深淺雙主題切換、行動端底部導覽列與離線體驗全面升級。"
+    },
+    "en-US": {
+      "appName": "SoC DV — SV & UVM Lab",
+      "iosSubtitle": "SystemVerilog, UVM & SoC Labs",
+      "androidShortDescription": "275 offline SV/UVM/SoC chapters, 1,470 quizzes, SVA waveform & UVM RAL labs.",
+      "iosKeywords": "SystemVerilog,UVM,SoC,Verification,DV,SVA,AMBA,AXI,APB,RTL,Verilog,ASIC,FPGA",
+      "promotionalText": "New ADV 3.0 Agentic DV Closed-Loop Lab, Dark/Light themes, and offline native mobile navigation for chip verification engineers.",
+      "description": "An offline-first interactive learning platform built for IC Design Verification (DV) engineers, ECE graduate students, and silicon interview candidates.\n\nFREE TIER (No account required, zero tracking):\n• Full access to SystemVerilog Ch 1–12, UVM Ch 1–10, and SoC Design Ch 1–4 with quizzes\n• APB-to-SPI reference project walkthrough, DV Career Guide, Cheat Sheet, and Interview Flashcards\n• Starter interactive labs: first 2 Protocol Waveform & SVA scenarios, UVM RAL SPI_CTRL register simulator, ADV 3.0 Agentic DV Stage 1, and SoC timed mock exam\n• Local progress tracking, wrong-question bank, personal notes, and JSON export/restore\n\nSOC DV PRO (Monthly / Yearly / Lifetime):\n• All 275 structured chapters (SV 147, UVM 117, SoC 11), 286 zoomable diagrams, and 1,470 unique quizzes\n• All 8 Protocol Waveform & SVA Bug-Injection labs (APB, AHB, AXI4, SPI, SVA, CDC)\n• All 5 UVM RAL 32-bit registers (RW/RO/WO/W1C/RC), hardware event injection, and IEEE 1800.2 code generation\n• Full 4-stage ADV 3.0 Agentic DV Closed-Loop Lab (Spec-to-Obligation HITL, Evidence Triage, Coverage Waiver Gate, Safety & 5-Tier Qualification)\n• All 4 timed mock exam presets with domain weakness diagnostics\n\nHONEST SCOPE DISCLOSURE:\nInteractive labs are deterministic offline educational models designed for verification mastery and do not substitute for commercial EDA simulators (VCS, Verdi, Xcelium, Questa).",
+      "releaseNotes": "v1.1.0: Introduces ADV 3.0 Agentic DV Closed-Loop Lab, Freemium Pro center with Restore Purchases, Dark/Light themes, mobile tab navigation, and enhanced offline ergonomics."
+    }
+  },
+  "reviewerNotes": {
+    "requiresLogin": false,
+    "instructions": "No login is required. Free tier immediately unlocks SV Ch 1-12, UVM Ch 1-10, SoC Ch 1-4, Waveform Lab scenarios 1-2, RAL Lab register 1 (SPI_CTRL), Agentic DV Lab Stage 1, and Mock Exam SoC preset. Tap any locked Pro chapter (e.g., SV Ch 15) or visit the Pro tab (/pro) to inspect subscription pricing, auto-renewal disclosures, Privacy Policy (/privacy), and Restore Purchases. In Sandbox/TestFlight builds with StoreKit 2 attached, test purchases use Apple Sandbox / Google Play License Testing accounts."
+  }
+}

@@ -21,9 +21,11 @@ const ROOT_ALLOWLIST = new Set([
   'scripts/audit-repo-hygiene.mjs',
   'scripts/release-qualification.mjs',
   'scripts/capture-store-screenshots.mjs',
+  'scripts/record-device-qa.mjs',
   '.github/workflows/deploy-pages.yml',
   '.github/workflows/ios-build.yml',
   '.github/workflows/android-build.yml',
+  '.github/workflows/store-release-signed.yml',
 ]);
 
 const APP_ROOT_ALLOWLIST = new Set([
@@ -42,6 +44,7 @@ const APP_DIR_PREFIXES = [
   '.agents/skills/',
   'sv-uvm-app/src/',
   'sv-uvm-app/public/',
+  'sv-uvm-app/ios-config/',
   'sv-uvm-app/scripts/',
   'sv-uvm-app/tests/',
   'sv-uvm-app/tests_e2e/',

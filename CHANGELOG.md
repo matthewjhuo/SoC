@@ -2,6 +2,14 @@
 
 All notable changes to the **SoC DV Commercial Learning Platform** (`com.matthewjhuo.socdv`) are documented in this file.
 
+## [1.1.0-rc.2] — 2026-12-27
+
+### Added (Phase 5 Store Submission & Native Billing Readiness)
+- **Native Billing Bridge & Foreground Sync**: Added `sv-uvm-app/src/utils/nativeBillingAdapter.js` (auto-binds RevenueCat or direct Capacitor StoreKit 2 / Google Play Billing plugins via `window.SoCDvBillingBridge`), `syncEntitlementFromNativeBridge()` expiration/renewal sync in `entitlements.js`, and foreground resume wiring in `App.jsx`.
+- **Apple Privacy Manifest & Local StoreKit 2 Config**: Added mandatory `sv-uvm-app/ios-config/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`) and `sv-uvm-app/ios-config/SoCDv.storekit` for local Xcode StoreKit 2 sandbox testing.
+- **Bilingual Store Listing & Submission Pack**: Added `docs/store-metadata/STORE_LISTING_METADATA.json` and `docs/store-metadata/APP_STORE_AND_PLAY_SUBMISSION_PACK.md` (`zh-TW` & `en-US`) with automated character-limit and SKU verification.
+- **Fail-Closed Signed Store CI & Tier 4/5 QA Gate**: Added `.github/workflows/store-release-signed.yml` (manual dispatch, refuses unsigned releases if signing secrets are absent), `scripts/record-device-qa.mjs` fail-closed evidence validator, and `sv-uvm-app/tests/native_billing_adapter.test.mjs` + `sv-uvm-app/tests/store_readiness.test.mjs`.
+
 ## [1.1.0-rc.1] — 2026-12-27
 
 ### Added (ADV 3.0 Engineering Governance & Commercialization Upgrade)

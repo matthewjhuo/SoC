@@ -300,6 +300,41 @@ export async function restorePurchases(options = {}) {
     };
 }
 
+export async function syncEntitlementFromNativeBridge(options = {}) {
+    const {
+        storage,
+        win = typeof window !== 'undefined' ? window : undefined,
+        now = new Date().toISOString(),
+    } = options;
+
+    const bridge = getNativeBillingBridge(win);
+    if (!bridge || typeof bridge.getEntitlement !== 'function') {
+        return { ok: true, synced: false, mode: getBillingMode(win), state: readEntitlement(storage) };
+    }
+
+    try {
+        const res = await bridge.getEntitlement();
+        if (res?.tier === 'pro') {
+            const matched = IAP_PLANS.find(p => p.productId === res.productId || p.key === res.planKey || p.key === res.planId);
+            const persisted = saveEntitlement(storage, {
+                version: 1,
+                tier: 'pro',
+                planKey: matched?.key || 'yearly',
+                productId: matched?.productId || res.productId || null,
+                source: bridge.provider || 'storekit2',
+                verifiedReceipt: true,
+                updatedAt: now,
+            }, win);
+            return { ok: true, synced: true, mode: 'native-store', state: persisted.state };
+        }
+        // Subscription expired, cancelled, or no active entitlement on store account: downgrade cleanly.
+        const persisted = saveEntitlement(storage, createDefaultEntitlement(), win);
+        return { ok: true, synced: true, mode: 'native-store', state: persisted.state };
+    } catch (err) {
+        return { ok: false, synced: false, mode: 'native-store', error: err?.message || '同步商店授權狀態失敗。', state: readEntitlement(storage) };
+    }
+}
+
 export function resetEntitlementToFree(options = {}) {
     const { storage, win = typeof window !== 'undefined' ? window : undefined } = options;
     const persisted = saveEntitlement(storage, createDefaultEntitlement(), win);

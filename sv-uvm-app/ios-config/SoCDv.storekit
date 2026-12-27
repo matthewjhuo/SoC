@@ -1,0 +1,116 @@
+{
+  "identifier": "D4B219C1-5D1A-4A9E-9F60-20261227SOC1",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "49.99",
+      "familyShareable": false,
+      "internalID": "SOCDV_LIFETIME_001",
+      "localizations": [
+        {
+          "description": "One-time purchase unlocking all 275 SV/UVM/SoC chapters, 1,470 quizzes, and all DV Pro interactive labs offline.",
+          "displayName": "SoC DV Pro Lifetime",
+          "locale": "en_US"
+        },
+        {
+          "description": "一次買斷永久解鎖全站 275 章課程、1,470 題唯一測驗、協議波型 Bug 注入、UVM RAL 模擬器與 ADV 3.0 Agentic DV 閉環實驗室。",
+          "displayName": "SoC DV Pro 永久買斷",
+          "locale": "zh_TW"
+        }
+      ],
+      "productID": "com.matthewjhuo.socdv.pro.lifetime",
+      "referenceName": "SoC DV Pro Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "2026122701",
+    "_developerTeamID": "REPLACE_WITH_APPLE_TEAM_ID",
+    "_failTransactionsEnabled": false,
+    "_locale": "zh_TW",
+    "_storefront": "TWN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "SOCDV_PRO_GROUP",
+      "localizations": [
+        {
+          "customAppName": "SoC DV",
+          "description": "Full offline access to SystemVerilog, UVM, SoC Design curriculum and DV Pro interactive labs.",
+          "displayName": "SoC DV Pro",
+          "locale": "en_US"
+        },
+        {
+          "customAppName": "SoC DV",
+          "description": "完整離線解鎖 SystemVerilog、UVM、SoC 課程與全套 DV Pro 互動實驗室。",
+          "displayName": "SoC DV Pro",
+          "locale": "zh_TW"
+        }
+      ],
+      "name": "SoC DV Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "3.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "SOCDV_MONTHLY_001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Monthly auto-renewing access to all 275 chapters, 1,470 quizzes, Waveform/SVA, UVM RAL, and Agentic DV labs.",
+              "displayName": "SoC DV Pro Monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "每月自動續訂，完整開放全站 275 章、1,470 題測驗與所有 DV Pro 互動實驗室。",
+              "displayName": "SoC DV Pro 月訂閱",
+              "locale": "zh_TW"
+            }
+          ],
+          "productID": "com.matthewjhuo.socdv.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "SoC DV Pro Monthly",
+          "subscriptionGroupID": "SOCDV_PRO_GROUP",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "29.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "SOCDV_YEARLY_001",
+          "introductoryOffer": {
+            "internalID": "SOCDV_YEARLY_TRIAL_7D",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Annual auto-renewing Pro plan with 7-day free trial. Save 38% over monthly billing.",
+              "displayName": "SoC DV Pro Yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "每年自動續訂（含 7 天免費試用），相較月訂閱省 38%，完整掌握 SV/UVM/SoC 與 ADV 3.0 驗證實戰。",
+              "displayName": "SoC DV Pro 年訂閱",
+              "locale": "zh_TW"
+            }
+          ],
+          "productID": "com.matthewjhuo.socdv.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "SoC DV Pro Yearly",
+          "subscriptionGroupID": "SOCDV_PRO_GROUP",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

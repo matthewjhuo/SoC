@@ -19,10 +19,13 @@ const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 import PwaControls from './components/PwaControls';
 import MobileTabBar from './components/MobileTabBar';
 import { applyTheme, readTheme } from './utils/theme';
+import { attachForegroundEntitlementSync, initializeNativeBilling } from './utils/nativeBillingAdapter';
 
 export default function App({ missing = [] }) {
     useEffect(() => {
         applyTheme(readTheme());
+        initializeNativeBilling();
+        return attachForegroundEntitlementSync();
     }, []);
 
     return (

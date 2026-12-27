@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { selectCommercialFiles } from './export-commercial-bundle.mjs';
 
 const TEXT_EXTENSIONS = new Set([
-  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.json', '.md', '.css', '.html', '.yml', '.yaml', '.webmanifest', '.txt',
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.json', '.md', '.css', '.html', '.yml', '.yaml', '.webmanifest', '.txt', '.storekit', '.xcprivacy',
 ]);
 
 // Build patterns dynamically so this scanner file never self-triggers.

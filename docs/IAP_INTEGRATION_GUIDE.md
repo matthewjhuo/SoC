@@ -57,6 +57,9 @@ window.SoCDvBillingBridge = {
 When `window.SoCDvBillingBridge` is present:
 - `entitlements.js` automatically switches from `preview-local` to `native-store` mode.
 - The local preview unlock toggle is automatically hidden so production store builds strictly enforce verified store receipts.
+- `src/utils/nativeBillingAdapter.js` automatically attaches `window.SoCDvBillingBridge` when Capacitor RevenueCat (`Capacitor.Plugins.Purchases` + `VITE_RC_IOS_API_KEY`/`VITE_RC_ANDROID_API_KEY`) or a direct Capacitor billing plugin (`Capacitor.Plugins.SoCDvBilling`) is present, and re-syncs live entitlements on app startup and foreground `visibilitychange` / `resume` events (downgrading expired/refunded subscriptions cleanly back to `free`).
+- For Xcode local StoreKit 2 testing, load `sv-uvm-app/ios-config/SoCDv.storekit` in the Xcode Run Scheme.
+- Apple's mandatory iOS Privacy Manifest is bundled at `sv-uvm-app/ios-config/PrivacyInfo.xcprivacy` and copied automatically by `.github/workflows/ios-build.yml` and `.github/workflows/store-release-signed.yml`.
 
 ---
 
