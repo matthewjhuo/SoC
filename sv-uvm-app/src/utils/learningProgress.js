@@ -12,6 +12,8 @@ const emptyProgress = () => ({
     notes: {},
     examHistory: [],
     interviewHistory: [],
+    lastVisited: null,
+    bugHuntSolved: {},
 });
 const isScore = value => Number.isInteger(value?.score) && Number.isInteger(value?.total) &&
     value.total > 0 && value.score >= 0 && value.score <= value.total;
@@ -87,6 +89,23 @@ function sanitizeInterviewHistory(raw) {
         .slice(0, 30);
 }
 
+function sanitizeLastVisited(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (!['sv', 'uvm', 'soc'].includes(raw.course)) return null;
+    if (typeof raw.chapterId !== 'string' || !raw.chapterId.trim()) return null;
+    return {
+        course: raw.course,
+        chapterId: raw.chapterId.trim().slice(0, 80),
+        title: typeof raw.title === 'string' ? raw.title.slice(0, 140) : raw.chapterId.trim(),
+        visitedAt: Number.isFinite(raw.visitedAt) ? raw.visitedAt : 0,
+    };
+}
+
+function sanitizeBugHuntSolved(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    return Object.fromEntries(Object.entries(raw).filter(([k, v]) => typeof k === 'string' && k.length > 0 && v === true));
+}
+
 function sanitizeProgressObject(data) {
     if (data?.version !== 1 || !data.completed || !data.quizzes ||
         typeof data.completed !== 'object' || Array.isArray(data.completed) ||
@@ -105,6 +124,8 @@ function sanitizeProgressObject(data) {
         notes: sanitizeNotes(data.notes),
         examHistory: sanitizeExamHistory(data.examHistory),
         interviewHistory: sanitizeInterviewHistory(data.interviewHistory),
+        lastVisited: sanitizeLastVisited(data.lastVisited),
+        bugHuntSolved: sanitizeBugHuntSolved(data.bugHuntSolved),
     };
 }
 
@@ -273,6 +294,24 @@ export function recordInterviewSession(storage, summary, now = Date.now()) {
     next.interviewHistory = [entry, ...(next.interviewHistory || [])].slice(0, 30);
     next.studyDays = appendStudyDay(next.studyDays, now);
     return { progress: next, entry, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordLastVisitedChapter(storage, entry, now = Date.now()) {
+    const clean = sanitizeLastVisited({ ...entry, visitedAt: now });
+    if (!clean) return { progress: readLearningProgress(storage), saved: false };
+    const next = readLearningProgress(storage);
+    next.lastVisited = clean;
+    return { progress: next, saved: saveLearningProgress(storage, next) };
+}
+
+export function recordBugHuntSolved(storage, bugId, now = Date.now()) {
+    if (typeof bugId !== 'string' || !bugId.trim()) {
+        return { progress: readLearningProgress(storage), saved: false };
+    }
+    const next = readLearningProgress(storage);
+    next.bugHuntSolved = { ...(next.bugHuntSolved || {}), [bugId.trim()]: true };
+    next.studyDays = appendStudyDay(next.studyDays, now);
+    return { progress: next, saved: saveLearningProgress(storage, next) };
 }
 
 export function getStudyStreak(progress, now = Date.now()) {

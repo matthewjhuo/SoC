@@ -34,8 +34,8 @@
 | **2. UVM 驗證方法論** (`/uvm/:id`) | **117 章節 · 117 張圖表 · 605 題測驗** | 以交易物件、代理元件、序列、生命週期、工廠與組態、TLM、RAL 和報告機制組成工程能力路線；技術術語依 IEEE 1800.2。 |
 | **3. SoC 系統設計** (`/soc/:id`) | **11 大核心章節 · 22 張專屬圖表 · 110 題唯一測驗** | Arm Cortex-M 架構、記憶體映射與 Bit-Banding、AMBA AHB5/APB4 協議、匯流排基礎設施、CoreSight 除錯系統、WIC/SRPG 低功耗設計、外設開發、DMA 混合訊號與 RTOS 移植（對標 [SoCDesign_referencebook.md](./SoCDesign_referencebook.md)） |
 | **4. APB-to-SPI & MX25L1605 實戰驗證專案** (`/soc-spi-project`) | **完整 RTL + UVM/SV TB** | 相容 Motorola S12SPIV3 之 `apb_spi.sv` 橋接器設計、UVM 驗證環境，以及整合自 `mx25l1605-spi-flash/` 的 16Mbit SPI Flash 驗證面板與 smoke test |
-| **5. 我的 DV 實務案例** (`/experience`) | **實戰案例 × 課程串聯** | SPI/QSPI ownership、UCIe PHY training、PVT/SCU 低功耗驗證、PLL/Clock/Reset 時序 checker、Frequency Monitor 與系統級整合案例 |
-| **6. DV 職涯指南與面試題庫** (`/career`, `/career-manager`, `/interview`) | **技能樹 + 實戰面試題庫** | IC 設計驗證工程師職涯路線、自我技能盤點管理、常見一線 IC 設計公司 SV/UVM 面試真題與詳解 |
+| **5. DV 互動引擎與抓蟲工作室** (`/dv-studio`) | **SV 排程 + UVM Phase + 6 題抓蟲** | IEEE 1800 七區間排程模擬、UVM Phase/Objection 視覺化與工業級 RTL/TB 逐行抓蟲實戰 |
+| **6. 面試題庫與全真模擬考** (`/interview`, `/mock-exam`) | **翻卡 + 限時白板 + 4 組模擬考** | 常見一線 IC 設計公司 SV/UVM 面試真題與詳解、限時白板自評與弱點章節導航 |
 
 ### 🎨 教學內容品質亮點
 - **章節專屬程式碼（289 個區塊）**：275 章各有一個獨立主範例；已移除舊版擷取的補充程式碼與靜態模擬輸出。支援 Prism 語法高亮與一鍵複製；本機開發模式另支援 Icarus Verilog 模擬與 GTKWave 波形檢視。僅 52 個 Icarus 相容主範例已納入自動模擬回歸。

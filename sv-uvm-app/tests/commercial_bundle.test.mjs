@@ -28,6 +28,8 @@ for (const file of manifest.files) {
     `Third-party reference file must be excluded: ${file.path}`);
   assert.doesNotMatch(file.path, /^sv-uvm-app\/data_sources\/(?:bookKnowledge|githubCourses|rawUvmSrc)\.js$/i,
     `Legacy unreferenced source file must be excluded: ${file.path}`);
+  assert.doesNotMatch(file.path, /(?:CareerManagerPage|WorkExperiencePage|DVCareerPage|workExperience\.js)/i,
+    `Personal career/experience file must not enter commercial bundle: ${file.path}`);
   assert.doesNotMatch(file.path, /node_modules\//, `node_modules must be excluded: ${file.path}`);
 }
 

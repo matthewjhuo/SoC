@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown } from 'lucide-react';
+import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { getQuizMetrics, getStudyStreak, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { computeCompetencyRadar, computeStudyTracksProgress } from '../utils/learningAnalytics';
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
+import CompetencyRadar from '../components/CompetencyRadar';
+import { OPEN_COMMAND_PALETTE_EVENT } from '../components/CommandPalette';
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -73,37 +76,41 @@ export default function HomePage() {
     ];
     const latestExam = progress.examHistory?.[0] || null;
     const noteCount = Object.keys(progress.notes || {}).length;
+    const bugHuntCount = Object.keys(progress.bugHuntSolved || {}).length;
+    const lastVisited = progress.lastVisited || null;
+    const studyTracks = computeStudyTracksProgress(progress, { svChapters, uvmChapters, socChapters });
+    const radar = computeCompetencyRadar(progress, { svChapters, uvmChapters, socChapters });
 
     return (
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
             {/* Hero */}
             <section className="hero-section animate-in">
-                <div className="hero-badge"><Zap size={14} /> 互動式學習平台</div>
                 <h1 className="hero-title">
                     掌握 <span className="gradient-text">SystemVerilog</span><br />
-                    & <span className="gradient-text-accent">UVM</span> 驗證方法論
+                    &amp; <span className="gradient-text-accent">UVM</span> 晶片驗證實戰
                 </h1>
                 <p className="hero-desc">
-                    從零開始，系統化學習 SV, UVM 與 SoC 系統設計，搭配原始碼與互動測驗，成為專業的 SoC Design Verification Engineer。
+                    275 章系統化課程、1,470 題唯一測驗與離線互動實驗室，從語法、協議波型、UVM RAL 到 ADV 3.0 閉環驗證一次打通。
                 </p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                    {svChapters && svChapters.length > 0 ? (
-                        <Link to={`/sv/${svChapters[0].id}`} className="btn btn-primary btn-lg">
-                            開始學習 <ArrowRight size={18} />
+                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {lastVisited ? (
+                        <Link to={`/${lastVisited.course}/${lastVisited.chapterId}`} className="btn btn-primary btn-lg">
+                            <PlayCircle size={18} /> 繼續上次學習：{lastVisited.title}
                         </Link>
-                    ) : (
-                        <button disabled className="btn btn-primary btn-lg" style={{ opacity: 0.5 }}>
-                            資料載入中...
-                        </button>
-                    )}
-                    <Link to="/career" className="btn btn-secondary btn-lg">
-                        職涯指南
-                    </Link>
-                    <Link to="/experience" className="btn btn-secondary btn-lg">
-                        我的 DV 實務案例 <ArrowRight size={18} />
-                    </Link>
+                    ) : svChapters && svChapters.length > 0 ? (
+                        <Link to={`/sv/${svChapters[0].id}`} className="btn btn-primary btn-lg">
+                            開始系統化學習 <ArrowRight size={18} />
+                        </Link>
+                    ) : null}
+                    <button
+                        type="button"
+                        onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
+                        className="btn btn-secondary btn-lg"
+                    >
+                        <Search size={17} /> 全站快搜 (⌘K)
+                    </button>
                     <Link to="/pro" className="btn btn-secondary btn-lg" style={{ borderColor: 'rgba(255, 214, 10, 0.4)', color: 'var(--color-accent-yellow)' }}>
-                        <Crown size={17} /> {proActive ? 'Pro 會員中心' : '升級 SoC DV Pro'}
+                        <Crown size={17} /> {proActive ? 'Pro 會員中心' : '探索 Pro 方案'}
                     </Link>
                 </div>
             </section>
@@ -216,15 +223,71 @@ export default function HomePage() {
                 </ol>
             </section>
 
+            {/* 6-Dimension DV Competency Radar */}
+            <div style={{ marginBottom: '40px' }}>
+                <CompetencyRadar radar={radar} />
+            </div>
+
+            {/* Goal-Oriented Study Tracks */}
+            <section className="animate-in animate-in-delay-2" style={{ marginBottom: '48px' }} aria-label="目標導向學習路線">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
+                    <h2 style={{ margin: 0 }}>目標導向學習路線</h2>
+                    <span style={{ fontSize: '0.84rem', color: 'var(--color-text-muted)' }}>依你的角色與目標自動追蹤完成率與下一章建議</span>
+                </div>
+                <div className="study-tracks-grid">
+                    {studyTracks.map(track => (
+                        <article key={track.id} className="card study-track-card">
+                            <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
+                                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: track.accent }}>{track.audience}</span>
+                                    <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)', fontVariantNumeric: 'tabular-nums' }}>{track.estimatedHours}</span>
+                                </div>
+                                <h3 style={{ fontSize: '1.08rem', marginBottom: '8px' }}>{track.title}</h3>
+                                <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: '14px' }}>{track.summary}</p>
+                            </div>
+                            <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: '6px', fontVariantNumeric: 'tabular-nums' }}>
+                                    <span style={{ color: 'var(--color-text-muted)' }}>進度 {track.done}/{track.total}</span>
+                                    <strong style={{ color: track.accent }}>{track.percent}%</strong>
+                                </div>
+                                <div className="progress-bar" style={{ marginBottom: '12px' }}>
+                                    <div className="progress-fill" style={{ width: `${track.percent}%`, background: track.accent }} />
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                    <Link to={track.nextRoute} style={{ fontSize: '0.82rem', fontWeight: 700, color: track.accent, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                        {track.done > 0 ? '繼續路線' : '啟動路線'} <ArrowRight size={14} />
+                                    </Link>
+                                    <Link to={track.labLink.to} style={{ fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                                        {track.labLink.label}
+                                    </Link>
+                                </div>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
+
             {/* Professional DV Pro Tools */}
             <section className="animate-in animate-in-delay-2" style={{ marginBottom: '48px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px', marginBottom: '20px' }}>
-                    <h2 style={{ margin: 0 }}>🛠️ 專業 DV 實戰工具箱</h2>
+                    <h2 style={{ margin: 0 }}>互動實驗室與 DV 實戰工具</h2>
                     <span style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
-                        100% 離線可用{latestExam ? ` · 最近模擬考 ${latestExam.percent}% (${latestExam.label})` : ''}{noteCount > 0 ? ` · 已撰寫 ${noteCount} 篇章節筆記` : ''}
+                        100% 離線可用{bugHuntCount > 0 ? ` · 已抓出 ${bugHuntCount}/6 個 Bug` : ''}{latestExam ? ` · 最近模擬考 ${latestExam.percent}%` : ''}{noteCount > 0 ? ` · ${noteCount} 篇筆記` : ''}
                     </span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                    <Link to="/dv-studio" className="card card-glow-cyan" style={{ textDecoration: 'none', borderColor: 'rgba(6,214,160,0.42)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <Terminal size={22} style={{ color: 'var(--color-accent-cyan)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>DV 互動引擎與抓蟲工作室</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            步進拆解 SV 7 區間事件排程、UVM Phase/Objection 生命週期，並點擊行號抓出 6 個工業級 RTL/TB Bug。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-cyan)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            進入互動工作室 <ArrowRight size={15} />
+                        </div>
+                    </Link>
                     <Link to="/mock-exam" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.32)', background: 'linear-gradient(135deg, rgba(255,214,10,0.08) 0%, rgba(15,23,42,0.4) 100%)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                             <Award size={22} style={{ color: 'var(--color-accent-yellow)' }} />
@@ -341,18 +404,6 @@ export default function HomePage() {
                             開始學習 <ArrowRight size={16} />
                         </div>
                     </Link>
-                    <Link to="/career" className="card card-glow-pink" style={{ textDecoration: 'none' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                            <Briefcase size={24} style={{ color: 'var(--color-accent-pink)' }} />
-                            <h3 style={{ fontSize: '1.25rem' }}>DV 職涯指南</h3>
-                        </div>
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem', marginBottom: '16px' }}>
-                            技能樹、常見協議、EDA 工具鏈、職涯發展路徑完整解析。
-                        </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-accent-pink)', fontSize: '0.875rem', fontWeight: 600 }}>
-                            了解更多 <ArrowRight size={16} />
-                        </div>
-                    </Link>
                     <Link to="/interview" className="card" style={{ textDecoration: 'none', borderColor: 'rgba(255,214,10,0.15)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                             <MessageSquare size={24} style={{ color: 'var(--color-accent-yellow)' }} />
@@ -363,19 +414,6 @@ export default function HomePage() {
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-accent-yellow)', fontSize: '0.875rem', fontWeight: 600 }}>
                             開始練習 <ArrowRight size={16} />
-                        </div>
-                    </Link>
-                    <Link to="/experience" className="card card-glow-cyan" style={{ textDecoration: 'none', gridColumn: 'span 2', borderColor: 'rgba(6,214,160,0.3)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                            <Briefcase size={24} style={{ color: 'var(--color-accent-cyan)' }} />
-                            <h3 style={{ fontSize: '1.25rem' }}>我的 DV 實務案例 (SPI / UCIe / PVT / Clock / Frequency Monitor)</h3>
-                            <span className="skill-badge" style={{ background: 'var(--color-accent-cyan)', color: '#000', fontSize: '0.7rem', padding: '2px 8px', borderRadius: '4px', margin: 0, fontWeight: 700 }}>實戰經驗</span>
-                        </div>
-                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.875rem', marginBottom: '16px' }}>
-                            從 SPI/QSPI ownership、UCIe PHY training、PVT/SCU 低功耗驗證到 PLL/Clock/Reset 時序 checker，將實務專案經驗與面試問答、課程章節完整串聯。
-                        </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-accent-cyan)', fontSize: '0.875rem', fontWeight: 600 }}>
-                            瀏覽實務案例 <ArrowRight size={16} />
                         </div>
                     </Link>
                 </div>

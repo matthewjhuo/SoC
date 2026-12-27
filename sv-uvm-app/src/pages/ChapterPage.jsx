@@ -1,6 +1,6 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle, Home, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle, Home, Star, List } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
@@ -8,16 +8,18 @@ import PaywallBanner from '../components/PaywallBanner';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
-import { readLearningProgress, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
+import { readLearningProgress, recordLastVisitedChapter, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
 import { canAccessChapter, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
+    const navigate = useNavigate();
     const [progress, setProgress] = useState(() => readLearningProgress());
     const [entitlement, setEntitlement] = useState(() => readEntitlement());
     const [noteDraft, setNoteDraft] = useState(() => readLearningProgress().notes?.[chapterId] || '');
     const [noteStatus, setNoteStatus] = useState('');
     const [storageError, setStorageError] = useState('');
+    const [readPercent, setReadPercent] = useState(0);
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
@@ -36,8 +38,43 @@ export default function ChapterPage({ type }) {
         setNoteDraft(latest.notes?.[chapterId] || '');
         setNoteStatus('');
         setStorageError('');
+        setReadPercent(0);
         window.scrollTo(0, 0);
-    }, [chapterId]);
+        if (chapter) {
+            recordLastVisitedChapter(undefined, { course: type, chapterId: chapter.id, title: chapter.title });
+        }
+    }, [chapterId, type]);
+
+    useEffect(() => {
+        const onScroll = () => {
+            const doc = document.documentElement;
+            const scrollable = doc.scrollHeight - window.innerHeight;
+            if (scrollable <= 0) {
+                setReadPercent(0);
+                return;
+            }
+            setReadPercent(Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100))));
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    useEffect(() => {
+        const onKeyDown = e => {
+            if (!e.altKey || e.ctrlKey || e.metaKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key === 'ArrowLeft' && prevCh) {
+                e.preventDefault();
+                navigate(`/${type}/${prevCh.id}`);
+            } else if (e.key === 'ArrowRight' && nextCh) {
+                e.preventDefault();
+                navigate(`/${type}/${nextCh.id}`);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [type, prevCh, nextCh, navigate]);
 
     useEffect(() => {
         const refreshEntitlement = () => setEntitlement(readEntitlement());
@@ -102,6 +139,9 @@ export default function ChapterPage({ type }) {
 
     return (
         <div className="chapter-page animate-in">
+            <div className="chapter-reading-progress" aria-hidden="true">
+                <div className="chapter-reading-progress-fill" style={{ width: `${readPercent}%` }} />
+            </div>
             {/* Breadcrumb */}
             <div className="chapter-breadcrumb">
                 <Link to="/"><Home size={14} /></Link>
@@ -143,8 +183,30 @@ export default function ChapterPage({ type }) {
             {/* Content */}
             {hasAccess ? (
                 <>
+                    {visibleSections.length >= 2 && (
+                        <nav className="chapter-toc" aria-label="本章單元快速目錄">
+                            <div className="chapter-toc-header">
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                    <List size={14} /> 本章目錄（{visibleSections.length} 單元）
+                                </span>
+                                <span style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)' }}>快捷鍵：Alt + ← / → 切換上下章</span>
+                            </div>
+                            <div className="chapter-toc-links">
+                                {visibleSections.map((sec, idx) => (
+                                    <a key={`toc-${idx}`} href={`#chapter-sec-${idx}`} className="chapter-toc-link">
+                                        {idx + 1}. {sec.title}
+                                    </a>
+                                ))}
+                                {chapter.quiz?.length > 0 && (
+                                    <a href="#chapter-quiz" className="chapter-toc-link accent">章節測驗 ({chapter.quiz.length})</a>
+                                )}
+                                <a href="#chapter-notes" className="chapter-toc-link">個人筆記</a>
+                            </div>
+                        </nav>
+                    )}
+
                     <div className="chapter-content">
-                        {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} />)}
+                        {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} anchorId={`chapter-sec-${idx}`} />)}
                         {collapseReferences && <details className="reference-examples">
                             <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
                             <p>以下片段用於觀察語法或對照教材輸出；未列入獨立範例的模擬通過數。</p>
@@ -153,12 +215,12 @@ export default function ChapterPage({ type }) {
                     </div>
 
                     {/* Quiz */}
-                    {chapter.quiz && chapter.quiz.length > 0 && <>
+                    {chapter.quiz && chapter.quiz.length > 0 && <div id="chapter-quiz">
                         {quizRecord && <div className="quiz-history" aria-label="本章測驗紀錄">
                             首次 {quizRecord.first.score}/{quizRecord.first.total} · 最近 {quizRecord.latest.score}/{quizRecord.latest.total} · 最佳 {quizRecord.best.score}/{quizRecord.best.total} · 共 {quizRecord.attempts} 次
                         </div>}
                         <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} onComplete={handleQuizComplete} />
-                    </>}
+                    </div>}
                 </>
             ) : (
                 <>
@@ -185,7 +247,7 @@ export default function ChapterPage({ type }) {
             {storageError && <p role="alert" className="storage-error">{storageError}</p>}
 
             {/* Personal Engineering Notes */}
-            <section className="card" style={{ marginTop: '24px' }} aria-label="本章個人工程筆記">
+            <section id="chapter-notes" className="card" style={{ marginTop: '24px' }} aria-label="本章個人工程筆記">
                 <details open={Boolean(progress.notes?.[chapterId])}>
                     <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.96rem' }}>
                         📝 本章個人工程筆記 {progress.notes?.[chapterId] ? '（已有紀錄）' : '（點擊展開記錄心得或面試重點）'}
@@ -256,7 +318,7 @@ export default function ChapterPage({ type }) {
     );
 }
 
-function ChapterSection({ sec }) {
+function ChapterSection({ sec, anchorId }) {
     const isReferenceLog = /Simulation Log|模擬輸出紀錄/i.test(sec.title);
     const evidence = sec.exampleRole === 'primary'
         ? sec.simulator === 'full-systemverilog'
@@ -268,7 +330,7 @@ function ChapterSection({ sec }) {
                 : { label: '補充語法片段：未單獨模擬驗證', kind: 'reference' }
             : null;
 
-    return <section>
+    return <section id={anchorId}>
         <h2>{sec.title}</h2>
         {evidence && <p className={`example-status ${evidence.kind}`}>{evidence.label}</p>}
         {sec.content && sec.content.split('\n').map((p, i) => {

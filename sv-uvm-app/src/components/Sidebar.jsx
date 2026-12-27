@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon } from 'lucide-react';
+import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { getBookmarkCount, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import { readTheme, setThemePreference, THEME_EVENT } from '../utils/theme';
+import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -112,15 +113,26 @@ export default function Sidebar() {
                         <div className="sidebar-logo-icon"><Cpu size={20} /></div>
                         <span className="sidebar-logo-text">SoC DV</span>
                     </div>
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        aria-label={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
-                        title={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
-                        className="theme-toggle-btn"
-                    >
-                        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <button
+                            type="button"
+                            onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
+                            aria-label="開啟全站快速搜尋（Ctrl+K）"
+                            title="全站快速搜尋 (Ctrl+K / ⌘K)"
+                            className="cmd-palette-trigger-btn"
+                        >
+                            <Search size={12} /> ⌘K
+                        </button>
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
+                            title={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
+                            className="theme-toggle-btn"
+                        >
+                            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                        </button>
+                    </div>
                 </div>
                 <div style={{ padding: '10px 12px 6px', borderBottom: '1px solid var(--color-border)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--color-border)', borderRadius: '8px', padding: '6px 10px' }}>
@@ -191,14 +203,8 @@ export default function Sidebar() {
                     )}
                     {/* Home */}
                     <div className="sidebar-section">
-                        <NavLink to="/career-manager" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                            <Briefcase size={18} className="sidebar-link-icon" /> 職涯管理站
-                        </NavLink>
-                        <NavLink to="/" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                        <NavLink to="/" end className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Home size={18} className="sidebar-link-icon" /> 首頁
-                        </NavLink>
-                        <NavLink to="/experience" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                            <Briefcase size={18} className="sidebar-link-icon" /> 我的 DV 實務案例
                         </NavLink>
                     </div>
 
@@ -327,6 +333,10 @@ export default function Sidebar() {
                         <NavLink to="/ral-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Layers size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-pink)' }} /> UVM RAL 暫存器實驗室
                         </NavLink>
+                        <NavLink to="/dv-studio" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Terminal size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} />
+                            <span>DV 互動引擎與抓蟲</span>
+                        </NavLink>
                         <NavLink to="/agentic-dv-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <ShieldCheck size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-blue)' }} />
                             <span>ADV 3.0 Agentic DV</span>
@@ -361,9 +371,6 @@ export default function Sidebar() {
                             <Cpu size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-cyan)' }} /> SoC & SPI 驗證專案
                         </NavLink>
                         <div className="sidebar-section-title" style={{ marginTop: '16px' }}>其他</div>
-                        <NavLink to="/career" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
-                            <Briefcase size={18} className="sidebar-link-icon" /> DV 職涯指南
-                        </NavLink>
                         <NavLink to="/interview" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <MessageSquare size={18} className="sidebar-link-icon" /> 面試準備
                         </NavLink>

@@ -22,9 +22,10 @@ const PROFILES = [
 const SHOTS = [
     { slug: '01-home', route: '/', waitSelector: '.hero-title' },
     { slug: '02-sv-chapter', route: '/sv/sv-ch1', waitSelector: '.chapter-content' },
-    { slug: '03-agentic-dv-lab', route: '/agentic-dv-lab', waitSelector: 'h1' },
-    { slug: '04-waveform-lab', route: '/waveform-lab', waitSelector: 'svg' },
-    { slug: '05-pro-upgrade', route: '/pro', waitSelector: 'article.card' },
+    { slug: '03-dv-studio', route: '/dv-studio', waitSelector: 'h1' },
+    { slug: '04-agentic-dv-lab', route: '/agentic-dv-lab', waitSelector: 'h1' },
+    { slug: '05-waveform-lab', route: '/waveform-lab', waitSelector: 'svg' },
+    { slug: '06-pro-upgrade', route: '/pro', waitSelector: 'article.card' },
 ];
 
 const server = await startViteServer(appDir);

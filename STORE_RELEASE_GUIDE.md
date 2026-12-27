@@ -24,7 +24,7 @@
 | 項目 | 申報內容 | 對應實作依據 |
 | :--- | :--- | :--- |
 | **資料收集 (Data Collected)** | **不收集任何使用者資料 (Data Not Collected)** | 無登入帳號、無後端遙測、無第三方廣告 SDK |
-| **本機資料儲存** | 僅儲存於裝置 `localStorage`（`soc_learning_progress_v1`、`soc_career_manager_v1`） | 閱讀標記、前後測分數、錯題本、學習連勝日數；學習資料可於 `/privacy` 匯出、還原或清除，職涯資料另於職涯管理站匯出或清除 |
+| **本機資料儲存** | 僅儲存於裝置 `localStorage`（`soc_learning_progress_v1`、`soc_entitlement_state_v1`、`soc_ui_theme_v1`） | 閱讀標記、前後測分數、錯題本、學習連勝日數與抓蟲紀錄；所有學習資料皆可於 `/privacy` 匯出、還原或清除 |
 | **跨 App 追蹤 (ATT)** | **否（不需要 ATT 彈窗）** | 無 IDFA / Advertising ID 存取 |
 | **外部網路請求** | 網站下載教材與離線資源，介面使用裝置字型；外部連結另開 | 離線完成後全站 275 章、Mermaid 圖表與 1,470 題可離線操作 |
 

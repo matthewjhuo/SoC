@@ -41,6 +41,7 @@ const FORBIDDEN_FILE_PATTERNS = [
   /\.jks$/i,
   /^mx25l1605-spi-flash\//i,
   /^sv-uvm-app\/data_sources\/(?:bookKnowledge|githubCourses|rawUvmSrc)\.js$/i,
+  /^sv-uvm-app\/src\/(?:pages\/(?:CareerManagerPage|WorkExperiencePage|DVCareerPage)\.(?:jsx|css)|data\/workExperience\.js)$/i,
 ];
 
 export function auditRepoHygiene(rootDir) {

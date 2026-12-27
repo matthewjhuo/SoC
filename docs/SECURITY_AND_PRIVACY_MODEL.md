@@ -7,8 +7,7 @@ The platform is engineered to qualify for Apple App Store **Data Not Collected**
 - **No user registration or login accounts**
 - **No analytics, ad networks, or cross-app tracking (IDFA / AAID / ATT not required)**
 - **Device-local storage only**:
-  - `soc_learning_progress_v1`: Reading status, quiz scores, wrong-question bank, notes, bookmarks, exam/interview history.
-  - `soc_career_manager_v1`: Career manager entries.
+  - `soc_learning_progress_v1`: Reading status, last visited chapter, quiz scores, wrong-question bank, notes, bookmarks, bug-hunt progress, exam/interview history.
   - `soc_entitlement_state_v1`: Cached subscription/unlock tier metadata (never stores credit card data or raw private keys).
   - `soc_ui_theme_v1`: User theme preference (`dark` / `light`).
 - **Full user data sovereignty**: Users can export (`.json`), import/restore, or permanently wipe local learning data at `/privacy`.

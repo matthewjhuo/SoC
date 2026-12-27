@@ -3,21 +3,20 @@ import { Navigate, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
 import ChapterPage from './pages/ChapterPage';
-const DVCareerPage = lazy(() => import('./pages/DVCareerPage'));
-const CareerManagerPage = lazy(() => import('./pages/CareerManagerPage'));
 const InterviewPage = lazy(() => import('./pages/InterviewPage'));
 const SocSpiProjectPage = lazy(() => import('./pages/SocSpiProjectPage'));
-const WorkExperiencePage = lazy(() => import('./pages/WorkExperiencePage'));
 const WrongQuestionBankPage = lazy(() => import('./pages/WrongQuestionBankPage'));
 const PrivacyDisclosurePage = lazy(() => import('./pages/PrivacyDisclosurePage'));
 const MockExamPage = lazy(() => import('./pages/MockExamPage'));
 const WaveformLabPage = lazy(() => import('./pages/WaveformLabPage'));
 const RalLabPage = lazy(() => import('./pages/RalLabPage'));
 const DvCheatSheetPage = lazy(() => import('./pages/DvCheatSheetPage'));
+const DvStudioPage = lazy(() => import('./pages/DvStudioPage'));
 const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
 const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 import PwaControls from './components/PwaControls';
 import MobileTabBar from './components/MobileTabBar';
+import CommandPalette from './components/CommandPalette';
 import { applyTheme, readTheme } from './utils/theme';
 import { attachForegroundEntitlementSync, initializeNativeBilling } from './utils/nativeBillingAdapter';
 
@@ -46,14 +45,15 @@ export default function App({ missing = [] }) {
                     <Route path="/soc/:chapterId" element={<ChapterPage type="soc" />} />
                     {/* Extended-course data is not published to the browser yet. */}
                     <Route path="/course/:courseId/:chapterId" element={<Navigate to="/" replace />} />
-                    <Route path="/career" element={<DVCareerPage />} />
-                    <Route path="/career-manager" element={<CareerManagerPage />} />
-                    <Route path="/experience" element={<WorkExperiencePage />} />
+                    <Route path="/career" element={<Navigate to="/" replace />} />
+                    <Route path="/career-manager" element={<Navigate to="/" replace />} />
+                    <Route path="/experience" element={<Navigate to="/" replace />} />
                     <Route path="/interview" element={<InterviewPage />} />
                     <Route path="/soc-spi-project" element={<SocSpiProjectPage />} />
                     <Route path="/mock-exam" element={<MockExamPage />} />
                     <Route path="/waveform-lab" element={<WaveformLabPage />} />
                     <Route path="/ral-lab" element={<RalLabPage />} />
+                    <Route path="/dv-studio" element={<DvStudioPage />} />
                     <Route path="/agentic-dv-lab" element={<AgenticDvLabPage />} />
                     <Route path="/cheatsheet" element={<DvCheatSheetPage />} />
                     <Route path="/review" element={<WrongQuestionBankPage />} />
@@ -63,6 +63,7 @@ export default function App({ missing = [] }) {
                 </Suspense>
             </main>
             <MobileTabBar />
+            <CommandPalette />
         </div>
     );
 }

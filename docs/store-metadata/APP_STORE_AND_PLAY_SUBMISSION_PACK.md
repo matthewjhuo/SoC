@@ -59,7 +59,7 @@
 
 ```text
 No login or demo account is required.
-- Free tier provides immediate offline access to SystemVerilog Ch 1-12, UVM Ch 1-10, SoC Design Ch 1-4, APB-to-SPI walkthrough, Career Guide, Cheat Sheet, Interview Flashcards, Waveform Lab scenarios 1-2, UVM RAL register 1 (SPI_CTRL), Agentic DV Lab Stage 1, and SoC Mock Exam.
+- Free tier provides immediate offline access to SystemVerilog Ch 1-12, UVM Ch 1-10, SoC Design Ch 1-4, APB-to-SPI walkthrough, Cheat Sheet, Interview Flashcards, DV Interactive Studio starter labs, Waveform Lab scenarios 1-2, UVM RAL register 1 (SPI_CTRL), Agentic DV Lab Stage 1, and SoC Mock Exam.
 - Tap any locked Pro chapter (e.g., SV Ch 15) or the Pro tab (/pro) to inspect subscription tiers (Monthly, Yearly with 7-day trial, Lifetime), auto-renewal/cancellation disclosures, Privacy Policy (/privacy), and Restore Purchases.
 - All interactive Waveform/SVA, UVM RAL, and Agentic DV labs are clearly disclosed as offline educational models rather than commercial EDA simulators.
 ```

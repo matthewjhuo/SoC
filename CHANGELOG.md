@@ -2,6 +2,18 @@
 
 All notable changes to the **SoC DV Commercial Learning Platform** (`com.matthewjhuo.socdv`) are documented in this file.
 
+## [1.2.0-rc.1] — 2026-12-27
+
+### Added (Learning Platform Experience & Interactive Engine Upgrade)
+- **DV Interactive Studio (`/dv-studio`)**: Added 7-region IEEE 1800 SystemVerilog Event Scheduling Visualizer (4 scenarios), UVM Phase & Objection Drain-Time Visualizer (3 modes including zero-time exit and timeout hang traps), and 6 industrial RTL/SV/UVM/SVA/CDC line-click Bug-Hunt challenges persisted in local learning progress.
+- **Global Command Palette (`Ctrl+K` / `⌘K`)**: Added instant fuzzy search across all 275 chapters, interactive labs, interview questions, and theme toggle with full keyboard navigation.
+- **Personalized Learning Analytics on Home**: Added Last-Visited Chapter Resume CTA, 4 goal-oriented DV Study Tracks with live completion bars, and a bespoke 6-Dimension SVG DV Competency Radar Chart with weakest-domain recommendations.
+- **Chapter Reading & Quiz Ergonomics**: Added sticky top reading progress bar, in-chapter Table of Contents (TOC) quick-jump strip, `Alt + ←/→` keyboard chapter navigation, and Quiz instant-explanation vs exam-grade mode toggle.
+- **Visual & Accessibility Polish**: Refined Home hero visual hierarchy, tabular numerals, explicit CSS property transitions, and `@media (prefers-reduced-motion: reduce)` support.
+
+### Removed (Personal Info & Commercial Clean-Room Isolation)
+- Removed personal Career Manager (`/career-manager`), Personal DV Work Experience (`/experience`), and DV Career Guide (`/career`) pages and datasets (`CareerManagerPage.*`, `WorkExperiencePage.*`, `DVCareerPage.jsx`, `workExperience.js`) so the commercial learning platform contains zero personal career/work history; legacy routes redirect cleanly to `/`, and hygiene/bundle tests now permanently block re-inclusion.
+
 ## [1.1.0-rc.2] — 2026-12-27
 
 ### Added (Phase 5 Store Submission & Native Billing Readiness)

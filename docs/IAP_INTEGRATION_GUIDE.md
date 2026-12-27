@@ -23,8 +23,9 @@ Defined canonically in `sv-uvm-app/src/utils/entitlements.js`:
 | SystemVerilog Curriculum | Ch 1–12 (12 full chapters + quizzes) | All 147 chapters + 755 quizzes |
 | UVM Curriculum | Ch 1–10 (10 full chapters + quizzes) | All 117 chapters + 605 quizzes |
 | SoC System Design | Ch 1–4 (4 full chapters + quizzes) | All 11 chapters + 110 quizzes |
-| APB-to-SPI Project, Career Guide, Cheat Sheet, Privacy Backup | Full access | Full access |
+| APB-to-SPI Project, Cheat Sheet, Command Palette, Competency Radar, Privacy Backup | Full access | Full access |
 | Protocol Waveform & SVA Lab | First 2 scenarios | All 8 scenarios + Bug Injection |
+| DV Interactive Studio (`/dv-studio`) | SV Event Queue 1–2, UVM Phase normal/missing-raise, Bug-Hunt #1–2 | All 4 Event Queue scenarios, Objection hang mode, all 6 Bug-Hunt labs |
 | Timed Mock Exam | `soc-focus` (15-question SoC preset) | All 4 presets (including 30-question full DV exam) + full diagnostics |
 | UVM RAL Interactive Simulator | Register #1 (`SPI_CTRL`) 32-bit interactive simulation | All 5 registers (`RW/RO/WO/W1C/RC` + HW event injection) & IEEE 1800.2 codegen |
 | **ADV 3.0 Agentic DV Closed-Loop Lab** | Stage 1 (Spec-to-Obligation) | All 4 industrial stages + qualification scoring |

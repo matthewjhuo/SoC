@@ -81,7 +81,7 @@ export default function PrivacyDisclosurePage() {
         const result = clearLearningProgress();
         setProgress(result.progress);
         setConfirmReset(false);
-        setStatusMessage(result.cleared ? '已清除學習紀錄。職涯管理資料仍保留。' : '無法存取瀏覽器儲存空間，請手動清除網站資料。');
+        setStatusMessage(result.cleared ? '已清除所有本機學習紀錄。' : '無法存取瀏覽器儲存空間，請手動清除網站資料。');
     };
 
     return (
@@ -112,7 +112,6 @@ export default function PrivacyDisclosurePage() {
                 <ul style={{ paddingLeft: '20px', lineHeight: 1.8, color: 'var(--color-text-secondary)', marginBottom: '16px' }}>
                     <li><strong>僅存於此裝置瀏覽器</strong>：所有章節「已閱讀」標記、測驗分數、個人錯題本、書籤收藏、<strong>各章個人工程筆記</strong>、<strong>全真模擬考紀錄</strong>與<strong>白板面試自評紀錄</strong>均僅保存在本機瀏覽器的 <code>localStorage</code>（鍵名：<code>{PROGRESS_KEY}</code>）。</li>
                     <li><strong>無跨裝置雲端同步</strong>：更換裝置、使用無痕視窗或清除瀏覽器網站資料皆會遺失進度；如需留存請使用下方匯出按鈕備份（JSON 備份涵蓋上述全部資料）。</li>
-                    <li><strong>職涯管理資料另存</strong>：職缺、面試準備和升遷資料存於 soc_career_manager_v1。下方備份、還原及清除僅適用學習紀錄；職涯資料請到職涯管理站另行匯出或清除。</li>
                     <li><strong>閱讀與測驗分離計算</strong>：「標記為已閱讀」僅供自我閱讀追蹤，不代表能力認證；測驗前後對比僅比較已作答章節的首次與最近一次成績。</li>
                 </ul>
 

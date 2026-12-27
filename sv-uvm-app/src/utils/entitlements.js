@@ -14,6 +14,8 @@ export const FREE_CHAPTER_LIMITS = Object.freeze({
 export const FREE_WAVEFORM_LIMIT = 2;
 export const FREE_RAL_REGISTER_LIMIT = 1;
 export const FREE_MOCK_EXAM_PRESET_IDS = Object.freeze(['soc-focus']);
+export const FREE_DV_STUDIO_EVENT_LIMIT = 2;
+export const FREE_DV_STUDIO_BUG_LIMIT = 2;
 
 export const IAP_PLANS = Object.freeze([
     {
@@ -58,8 +60,9 @@ export const FEATURE_COMPARISON = Object.freeze([
     { feature: 'SystemVerilog 課程與測驗', free: 'Ch 1–12 完整開放', pro: '全部 147 章 · 755 題' },
     { feature: 'UVM 驗證方法論課程', free: 'Ch 1–10 完整開放', pro: '全部 117 章 · 605 題' },
     { feature: 'SoC 系統設計核心課程', free: 'Ch 1–4 完整開放', pro: '全部 11 章 · 110 題' },
-    { feature: 'APB-to-SPI 專案 / 職涯 / 速查表', free: '完整開放', pro: '完整開放' },
+    { feature: 'APB-to-SPI 專案 / 速查手冊', free: '完整開放', pro: '完整開放' },
     { feature: '協議波型 & SVA 互動實驗室', free: '前 2 組協定場景', pro: '全部 8 組（含 AXI4 / CDC / Bug 注入）' },
+    { feature: 'DV 互動排程引擎與抓蟲工作室', free: '前 2 組事件排程 + UVM 視覺化 + 2 題抓蟲', pro: '全 4 組排程情境 + Objection 故障模擬 + 6 題工業抓蟲' },
     { feature: 'UVM RAL 32-bit 暫存器模擬器', free: '第 1 組暫存器（SPI_CTRL）互動體驗', pro: '全部 5 組暫存器（含 W1C/RC/硬體注入）+ 程式碼生成' },
     { feature: 'ADV 3.0 Agentic DV 閉環實驗室', free: 'Stage 1 規格審查體驗', pro: '全 4 階段（Spec / Triage / Waiver / 資格矩陣）' },
     { feature: 'DV 全真模擬考與白板面試計時', free: 'SoC 15 題專項模擬考 + 面試題庫', pro: '全 4 組計時模擬考（含 30 題大廠綜合）+ 弱點診斷' },
@@ -186,9 +189,19 @@ export function canAccessMockExamPreset(presetId, state = readEntitlement()) {
     return FREE_MOCK_EXAM_PRESET_IDS.includes(presetId);
 }
 
+export function canAccessDvStudioEventScenario(scenarioIndex, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return Number.isInteger(scenarioIndex) && scenarioIndex >= 0 && scenarioIndex < FREE_DV_STUDIO_EVENT_LIMIT;
+}
+
+export function canAccessDvStudioBugHunt(bugIndex, state = readEntitlement()) {
+    if (isProActive(state)) return true;
+    return Number.isInteger(bugIndex) && bugIndex >= 0 && bugIndex < FREE_DV_STUDIO_BUG_LIMIT;
+}
+
 export function canAccessProFeature(featureKey, state = readEntitlement()) {
     if (isProActive(state)) return true;
-    const freeFeatures = new Set(['apb-spi-project', 'career', 'cheatsheet', 'privacy', 'mock-exam-quick']);
+    const freeFeatures = new Set(['apb-spi-project', 'cheatsheet', 'privacy', 'mock-exam-quick']);
     return freeFeatures.has(featureKey);
 }
 

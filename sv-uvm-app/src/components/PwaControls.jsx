@@ -89,7 +89,7 @@ export default function PwaControls() {
         </div>
         <details><summary>{installed ? '離線使用說明' : '如何安裝到電腦／手機？'}</summary>
             <p>電腦 Chrome／Edge：使用「安裝 App」或網址列的安裝圖示。Android Chrome：選單 → 安裝應用程式。iPhone／iPad Safari：分享 → 加入主畫面。</p>
-            <p>第一次連線下載完成、顯示「離線教材已備妥」後，即可離線閱讀課程、實務案例及作答。學習進度保存在此裝置與瀏覽器，不會自動跨裝置同步；清除網站資料會移除進度與離線教材。</p>
+            <p>第一次連線下載完成、顯示「離線教材已備妥」後，即可離線閱讀課程、互動實驗室及作答。學習進度保存在此裝置與瀏覽器，不會自動跨裝置同步；清除網站資料會移除進度與離線教材。</p>
             <p>Verilog 模擬與 GTKWave 仍需本機工具服務。手機安裝需使用部署後的 HTTPS 網址；localhost 只適用於目前這台電腦。</p>
             {waiting && <p>更新會重新載入頁面，請先完成目前作答。</p>}
         </details>

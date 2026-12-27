@@ -234,7 +234,94 @@ try {
         return `tabBar=${metrics.tabCount} tabs, width=${metrics.scrollWidth}/${metrics.innerWidth}`;
     });
 
-    await runCase('E2E-10', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
+    await runCase('E2E-10', 'DV Interactive Studio (/dv-studio): SV Event Queue, UVM Phase & Bug-Hunt Free/Pro gates', async () => {
+        await page.setViewport(1440, 900, 1, false);
+        await page.goto(`${server.baseUrl}/dv-studio`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('DV 互動引擎')));
+
+        // Step SV Event Queue to step 2 (Active)
+        await page.evaluate(() => {
+            const nextBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('下一步'));
+            if (!nextBtn) throw new Error('Next step button not found');
+            nextBtn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('[2/7] Active Region'));
+
+        // Switch to Bug-Hunt tab, solve Bug #1 (line 6 + option B)
+        await page.evaluate(() => {
+            const tab = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('抓蟲實戰'));
+            if (!tab) throw new Error('Bug-Hunt tab not found');
+            tab.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('Bug #1'));
+        await page.evaluate(() => {
+            const lineBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('stage1   = async_in;'));
+            if (!lineBtn) throw new Error('Buggy line button not found');
+            lineBtn.click();
+            const optBtn = [...document.querySelectorAll('button')].find(b => b.textContent.startsWith('B.'));
+            if (!optBtn) throw new Error('Option B button not found');
+            optBtn.click();
+        });
+        await page.waitFor(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交除錯診斷'));
+            return Boolean(submit && !submit.disabled);
+        }, 5000);
+        await page.evaluate(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交除錯診斷'));
+            submit.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('精準定位 Bug 行號與工程根因'));
+
+        // Click Bug #3 -> Pro Paywall in Free tier
+        await page.evaluate(() => {
+            const bug3 = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Bug #3'));
+            if (!bug3) throw new Error('Bug #3 button not found');
+            bug3.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')));
+        return 'SV Event Queue stepped; Bug #1 solved; Bug #3 gated by Paywall';
+    });
+
+    await runCase('E2E-11', 'Command Palette (⌘K), Home Competency Radar/Tracks, and Chapter TOC + Resume work seamlessly', async () => {
+        // Visit Ch1 to verify TOC and persist lastVisited
+        await page.goto(`${server.baseUrl}/sv/sv-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.chapter-toc')));
+        const tocLinks = await page.evaluate(() => document.querySelectorAll('.chapter-toc-link').length);
+        assert.ok(tocLinks >= 2, 'Expected chapter TOC links');
+
+        // Go Home -> verify Resume button, 6-axis Competency Radar SVG, and 4 Study Tracks
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.competency-radar-card')));
+        const homeMetrics = await page.evaluate(() => ({
+            hasResume: document.body.textContent.includes('繼續上次學習'),
+            tracks: document.querySelectorAll('.study-track-card').length,
+            radarPolygons: document.querySelectorAll('.competency-radar-card svg polygon').length,
+        }));
+        assert.equal(homeMetrics.hasResume, true, 'Expected Resume Last Chapter CTA on Home');
+        assert.equal(homeMetrics.tracks, 4, 'Expected 4 goal-oriented study tracks');
+        assert.ok(homeMetrics.radarPolygons >= 2, 'Expected Competency Radar SVG polygons');
+
+        // Verify personal pages are removed from UI and legacy routes redirect cleanly to /
+        const uiText = await page.evaluate(() => document.body.textContent);
+        assert.equal(uiText.includes('職涯管理站'), false, 'Career manager must not appear in UI');
+        assert.equal(uiText.includes('我的 DV 實務案例'), false, 'Personal experience must not appear in UI');
+        assert.equal(uiText.includes('DV 職涯指南'), false, 'Career guide must not appear in UI');
+        for (const legacy of ['/career', '/career-manager', '/experience']) {
+            await page.goto(`${server.baseUrl}${legacy}`);
+            await page.waitFor(() => Boolean(document.querySelector('.hero-title')));
+            assert.equal(await page.evaluate(() => location.pathname), '/', `${legacy} must redirect to /`);
+        }
+
+        // Open Command Palette via custom event, search RAL, close cleanly
+        await page.evaluate(() => window.dispatchEvent(new Event('soc-open-command-palette')));
+        await page.waitFor(() => Boolean(document.querySelector('.cmd-palette-modal')));
+        const paletteItems = await page.evaluate(() => document.querySelectorAll('.cmd-palette-item').length);
+        assert.ok(paletteItems >= 5, 'Expected quick commands inside Command Palette');
+        await page.evaluate(() => document.querySelector('.cmd-palette-close')?.click());
+        return `TOC=${tocLinks} links, Resume=true, Tracks=${homeMetrics.tracks}, Palette=${paletteItems} items`;
+    });
+
+    await runCase('E2E-12', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
         assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
         assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
         return '0 pageErrors, 0 consoleErrors';
