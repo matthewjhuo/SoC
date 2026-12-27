@@ -5,9 +5,11 @@ import './MermaidChart.css';
 let mermaidPromise;
 
 function loadMermaid() {
-    const url = `${import.meta.env.BASE_URL}vendor/mermaid/mermaid.js`;
     if (!mermaidPromise) {
-        mermaidPromise = import(/* @vite-ignore */ url).then(({ default: mermaid }) => {
+        const loader = import.meta.env.DEV
+            ? import('mermaid')
+            : import(/* @vite-ignore */ `${import.meta.env.BASE_URL}vendor/mermaid/mermaid.js`);
+        mermaidPromise = loader.then(({ default: mermaid }) => {
             mermaid.initialize({
                 startOnLoad: false,
                 theme: 'base',

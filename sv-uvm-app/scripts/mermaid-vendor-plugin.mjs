@@ -8,6 +8,7 @@ export function mermaidVendorPlugin() {
     let root;
     return {
         name: 'local-mermaid-vendor',
+        apply: 'build',
         configResolved(config) { root = config.root; },
         async buildStart() {
             const outdir = path.join(root, 'public/vendor/mermaid');

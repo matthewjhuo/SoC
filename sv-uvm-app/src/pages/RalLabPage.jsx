@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cpu, Zap, RotateCcw, CheckCircle2, AlertTriangle, Terminal, ArrowRight } from 'lucide-react';
+import { Cpu, Zap, RotateCcw, CheckCircle2, AlertTriangle, Terminal, ArrowRight, Lock } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
+import PaywallBanner from '../components/PaywallBanner';
+import { canAccessRalRegister, ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import {
     ACCESS_POLICIES,
     SPI_RAL_BLOCK,
@@ -19,8 +21,19 @@ export default function RalLabPage() {
     const [ralState, setRalState] = useState(() => createInitialRalState(SPI_RAL_BLOCK));
     const [selectedRegId, setSelectedRegId] = useState(SPI_RAL_BLOCK[0].id);
     const [autoPredict, setAutoPredict] = useState(true);
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
     const [inputVal, setInputVal] = useState(() => createInitialRalState(SPI_RAL_BLOCK)[SPI_RAL_BLOCK[0].id].dut);
     const [hexText, setHexText] = useState(() => toHex32(createInitialRalState(SPI_RAL_BLOCK)[SPI_RAL_BLOCK[0].id].dut));
+
+    useEffect(() => {
+        const refresh = () => setEntitlement(readEntitlement());
+        window.addEventListener(ENTITLEMENT_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(ENTITLEMENT_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
+    }, []);
     const [logs, setLogs] = useState([
         {
             op: 'init',
@@ -32,11 +45,14 @@ export default function RalLabPage() {
         },
     ]);
 
-    const regDef = useMemo(
-        () => SPI_RAL_BLOCK.find(r => r.id === selectedRegId) || SPI_RAL_BLOCK[0],
+    const regIndex = useMemo(
+        () => Math.max(0, SPI_RAL_BLOCK.findIndex(r => r.id === selectedRegId)),
         [selectedRegId],
     );
+    const regDef = SPI_RAL_BLOCK[regIndex] || SPI_RAL_BLOCK[0];
     const regState = ralState[regDef.id];
+    const regUnlocked = canAccessRalRegister(regIndex, entitlement);
+    const proUnlocked = isProActive(entitlement);
 
     const bitFieldMap = useMemo(() => {
         const map = Array(32).fill(null);
@@ -106,24 +122,46 @@ export default function RalLabPage() {
                 <Cpu size={14} /> UVM RAL 暫存器模型視覺化與 Predictor 實驗室
             </div>
             <h1 style={{ marginBottom: '10px' }}>UVM RAL 暫存器與位元計算實驗室</h1>
-            <p style={{ color: 'var(--color-text-secondary)', marginBottom: '22px', lineHeight: 1.7 }}>
+            <p style={{ color: 'var(--color-text-secondary)', marginBottom: '16px', lineHeight: 1.7 }}>
                 實際操作 32-bit SoC 週邊暫存器欄位（<code>RW / RO / WO / W1C / RC</code>），即時觀察 <strong>DUT 硬體值</strong>、<strong>RAL Mirrored</strong> 與 <strong>Desired</strong> 的三態變化，理解 Predictor、Frontdoor/Backdoor（<code>write/read</code> vs <code>poke/peek</code>）與 <code>set/update</code> 行為差異。
             </p>
+
+            <div
+                className="card"
+                role="note"
+                style={{
+                    marginBottom: '20px',
+                    padding: '12px 16px',
+                    borderColor: 'rgba(76, 201, 240, 0.3)',
+                    fontSize: '0.84rem',
+                    color: 'var(--color-text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                }}
+            >
+                <Terminal size={16} color="var(--color-accent-blue)" style={{ flexShrink: 0 }} />
+                <span>
+                    <strong>透明邊界聲明</strong>：本實驗室為離線前端 JavaScript 確定性教學模型，用於直觀學習 IEEE 1800.2 RAL 狀態機，不等同商用 UVM / EDA 模擬器（VCS / Xcelium / Questa）實際回歸結果。
+                </span>
+            </div>
 
             {/* Register Selector + Predictor Toggle */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '18px' }}>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                    {SPI_RAL_BLOCK.map(r => {
+                    {SPI_RAL_BLOCK.map((r, idx) => {
                         const st = ralState[r.id];
                         const drift = st.dut !== st.mirrored;
+                        const allowed = canAccessRalRegister(idx, entitlement);
                         return (
                             <button
                                 key={r.id}
                                 type="button"
                                 className={`btn ${r.id === regDef.id ? 'btn-primary' : 'btn-secondary'}`}
                                 onClick={() => handleSelectReg(r.id)}
-                                style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)' }}
+                                style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
                             >
+                                {!allowed && <Lock size={12} />}
                                 {r.name} ({r.offset}){drift ? ' ⚠️' : ''}
                             </button>
                         );
@@ -148,6 +186,18 @@ export default function RalLabPage() {
                 </div>
             </div>
 
+            {!regUnlocked ? (
+                <PaywallBanner
+                    title={`解鎖暫存器模型：${regDef.name} (${regDef.offset})`}
+                    description="免費版開放第 1 組暫存器（SPI_CTRL）完整 32-bit 互動操作；升級 SoC DV Pro 立即解鎖全部 5 組暫存器（含 W1C / RC / WO 權限、硬體事件注入與 IEEE 1800.2 程式碼自動生成）。"
+                    highlights={[
+                        `${regDef.name}：${regDef.summary}`,
+                        '支援關閉 Predictor 實測 DUT / Mirror 飄移與 mirror(UVM_CHECK) 錯誤捕捉',
+                    ]}
+                    onUnlocked={setEntitlement}
+                />
+            ) : (
+            <>
             {/* 3-State Banner */}
             <section className="card" style={{ marginBottom: '18px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
@@ -164,7 +214,7 @@ export default function RalLabPage() {
                             fontSize: '0.78rem',
                             fontWeight: 700,
                             background: hasDrift ? 'rgba(247,37,133,0.18)' : 'rgba(6,214,160,0.16)',
-                            color: hasDrift ? '#fda4af' : 'var(--color-accent-cyan)',
+                            color: hasDrift ? 'var(--color-accent-pink)' : 'var(--color-accent-cyan)',
                         }}>
                             {hasDrift ? '⚠️ DUT / Mirror 已飄移' : '✅ DUT / Mirror 同步'}
                         </span>
@@ -184,17 +234,17 @@ export default function RalLabPage() {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '18px' }}>
-                    <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(15,23,42,0.75)', border: '1px solid rgba(6,214,160,0.3)' }}>
+                    <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--color-bg-tertiary)', border: '1px solid rgba(6,214,160,0.3)' }}>
                         <div style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>DUT Hardware Value (RTL 實際值)</div>
                         <div style={{ fontSize: '1.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-accent-cyan)' }}>{toHex32(regState.dut)}</div>
                         <div style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)', marginTop: '4px', wordBreak: 'break-all' }}>{toBin32(regState.dut)}</div>
                     </div>
-                    <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(15,23,42,0.75)', border: `1px solid ${hasDrift ? 'rgba(247,37,133,0.45)' : 'rgba(168,85,247,0.35)'}` }}>
+                    <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--color-bg-tertiary)', border: `1px solid ${hasDrift ? 'rgba(247,37,133,0.45)' : 'rgba(168,85,247,0.35)'}` }}>
                         <div style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>UVM RAL Mirrored (get_mirrored_value)</div>
-                        <div style={{ fontSize: '1.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: hasDrift ? '#fda4af' : 'var(--color-accent-purple)' }}>{toHex32(regState.mirrored)}</div>
+                        <div style={{ fontSize: '1.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: hasDrift ? 'var(--color-accent-pink)' : 'var(--color-accent-purple)' }}>{toHex32(regState.mirrored)}</div>
                         <div style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)', marginTop: '4px', wordBreak: 'break-all' }}>{toBin32(regState.mirrored)}</div>
                     </div>
-                    <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(15,23,42,0.75)', border: `1px solid ${needsUpdate ? 'rgba(255,214,10,0.5)' : 'var(--color-border)'}` }}>
+                    <div style={{ padding: '12px', borderRadius: '10px', background: 'var(--color-bg-tertiary)', border: `1px solid ${needsUpdate ? 'rgba(255,214,10,0.5)' : 'var(--color-border)'}` }}>
                         <div style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>UVM RAL Desired (get / set 目標值)</div>
                         <div style={{ fontSize: '1.35rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-accent-yellow)' }}>{toHex32(regState.desired)}</div>
                         <div style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)', marginTop: '4px', wordBreak: 'break-all' }}>{toBin32(regState.desired)}</div>
@@ -217,7 +267,7 @@ export default function RalLabPage() {
                                     padding: '5px 10px',
                                     borderRadius: '6px',
                                     border: '1px solid var(--color-border)',
-                                    background: 'rgba(15,23,42,0.9)',
+                                    background: 'var(--color-bg-tertiary)',
                                     color: 'var(--color-text-primary)',
                                     fontFamily: 'var(--font-mono)',
                                     fontSize: '0.88rem',
@@ -249,9 +299,9 @@ export default function RalLabPage() {
                                             padding: '5px 2px',
                                             borderRadius: '5px',
                                             cursor: 'pointer',
-                                            border: `1px solid ${isOne ? (policy?.color || '#64748b') : 'rgba(148,163,184,0.2)'}`,
-                                            background: isOne ? 'rgba(6,214,160,0.18)' : 'rgba(15,23,42,0.65)',
-                                            color: isOne ? '#fff' : 'var(--color-text-muted)',
+                                            border: `1px solid ${isOne ? (policy?.color || '#64748b') : 'var(--color-border-hover)'}`,
+                                            background: isOne ? 'rgba(6,214,160,0.2)' : 'var(--color-bg-tertiary)',
+                                            color: isOne ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
                                             display: 'flex',
                                             flexDirection: 'column',
                                             alignItems: 'center',
@@ -260,7 +310,7 @@ export default function RalLabPage() {
                                     >
                                         <span style={{ fontSize: '0.62rem', opacity: 0.7 }}>{bit}</span>
                                         <span style={{ fontSize: '0.86rem', fontWeight: 700 }}>{isOne ? '1' : '0'}</span>
-                                        <span style={{ fontSize: '0.56rem', color: policy?.color || '#475569' }}>{field ? field.access : '—'}</span>
+                                        <span style={{ fontSize: '0.56rem', color: policy?.color || 'var(--color-text-muted)' }}>{field ? field.access : '—'}</span>
                                     </button>
                                 );
                             })}
@@ -376,11 +426,11 @@ export default function RalLabPage() {
                             style={{
                                 padding: '9px 12px',
                                 borderRadius: '8px',
-                                background: entry.mismatch ? 'rgba(247,37,133,0.12)' : 'rgba(15,23,42,0.65)',
+                                background: entry.mismatch ? 'rgba(247,37,133,0.12)' : 'var(--color-bg-tertiary)',
                                 border: `1px solid ${entry.mismatch ? 'rgba(247,37,133,0.4)' : 'var(--color-border)'}`,
                             }}
                         >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '0.83rem', color: entry.mismatch ? '#fda4af' : 'var(--color-accent-cyan)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '0.83rem', color: entry.mismatch ? 'var(--color-accent-pink)' : 'var(--color-accent-cyan)' }}>
                                 {entry.mismatch ? <AlertTriangle size={14} /> : <CheckCircle2 size={14} />}
                                 <strong>{entry.summary}</strong>
                             </div>
@@ -395,11 +445,23 @@ export default function RalLabPage() {
             {/* Auto-generated UVM RAL SystemVerilog Code */}
             <section className="card">
                 <h2 style={{ marginBottom: '10px', fontSize: '1.08rem' }}>📄 自動生成 UVM RAL 類別定義（{regDef.name}）</h2>
-                <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)', marginBottom: '12px' }}>
-                    可直接複製至 UVM 專案的 <code>uvm_reg_block</code>，對應 IEEE 1800.2 標準 <code>uvm_reg_field::configure()</code> 參數順序。
-                </p>
-                <CodeBlock code={uvmCode} lang="systemverilog" title={`${regDef.name.toLowerCase()}_c.sv`} />
+                {proUnlocked ? (
+                    <>
+                        <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)', marginBottom: '12px' }}>
+                            可直接複製至 UVM 專案的 <code>uvm_reg_block</code>，對應 IEEE 1800.2 標準 <code>uvm_reg_field::configure()</code> 參數順序。
+                        </p>
+                        <CodeBlock code={uvmCode} lang="systemverilog" title={`${regDef.name.toLowerCase()}_c.sv`} />
+                    </>
+                ) : (
+                    <PaywallBanner
+                        title="升級 Pro 解鎖 UVM RAL 程式碼自動生成"
+                        description="免費版可體驗 SPI_CTRL 暫存器三態模擬；升級 SoC DV Pro 即可複製全 5 組 IEEE 1800.2 uvm_reg 類別程式碼。"
+                        onUnlocked={setEntitlement}
+                    />
+                )}
             </section>
+            </>
+            )}
         </div>
     );
 }

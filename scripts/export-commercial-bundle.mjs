@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT_ALLOWLIST = new Set([
   '.gitignore',
   '.nvmrc',
+  'AGENTS.md',
+  'CHANGELOG.md',
+  'DEVELOPMENT_PLAN.md',
   'README.md',
   'COMMERCIAL_RELEASE_CHECKLIST.md',
   'STORE_RELEASE_GUIDE.md',
@@ -15,6 +18,9 @@ const ROOT_ALLOWLIST = new Set([
   'data_verify.test.mjs',
   'scripts/verify-integrity.mjs',
   'scripts/export-commercial-bundle.mjs',
+  'scripts/audit-repo-hygiene.mjs',
+  'scripts/release-qualification.mjs',
+  'scripts/capture-store-screenshots.mjs',
   '.github/workflows/deploy-pages.yml',
   '.github/workflows/ios-build.yml',
   '.github/workflows/android-build.yml',
@@ -32,10 +38,13 @@ const APP_ROOT_ALLOWLIST = new Set([
 ]);
 
 const APP_DIR_PREFIXES = [
+  'docs/',
+  '.agents/skills/',
   'sv-uvm-app/src/',
   'sv-uvm-app/public/',
   'sv-uvm-app/scripts/',
   'sv-uvm-app/tests/',
+  'sv-uvm-app/tests_e2e/',
   'sv-uvm-app/data_sources/',
 ];
 
@@ -48,15 +57,25 @@ const EXCLUDED_PATTERNS = [
   /(?:^|\/)tmp_github\//,
   /\.(?:log|vcd|vvp)$/i,
   /^sv-uvm-app\/src\/scripts\//,
+  /^sv-uvm-app\/data_sources\/(?:bookKnowledge|githubCourses|rawUvmSrc)\.js$/i,
 ];
 
-export function selectCommercialFiles(rootDir) {
+export function selectCommercialFiles(rootDir, options = {}) {
+  const { includeUntracked = false } = options;
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: rootDir, encoding: 'utf8' })
     .split('\0')
     .filter(Boolean);
 
+  const candidates = new Set(tracked);
+  if (includeUntracked) {
+    const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '-z'], { cwd: rootDir, encoding: 'utf8' })
+      .split('\0')
+      .filter(Boolean);
+    for (const rel of untracked) candidates.add(rel);
+  }
+
   const selected = [];
-  for (const rel of tracked) {
+  for (const rel of candidates) {
     if (EXCLUDED_PATTERNS.some(re => re.test(rel))) continue;
     const allowed =
       ROOT_ALLOWLIST.has(rel) ||

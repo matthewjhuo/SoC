@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to the **SoC DV Commercial Learning Platform** (`com.matthewjhuo.socdv`) are documented in this file.
+
+## [1.1.0-rc.1] — 2026-12-27
+
+### Added (ADV 3.0 Engineering Governance & Commercialization Upgrade)
+- **Engineering Governance & Docs Suite**: Added `AGENTS.md`, `.agents/skills/commercial-release/SKILL.md`, `DEVELOPMENT_PLAN.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY_AND_PRIVACY_MODEL.md`, `docs/IAP_INTEGRATION_GUIDE.md`, `docs/KNOWN_LIMITATIONS.md`, and automated `docs/RELEASE_QUALIFICATION_MATRIX.md`.
+- **Automated Hygiene & 5-Tier Qualification Gate**: Added `scripts/audit-repo-hygiene.mjs` (zero hardcoded paths, zero secrets, zero runtime CDN leaks, zero copyright PDFs or legacy scraped sources in commercial allowlist), `scripts/release-qualification.mjs`, and `sv-uvm-app/tests/release_qualification.test.mjs`.
+- **Freemium + IAP Entitlement Architecture**: Added `sv-uvm-app/src/utils/entitlements.js`, `ProUpgradePage` (`/pro`), and `PaywallBanner` with consistent Free vs. Pro tier gating across chapters, `/waveform-lab`, `/ral-lab`, `/mock-exam`, and `/agentic-dv-lab`, Monthly/Yearly/Lifetime SKUs, native StoreKit 2 / Google Play Billing bridge contract, Restore Purchases flow, and transparent non-billing preview mode.
+- **ADV 3.0 Agentic DV Closed-Loop Lab (`/agentic-dv-lab`)**: Added 4 interactive industrial DV engineering scenarios (Spec-to-Obligation & HITL Ambiguity Resolution, Evidence-Backed Regression Triage, Coverage Closure & Anti-Silent-Promotion Waiver Gate, and Agentic DV Safety & 5-Tier Qualification Matrix) plus honest frontend teaching-model boundary notices across all interactive labs.
+- **Commercial UI/UX & Mobile Polish**: Added Dark/Light theme system with persistence and light-theme contrast fixes, native-like Mobile Bottom Tab Bar with Safe Area & mobile header spacing polish, skip-to-content accessibility link, and updated IAP transparency in `/privacy`.
+- **Real-Browser E2E & Store Screenshot Pipeline**: Added `sv-uvm-app/tests_e2e/` zero-dependency CDP browser verification suite (10/10 PASS, 0 console/page errors, live Mermaid SVG check) and `scripts/capture-store-screenshots.mjs` real-product screenshot pipeline (15 PNGs across iPhone 6.7", Android Phone, Desktop with SHA-256 manifest).
+
+### Fixed
+- Scoped `sv-uvm-app/vite.config.js` `optimizeDeps.entries` to `index.html` and ignored `tmp_github/` so Vite dev server and E2E startup never stall crawling extraneous HTML folders.
+- Updated `MermaidChart.jsx` and `mermaid-vendor-plugin.mjs` so Mermaid loads cleanly in Vite dev mode (`import('mermaid')`) while preserving Rollup-isolated offline `/vendor/mermaid/` bundling in production builds.
+- Excluded unreferenced legacy scraped files (`bookKnowledge.js`, `githubCourses.js`, `rawUvmSrc.js`) from `scripts/export-commercial-bundle.mjs` and verified 0 hygiene violations across all 163 commercial files.
+
+## [1.0.0] — 2026-12-03
+
+### Added
+- Complete 275-chapter curriculum (SV 147, UVM 117, SoC 11), 286 interactive Mermaid diagrams, and 1,470 unique quizzes.
+- 164/164 chapter originality & technical sign-off records (`CONTENT_RIGHTS_AUDIT.json`) and 289-block simulation audit (`CODE_BLOCKS_AUDIT.json`).
+- DV Pro Tools: Timed Mock Exam (`/mock-exam`), Protocol Waveform & SVA Lab (`/waveform-lab`), UVM RAL Simulator (`/ral-lab`), DV Cheat Sheet (`/cheatsheet`), Wrong-Question Bank (`/review`), and Privacy Disclosure (`/privacy`).
+- GitHub Actions pipelines for GitHub Pages, unsigned iOS IPA, and Android Debug APK, plus clean-room commercial bundle exporter (`scripts/export-commercial-bundle.mjs`).

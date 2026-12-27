@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node tests/learning_progress.test.mjs && node tests/dv_pro_tools.test.mjs && node tests/content_warning.test.mjs && node tests/curriculum_provenance.test.mjs && node tests/review_chapter.test.mjs && node tests/code_blocks_audit.test.mjs && node tests/commercial_bundle.test.mjs && node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
+    "test": "node tests/learning_progress.test.mjs && node tests/dv_pro_tools.test.mjs && node tests/entitlements.test.mjs && node tests/agentic_dv_lab.test.mjs && node tests/content_warning.test.mjs && node tests/curriculum_provenance.test.mjs && node tests/review_chapter.test.mjs && node tests/code_blocks_audit.test.mjs && node tests/commercial_bundle.test.mjs && node tests/repo_hygiene.test.mjs && node tests/release_qualification.test.mjs && node tests/code_highlight.test.mjs && node tests/data_quality.test.mjs && node tests/independent_labs_data.test.mjs && node ../data_verify.test.mjs",
     "test:labs": "node tests/independent_labs.test.mjs",
+    "test:e2e": "node tests_e2e/run-e2e.mjs",
+    "audit:hygiene": "node ../scripts/audit-repo-hygiene.mjs",
+    "release:qualify": "node ../scripts/release-qualification.mjs --tier1-passed",
+    "release:screenshots": "node ../scripts/capture-store-screenshots.mjs",
     "content:warn": "node scripts/check-commercial-content.mjs --warn-only",
     "release:content-check": "node scripts/check-commercial-content.mjs",
     "release:export": "node ../scripts/export-commercial-bundle.mjs",

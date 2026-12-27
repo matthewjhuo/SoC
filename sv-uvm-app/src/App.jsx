@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
@@ -14,13 +14,22 @@ const MockExamPage = lazy(() => import('./pages/MockExamPage'));
 const WaveformLabPage = lazy(() => import('./pages/WaveformLabPage'));
 const RalLabPage = lazy(() => import('./pages/RalLabPage'));
 const DvCheatSheetPage = lazy(() => import('./pages/DvCheatSheetPage'));
+const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
+const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 import PwaControls from './components/PwaControls';
+import MobileTabBar from './components/MobileTabBar';
+import { applyTheme, readTheme } from './utils/theme';
 
 export default function App({ missing = [] }) {
+    useEffect(() => {
+        applyTheme(readTheme());
+    }, []);
+
     return (
         <div className="app-layout">
+            <a href="#main-content" className="skip-to-content">跳至主要內容</a>
             <Sidebar />
-            <main className="main-content">
+            <main id="main-content" className="main-content">
                 <PwaControls />
                 {missing.length > 0 && <div className="card" role="alert">
                     暫時無法載入：{missing.join('、')}。其他已載入的教材仍可使用。
@@ -42,12 +51,15 @@ export default function App({ missing = [] }) {
                     <Route path="/mock-exam" element={<MockExamPage />} />
                     <Route path="/waveform-lab" element={<WaveformLabPage />} />
                     <Route path="/ral-lab" element={<RalLabPage />} />
+                    <Route path="/agentic-dv-lab" element={<AgenticDvLabPage />} />
                     <Route path="/cheatsheet" element={<DvCheatSheetPage />} />
                     <Route path="/review" element={<WrongQuestionBankPage />} />
+                    <Route path="/pro" element={<ProUpgradePage />} />
                     <Route path="/privacy" element={<PrivacyDisclosurePage />} />
                 </Routes>
                 </Suspense>
             </main>
+            <MobileTabBar />
         </div>
     );
 }

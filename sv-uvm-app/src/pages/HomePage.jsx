@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked } from 'lucide-react';
+import { BookOpen, Layers, Briefcase, MessageSquare, Trophy, Target, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { getQuizMetrics, getStudyStreak, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -25,16 +26,23 @@ export default function HomePage() {
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
     const [progress, setProgress] = useState(() => readLearningProgress());
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
 
     useEffect(() => {
         const refresh = () => setProgress(readLearningProgress());
+        const refreshEntitlement = () => setEntitlement(readEntitlement());
         window.addEventListener(PROGRESS_EVENT, refresh);
+        window.addEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
         window.addEventListener('storage', refresh);
+        window.addEventListener('storage', refreshEntitlement);
         return () => {
             window.removeEventListener(PROGRESS_EVENT, refresh);
+            window.removeEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
             window.removeEventListener('storage', refresh);
+            window.removeEventListener('storage', refreshEntitlement);
         };
     }, []);
+    const proActive = isProActive(entitlement);
 
     if (!svChapters?.length || !uvmChapters?.length || !socChapters?.length) {
         return (
@@ -93,6 +101,9 @@ export default function HomePage() {
                     </Link>
                     <Link to="/experience" className="btn btn-secondary btn-lg">
                         我的 DV 實務案例 <ArrowRight size={18} />
+                    </Link>
+                    <Link to="/pro" className="btn btn-secondary btn-lg" style={{ borderColor: 'rgba(255, 214, 10, 0.4)', color: 'var(--color-accent-yellow)' }}>
+                        <Crown size={17} /> {proActive ? 'Pro 會員中心' : '升級 SoC DV Pro'}
                     </Link>
                 </div>
             </section>
@@ -248,6 +259,18 @@ export default function HomePage() {
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-pink)', fontSize: '0.83rem', fontWeight: 600 }}>
                             開啟 RAL 實驗室 <ArrowRight size={15} />
+                        </div>
+                    </Link>
+                    <Link to="/agentic-dv-lab" className="card card-glow-cyan" style={{ textDecoration: 'none', borderColor: 'rgba(76, 201, 240, 0.42)', background: 'linear-gradient(135deg, rgba(76, 201, 240, 0.1) 0%, rgba(155, 93, 229, 0.1) 100%)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                            <ShieldCheck size={22} style={{ color: 'var(--color-accent-blue)' }} />
+                            <h3 style={{ fontSize: '1.05rem', margin: 0 }}>ADV 3.0 Agentic DV 實驗室</h3>
+                        </div>
+                        <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
+                            Spec 歧義審查、波形證據 Triage、Coverage Waiver 防靜默晉升與安全護欄五層資格矩陣。
+                        </p>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-blue)', fontSize: '0.83rem', fontWeight: 600 }}>
+                            進入閉環實驗室 <ArrowRight size={15} />
                         </div>
                     </Link>
                     <Link to="/cheatsheet" className="card card-glow-purple" style={{ textDecoration: 'none', borderColor: 'rgba(168,85,247,0.35)' }}>

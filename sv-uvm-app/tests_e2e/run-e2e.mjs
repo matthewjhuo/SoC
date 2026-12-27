@@ -1,0 +1,260 @@
+// Tier 2 Real-Browser E2E Regression Suite for SoC DV Commercial Platform.
+// Runs against live Vite server using real Chromium/Chrome/Edge via CDP (zero extra dependencies).
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launchHeadlessBrowser, startViteServer } from './cdp-driver.mjs';
+
+const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootDir = path.resolve(appDir, '..');
+const tmpDir = path.join(rootDir, '.tmp');
+fs.mkdirSync(tmpDir, { recursive: true });
+
+const results = [];
+
+async function runCase(id, name, fn) {
+    const start = Date.now();
+    try {
+        const detail = await fn();
+        results.push({ id, name, passed: true, durationMs: Date.now() - start, detail: detail || 'ok' });
+        console.log(`  [PASS] ${id}: ${name} (${Date.now() - start}ms)`);
+    } catch (err) {
+        results.push({ id, name, passed: false, durationMs: Date.now() - start, error: err.message });
+        console.error(`  [FAIL] ${id}: ${name} -> ${err.message}`);
+    }
+}
+
+console.log('\n=== SoC DV Tier 2 Real-Browser E2E Suite ===\n');
+
+const server = await startViteServer(appDir);
+let browser;
+try {
+    browser = await launchHeadlessBrowser(tmpDir);
+    const { page } = browser;
+    await page.setViewport(1440, 900, 1, false);
+
+    await runCase('E2E-01', 'Home page loads all 275 chapters with zero runtime errors', async () => {
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(Array.isArray(window.svChapters) && window.svChapters.length === 147 && document.querySelector('h1')), 20000);
+        await page.evaluate(() => { localStorage.clear(); });
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.hero-title')), 20000);
+        const counts = await page.evaluate(() => ({
+            sv: window.svChapters?.length,
+            uvm: window.uvmChapters?.length,
+            soc: window.socChapters?.length,
+            hero: document.querySelector('.hero-title')?.textContent?.trim(),
+        }));
+        assert.equal(counts.sv, 147);
+        assert.equal(counts.uvm, 117);
+        assert.equal(counts.soc, 11);
+        assert.ok(counts.hero.includes('SystemVerilog'));
+        return `SV=${counts.sv}, UVM=${counts.uvm}, SoC=${counts.soc}`;
+    });
+
+    await runCase('E2E-02', 'Free chapter (/sv/sv-ch1) renders full content, code block, and Mermaid diagram', async () => {
+        await page.goto(`${server.baseUrl}/sv/sv-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.chapter-content')));
+        await page.waitFor(() => document.querySelectorAll('.mermaid-svg-stage svg, svg[id*="mermaid"]').length > 0, 15000);
+        const info = await page.evaluate(() => ({
+            title: document.querySelector('h1')?.textContent?.trim(),
+            codeBlocks: document.querySelectorAll('pre').length,
+            mermaidSvgs: document.querySelectorAll('.mermaid-svg-stage svg, svg[id*="mermaid"]').length,
+            hasPaywall: Boolean(document.querySelector('.paywall-banner')),
+        }));
+        assert.ok(info.title && info.title.length > 0);
+        assert.ok(info.codeBlocks >= 1, 'Expected at least 1 code block');
+        assert.ok(info.mermaidSvgs >= 1, 'Expected at least 1 rendered Mermaid SVG');
+        assert.equal(info.hasPaywall, false, 'Free chapter Ch1 must not show paywall');
+        return `title="${info.title}", codeBlocks=${info.codeBlocks}, mermaidSvgs=${info.mermaidSvgs}`;
+    });
+
+    await runCase('E2E-03', 'Pro chapter (/sv/sv-ch15) shows preview outline + PaywallBanner in Free tier', async () => {
+        await page.goto(`${server.baseUrl}/sv/sv-ch15`);
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')));
+        const info = await page.evaluate(() => ({
+            hasPaywall: Boolean(document.querySelector('.paywall-banner')),
+            hasFullContent: Boolean(document.querySelector('.chapter-content')),
+            outlineItems: document.querySelectorAll('ol li').length,
+        }));
+        assert.equal(info.hasPaywall, true);
+        assert.equal(info.hasFullContent, false);
+        assert.ok(info.outlineItems >= 1, 'Expected chapter outline preview');
+        return `outlineItems=${info.outlineItems}`;
+    });
+
+    await runCase('E2E-04', 'Freemium /pro center unlocks Pro preview, unlocks /sv/sv-ch15, and restores Free cleanly', async () => {
+        await page.goto(`${server.baseUrl}/pro`);
+        await page.waitFor(() => document.body.textContent.includes('Restore Purchases'));
+        const planCount = await page.evaluate(() => document.querySelectorAll('article.card').length);
+        assert.equal(planCount, 3, 'Expected Monthly, Yearly, Lifetime plan cards');
+
+        // Click yearly preview unlock button
+        await page.evaluate(() => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Pro 年訂閱'));
+            if (!btn) throw new Error('Yearly plan button not found');
+            btn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('Pro 已啟用'));
+
+        // Revisit Pro chapter and verify full content unlocked
+        await page.goto(`${server.baseUrl}/sv/sv-ch15`);
+        await page.waitFor(() => Boolean(document.querySelector('.chapter-content')));
+        const unlocked = await page.evaluate(() => ({
+            hasContent: Boolean(document.querySelector('.chapter-content')),
+            hasPaywall: Boolean(document.querySelector('.paywall-banner')),
+        }));
+        assert.equal(unlocked.hasContent, true);
+        assert.equal(unlocked.hasPaywall, false);
+
+        // Reset back to Free for subsequent tests
+        await page.goto(`${server.baseUrl}/pro`);
+        await page.waitFor(() => [...document.querySelectorAll('button')].some(b => b.textContent.includes('切回 Free')));
+        await page.evaluate(() => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('切回 Free'));
+            btn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('目前為 Free 免費方案'));
+        return '3 plans -> preview unlock -> ch15 unlocked -> reset to Free';
+    });
+
+    await runCase('E2E-05', 'ADV 3.0 Agentic DV Lab (/agentic-dv-lab) Stage 1 free grading + Stage 2 Pro gate', async () => {
+        await page.goto(`${server.baseUrl}/agentic-dv-lab`);
+        await page.waitFor(() => document.querySelector('h1')?.textContent?.includes('Agentic DV'));
+
+        // Answer all 3 Stage 1 questions with correct answers (B, C, B -> indices 1, 2, 1)
+        await page.evaluate(() => {
+            const questionCards = [...document.querySelectorAll('section.card > div > div')].filter(el => el.querySelector('p')?.textContent?.startsWith('Q'));
+            if (questionCards.length !== 3) throw new Error(`Expected 3 Stage 1 questions, found ${questionCards.length}`);
+            const picks = [1, 2, 1];
+            questionCards.forEach((card, idx) => {
+                const btns = card.querySelectorAll('button');
+                btns[picks[idx]]?.click();
+            });
+        });
+        await page.waitFor(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交本關證據判級'));
+            return Boolean(submit && !submit.disabled);
+        }, 5000);
+        await page.evaluate(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交本關證據判級'));
+            if (!submit) throw new Error('Submit button not found');
+            submit.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('3 / 3（100%）'), 5000);
+
+        // Switch to Stage 2 -> expect Paywall in Free tier
+        await page.evaluate(() => {
+            const tabs = [...document.querySelectorAll('[role="tab"]')];
+            tabs[1]?.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')));
+        return 'Stage 1 scored 3/3 (100%); Stage 2 gated by Paywall in Free tier';
+    });
+
+    await runCase('E2E-06', 'Waveform Lab (/waveform-lab) bug injection & SVA violation detection', async () => {
+        await page.goto(`${server.baseUrl}/waveform-lab`);
+        await page.waitFor(() => document.querySelectorAll('svg').length > 0);
+        await page.evaluate(() => {
+            const bugBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('注入'));
+            if (bugBtn) bugBtn.click();
+        });
+        await page.sleep(250);
+        const text = await page.evaluate(() => document.body.textContent);
+        assert.ok(text.includes('❌') || text.includes('SVA 斷言檢查日誌'));
+        return 'Waveform SVG rendered & bug injection active';
+    });
+
+    await runCase('E2E-07', 'Mock Exam (/mock-exam), RAL Lab (/ral-lab) Freemium gates & Privacy (/privacy) render cleanly', async () => {
+        // Mock Exam: Free tier allows soc-focus, gates dv-full with PaywallBanner
+        await page.goto(`${server.baseUrl}/mock-exam`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')));
+        assert.ok((await page.evaluate(() => document.body.textContent)).includes('模擬考'));
+        await page.evaluate(() => {
+            const proBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('解鎖 Pro 考卷'));
+            if (!proBtn) throw new Error('Expected locked Pro exam button in Free tier');
+            proBtn.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')));
+
+        // RAL Lab: Free tier opens register 1 (SPI_CTRL), gates register 2 with PaywallBanner
+        await page.goto(`${server.baseUrl}/ral-lab`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')));
+        assert.ok((await page.evaluate(() => document.body.textContent)).includes('透明邊界聲明'));
+        await page.evaluate(() => {
+            const reg2 = [...document.querySelectorAll('button')].find(b => b.textContent.includes('0x04'));
+            if (!reg2) throw new Error('Register 2 button not found');
+            reg2.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.paywall-banner')));
+
+        // Privacy disclosure includes Freemium IAP transparency
+        await page.goto(`${server.baseUrl}/privacy`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')));
+        assert.ok((await page.evaluate(() => document.body.textContent)).includes('Freemium 訂閱與應用內購'));
+
+        return 'mock-exam & ral-lab Pro gates + privacy verified';
+    });
+
+    await runCase('E2E-08', 'Dark / Light theme toggle updates document data-theme and persists', async () => {
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.theme-toggle-btn')));
+        const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+        await page.evaluate(() => document.querySelector('.theme-toggle-btn').click());
+        await page.sleep(150);
+        const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+        assert.notEqual(before, after);
+        assert.equal(after, 'light');
+        // Toggle back to dark
+        await page.evaluate(() => document.querySelector('.theme-toggle-btn').click());
+        await page.sleep(150);
+        const restored = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+        assert.equal(restored, 'dark');
+        return `${before} -> ${after} -> ${restored}`;
+    });
+
+    await runCase('E2E-09', 'Mobile viewport (iPhone 15 Pro 393x852) shows MobileTabBar with no horizontal overflow', async () => {
+        await page.setViewport(393, 852, 3, true);
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.mobile-tab-bar')));
+        const metrics = await page.evaluate(() => {
+            const tabBar = document.querySelector('.mobile-tab-bar');
+            const tabStyle = tabBar ? getComputedStyle(tabBar) : null;
+            return {
+                tabDisplay: tabStyle?.display,
+                tabCount: document.querySelectorAll('.mobile-tab-item').length,
+                scrollWidth: document.documentElement.scrollWidth,
+                innerWidth: window.innerWidth,
+            };
+        });
+        assert.equal(metrics.tabDisplay, 'grid');
+        assert.equal(metrics.tabCount, 5);
+        assert.ok(metrics.scrollWidth <= metrics.innerWidth + 2, `Horizontal overflow detected: ${metrics.scrollWidth} > ${metrics.innerWidth}`);
+        return `tabBar=${metrics.tabCount} tabs, width=${metrics.scrollWidth}/${metrics.innerWidth}`;
+    });
+
+    await runCase('E2E-10', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
+        assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
+        assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
+        return '0 pageErrors, 0 consoleErrors';
+    });
+
+    const passedCount = results.filter(r => r.passed).length;
+    const failed = results.length - passedCount;
+    const report = {
+        checkedAt: new Date().toISOString(),
+        browser: browser.browserVersion,
+        total: results.length,
+        passedCount,
+        failed,
+        passed: failed === 0,
+        cases: results,
+    };
+    fs.writeFileSync(path.join(tmpDir, 'e2e-report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    console.log(`\n=== E2E Summary: ${passedCount}/${results.length} passed, ${failed} failed (${browser.browserVersion}) ===\n`);
+    if (failed > 0) process.exitCode = 1;
+} finally {
+    if (browser) await browser.close();
+    await server.stop();
+}

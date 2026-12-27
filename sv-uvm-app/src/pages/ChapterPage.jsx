@@ -4,14 +4,17 @@ import { ChevronLeft, ChevronRight, CheckCircle, Home, Star } from 'lucide-react
 import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
+import PaywallBanner from '../components/PaywallBanner';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { readLearningProgress, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
+import { canAccessChapter, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
     const [progress, setProgress] = useState(() => readLearningProgress());
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
     const [noteDraft, setNoteDraft] = useState(() => readLearningProgress().notes?.[chapterId] || '');
     const [noteStatus, setNoteStatus] = useState('');
     const [storageError, setStorageError] = useState('');
@@ -29,11 +32,22 @@ export default function ChapterPage({ type }) {
     useEffect(() => {
         const latest = readLearningProgress();
         setProgress(latest);
+        setEntitlement(readEntitlement());
         setNoteDraft(latest.notes?.[chapterId] || '');
         setNoteStatus('');
         setStorageError('');
         window.scrollTo(0, 0);
     }, [chapterId]);
+
+    useEffect(() => {
+        const refreshEntitlement = () => setEntitlement(readEntitlement());
+        window.addEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
+        window.addEventListener('storage', refreshEntitlement);
+        return () => {
+            window.removeEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
+            window.removeEventListener('storage', refreshEntitlement);
+        };
+    }, []);
 
     if (!chapters.length) return <Link to="/" className="btn btn-secondary">查看可用課程</Link>;
 
@@ -84,6 +98,7 @@ export default function ChapterPage({ type }) {
         ? chapter.sections.filter(sec => !supplementary.includes(sec))
         : chapter.sections;
     const quizRecord = progress.quizzes[chapterId];
+    const hasAccess = canAccessChapter(type, chapterIdx, entitlement);
 
     return (
         <div className="chapter-page animate-in">
@@ -126,22 +141,46 @@ export default function ChapterPage({ type }) {
             </p>}
 
             {/* Content */}
-            <div className="chapter-content">
-                {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} />)}
-                {collapseReferences && <details className="reference-examples">
-                    <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
-                    <p>以下片段用於觀察語法或對照教材輸出；未列入獨立範例的模擬通過數。</p>
-                    {supplementary.map((sec, idx) => <ChapterSection key={`${chapter.id}-ref-${idx}`} sec={sec} />)}
-                </details>}
-            </div>
+            {hasAccess ? (
+                <>
+                    <div className="chapter-content">
+                        {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} />)}
+                        {collapseReferences && <details className="reference-examples">
+                            <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
+                            <p>以下片段用於觀察語法或對照教材輸出；未列入獨立範例的模擬通過數。</p>
+                            {supplementary.map((sec, idx) => <ChapterSection key={`${chapter.id}-ref-${idx}`} sec={sec} />)}
+                        </details>}
+                    </div>
 
-            {/* Quiz */}
-            {chapter.quiz && chapter.quiz.length > 0 && <>
-                {quizRecord && <div className="quiz-history" aria-label="本章測驗紀錄">
-                    首次 {quizRecord.first.score}/{quizRecord.first.total} · 最近 {quizRecord.latest.score}/{quizRecord.latest.total} · 最佳 {quizRecord.best.score}/{quizRecord.best.total} · 共 {quizRecord.attempts} 次
-                </div>}
-                <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} onComplete={handleQuizComplete} />
-            </>}
+                    {/* Quiz */}
+                    {chapter.quiz && chapter.quiz.length > 0 && <>
+                        {quizRecord && <div className="quiz-history" aria-label="本章測驗紀錄">
+                            首次 {quizRecord.first.score}/{quizRecord.first.total} · 最近 {quizRecord.latest.score}/{quizRecord.latest.total} · 最佳 {quizRecord.best.score}/{quizRecord.best.total} · 共 {quizRecord.attempts} 次
+                        </div>}
+                        <Quiz key={`${type}:${chapterId}`} questions={chapter.quiz} onComplete={handleQuizComplete} />
+                    </>}
+                </>
+            ) : (
+                <>
+                    <section className="card" style={{ marginBottom: '20px' }} aria-label="本章內容大綱預覽">
+                        <h2 style={{ fontSize: '1.1rem', marginBottom: '10px' }}>📑 本章節大綱預覽（共 {chapter.sections.length} 個主題 · {chapter.quiz?.length || 0} 題隨堂測驗）</h2>
+                        <ol style={{ paddingLeft: '20px', color: 'var(--color-text-secondary)', lineHeight: 1.8 }}>
+                            {chapter.sections.map((sec, idx) => (
+                                <li key={`${chapter.id}-preview-${idx}`}>{sec.title}</li>
+                            ))}
+                        </ol>
+                    </section>
+                    <PaywallBanner
+                        title={`解鎖完整章節：${chapter.title}`}
+                        description="免費版已完整開放 SystemVerilog 前 12 章、UVM 前 10 章與 SoC 前 4 章。升級 Pro 即可離線閱讀全部 275 章完整範例、互動圖解與 1,470 題測驗。"
+                        highlights={[
+                            `本章包含 ${chapter.sections.length} 個核心單元與 ${chapter.quiz?.length || 0} 道實戰測驗`,
+                            '解鎖後同步開放 8 組協議波型 Bug 注入、UVM RAL 模擬器與 ADV 3.0 Agentic DV 實驗室',
+                        ]}
+                        onUnlocked={setEntitlement}
+                    />
+                </>
+            )}
 
             {storageError && <p role="alert" className="storage-error">{storageError}</p>}
 
@@ -163,7 +202,7 @@ export default function ChapterPage({ type }) {
                             padding: '10px 12px',
                             borderRadius: '8px',
                             border: '1px solid var(--color-border)',
-                            background: 'rgba(10, 14, 26, 0.75)',
+                            background: 'var(--color-bg-tertiary)',
                             color: 'var(--color-text-primary)',
                             fontFamily: 'var(--font-sans)',
                             fontSize: '0.88rem',

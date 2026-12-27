@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked } from 'lucide-react';
+import { Home, BookOpen, Layers, Briefcase, MessageSquare, ChevronRight, Cpu, Menu, X, PlusCircle, Terminal, Monitor, Code, CheckSquare, Share2, Folder, Shield, RotateCcw, Search, Star, Award, Activity, BookMarked, ShieldCheck, Crown, Sun, Moon } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { getBookmarkCount, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
+import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
+import { readTheme, setThemePreference, THEME_EVENT } from '../utils/theme';
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -30,6 +32,8 @@ export default function Sidebar() {
     const [socOpen, setSocOpen] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [progress, setProgress] = useState(() => readLearningProgress());
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
+    const [theme, setTheme] = useState(() => readTheme());
     const [activeSvGroup, setActiveSvGroup] = useState(null);
     const [activeUvmGroup, setActiveUvmGroup] = useState(null);
     const [activeSocGroup, setActiveSocGroup] = useState(null);
@@ -55,13 +59,24 @@ export default function Sidebar() {
 
     useEffect(() => {
         const refresh = () => setProgress(readLearningProgress());
+        const refreshEntitlement = () => setEntitlement(readEntitlement());
+        const refreshTheme = () => setTheme(readTheme());
         window.addEventListener(PROGRESS_EVENT, refresh);
+        window.addEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
+        window.addEventListener(THEME_EVENT, refreshTheme);
         window.addEventListener('storage', refresh);
+        window.addEventListener('storage', refreshEntitlement);
         return () => {
             window.removeEventListener(PROGRESS_EVENT, refresh);
+            window.removeEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
+            window.removeEventListener(THEME_EVENT, refreshTheme);
             window.removeEventListener('storage', refresh);
+            window.removeEventListener('storage', refreshEntitlement);
         };
     }, []);
+
+    const proActive = isProActive(entitlement);
+    const toggleTheme = () => setTheme(setThemePreference(theme === 'dark' ? 'light' : 'dark'));
 
     useEffect(() => { setMobileOpen(false); }, [location]);
 
@@ -92,9 +107,20 @@ export default function Sidebar() {
             </button>
             <div className={`sidebar-overlay ${mobileOpen ? 'visible' : ''}`} onClick={() => setMobileOpen(false)} />
             <aside className={`sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
-                <div className="sidebar-logo">
-                    <div className="sidebar-logo-icon"><Cpu size={20} /></div>
-                    <span className="sidebar-logo-text">SV & UVM 學習平台</span>
+                <div className="sidebar-logo" style={{ justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                        <div className="sidebar-logo-icon"><Cpu size={20} /></div>
+                        <span className="sidebar-logo-text">SoC DV</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={toggleTheme}
+                        aria-label={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
+                        title={theme === 'dark' ? '切換至淺色主題' : '切換至深色主題'}
+                        className="theme-toggle-btn"
+                    >
+                        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                    </button>
                 </div>
                 <div style={{ padding: '10px 12px 6px', borderBottom: '1px solid var(--color-border)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.04)', border: '1px solid var(--color-border)', borderRadius: '8px', padding: '6px 10px' }}>
@@ -301,8 +327,34 @@ export default function Sidebar() {
                         <NavLink to="/ral-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Layers size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-pink)' }} /> UVM RAL 暫存器實驗室
                         </NavLink>
+                        <NavLink to="/agentic-dv-lab" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <ShieldCheck size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-blue)' }} />
+                            <span>ADV 3.0 Agentic DV</span>
+                            <span style={{
+                                marginLeft: 'auto',
+                                padding: '1px 6px',
+                                borderRadius: '999px',
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                background: 'rgba(76, 201, 240, 0.16)',
+                                color: 'var(--color-accent-blue)',
+                            }}>NEW</span>
+                        </NavLink>
                         <NavLink to="/cheatsheet" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <BookMarked size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-purple)' }} /> DV 隨身速查手冊
+                        </NavLink>
+                        <NavLink to="/pro" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Crown size={18} className="sidebar-link-icon" style={{ color: 'var(--color-accent-yellow)' }} />
+                            <span>{proActive ? 'SoC DV Pro 已啟用' : '升級 SoC DV Pro'}</span>
+                            <span style={{
+                                marginLeft: 'auto',
+                                padding: '1px 6px',
+                                borderRadius: '999px',
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                background: proActive ? 'rgba(6, 214, 160, 0.18)' : 'rgba(255, 214, 10, 0.18)',
+                                color: proActive ? 'var(--color-accent-cyan)' : 'var(--color-accent-yellow)',
+                            }}>{proActive ? 'PRO' : 'FREE'}</span>
                         </NavLink>
                         <div className="sidebar-section-title" style={{ marginTop: '16px' }}>核心專案</div>
                         <NavLink to="/soc-spi-project" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>

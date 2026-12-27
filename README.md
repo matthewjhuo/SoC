@@ -10,15 +10,17 @@
 
 > **立即開始學習（免登入、免安裝、支援離線 PWA）**：**<https://matthewjhuo.github.io/SoC/>**
 
-> **商業化狀態**：目前為公開網站與 App 上架準備版本，尚未完成商店送審與原生實機驗收。164 章已具備審核紀錄且通過雜湊一致性檢查；此結果不等於獨立法律授權認證。275 個主範例中，52 個有 Icarus 模擬通過紀錄，另 223 個尚未實測。發布前請完成[商業化清單](./COMMERCIAL_RELEASE_CHECKLIST.md)與[實機驗收指南](./STORE_RELEASE_GUIDE.md)。
+> **商業化狀態（ADV 3.0 五層資格分級）**：目前為 **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1 單元與 13,769 項課程資料驗證、Tier 2 實機瀏覽器 E2E 10/10 與 15 張真實商店截圖、Tier 3 乾淨室衛生稽核皆已通過；**Tier 4 簽章實機與 Sandbox IAP 驗收、Tier 5 商店審查上線保持明確標記為 `NOT_EXECUTED`**）。164 章已具備審核紀錄且通過雜湊一致性檢查；275 個主範例中，52 個有 Icarus 模擬通過紀錄，另 223 個明確標示尚未實測。
+>
+> **商業化治理文件總覽**：[開發計畫](./DEVELOPMENT_PLAN.md) · [系統架構](./docs/ARCHITECTURE.md) · [Freemium 與 IAP 串接指南](./docs/IAP_INTEGRATION_GUIDE.md) · [資安與隱私模型](./docs/SECURITY_AND_PRIVACY_MODEL.md) · [已知限制](./docs/KNOWN_LIMITATIONS.md) · [五層發布資格矩陣](./docs/RELEASE_QUALIFICATION_MATRIX.md) · [變更日誌](./CHANGELOG.md) · [實機上架指南](./STORE_RELEASE_GUIDE.md)
 
-### 最新功能與發布狀態（2026-12-03）
+### 最新功能與發布狀態（2026-12-27 · v1.1.0-rc.1）
 
-- 全站搜尋、收藏、章節筆記、錯題本、首次／最近／最佳成績、學習連勝與 JSON 備份還原。
-- `/mock-exam`：限時模擬考與白板面試模式；`/waveform-lab`：協定波形／SVA 教學；`/ral-lab`：UVM RAL 互動教學；`/cheatsheet`：DV 速查表。
-- 互動波形與 RAL 工具是前端教學模型，不代表已執行商用 HDL／UVM 模擬器。
-- GitHub Actions 可產出未簽名 iOS IPA 與 Android debug APK；兩者均不是正式商店發布包。
-- iPhone 可先測 Safari／PWA；PWA、原生 iOS 與 Android 的驗收結果須分開記錄。
+- **ADV 3.0 工程治理與商業化架構**：導入 `AGENTS.md`、`.agents/skills/commercial-release/`、自動化乾淨室衛生掃描（`scripts/audit-repo-hygiene.mjs`）、真實產品商店截圖管線（`scripts/capture-store-screenshots.mjs`）與五層發布資格矩陣（`scripts/release-qualification.mjs`）。
+- **Freemium + IAP 訂閱中心（`/pro`）**：明確區分 Free 與 Pro 權益邊界（含月訂閱／年訂閱／永久買斷 3 組 SKU、恢復購買、原生 StoreKit 2 / Google Play Billing 橋接契約 `window.SoCDvBillingBridge`，以及非扣款本機預覽模式透明標示）。
+- **ADV 3.0 Agentic DV 閉環實驗室（`/agentic-dv-lab`）**：新增 4 大工業級驗證實戰關卡（Spec 抽取與 HITL 歧義審查、波形證據鏈 Triage、Coverage/Waiver 防靜默晉升、安全護欄與五層資格判級）。
+- **商業 UI/UX 與跨平台優化**：新增深色／淺色主題切換與持久化、行動版底部導覽列（`MobileTabBar`）與 Safe Area 適配、無障礙 Skip Link，以及全站搜尋、收藏、章節筆記、錯題本與 JSON 備份還原。
+- **誠實邊界聲明**：`/waveform-lab`、`/ral-lab` 與 `/agentic-dv-lab` 均為 100% 離線前端確定性教學模型，不等同商用 HDL / UVM 模擬器（VCS / Verdi / Xcelium）簽核結果；GitHub Actions 產出之未簽名 iOS IPA 與 Android debug APK 不得替代正式簽章實機 QA。
 
 從零開始，系統化掌握 **SystemVerilog (IEEE 1800)**、**UVM (IEEE 1800.2)** 與 **SoC 系統設計** 的互動式學習網站。結合各章節專屬的**實戰 RTL / Testbench 範例程式碼**、**精緻互動式 Mermaid 架構／時序／狀態圖**（支援縮放與全螢幕檢視）、**不重複多樣化章節測驗題庫**，以及 **APB-to-SPI Bridge & MX25L1605 SPI Flash 實戰驗證專案**，協助學習者系統性進階成為專業的 **SoC Design Verification (DV) Engineer**。
 

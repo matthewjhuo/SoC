@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, Bug, CheckCircle2, ChevronLeft, ChevronRight, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Activity, Bug, CheckCircle2, ChevronLeft, ChevronRight, ShieldAlert, ArrowRight, Lock, Terminal } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
+import PaywallBanner from '../components/PaywallBanner';
 import { WAVEFORM_SCENARIOS } from '../data/waveformScenarios';
+import { canAccessWaveformScenario, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 
 const CYCLE_W = 86;
 const LABEL_W = 112;
@@ -63,11 +65,24 @@ export default function WaveformLabPage() {
     const [scenarioId, setScenarioId] = useState(WAVEFORM_SCENARIOS[0].id);
     const [injectBug, setInjectBug] = useState(false);
     const [cursorCycle, setCursorCycle] = useState(2);
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
 
-    const scenario = useMemo(
-        () => WAVEFORM_SCENARIOS.find(s => s.id === scenarioId) || WAVEFORM_SCENARIOS[0],
+    useEffect(() => {
+        const refresh = () => setEntitlement(readEntitlement());
+        window.addEventListener(ENTITLEMENT_EVENT, refresh);
+        window.addEventListener('storage', refresh);
+        return () => {
+            window.removeEventListener(ENTITLEMENT_EVENT, refresh);
+            window.removeEventListener('storage', refresh);
+        };
+    }, []);
+
+    const scenarioIndex = useMemo(
+        () => Math.max(0, WAVEFORM_SCENARIOS.findIndex(s => s.id === scenarioId)),
         [scenarioId],
     );
+    const scenario = WAVEFORM_SCENARIOS[scenarioIndex] || WAVEFORM_SCENARIOS[0];
+    const scenarioUnlocked = canAccessWaveformScenario(scenarioIndex, entitlement);
     const activeSignals = injectBug ? scenario.signals.buggy : scenario.signals.normal;
     const checks = useMemo(() => scenario.evaluate(activeSignals), [scenario, activeSignals]);
     const allPassed = checks.every(c => c.pass);
@@ -87,24 +102,60 @@ export default function WaveformLabPage() {
                 <Activity size={14} /> 互動式硬體協議波型與 SVA 驗證實驗室
             </div>
             <h1 style={{ marginBottom: '10px' }}>協議波型與 SVA 除錯實驗室</h1>
-            <p style={{ color: 'var(--color-text-secondary)', marginBottom: '22px', lineHeight: 1.7 }}>
+            <p style={{ color: 'var(--color-text-secondary)', marginBottom: '16px', lineHeight: 1.7 }}>
                 專為行動端與公開網頁打造的免安裝波型檢視器。點擊任意 Cycle 游標檢視訊號取樣值，並嘗試「注入硬體 Bug」觀察 SVA Assertion 如何於精確週期捕捉違規！
             </p>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
-                {WAVEFORM_SCENARIOS.map(sc => (
-                    <button
-                        key={sc.id}
-                        type="button"
-                        className={`btn ${sc.id === scenario.id ? 'btn-primary' : 'btn-secondary'}`}
-                        onClick={() => handleSelectScenario(sc.id)}
-                        style={{ fontSize: '0.82rem' }}
-                    >
-                        {sc.category} · {sc.title.split('（')[0]}
-                    </button>
-                ))}
+            <div
+                className="card"
+                role="note"
+                style={{
+                    marginBottom: '20px',
+                    padding: '12px 16px',
+                    borderColor: 'rgba(76, 201, 240, 0.3)',
+                    fontSize: '0.84rem',
+                    color: 'var(--color-text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                }}
+            >
+                <Terminal size={16} color="var(--color-accent-blue)" style={{ flexShrink: 0 }} />
+                <span>
+                    <strong>透明邊界聲明</strong>：本實驗室為離線前端確定性教學模型，用於視覺化協議時序與 SVA 檢核邏輯，不等同商用 EDA（VCS / Verdi / Xcelium）波形模擬簽核。
+                </span>
             </div>
 
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
+                {WAVEFORM_SCENARIOS.map((sc, idx) => {
+                    const allowed = canAccessWaveformScenario(idx, entitlement);
+                    return (
+                        <button
+                            key={sc.id}
+                            type="button"
+                            className={`btn ${sc.id === scenario.id ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => handleSelectScenario(sc.id)}
+                            style={{ fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                        >
+                            {!allowed && <Lock size={12} />}
+                            {sc.category} · {sc.title.split('（')[0]}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {!scenarioUnlocked ? (
+                <PaywallBanner
+                    title={`解鎖協議波型場景：${scenario.title}`}
+                    description="免費版開放前 2 組基礎協議波型；升級 SoC DV Pro 立即解鎖全部 8 組（含 AXI4 Burst & Outstanding、CDC 同步器與 Bug 注入 SVA 檢查）。"
+                    highlights={[
+                        '逐 Cycle 游標檢視與訊號狀態解析',
+                        '一鍵注入真實硬體 Bug，觀察 SVA Assertion 捕捉點',
+                    ]}
+                    onUnlocked={setEntitlement}
+                />
+            ) : (
+            <>
             <section className="card" style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
                     <div>
@@ -231,13 +282,13 @@ export default function WaveformLabPage() {
                 </div>
 
                 {/* Cursor snapshot readout */}
-                <div style={{ marginTop: '14px', padding: '12px 14px', borderRadius: '8px', background: 'rgba(15, 23, 42, 0.7)', border: '1px solid var(--color-border)' }}>
+                <div style={{ marginTop: '14px', padding: '12px 14px', borderRadius: '8px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)' }}>
                     <div style={{ fontSize: '0.8rem', color: 'var(--color-accent-yellow)', marginBottom: '8px', fontFamily: 'var(--font-mono)' }}>
                         Cycle {cursorCycle} 訊號取樣快照：
                     </div>
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                         {activeSignals.map(sig => (
-                            <span key={sig.name} style={{ padding: '4px 10px', borderRadius: '6px', background: 'rgba(255,255,255,0.05)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
+                            <span key={sig.name} style={{ padding: '4px 10px', borderRadius: '6px', background: 'var(--color-bg-glass)', border: '1px solid var(--color-border)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
                                 <span style={{ color: 'var(--color-text-muted)' }}>{sig.name}=</span>
                                 <strong style={{ color: 'var(--color-text-primary)' }}>{sig.values[cursorCycle]}</strong>
                             </span>
@@ -264,7 +315,7 @@ export default function WaveformLabPage() {
                                 fontSize: '0.84rem',
                                 background: chk.pass ? 'rgba(6, 214, 160, 0.1)' : 'rgba(247, 37, 133, 0.14)',
                                 border: `1px solid ${chk.pass ? 'rgba(6, 214, 160, 0.3)' : 'rgba(247, 37, 133, 0.4)'}`,
-                                color: chk.pass ? '#a7f3d0' : '#fda4af',
+                                color: chk.pass ? 'var(--color-accent-cyan)' : 'var(--color-accent-pink)',
                             }}
                         >
                             {chk.pass ? '✅' : '❌'} {chk.message}（點擊跳至 Cycle {chk.cycle}）
@@ -273,6 +324,8 @@ export default function WaveformLabPage() {
                 </div>
                 <CodeBlock code={scenario.svaCode} lang="verilog" title="SVA Protocol Assertion" />
             </section>
+            </>
+            )}
         </div>
     );
 }

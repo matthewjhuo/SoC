@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Shield, Database, Download, Upload, Trash2, ExternalLink, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Shield, Database, Download, Upload, Trash2, ExternalLink, CheckCircle2, AlertTriangle, Crown } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -121,7 +122,7 @@ export default function PrivacyDisclosurePage() {
                     gap: '12px',
                     padding: '14px',
                     borderRadius: '10px',
-                    background: 'rgba(15, 23, 42, 0.65)',
+                    background: 'var(--color-bg-tertiary)',
                     border: '1px solid var(--color-border)',
                     marginBottom: '16px',
                 }}>
@@ -204,9 +205,23 @@ export default function PrivacyDisclosurePage() {
                 </ul>
             </section>
 
+            <section className="card" style={{ marginBottom: '20px' }}>
+                <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                    <Crown size={18} color="var(--color-accent-yellow)" /> 4. Freemium 訂閱與應用內購（IAP）揭露
+                </h2>
+                <ul style={{ paddingLeft: '20px', lineHeight: 1.8, color: 'var(--color-text-secondary)', marginBottom: '12px' }}>
+                    <li><strong>不接觸信用卡資料</strong>：正式上架 App Store / Google Play 後，所有訂閱與永久買斷交易皆由 Apple StoreKit 2 或 Google Play Billing 處理，本應用不蒐集亦不儲存任何付款卡號。</li>
+                    <li><strong>裝置本機授權狀態</strong>：僅於本機 <code>localStorage</code>（鍵名：<code>soc_entitlement_state_v1</code>）快取授權等級，並提供一鍵「恢復購買 (Restore Purchases)」機制。</li>
+                    <li><strong>預覽模式透明標示</strong>：於未串接原生商店計費外掛的 Web / 開發環境中，Pro 預覽解鎖僅為免扣款測試模式，不會產生任何費用。</li>
+                </ul>
+                <Link to="/pro" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Crown size={14} /> 查看 Pro 方案與恢復購買
+                </Link>
+            </section>
+
             <section className="card">
                 <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                    <AlertTriangle size={18} color="var(--color-accent-yellow)" /> 4. 技術支援、錯誤回報與聯絡方式
+                    <AlertTriangle size={18} color="var(--color-accent-yellow)" /> 5. 技術支援、錯誤回報與聯絡方式
                 </h2>
                 <p style={{ color: 'var(--color-text-secondary)', lineHeight: 1.7, marginBottom: '12px' }}>
                     如發現教材內容勘誤、程式碼疑問、無障礙操作問題或權利相關反映，請透過 GitHub 專案頁面的 Issues 與維護者聯繫：

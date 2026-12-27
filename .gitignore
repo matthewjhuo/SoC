@@ -36,4 +36,9 @@ Thumbs.db
 .env.local
 .env.*.local
 
+# Commercial exports, local marketing assets & generated E2E/store screenshots
 /commercial-releases/
+/marketing/
+/store-screenshots/
+/test-results/
+playwright-report/

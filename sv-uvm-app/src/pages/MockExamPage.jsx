@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Clock, Flag, CheckCircle, XCircle, RotateCcw, Play, AlertTriangle, ArrowRight } from 'lucide-react';
+import { Award, Clock, Flag, CheckCircle, XCircle, RotateCcw, Play, AlertTriangle, ArrowRight, Lock } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { EXAM_PRESETS, generateMockExam, gradeMockExam } from '../utils/mockExamEngine';
 import { PROGRESS_EVENT, readLearningProgress, recordMockExamResult } from '../utils/learningProgress';
+import { canAccessMockExamPreset, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
+import PaywallBanner from '../components/PaywallBanner';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -21,6 +23,8 @@ export default function MockExamPage() {
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
     const [progress, setProgress] = useState(() => readLearningProgress());
+    const [entitlement, setEntitlement] = useState(() => readEntitlement());
+    const [lockedPreset, setLockedPreset] = useState(null);
 
     const [stage, setStage] = useState('select'); // 'select' | 'running' | 'result'
     const [exam, setExam] = useState(null);
@@ -33,11 +37,19 @@ export default function MockExamPage() {
 
     useEffect(() => {
         const refresh = () => setProgress(readLearningProgress());
+        const refreshEntitlement = () => {
+            setEntitlement(readEntitlement());
+            setLockedPreset(null);
+        };
         window.addEventListener(PROGRESS_EVENT, refresh);
+        window.addEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
         window.addEventListener('storage', refresh);
+        window.addEventListener('storage', refreshEntitlement);
         return () => {
             window.removeEventListener(PROGRESS_EVENT, refresh);
+            window.removeEventListener(ENTITLEMENT_EVENT, refreshEntitlement);
             window.removeEventListener('storage', refresh);
+            window.removeEventListener('storage', refreshEntitlement);
         };
     }, []);
 
@@ -82,6 +94,12 @@ export default function MockExamPage() {
     }, [stage, secondsLeft]);
 
     const startExam = presetId => {
+        if (!canAccessMockExamPreset(presetId, entitlement)) {
+            const target = EXAM_PRESETS.find(p => p.id === presetId) || EXAM_PRESETS[0];
+            setLockedPreset(target);
+            return;
+        }
+        setLockedPreset(null);
         const generated = generateMockExam({ presetId, svChapters, uvmChapters, socChapters });
         setExam(generated);
         setAnswers({});
@@ -114,26 +132,47 @@ export default function MockExamPage() {
                 <div className="grid-2" style={{ marginBottom: '32px' }}>
                     {EXAM_PRESETS.map(preset => {
                         const totalQ = preset.distribution.sv + preset.distribution.uvm + preset.distribution.soc;
+                        const unlocked = canAccessMockExamPreset(preset.id, entitlement);
                         return (
                             <section key={preset.id} className="card card-glow-cyan" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
                                 <div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px', flexWrap: 'wrap' }}>
                                         <h2 style={{ fontSize: '1.1rem', margin: 0 }}>{preset.label}</h2>
                                         <span className="skill-badge" style={{ margin: 0, fontSize: '0.74rem' }}>
-                                            {totalQ} 題 · {preset.durationMinutes} 分鐘
+                                            {unlocked ? '免費開放 · ' : 'PRO · '}{totalQ} 題 · {preset.durationMinutes} 分鐘
                                         </span>
                                     </div>
                                     <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
                                         {preset.description}
                                     </p>
                                 </div>
-                                <button type="button" className="btn btn-primary" onClick={() => startExam(preset.id)} style={{ justifyContent: 'center', gap: '6px' }}>
-                                    <Play size={15} /> 開始模擬考
+                                <button
+                                    type="button"
+                                    className={unlocked ? 'btn btn-primary' : 'btn btn-secondary'}
+                                    onClick={() => startExam(preset.id)}
+                                    style={{ justifyContent: 'center', gap: '6px' }}
+                                >
+                                    {unlocked ? <><Play size={15} /> 開始模擬考</> : <><Lock size={14} /> 解鎖 Pro 考卷</>}
                                 </button>
                             </section>
                         );
                     })}
                 </div>
+
+                {lockedPreset && (
+                    <PaywallBanner
+                        title={`解鎖 Pro 模擬考卷：${lockedPreset.label}`}
+                        description="免費版完整開放「SoC 系統設計專項（15 題 · 15 分鐘）」；升級 SoC DV Pro 立即解鎖 30 題大廠全真綜合考、SV 專項與 UVM 專項全套計時組卷與領域診斷。"
+                        highlights={[
+                            '動態抽題零重複，交卷自動收錄錯題至個人錯題本',
+                            '提供各領域弱項分析與對應補課章節連結',
+                        ]}
+                        onUnlocked={next => {
+                            setEntitlement(next);
+                            setLockedPreset(null);
+                        }}
+                    />
+                )}
 
                 {(progress.examHistory || []).length > 0 && (
                     <section className="card">

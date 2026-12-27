@@ -34,7 +34,11 @@ jobs:
 
       - name: Verify curriculum quality
         working-directory: ./sv-uvm-app
-        run: npm test
+        run: npm test && npm run release:content-check
+
+      - name: Verify commercial repository hygiene
+        working-directory: ./sv-uvm-app
+        run: npm run audit:hygiene
 
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog

@@ -132,10 +132,17 @@ function localEdaApi() {
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), localEdaApi(), mermaidVendorPlugin(), pwaPlugin()],
+  // Scope dependency pre-bundling strictly to the SPA entry so untracked workspace scratch/docs folders are never crawled.
+  optimizeDeps: {
+    entries: ['index.html']
+  },
   // Do not expose the local simulation endpoint on the network by default.
   server: {
     host: '127.0.0.1',
-    fs: { allow: ['..'] }
+    fs: { allow: ['..'] },
+    watch: {
+      ignored: ['**/tmp_github/**', '**/sim_workspace/**']
+    }
   },
   build: {
     minify: true,
