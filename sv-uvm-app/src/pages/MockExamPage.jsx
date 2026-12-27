@@ -8,6 +8,7 @@ import { EXAM_PRESETS, generateMockExam, gradeMockExam } from '../utils/mockExam
 import { PROGRESS_EVENT, readLearningProgress, recordMockExamResult } from '../utils/learningProgress';
 import { canAccessMockExamPreset, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 import PaywallBanner from '../components/PaywallBanner';
+import { renderInlineRichText } from '../utils/inlineRichText';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -264,7 +265,7 @@ export default function MockExamPage() {
                     </div>
 
                     <div className="quiz-question-text" style={{ marginBottom: '16px', fontSize: '1.04rem', lineHeight: 1.7 }}>
-                        {item.question.question}
+                        {renderInlineRichText(item.question.question)}
                     </div>
 
                     <div className="quiz-options">
@@ -279,7 +280,7 @@ export default function MockExamPage() {
                                     onClick={() => setAnswers(prev => ({ ...prev, [currentIdx]: optIdx }))}
                                 >
                                     <span className="option-letter">{LETTERS[optIdx]}</span>
-                                    <span>{opt}</span>
+                                    <span>{renderInlineRichText(opt)}</span>
                                 </button>
                             );
                         })}
@@ -420,14 +421,14 @@ export default function MockExamPage() {
                                             來源：{item.chapterTitle} →
                                         </Link>
                                     </div>
-                                    <p style={{ marginBottom: '8px' }}>{item.question.question}</p>
+                                    <p style={{ marginBottom: '8px' }}>{renderInlineRichText(item.question.question)}</p>
                                     <div style={{ fontSize: '0.86rem', color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
-                                        正解：<strong style={{ color: 'var(--color-accent-cyan)' }}>{LETTERS[item.question.answer]}. {item.question.options[item.question.answer]}</strong>
+                                        正解：<strong style={{ color: 'var(--color-accent-cyan)' }}>{LETTERS[item.question.answer]}. {renderInlineRichText(item.question.options[item.question.answer])}</strong>
                                         {!isCorrect && chosen !== undefined && (
-                                            <> · 你的選擇：<span style={{ color: 'var(--color-accent-pink)' }}>{LETTERS[chosen]}. {item.question.options[chosen]}</span></>
+                                            <> · 你的選擇：<span style={{ color: 'var(--color-accent-pink)' }}>{LETTERS[chosen]}. {renderInlineRichText(item.question.options[chosen])}</span></>
                                         )}
                                     </div>
-                                    <div className="quiz-explanation">💡 {item.question.explanation}</div>
+                                    <div className="quiz-explanation">💡 {renderInlineRichText(item.question.explanation)}</div>
                                 </div>
                             );
                         })}

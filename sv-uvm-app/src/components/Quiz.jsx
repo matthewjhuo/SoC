@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HelpCircle, CheckCircle, XCircle } from 'lucide-react';
+import { renderInlineRichText } from '../utils/inlineRichText';
 
 export default function Quiz({ questions, onComplete }) {
     const [answers, setAnswers] = useState({});
@@ -70,7 +71,7 @@ export default function Quiz({ questions, onComplete }) {
                 return (
                     <div key={qIdx} className="quiz-question">
                         <div className="quiz-question-text">
-                            {qIdx + 1}. {q.question}
+                            {qIdx + 1}. {renderInlineRichText(q.question)}
                         </div>
                         <div className="quiz-options">
                             {q.options.map((opt, optIdx) => {
@@ -86,7 +87,7 @@ export default function Quiz({ questions, onComplete }) {
                                         aria-pressed={!isRevealed && answers[qIdx] === optIdx}
                                         disabled={isRevealed} onClick={() => handleSelect(qIdx, optIdx)}>
                                         <span className="option-letter">{letters[optIdx]}</span>
-                                        <span>{opt}</span>
+                                        <span>{renderInlineRichText(opt)}</span>
                                         {isRevealed && optIdx === q.answer && <CheckCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-cyan)' }} />}
                                         {isRevealed && answers[qIdx] === optIdx && optIdx !== q.answer && <XCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-pink)' }} />}
                                     </button>
@@ -95,7 +96,7 @@ export default function Quiz({ questions, onComplete }) {
                         </div>
                         {isRevealed && q.explanation && (
                             <div className="quiz-explanation">
-                                💡 {q.explanation}
+                                💡 {renderInlineRichText(q.explanation)}
                             </div>
                         )}
                     </div>

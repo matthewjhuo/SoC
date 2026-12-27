@@ -10,6 +10,7 @@ import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import { readLearningProgress, recordLastVisitedChapter, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
 import { canAccessChapter, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
+import { renderInlineRichText } from '../utils/inlineRichText';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
@@ -175,7 +176,7 @@ export default function ChapterPage({ type }) {
                     {progress.bookmarks?.[chapterId] ? '已收藏' : '收藏本章'}
                 </button>
             </div>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '1.1rem', marginBottom: '32px' }}>{chapter.desc}</p>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: '1.1rem', marginBottom: '32px' }}>{renderInlineRichText(chapter.desc)}</p>
             {chapter.editorialStatus === 'pending-originality-review' && <p className="editorial-review-notice" role="status">
                 本章已移除舊版擷取的補充教材，改以獨立實驗編排；文字、圖解與題目仍待逐章編輯及來源審核，尚不能視為商業授權已完成。
             </p>}
@@ -194,7 +195,7 @@ export default function ChapterPage({ type }) {
                             <div className="chapter-toc-links">
                                 {visibleSections.map((sec, idx) => (
                                     <a key={`toc-${idx}`} href={`#chapter-sec-${idx}`} className="chapter-toc-link">
-                                        {idx + 1}. {sec.title}
+                                        {idx + 1}. {renderInlineRichText(sec.title)}
                                     </a>
                                 ))}
                                 {chapter.quiz?.length > 0 && (
@@ -237,7 +238,7 @@ export default function ChapterPage({ type }) {
                         description="免費版已完整開放 SystemVerilog 前 12 章、UVM 前 10 章與 SoC 前 4 章。升級 Pro 即可離線閱讀全部 275 章完整範例、互動圖解與 1,470 題測驗。"
                         highlights={[
                             `本章包含 ${chapter.sections.length} 個核心單元與 ${chapter.quiz?.length || 0} 道實戰測驗`,
-                            '解鎖後同步開放 8 組協議波型 Bug 注入、UVM RAL 模擬器與 ADV 3.0 Agentic DV 實驗室',
+                            '解鎖後同步開放 12 組協議波型 Bug 注入、UVM RAL 模擬器、IP 協議學院與 ADV 3.0 Agentic DV 實驗室',
                         ]}
                         onUnlocked={setEntitlement}
                     />
@@ -331,16 +332,16 @@ function ChapterSection({ sec, anchorId }) {
             : null;
 
     return <section id={anchorId}>
-        <h2>{sec.title}</h2>
+        <h2>{renderInlineRichText(sec.title)}</h2>
         {evidence && <p className={`example-status ${evidence.kind}`}>{evidence.label}</p>}
         {sec.content && sec.content.split('\n').map((p, i) => {
             if (p.trim().startsWith('```')) return null;
-            if (p.trim().startsWith('- ')) return <li key={i} style={{ marginLeft: '16px' }}>{renderInlineCode(p.replace(/^- /, ''))}</li>;
-            return p.trim() ? <p key={i}>{renderInlineCode(p)}</p> : null;
+            if (p.trim().startsWith('- ')) return <li key={i} style={{ marginLeft: '16px' }}>{renderInlineRichText(p.replace(/^- /, ''))}</li>;
+            return p.trim() ? <p key={i}>{renderInlineRichText(p)}</p> : null;
         })}
         {sec.table && <table className="info-table">
-            <thead><tr>{sec.table.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
-            <tbody>{sec.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+            <thead><tr>{sec.table.headers.map((h, i) => <th key={i}>{renderInlineRichText(h)}</th>)}</tr></thead>
+            <tbody>{sec.table.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{renderInlineRichText(cell)}</td>)}</tr>)}</tbody>
         </table>}
         {sec.img && <div style={{ textAlign: 'center', margin: '2rem 0' }}>
             <img src={/^https?:\/\//.test(sec.img) ? sec.img : `${import.meta.env.BASE_URL}${sec.img.replace(/^\//, '')}`}
@@ -350,22 +351,4 @@ function ChapterSection({ sec, anchorId }) {
         {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} />}
         {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} />}
     </section>;
-}
-
-function renderInlineCode(text) {
-    const tokens = [];
-    const pattern = /\*\*(.*?)\*\*|`([^`]+)`/g;
-    let lastIndex = 0;
-    let match;
-
-    while ((match = pattern.exec(text)) !== null) {
-        if (match.index > lastIndex) tokens.push(text.slice(lastIndex, match.index));
-        tokens.push(match[1] !== undefined
-            ? <strong key={match.index}>{match[1]}</strong>
-            : <code key={match.index}>{match[2]}</code>);
-        lastIndex = pattern.lastIndex;
-    }
-
-    if (lastIndex < text.length) tokens.push(text.slice(lastIndex));
-    return tokens;
 }

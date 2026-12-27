@@ -4,6 +4,7 @@ import { RotateCcw, CheckCircle, XCircle, ArrowRight, Flame, BookOpen } from 'lu
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { renderInlineRichText } from '../utils/inlineRichText';
 import {
     getStudyStreak,
     PROGRESS_EVENT,
@@ -185,7 +186,7 @@ export default function WrongQuestionBankPage() {
                                 </div>
 
                                 <div className="quiz-question-text" style={{ marginBottom: '12px' }}>
-                                    Q{item.qIdx + 1}. {item.question.question}
+                                    Q{item.qIdx + 1}. {renderInlineRichText(item.question.question)}
                                 </div>
 
                                 <div className="quiz-options">
@@ -206,7 +207,7 @@ export default function WrongQuestionBankPage() {
                                                 onClick={() => handlePick(item.key, optIdx)}
                                             >
                                                 <span className="option-letter">{LETTERS[optIdx]}</span>
-                                                <span>{opt}</span>
+                                                <span>{renderInlineRichText(opt)}</span>
                                                 {checked && optIdx === item.question.answer && <CheckCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-cyan)' }} />}
                                                 {checked && chosen === optIdx && optIdx !== item.question.answer && <XCircle size={16} style={{ marginLeft: 'auto', color: 'var(--color-accent-pink)' }} />}
                                             </button>
@@ -216,7 +217,7 @@ export default function WrongQuestionBankPage() {
 
                                 {checked && item.question.explanation && (
                                     <div className="quiz-explanation" style={{ marginTop: '12px' }}>
-                                        💡 {item.question.explanation}
+                                        💡 {renderInlineRichText(item.question.explanation)}
                                     </div>
                                 )}
 
