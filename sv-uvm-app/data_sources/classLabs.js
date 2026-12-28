@@ -104,12 +104,12 @@ endmodule`
   'sv-cv-80': {
     title: '獨立主範例：異質訊息共用 Virtual 優先級介面', top: 'tb_message_dispatch', simulator,
     requiredFeatures: ['classes', 'virtual-methods', 'class-queues'],
-    content: `情境：一般訊息與緊急訊息同放基底類 queue，透過 virtual priority() 計算總優先級。單檔完整。${run('tb_message_dispatch')}預期：兩筆分別回傳 1、5，總和 6，印出 PASS。本環境尚未實際模擬。`,
+    content: `情境：一般訊息與緊急訊息同放基底類 queue，透過 virtual priority_level() 計算總優先級。單檔完整。${run('tb_message_dispatch')}預期：兩筆分別回傳 1、5，總和 6，印出 PASS。本環境尚未實際模擬。`,
     code: `class Message;
-  virtual function int priority(); return 1; endfunction
+  virtual function int priority_level(); return 1; endfunction
 endclass
 class UrgentMessage extends Message;
-  virtual function int priority(); return 5; endfunction
+  virtual function int priority_level(); return 5; endfunction
 endclass
 module tb_message_dispatch;
   Message items[$];
@@ -119,7 +119,7 @@ module tb_message_dispatch;
   initial begin
     normal = new(); urgent = new();
     items.push_back(normal); items.push_back(urgent);
-    foreach (items[i]) total += items[i].priority();
+    foreach (items[i]) total += items[i].priority_level();
     if (items.size() != 2 || total != 6)
       $fatal(1, "Virtual dispatch through queue failed");
     $display("PASS: mixed message queue returned priorities 1 and 5");

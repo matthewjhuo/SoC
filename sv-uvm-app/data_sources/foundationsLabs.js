@@ -4,6 +4,7 @@ export const foundationsLabs = {
     top: 'tb_sync_reset_flop',
     content: '情境：D 觸發器只在正緣更新，reset 為同步有效高。單檔包含 DUT 與定向自檢。iverilog -g2012 -s tb_sync_reset_flop -o lab.vvp lab.sv；vvp lab.vvp。預期：先擷取 1，再在正緣將 reset 清為 0，解除 reset 後擷取 1，印出 PASS。',
     code: `module sync_reset_flop(input logic clk, reset, data, output logic q);
+  timeunit 1ns; timeprecision 1ps;
   always_ff @(posedge clk) begin
     if (reset) q <= 0;
     else q <= data;

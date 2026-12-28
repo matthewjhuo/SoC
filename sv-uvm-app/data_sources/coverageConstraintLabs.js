@@ -29,16 +29,16 @@ endmodule`
     requiredFeatures: ['soft-constraints', 'inline-randomize'],
     content: `情境：預設優先級為 1，特定測試以 inline 硬約束改為 3；兩次都檢查求解回傳及結果。單檔。${run('tb_soft_override')}預期：先得到 1，再得到 3，印出 PASS。本環境尚未實際模擬。`,
     code: `class PriorityChoice;
-  rand bit [2:0] priority;
-  constraint c_default { soft priority == 1; }
+  rand bit [2:0] prio_level;
+  constraint c_default { soft prio_level == 1; }
 endclass
 module tb_soft_override;
   PriorityChoice choice;
   initial begin
     choice = new();
-    if (!choice.randomize() || choice.priority != 1)
+    if (!choice.randomize() || choice.prio_level != 1)
       $fatal(1, "Soft default failed");
-    if (!choice.randomize() with { priority == 3; } || choice.priority != 3)
+    if (!choice.randomize() with { prio_level == 3; } || choice.prio_level != 3)
       $fatal(1, "Hard inline override failed");
     $display("PASS: soft priority 1 overridden by hard priority 3");
     $finish;

@@ -6,15 +6,17 @@ import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
 import {
     clearLearningProgress,
-    exportLearningProgressJson,
     getQuizMetrics,
     getStudyStreak,
     getWrongQuestionCount,
-    importLearningProgressJson,
     PROGRESS_EVENT,
     PROGRESS_KEY,
     readLearningProgress,
 } from '../utils/learningProgress';
+import {
+    exportUnifiedProgressJson,
+    importUnifiedProgressJson,
+} from '../utils/learningProfileStorage';
 
 export default function PrivacyDisclosurePage() {
     const svChapters = getSvChapters();
@@ -47,7 +49,7 @@ export default function PrivacyDisclosurePage() {
     const fullSvUnverified = primarySections.filter(s => s.simulator === 'full-systemverilog').length;
 
     const handleExport = () => {
-        const payload = exportLearningProgressJson();
+        const payload = exportUnifiedProgressJson();
         const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -55,7 +57,7 @@ export default function PrivacyDisclosurePage() {
         link.download = `soc-dv-learning-progress-${new Date().toISOString().slice(0, 10)}.json`;
         link.click();
         URL.revokeObjectURL(url);
-        setStatusMessage('已匯出本機學習與測驗紀錄 JSON 檔案。');
+        setStatusMessage('已匯出本機學習進度、路線與診斷紀錄（Schema v2，向下相容 v1）。');
     };
 
     const handleImportFile = async event => {
@@ -64,11 +66,11 @@ export default function PrivacyDisclosurePage() {
         if (!file) return;
         try {
             const text = await file.text();
-            if (!window.confirm('還原會取代目前的學習紀錄、筆記和收藏。已備份並確定繼續？')) return;
-            const result = importLearningProgressJson(undefined, text);
+            if (!window.confirm('還原會取代目前的學習紀錄、筆記和收藏（系統將自動建立覆寫前快照）。確定繼續？')) return;
+            const result = importUnifiedProgressJson(undefined, text);
             if (result.imported) {
                 setProgress(result.progress);
-                setStatusMessage('已成功還原學習紀錄、測驗分數與錯題本。');
+                setStatusMessage(`已成功還原學習紀錄、測驗分數與錯題本（格式 Schema v${result.schemaVersion}）。`);
             } else {
                 setStatusMessage(`匯入失敗：${result.error}`);
             }

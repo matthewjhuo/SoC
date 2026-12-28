@@ -128,25 +128,25 @@ endmodule`
   'sv-cv-142': {
     title: '獨立主範例：Local 密鑰與 Protected 子類欄位', top: 'tb_access_modifiers', simulator,
     requiredFeatures: ['classes', 'local-protected-members'],
-    content: `情境：BaseRecord 的 local secret 只能經公開驗證方法讀取；protected sequence 可供子類加一。單檔只測合法存取路徑。${run('tb_access_modifiers')}預期：驗證密鑰成功，序號從 3 變 4，印出 PASS。本環境尚未實際模擬。`,
+    content: `情境：BaseRecord 的 local secret 只能經公開驗證方法讀取；protected seq_num 可供子類加一。單檔只測合法存取路徑。${run('tb_access_modifiers')}預期：驗證密鑰成功，序號從 3 變 4，印出 PASS。本環境尚未實際模擬。`,
     code: `class BaseRecord;
   local int secret;
-  protected int sequence;
-  function new(int secret, int sequence);
-    this.secret = secret; this.sequence = sequence;
+  protected int seq_num;
+  function new(int secret, int seq_num);
+    this.secret = secret; this.seq_num = seq_num;
   endfunction
-  function bit matches(int candidate); return candidate == secret; endfunction
-  function int sequence_value(); return sequence; endfunction
+  function bit matches_secret(int candidate); return candidate == secret; endfunction
+  function int sequence_value(); return seq_num; endfunction
 endclass
 class DerivedRecord extends BaseRecord;
-  function new(int secret, int sequence); super.new(secret, sequence); endfunction
-  function void advance(); sequence++; endfunction
+  function new(int secret, int seq_num); super.new(secret, seq_num); endfunction
+  function void advance(); seq_num++; endfunction
 endclass
 module tb_access_modifiers;
   DerivedRecord record;
   initial begin
     record = new(77, 3);
-    if (!record.matches(77) || record.matches(12)) $fatal(1, "Local secret check failed");
+    if (!record.matches_secret(77) || record.matches_secret(12)) $fatal(1, "Local secret check failed");
     record.advance();
     if (record.sequence_value() != 4) $fatal(1, "Protected sequence update failed");
     $display("PASS: local secret protected, derived sequence advanced");

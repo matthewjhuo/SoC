@@ -93,7 +93,7 @@ function sanitizeInterviewHistory(raw) {
 
 function sanitizeLastVisited(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    if (!['sv', 'uvm', 'soc'].includes(raw.course)) return null;
+    if (!['foundation', 'sv', 'uvm', 'soc'].includes(raw.course)) return null;
     if (typeof raw.chapterId !== 'string' || !raw.chapterId.trim()) return null;
     return {
         course: raw.course,

@@ -102,6 +102,12 @@ export default function HomePage() {
                             開始系統化學習 <ArrowRight size={18} />
                         </Link>
                     ) : null}
+                    <Link to="/dashboard" className="btn btn-secondary btn-lg">
+                        <Activity size={17} /> 學習儀表板
+                    </Link>
+                    <Link to="/diagnostic" className="btn btn-secondary btn-lg">
+                        <Award size={17} /> 20 題程度診斷
+                    </Link>
                     <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}

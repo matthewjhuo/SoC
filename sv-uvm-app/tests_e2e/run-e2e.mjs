@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchHeadlessBrowser, startViteServer } from './cdp-driver.mjs';
+import { launchHeadlessBrowser, startDistServer, startViteServer } from './cdp-driver.mjs';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rootDir = path.resolve(appDir, '..');
@@ -410,6 +410,285 @@ try {
         return 'AXI4-DMA vPlan + Covergroup, PCIe Pro gate, and SVA synthesizer verified';
     });
 
+    const screenshotDir = path.join(rootDir, 'docs', 'evidence', 'm1_5-screenshots');
+    fs.mkdirSync(screenshotDir, { recursive: true });
+    const screenshots = [];
+    const captureShot = async (name) => {
+        const out = path.join(screenshotDir, `${name}.png`);
+        await page.screenshotPng(out);
+        screenshots.push(`docs/evidence/m1_5-screenshots/${name}.png`);
+    };
+
+    await runCase('E2E-17', 'Quiz submission, scoring, learning progress persistence & Wrong Question Bank (/review)', async () => {
+        await page.setViewport(1440, 900, 1, false);
+        await page.goto(`${server.baseUrl}/sv/sv-ch1`);
+        await page.waitFor(() => document.querySelectorAll('.quiz-question').length === 7, 15000);
+        // Answer all 7 questions: get Q1..Q6 right, intentionally miss Q7 so Wrong Question Bank records it.
+        const expectedScore = await page.evaluate(() => {
+            const ch = window.svChapters.find(c => c.id === 'sv-ch1');
+            const qEls = [...document.querySelectorAll('.quiz-question')];
+            let correct = 0;
+            qEls.forEach((qEl, idx) => {
+                const ans = ch.quiz[idx].answer;
+                const pick = idx === 6 ? (ans + 1) % 4 : ans;
+                if (pick === ans) correct++;
+                const btns = qEl.querySelectorAll('.quiz-option');
+                btns[pick]?.click();
+            });
+            return correct;
+        });
+        await page.waitFor(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交答案並紀錄成績'));
+            return Boolean(submit && !submit.disabled);
+        }, 5000);
+        await page.evaluate(() => {
+            const submit = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交答案並紀錄成績'));
+            submit.click();
+        });
+        await page.waitFor(() => Boolean(document.querySelector('.quiz-score')), 5000);
+        const scoreText = await page.evaluate(() => document.querySelector('.quiz-score .score-value')?.textContent?.trim());
+        assert.equal(scoreText, `${expectedScore}/7`, `Expected ${expectedScore}/7, got ${scoreText}`);
+        // Also toggle chapter completed
+        await page.evaluate(() => document.querySelector('.chapter-complete-btn')?.click());
+        await page.sleep(200);
+        await captureShot('e2e-quiz-scored-sv-ch1');
+
+        // Reload page -> verify quiz history & completed state persisted in localStorage
+        await page.goto(`${server.baseUrl}/sv/sv-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.quiz-history')), 10000);
+        const persisted = await page.evaluate(() => ({
+            history: document.querySelector('.quiz-history')?.textContent?.trim(),
+            completed: document.querySelector('.chapter-complete-btn')?.textContent?.includes('已標記閱讀'),
+        }));
+        assert.ok(persisted.history.includes(`首次 ${expectedScore}/7`), `Missing persisted quiz history: ${persisted.history}`);
+        assert.equal(persisted.completed, true, 'Chapter completed status did not persist');
+
+        // Open Wrong Question Bank (/review) -> verify Q7 recorded
+        await page.goto(`${server.baseUrl}/review`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')), 10000);
+        const reviewText = await page.evaluate(() => document.body.textContent);
+        assert.ok(reviewText.includes('sv-ch1') || reviewText.includes('Scoreboard'), 'Expected wrong question from sv-ch1 in /review');
+        await captureShot('e2e-wrong-question-bank');
+        return `scored=${scoreText}, persisted=true, wrongBankRecorded=true`;
+    });
+
+    await runCase('E2E-18', 'CodeBlock Qualification Badges (L3, L1, L0) across SV, UVM, and SoC chapters', async () => {
+        // SV Ch1 primary lab -> L3 badge
+        await page.goto(`${server.baseUrl}/sv/sv-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.code-verify-meta.level-l3')), 10000);
+        const svBadge = await page.evaluate(() => document.querySelector('.code-verify-meta.level-l3 .code-verify-badge')?.textContent?.trim());
+        assert.ok(svBadge?.includes('L3'), `Expected L3 badge on sv-ch1, got ${svBadge}`);
+        await captureShot('e2e-codeblock-l3-sv-ch1');
+
+        // UVM Ch1 primary lab -> L1 badge (static syntax checked via pyslang, NOT simulated)
+        await page.goto(`${server.baseUrl}/uvm/uvm-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.code-verify-meta.level-l1')), 10000);
+        const uvmBadge = await page.evaluate(() => document.querySelector('.code-verify-meta.level-l1 .code-verify-badge')?.textContent?.trim());
+        assert.ok(uvmBadge?.includes('L1'), `Expected L1 badge on uvm-ch1, got ${uvmBadge}`);
+        await captureShot('e2e-codeblock-l1-uvm-ch1');
+
+        // SoC Ch1 -> L3 primary lab + L0 supplementary reference block
+        await page.goto(`${server.baseUrl}/soc/soc-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.code-verify-meta.level-l3')), 10000);
+        const socBadges = await page.evaluate(() => ({
+            l3: document.querySelectorAll('.code-verify-meta.level-l3').length,
+            l0: document.querySelectorAll('.code-verify-meta.level-l0').length,
+        }));
+        assert.ok(socBadges.l3 >= 1 && socBadges.l0 >= 1, `Expected L3 and L0 badges on soc-ch1, got ${JSON.stringify(socBadges)}`);
+        return `sv-ch1=${svBadge}, uvm-ch1=${uvmBadge}, soc-ch1(L3=${socBadges.l3}, L0=${socBadges.l0})`;
+    });
+
+    await runCase('E2E-19', 'SPI Project (/soc-spi-project) renders fixed APB-to-SPI RTL (PREADY/WAIT_CYCLES/PSLVERR)', async () => {
+        await page.goto(`${server.baseUrl}/soc-spi-project`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')), 10000);
+        await page.evaluate(() => {
+            const rtlTab = [...document.querySelectorAll('button')].find(b => b.textContent.includes('SoC SPI 設計'));
+            if (!rtlTab) throw new Error('RTL tab button not found on /soc-spi-project');
+            rtlTab.click();
+        });
+        await page.waitFor(() => (document.body.textContent || '').includes('WAIT_CYCLES'), 5000);
+        const spiCheck = await page.evaluate(() => {
+            const text = document.body.textContent || '';
+            return {
+                hasWaitCycles: text.includes('WAIT_CYCLES'),
+                hasApbAccess: text.includes('psel && penable && pready'),
+                hasApbRead: text.includes('apb_read'),
+                hasPslverr: text.includes('pslverr'),
+            };
+        });
+        assert.equal(spiCheck.hasWaitCycles, true, 'Missing WAIT_CYCLES in rendered APB_SPI_RTL');
+        assert.equal(spiCheck.hasApbAccess, true, 'Missing full APB transfer completion condition in rendered RTL');
+        assert.equal(spiCheck.hasApbRead, true, 'Missing apb_read strobe in rendered RTL');
+        assert.equal(spiCheck.hasPslverr, true, 'Missing pslverr logic in rendered RTL');
+        await captureShot('e2e-spi-project-desktop');
+        return 'APB_SPI_RTL verified on /soc-spi-project (RTL tab)';
+    });
+
+    await runCase('E2E-20', 'Mobile responsive screenshot capture (393x852) + Home desktop screenshot', async () => {
+        await page.setViewport(1440, 900, 1, false);
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.competency-radar-card')), 10000);
+        await captureShot('e2e-home-desktop');
+        await page.setViewport(393, 852, 3, true);
+        await page.goto(`${server.baseUrl}/`);
+        await page.waitFor(() => Boolean(document.querySelector('.mobile-tab-bar')), 10000);
+        await captureShot('e2e-home-mobile-393x852');
+        await page.setViewport(1440, 900, 1, false);
+        return 'Desktop + Mobile 393x852 screenshots captured';
+    });
+
+    await runCase('E2E-21', 'Production build (dist/) PWA Service Worker registration & REAL offline navigation', async () => {
+        const distDir = path.join(appDir, 'dist');
+        assert.ok(fs.existsSync(path.join(distDir, 'sw.js')), 'Production dist/sw.js missing; run Node 22 build first');
+        const distServer = await startDistServer(distDir);
+        try {
+            await page.goto(`${distServer.baseUrl}/`);
+            await page.waitFor(() => Boolean(Array.isArray(window.svChapters) && window.svChapters.length === 147), 20000);
+            // Wait for Service Worker to register & become active
+            const swState = await page.evaluate(async () => {
+                if (!('serviceWorker' in navigator)) return 'unsupported';
+                const reg = await navigator.serviceWorker.ready;
+                return reg.active ? reg.active.state : 'no-active';
+            });
+            assert.ok(swState === 'activated' || swState === 'activating', `Expected active SW, got ${swState}`);
+
+            // Switch browser to REAL OFFLINE mode and reload from SW cache!
+            await page.setOffline(true);
+            await page.goto(`${distServer.baseUrl}/sv/sv-ch1`);
+            await page.waitFor(() => Boolean(document.querySelector('.chapter-content') && document.querySelector('.code-verify-meta.level-l3')), 15000);
+            const offlineTitle = await page.evaluate(() => document.querySelector('h1')?.textContent?.trim());
+            await captureShot('e2e-pwa-offline-sv-ch1');
+            await page.setOffline(false);
+            return `SW=${swState}, offlineReload="/sv/sv-ch1" ("${offlineTitle}")`;
+        } finally {
+            await page.setOffline(false);
+            await distServer.stop();
+        }
+    });
+
+    await runCase('E2E-22', 'M2-01 Chapter 0 Foundation (/foundation/fnd-ch1) renders objectives, Mermaid, SV lab & quiz', async () => {
+        await page.goto(`${server.baseUrl}/foundation/fnd-ch1`);
+        await page.waitFor(() => Boolean(document.querySelector('.chapter-content') && document.querySelector('.quiz-container')), 12000);
+        await page.waitFor(() => document.querySelectorAll('.mermaid-svg-stage svg, svg[id*="mermaid"]').length > 0, 15000);
+        const fndInfo = await page.evaluate(() => ({
+            hasObjectives: document.body.textContent.includes('本章學習目標'),
+            hasMastery: document.body.textContent.includes('精通標準'),
+            quizCount: document.querySelectorAll('.quiz-question').length,
+            hasCode: document.querySelectorAll('pre code').length > 0,
+        }));
+        assert.equal(fndInfo.hasObjectives, true, 'Missing Learning Objectives on /foundation/fnd-ch1');
+        assert.equal(fndInfo.hasMastery, true, 'Missing Mastery Criteria on /foundation/fnd-ch1');
+        assert.equal(fndInfo.quizCount, 5, `Expected 5 quizzes on fnd-ch1, got ${fndInfo.quizCount}`);
+        assert.equal(fndInfo.hasCode, true, 'Expected SV practical example on fnd-ch1');
+        return `Chapter 0 fnd-ch1 verified (objectives, mastery, Mermaid SVG, SV lab, ${fndInfo.quizCount} quizzes)`;
+    });
+
+    await runCase('E2E-23', 'M2-05 Original 20-Question Entry Diagnostic (/diagnostic) scoring, trace & path apply', async () => {
+        await page.goto(`${server.baseUrl}/diagnostic`);
+        await page.waitFor(() => document.querySelectorAll('.quiz-options').length === 20, 12000);
+        await page.evaluate(() => {
+            // Answer all 20 diagnostic questions deterministically
+            document.querySelectorAll('.quiz-options').forEach(group => {
+                const firstBtn = group.querySelector('button.quiz-option');
+                if (firstBtn) firstBtn.click();
+            });
+        });
+        await page.waitFor(() => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交診斷評量'));
+            return Boolean(btn && !btn.disabled);
+        }, 5000);
+        await page.evaluate(() => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('提交診斷評量'));
+            btn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('可解釋推薦依據'), 8000);
+        const diagRes = await page.evaluate(() => ({
+            hasRule: /R-DIAG-0[1-5]/.test(document.body.textContent),
+            hasDomains: document.body.textContent.includes('10 大工程領域診斷分佈'),
+            hasPrereqs: document.body.textContent.includes('建議先修與補強章節清單'),
+        }));
+        assert.equal(diagRes.hasRule, true, 'Missing explainable diagnostic rule ID');
+        assert.equal(diagRes.hasDomains, true, 'Missing 10-domain breakdown');
+        assert.equal(diagRes.hasPrereqs, true, 'Missing prerequisite list');
+        await captureShot('e2e-m2-diagnostic-result');
+        return '20-question diagnostic evaluated with explainable rule trace & 10-domain breakdown';
+    });
+
+    await runCase('E2E-24', 'M2-06/07/09 Learning Dashboard (/dashboard) 4-layer separation, path switch & backup', async () => {
+        await page.goto(`${server.baseUrl}/dashboard`);
+        await page.waitFor(() => document.body.textContent.includes('LAYER 4 · ENGINEERING COMPETENCY'), 12000);
+        const dashInfo = await page.evaluate(() => ({
+            hasLayer1: document.body.textContent.includes('LAYER 1 · READING PROGRESS'),
+            hasLayer2: document.body.textContent.includes('LAYER 2 · QUIZ PERFORMANCE'),
+            hasLayer3: document.body.textContent.includes('LAYER 3 · PRACTICAL EVIDENCE'),
+            hasLayer4: document.body.textContent.includes('LAYER 4 · ENGINEERING COMPETENCY'),
+            has24Weeks: document.body.textContent.includes('24 週驗證工程師 Bootcamp'),
+            hasRecRule: /R-REC-0[1-6]/.test(document.body.textContent),
+        }));
+        for (const [k, v] of Object.entries(dashInfo)) assert.equal(v, true, `Dashboard missing ${k}`);
+        // Switch learning path & trigger local backup snapshot
+        await page.evaluate(() => {
+            const pathBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Advanced SoC Verification'));
+            if (!pathBtn) throw new Error('Advanced SoC Verification path button missing');
+            pathBtn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('所有章節完成紀錄、測驗分數、錯題本與書籤 100% 保留'), 5000);
+        await page.evaluate(() => {
+            const bkBtn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('建立本機快照'));
+            if (!bkBtn) throw new Error('Backup button missing');
+            bkBtn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('已建立本機快照備份'), 5000);
+        await captureShot('e2e-m2-dashboard-desktop');
+        return '4-layer progress separation, path switch preservation, 24w tracker & v2 snapshot verified';
+    });
+
+    await runCase('E2E-25', 'M2-10 Multi-Viewport UX Audit across 375, 390, 430, 768, 1024, 1440px', async () => {
+        const viewports = [
+            { w: 375, h: 812, dpr: 2, mobile: true, name: 'iPhone-SE-375' },
+            { w: 390, h: 844, dpr: 3, mobile: true, name: 'iPhone-15-390' },
+            { w: 430, h: 932, dpr: 3, mobile: true, name: 'iPhone-Max-430' },
+            { w: 768, h: 1024, dpr: 2, mobile: true, name: 'iPad-Portrait-768' },
+            { w: 1024, h: 768, dpr: 2, mobile: false, name: 'iPad-Landscape-1024' },
+            { w: 1440, h: 900, dpr: 1, mobile: false, name: 'Desktop-1440' },
+        ];
+        const routes = ['/dashboard', '/foundation/fnd-ch5', '/diagnostic'];
+        for (const vp of viewports) {
+            await page.setViewport(vp.w, vp.h, vp.dpr, vp.mobile);
+            for (const route of routes) {
+                await page.goto(`${server.baseUrl}${route}`);
+                await page.waitFor(() => Boolean(document.querySelector('h1')), 10000);
+                const metrics = await page.evaluate(() => {
+                    const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
+                    const navVisible = window.innerWidth <= 768
+                        ? Boolean(document.querySelector('.mobile-tab-bar') && document.querySelector('.mobile-menu-btn'))
+                        : Boolean(document.querySelector('.sidebar'));
+                    const preBlocks = [...document.querySelectorAll('pre')];
+                    const codeScrollableOk = preBlocks.every(pre => {
+                        const style = getComputedStyle(pre);
+                        return pre.scrollWidth <= pre.clientWidth + 2 || style.overflowX === 'auto' || style.overflowX === 'scroll';
+                    });
+                    return { docOverflow, navVisible, codeScrollableOk };
+                });
+                assert.ok(metrics.docOverflow <= 2, `${vp.name} on ${route} had horizontal overflow: ${metrics.docOverflow}px`);
+                assert.equal(metrics.navVisible, true, `${vp.name} on ${route} navigation missing`);
+                assert.equal(metrics.codeScrollableOk, true, `${vp.name} on ${route} code block not scrollable`);
+            }
+            if (vp.w === 375) {
+                await page.goto(`${server.baseUrl}/dashboard`);
+                await page.waitFor(() => Boolean(document.querySelector('h1')), 8000);
+                await captureShot('e2e-m2-dashboard-mobile-375');
+            }
+            if (vp.w === 768) {
+                await page.goto(`${server.baseUrl}/dashboard`);
+                await page.waitFor(() => Boolean(document.querySelector('h1')), 8000);
+                await captureShot('e2e-m2-dashboard-ipad-768');
+            }
+        }
+        await page.setViewport(1440, 900, 1, false);
+        return 'All 6 viewports (375/390/430/768/1024/1440px) x 3 M2 routes passed with 0 horizontal overflow';
+    });
+
     await runCase('E2E-16', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
         assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
         assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
@@ -425,6 +704,7 @@ try {
         passedCount,
         failed,
         passed: failed === 0,
+        screenshots,
         cases: results,
     };
     fs.writeFileSync(path.join(tmpDir, 'e2e-report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');

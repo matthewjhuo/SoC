@@ -302,12 +302,12 @@ endclass`, ['uvm-env', 'analysis-connection']),
 endclass
 class base_test extends uvm_test;
   \`uvm_component_utils(base_test)
-  mode_config config;
+  mode_config cfg;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    config = mode_config::type_id::create("config");
-    config.mode = 1;
+    cfg = mode_config::type_id::create("cfg");
+    cfg.mode = 1;
   endfunction
 endclass
 class derived_test extends base_test;
@@ -315,11 +315,11 @@ class derived_test extends base_test;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    config.mode = 2;
+    cfg.mode = 2;
   endfunction
   task run_phase(uvm_phase phase);
     phase.raise_objection(this);
-    if (config == null || config.mode != 2) \`uvm_fatal("TEST", "Override missing")
+    if (cfg == null || cfg.mode != 2) \`uvm_fatal("TEST", "Override missing")
     \`uvm_info("LAB", "PASS: derived test selected mode 2", UVM_LOW)
     phase.drop_objection(this);
   endtask

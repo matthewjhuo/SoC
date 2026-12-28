@@ -1,0 +1,24 @@
+{
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "command": "node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence",
+  "verifiedAt": "2026-12-28",
+  "timestamp": "2026-12-28T14:48:32.712Z",
+  "gitRevision": "ca8a0456",
+  "gitBranch": "feature/v1.7-learning-intelligence",
+  "gitWorkingTreeDirty": true,
+  "ciWorkflowStatus": "NOT_RUN",
+  "sourceHashes": {
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "09b9ac6c098b7d411f2b8ba5a433500972eb96b309547f8e69fdc4c4b36801dd"
+  },
+  "rtlSha256": "37e3a7e9630f9c300f7fde9c056b389f78c3389f54d6533b5209ced1a3825491",
+  "verificationLevelGranted": "L3-simulation-verified",
+  "expectedResult": "All APB-to-SPI scenarios (WAIT_CYCLES=0,1,2,5,10; AMB-SPI-01..03; assertions; scoreboard; TT-01..TT-07) pass with PASS:",
+  "actualResult": "PASS: APB-to-SPI regression passed (WAIT_CYCLES=0,1,2,5,10; AMB-SPI-01..03; assertions=3; scoreboard_checks=5)",
+  "exitCode": 0,
+  "evidencePath": "docs/evidence/apb-spi-evidence.json",
+  "knownLimitations": [
+    "Single-simulator L3 verification in Icarus Verilog 12.0; Verilator cross-simulation is BLOCKED locally and NOT_RUN in GitHub Actions.",
+    "AMB-SPI-01..03 are Approved Teaching IP Design Decisions layered over AMBA APB + S12SPIV3 register map (NOT claimed as original NXP S12SPIV3 requirements)."
+  ]
+}

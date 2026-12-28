@@ -37,6 +37,7 @@ endmodule`
   input logic [7:0] a, b,
   output logic [7:0] combinational, registered
 );
+  timeunit 1ns; timeprecision 1ps;
   always_comb begin
     if (select_b) combinational = b;
     else combinational = a;

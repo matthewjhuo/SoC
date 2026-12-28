@@ -83,6 +83,7 @@ export const independentLabs = {
     content: '情境：8-bit 音訊增益資料相加時，結果超出 255 必須飽和，不能回捲。此單檔包含 DUT、激勵與自檢驗，無須其他章節。使用 Icarus Verilog：iverilog -g2012 -s tb_saturating_add -o lab.vvp lab.sv，再執行 vvp lab.vvp。預期：三種邊界測試完成並印出 PASS。',
     top: 'tb_saturating_add',
     code: `module saturating_add(input logic [7:0] a, b, output logic [7:0] y);
+  timeunit 1ns; timeprecision 1ps;
   logic [8:0] wide_sum;
   always_comb begin
     wide_sum = {1'b0, a} + {1'b0, b};
@@ -338,7 +339,6 @@ class CounterDriver;
 endclass
 
 module tb_counter_interface;
-  timeunit 1ns; timeprecision 1ps;
   logic clk = 0;
   always #5 clk = ~clk;
   counter_if #(8) bus(clk);
@@ -376,6 +376,7 @@ endmodule`
 endinterface
 
 module register_dut(register_if.DUT bus);
+  timeunit 1ns; timeprecision 1ps;
   always_ff @(posedge bus.clk) bus.value <= bus.data;
 endmodule
 
@@ -451,6 +452,7 @@ endmodule`
     simulator: 'full-systemverilog',
     requiredFeatures: ['concurrent-assertions', 'cover-property'],
     code: `module ack_pipeline(input logic clk, rst_n, req, output logic ack);
+  timeunit 1ns; timeprecision 1ps;
   always_ff @(posedge clk) begin
     if (!rst_n) ack <= 0;
     else ack <= req;

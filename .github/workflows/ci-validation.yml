@@ -1,0 +1,111 @@
+name: Engineering CI Validation (No Deployment)
+
+# Strictly separated from production deployment (Part A.2):
+# Feature branches and Pull Requests run engineering verification ONLY
+# and NEVER hold Pages/release deployment permissions.
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: sv-uvm-app/package-lock.json
+
+      - name: Install app dependencies
+        working-directory: ./sv-uvm-app
+        run: npm ci
+
+      - name: Run Tier 1 unit, negative CI, curriculum, graph, diagnostic & compat tests
+        working-directory: ./sv-uvm-app
+        run: |
+          node tests/learning_progress.test.mjs
+          node tests/backward_compatibility.test.mjs
+          node tests/dv_pro_tools.test.mjs
+          node tests/entitlements.test.mjs
+          node tests/native_billing_adapter.test.mjs
+          node tests/agentic_dv_lab.test.mjs
+          node tests/dv_studio_and_analytics.test.mjs
+          node tests/ip_protocols.test.mjs
+          node tests/calculators_and_daily.test.mjs
+          node tests/interview_and_glossary.test.mjs
+          node tests/vplan_studio.test.mjs
+          node tests/store_readiness.test.mjs
+          node tests/content_warning.test.mjs
+          node tests/curriculum_provenance.test.mjs
+          node tests/review_chapter.test.mjs
+          node tests/code_blocks_audit.test.mjs
+          node tests/ci_negative_gates.test.mjs
+          node tests/commercial_bundle.test.mjs
+          node tests/repo_hygiene.test.mjs
+          node tests/code_highlight.test.mjs
+          node tests/data_quality.test.mjs
+          node tests/independent_labs_data.test.mjs
+          node tests/foundation_chapters.test.mjs
+          node tests/curriculum_graph.test.mjs
+          node tests/diagnostic_and_recommendation.test.mjs
+          node ../data_verify.test.mjs
+
+      - name: Run strict Quiz Quality & Hygiene gates
+        run: |
+          node scripts/audit-quiz-quality.mjs --strict
+          node scripts/audit-repo-hygiene.mjs
+
+      - name: Setup Python & pyslang (L1 IEEE 1800 syntax/elaboration)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run pyslang L1 verification
+        run: pip install pyslang && python scripts/verify-sv-pyslang.py
+
+      - name: Install Icarus Verilog & Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+
+      - name: Run Icarus L3 chapter labs & APB-to-SPI regression (WAIT_CYCLES 0,1,2,5,10)
+        working-directory: ./sv-uvm-app
+        run: npm run test:labs
+
+      - name: Cross-lint SoC primary labs with Verilator
+        run: |
+          node -e "
+            const fs = require('fs');
+            const os = require('os');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verilator-soc-'));
+            const chs = JSON.parse(fs.readFileSync('sv-uvm-app/public/socChapters.json', 'utf8'));
+            for (const ch of chs) {
+              const sec = ch.sections.find(s => s.exampleRole === 'primary');
+              const f = path.join(dir, ch.id + '.sv');
+              fs.writeFileSync(f, sec.code, 'utf8');
+              execFileSync('verilator', ['--lint-only', '-Wno-TIMESCALEMOD', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-Wno-BLKSEQ', '-Wno-INITIALDLY', '-Wno-UNOPTFLAT', f], { stdio: 'inherit' });
+            }
+            console.log('Verilator lint passed on all 11 SoC primary labs.');
+          "
+
+      - name: Verify Node 22 production build & integrity (no deployment)
+        working-directory: ./sv-uvm-app
+        run: npm run build && node ../scripts/verify-integrity.mjs dist

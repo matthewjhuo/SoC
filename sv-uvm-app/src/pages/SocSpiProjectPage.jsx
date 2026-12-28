@@ -4,10 +4,17 @@ import CodeBlock from '../components/CodeBlock';
 import Mx25l1605FlashPanel, { flashAvailable } from '../components/Mx25l1605FlashPanel';
 
 // Code snippets
-const APB_SPI_RTL = `// apb_spi.sv - APB-to-SPI Bridge Module (Motorola S12SPIV3 Compliant)
+const APB_SPI_RTL = `// apb_spi.sv - APB-to-SPI Bridge Teaching IP Module
+// Protocol Base: AMBA 3/4 APB + Motorola/NXP S12SPIV3 register map semantics
+// Approved Teaching IP Design Decisions (NOT claimed as original S12SPIV3 requirements):
+//   - AMB-SPI-01: Parameterized WAIT_CYCLES (default = 0) for APB PREADY wait-state verification
+//   - AMB-SPI-02: PSLVERR asserted on unmapped offsets and RO SPISR writes; illegal reads return 32'h0 with zero side effects
+//   - AMB-SPI-03: HW DONE set priority over SW clear; SPISR read arms clear only when SPIF=1; valid clear or new HW DONE disarms
 \`timescale 1ns/1ps
 
-module apb_spi (
+module apb_spi #(
+    parameter int WAIT_CYCLES = 0
+) (
     input  logic        pclk,
     input  logic        presetn,
     input  logic [3:0]  paddr,
@@ -85,7 +92,41 @@ module apb_spi (
     // Master Slave-Select Output driver
     assign ss_n = (mstr && modfen && ssoe) ? ~spi_active : 1'b1;
 
-    // Register Write Channel
+    // APB Transfer Completion & Wait-State Generator
+    int unsigned wait_cnt;
+    logic        apb_access;
+    logic        apb_write;
+    logic        apb_read;
+    logic        invalid_access;
+
+    always_ff @(posedge pclk or negedge presetn) begin
+        if (!presetn) begin
+            wait_cnt <= 0;
+        end else if (psel && penable) begin
+            if (wait_cnt < WAIT_CYCLES)
+                wait_cnt <= wait_cnt + 1;
+            else
+                wait_cnt <= 0;
+        end else begin
+            wait_cnt <= 0;
+        end
+    end
+
+    always_comb begin
+        pready = (WAIT_CYCLES == 0) ? 1'b1 : (psel && penable && (wait_cnt >= WAIT_CYCLES));
+        apb_access = psel && penable && pready;
+        apb_write  = apb_access && pwrite;
+        apb_read   = apb_access && !pwrite;
+
+        case (paddr[3:0])
+            4'h0, 4'h1, 4'h2, 4'h5: invalid_access = 1'b0;
+            4'h3:                   invalid_access = pwrite; // SPISR is read-only
+            default:                invalid_access = 1'b1;   // Unmapped address
+        endcase
+        pslverr = apb_access && invalid_access;
+    end
+
+    // Register Write Channel (full APB completion: PSEL && PENABLE && PREADY && PWRITE)
     always_ff @(posedge pclk or negedge presetn) begin
         if (!presetn) begin
             spicr1   <= 8'h04; // Reset: CPHA = 1
@@ -93,28 +134,29 @@ module apb_spi (
             spibr    <= 8'h00;
             spidr_tx <= 8'h00;
             sptef    <= 1'b1;  // empty on reset
-        end else if (psel && penable && pwrite) begin
-            case (paddr[3:0])
-                4'h0: spicr1 <= pwdata[7:0];
-                4'h1: spicr2 <= pwdata[7:0];
-                4'h2: spibr  <= pwdata[7:0];
-                4'h5: begin
-                    if (sptef) begin
-                        spidr_tx <= pwdata[7:0];
-                        sptef    <= 1'b0; // load TX shifts flag empty
+        end else begin
+            if (apb_write && !invalid_access) begin
+                case (paddr[3:0])
+                    4'h0: spicr1 <= pwdata[7:0];
+                    4'h1: spicr2 <= pwdata[7:0];
+                    4'h2: spibr  <= pwdata[7:0];
+                    4'h5: begin
+                        if (sptef) begin
+                            spidr_tx <= pwdata[7:0];
+                            sptef    <= 1'b0; // load TX shifts flag empty
+                        end
                     end
-                end
-                default: ;
-            endcase
-        end else if (state == DONE) begin
-            sptef <= 1'b1; // transaction finished
+                    default: ;
+                endcase
+            end
+            if (state == DONE) begin
+                sptef <= 1'b1; // transaction finished
+            end
         end
     end
 
-    // Register Read Channel
+    // Register Read Channel (AMB-SPI-02: unmapped offsets return 32'h0 with zero side effects)
     always_comb begin
-        pready  = 1'b1;
-        pslverr = 1'b0;
         case (paddr[3:0])
             4'h0: prdata = {24'b0, spicr1};
             4'h1: prdata = {24'b0, spicr2};
@@ -125,25 +167,29 @@ module apb_spi (
         endcase
     end
 
-    // SPIF status read-clear mechanism
+    // SPIF status read-clear mechanism (AMB-SPI-03: full APB transfer completion + HW Set Priority over SW Clear)
+    // Only valid APB read to SPISR while SPIF==1 arms spisr_read; valid SPIDR clear or new HW DONE clears arm.
     always_ff @(posedge pclk or negedge presetn) begin
         if (!presetn) begin
             spisr_read <= 1'b0;
             spif       <= 1'b0;
             spidr_rx   <= 8'h00;
         end else begin
-            if (psel && !pwrite && (paddr[3:0] == 4'h3)) begin
+            if (apb_read && !invalid_access && (paddr[3:0] == 4'h3) && spif) begin
                 spisr_read <= 1'b1;
             end
-            if (psel && !pwrite && (paddr[3:0] == 4'h5)) begin
+            if (apb_read && !invalid_access && (paddr[3:0] == 4'h5)) begin
                 if (spisr_read) begin
                     spif       <= 1'b0;
                     spisr_read <= 1'b0;
                 end
             end
+            // AMB-SPI-03: Hardware transfer completion takes priority over concurrent SW clear
+            // and invalidates any previous clear arm (spisr_read <= 1'b0).
             if (state == DONE) begin
-                spif     <= 1'b1;
-                spidr_rx <= shift_reg_rx;
+                spif       <= 1'b1;
+                spisr_read <= 1'b0;
+                spidr_rx   <= shift_reg_rx;
             end
         end
     end

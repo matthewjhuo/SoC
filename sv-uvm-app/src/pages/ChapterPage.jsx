@@ -8,6 +8,7 @@ import PaywallBanner from '../components/PaywallBanner';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { foundationChapters as getFoundationChapters } from '../data/foundationChapters';
 import { readLearningProgress, recordLastVisitedChapter, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
 import { canAccessChapter, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 import { renderInlineRichText } from '../utils/inlineRichText';
@@ -24,8 +25,11 @@ export default function ChapterPage({ type }) {
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
+    const foundationChapters = getFoundationChapters();
 
-    let chapters = type === 'sv' ? svChapters : (type === 'uvm' ? uvmChapters : socChapters);
+    let chapters = type === 'foundation'
+        ? foundationChapters
+        : (type === 'sv' ? svChapters : (type === 'uvm' ? uvmChapters : socChapters));
 
     let chapter = chapters.find(c => c.id === chapterId);
     const chapterIdx = chapters.findIndex(c => c.id === chapterId);
@@ -127,6 +131,7 @@ export default function ChapterPage({ type }) {
         );
     }
 
+    const isFoundation = type === 'foundation';
     const isSV = type === 'sv';
     const isUVM = type === 'uvm';
     const isSOC = type === 'soc';
@@ -146,17 +151,37 @@ export default function ChapterPage({ type }) {
             {/* Breadcrumb */}
             <div className="chapter-breadcrumb">
                 <Link to="/"><Home size={14} /></Link>
-                <span>{isSV ? 'SystemVerilog' : (isUVM ? 'UVM' : 'SoC Design')}</span>
+                <span>{isFoundation ? 'Chapter 0 Foundation' : (isSV ? 'SystemVerilog' : (isUVM ? 'UVM' : 'SoC Design'))}</span>
                 <ChevronRight size={14} />
                 <span style={{ color: 'var(--color-text-primary)' }}>Ch{chapter.num}</span>
             </div>
 
             {/* Tag + Title */}
-            <div className={`chapter-tag ${type}`}>
-                {isSV ? `📘 SV: ${chapter.group || '核心知識'}` :
+            <div className={`chapter-tag ${isFoundation ? 'soc' : type}`}>
+                {isFoundation ? `🌱 Chapter 0: ${chapter.group || '數位與 EDA 入門'}` :
+                    isSV ? `📘 SV: ${chapter.group || '核心知識'}` :
                     isUVM ? `🏗️ UVM: ${chapter.group || '框架結構'}` :
                         `⚡ SoC: ${chapter.group || '系統設計'}`} · 第 {chapter.num} 章
             </div>
+            {Array.isArray(chapter.learningObjectives) && chapter.learningObjectives.length > 0 && (
+                <div className="card" style={{ padding: '14px 16px', marginBottom: '16px', borderColor: 'rgba(0, 212, 255, 0.25)', background: 'rgba(0, 212, 255, 0.04)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px', fontSize: '0.8rem', color: 'var(--color-accent-cyan)', fontWeight: 700 }}>
+                        <span>🎯 本章學習目標（Learning Objectives）</span>
+                        <span>
+                            預估時長：{chapter.estimatedMinutes || 35} 分鐘 · 先修：{chapter.prerequisites?.length ? chapter.prerequisites.join(', ') : '無（零基礎起點）'}
+                        </span>
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.86rem', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+                        {chapter.learningObjectives.map((obj, idx) => <li key={idx}>{obj}</li>)}
+                    </ul>
+                    {chapter.masteryCriteria?.summary && (
+                        <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--color-border)', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
+                            <strong style={{ color: 'var(--color-accent-green)' }}>精通標準（Mastery Criteria）：</strong>
+                            {chapter.masteryCriteria.summary}
+                        </div>
+                    )}
+                </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap', marginBottom: '8px' }}>
                 <h1 style={{ margin: 0 }}>{chapter.title}</h1>
                 <button
@@ -207,11 +232,11 @@ export default function ChapterPage({ type }) {
                     )}
 
                     <div className="chapter-content">
-                        {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} anchorId={`chapter-sec-${idx}`} />)}
+                        {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} courseType={type} anchorId={`chapter-sec-${idx}`} />)}
                         {collapseReferences && <details className="reference-examples">
                             <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
                             <p>以下片段用於觀察語法或對照教材輸出；未列入獨立範例的模擬通過數。</p>
-                            {supplementary.map((sec, idx) => <ChapterSection key={`${chapter.id}-ref-${idx}`} sec={sec} />)}
+                            {supplementary.map((sec, idx) => <ChapterSection key={`${chapter.id}-ref-${idx}`} sec={sec} courseType={type} />)}
                         </details>}
                     </div>
 
@@ -319,17 +344,51 @@ export default function ChapterPage({ type }) {
     );
 }
 
-function ChapterSection({ sec, anchorId }) {
+function ChapterSection({ sec, courseType, anchorId }) {
     const isReferenceLog = /Simulation Log|模擬輸出紀錄/i.test(sec.title);
-    const evidence = sec.exampleRole === 'primary'
-        ? sec.simulator === 'full-systemverilog'
-            ? { label: '尚未實際模擬：需完整 SystemVerilog／UVM 模擬器', kind: 'unverified' }
-            : { label: 'Icarus 主範例：已納入實際編譯與 PASS 回歸測試', kind: 'verified' }
+    const isPrimary = sec.exampleRole === 'primary';
+    const isFullSv = sec.simulator === 'full-systemverilog';
+    const expectedMatch = String(sec.content || '').match(/預期[：:]\s*([^。]+。?)/);
+    const expectedOutput = expectedMatch ? expectedMatch[1].trim() : (isPrimary ? '印出 PASS 並以零錯誤結束' : '');
+
+    const evidence = isPrimary
+        ? isFullSv
+            ? { label: 'L1 靜態語法檢查通過（pyslang）；尚未實際模擬：需完整 SystemVerilog／UVM 模擬器', kind: 'unverified' }
+            : { label: 'L3 模擬驗證通過（Icarus Verilog 12.0 + pyslang 12.3.0）', kind: 'verified' }
         : sec.code
             ? isReferenceLog
-                ? { label: '教材參考輸出：非本站執行結果', kind: 'reference' }
-                : { label: '補充語法片段：未單獨模擬驗證', kind: 'reference' }
+                ? { label: 'L0 教材參考輸出：非本站執行結果', kind: 'reference' }
+                : { label: 'L0 補充語法片段：未單獨模擬驗證', kind: 'reference' }
             : null;
+
+    const verificationMeta = sec.code ? (
+        isPrimary
+            ? isFullSv
+                ? {
+                    level: 'L1',
+                    levelLabel: '靜態語法／語意檢查',
+                    tool: 'pyslang 12.3.0',
+                    standard: courseType === 'uvm' ? 'IEEE 1800-2017 / IEEE 1800.2-2020' : 'IEEE 1800-2017',
+                    expectedOutput,
+                    limitations: `僅通過 L1 靜態解析，尚未於本機編譯或模擬（需支援 ${(sec.requiredFeatures || ['full-SV/UVM']).join(', ')} 之模擬器）`,
+                }
+                : {
+                    level: 'L3',
+                    levelLabel: '單模擬器回歸驗證',
+                    tool: 'Icarus Verilog 12.0 + pyslang 12.3.0',
+                    standard: 'IEEE 1800-2012 (-g2012) / IEEE 1800-2017',
+                    expectedOutput,
+                    limitations: '已完成單模擬器自檢 PASS 回歸；跨模擬器 L4 需於 Linux CI 搭配 Verilator 執行',
+                }
+            : {
+                level: 'L0',
+                levelLabel: isReferenceLog ? '參考輸出紀錄' : '補充參考片段',
+                tool: '未單獨執行模擬',
+                standard: sec.lang === 'c' ? 'ISO C (參考)' : 'IEEE 1800 (參考片段)',
+                expectedOutput: '',
+                limitations: '僅供語法對照與架構說明，未納入獨立編譯與模擬通過數',
+            }
+    ) : null;
 
     return <section id={anchorId}>
         <h2>{renderInlineRichText(sec.title)}</h2>
@@ -348,7 +407,14 @@ function ChapterSection({ sec, anchorId }) {
                 alt={sec.title} style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid var(--color-border)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
         </div>}
         {sec.mermaid && <MermaidChart chart={sec.mermaid} title={sec.title} />}
-        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} />}
-        {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} />}
+        {sec.code && <CodeBlock code={sec.code} lang={sec.lang || 'verilog'} simulator={sec.simulator} verificationMeta={verificationMeta} />}
+        {sec.companionCode && <CodeBlock code={sec.companionCode} lang="c" title={sec.companionName} verificationMeta={{
+            level: 'L0',
+            levelLabel: 'DPI-C 搭配檔案',
+            tool: '未於本機編譯連結',
+            standard: 'ISO C (DPI-C)',
+            expectedOutput: '',
+            limitations: '需搭配支援 DPI-C 之 SystemVerilog 模擬器與 C 編譯器共同編譯',
+        }} />}
     </section>;
 }

@@ -441,15 +441,15 @@ endclass`, ['uvm-agent', 'active-passive']),
 endclass
 class env_receiver extends uvm_subscriber #(int);
   \`uvm_component_utils(env_receiver)
-  int count,last,sample;
+  int count,last,sampled_val;
   covergroup cg;
-    cp: coverpoint sample {bins expected_sample={7};}
+    cp: coverpoint sampled_val {bins expected_sample={7};}
   endgroup
   function new(string name, uvm_component parent);
     super.new(name,parent); cg=new();
   endfunction
   function void write(int value);
-    count++; last=value; sample=value; cg.sample();
+    count++; last=value; sampled_val=value; cg.sample();
   endfunction
 endclass
 class bundled_env extends uvm_env;

@@ -106,11 +106,11 @@ endclass`, ['phase-jump', 'reset-on-the-fly']),
   task do_training(); #1; trained++; endtask
 endclass
 class training_phase extends uvm_task_phase;
-  local static training_phase instance;
+  local static training_phase m_inst;
   function new(string name="training"); super.new(name); endfunction
   static function training_phase get();
-    if (instance == null) instance = new();
-    return instance;
+    if (m_inst == null) m_inst = new();
+    return m_inst;
   endfunction
   task exec_task(uvm_component comp, uvm_phase phase);
     training_worker worker;

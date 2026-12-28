@@ -19,6 +19,8 @@ const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
 const VplanStudioPage = lazy(() => import('./pages/VplanStudioPage'));
 const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
 const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
+const DiagnosticPage = lazy(() => import('./pages/DiagnosticPage'));
+const LearningDashboardPage = lazy(() => import('./pages/LearningDashboardPage'));
 import PwaControls from './components/PwaControls';
 import MobileTabBar from './components/MobileTabBar';
 import CommandPalette from './components/CommandPalette';
@@ -45,9 +47,12 @@ export default function App({ missing = [] }) {
                 <Suspense fallback={<p role="status">載入中…</p>}>
                 <Routes>
                     <Route path="/" element={<HomePage />} />
+                    <Route path="/foundation/:chapterId" element={<ChapterPage type="foundation" />} />
                     <Route path="/sv/:chapterId" element={<ChapterPage type="sv" />} />
                     <Route path="/uvm/:chapterId" element={<ChapterPage type="uvm" />} />
                     <Route path="/soc/:chapterId" element={<ChapterPage type="soc" />} />
+                    <Route path="/diagnostic" element={<DiagnosticPage />} />
+                    <Route path="/dashboard" element={<LearningDashboardPage />} />
                     {/* Extended-course data is not published to the browser yet. */}
                     <Route path="/course/:courseId/:chapterId" element={<Navigate to="/" replace />} />
                     <Route path="/career" element={<Navigate to="/" replace />} />

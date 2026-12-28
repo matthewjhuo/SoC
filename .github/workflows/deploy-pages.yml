@@ -32,20 +32,46 @@ jobs:
         working-directory: ./sv-uvm-app
         run: npm ci
 
-      - name: Verify curriculum quality
+      - name: Verify curriculum & quiz quality
         working-directory: ./sv-uvm-app
-        run: npm test && npm run release:content-check
+        run: npm test && node ../scripts/audit-quiz-quality.mjs --strict && npm run release:content-check
 
       - name: Verify commercial repository hygiene
         working-directory: ./sv-uvm-app
         run: npm run audit:hygiene
 
-      - name: Install Icarus Verilog
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Setup Python & pyslang (L1 IEEE 1800 syntax/elaboration gate)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Simulate Icarus-compatible chapter labs
+      - name: Install pyslang and verify all primary labs (L1)
+        run: pip install pyslang && python scripts/verify-sv-pyslang.py
+
+      - name: Install Icarus Verilog & Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+
+      - name: Simulate Icarus-compatible chapter labs & APB-to-SPI regression (L3)
         working-directory: ./sv-uvm-app
         run: npm run test:labs
+
+      - name: Cross-lint SoC primary labs with Verilator
+        run: |
+          node -e "
+            const fs = require('fs');
+            const os = require('os');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verilator-soc-'));
+            const chs = JSON.parse(fs.readFileSync('sv-uvm-app/public/socChapters.json', 'utf8'));
+            for (const ch of chs) {
+              const sec = ch.sections.find(s => s.exampleRole === 'primary');
+              const f = path.join(dir, ch.id + '.sv');
+              fs.writeFileSync(f, sec.code, 'utf8');
+              execFileSync('verilator', ['--lint-only', '-Wno-TIMESCALEMOD', '-Wno-WIDTHEXPAND', '-Wno-WIDTHTRUNC', '-Wno-BLKSEQ', '-Wno-INITIALDLY', '-Wno-UNOPTFLAT', f], { stdio: 'inherit' });
+            }
+            console.log('Verilator lint passed on all 11 SoC primary labs.');
+          "
 
       - name: Build production site for GitHub Pages
         working-directory: ./sv-uvm-app

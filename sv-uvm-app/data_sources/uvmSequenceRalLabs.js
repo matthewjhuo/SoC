@@ -6,7 +6,7 @@ export const uvmSequenceRalLabs = {
     `class memory_target extends uvm_component;
   \`uvm_component_utils(memory_target)
   uvm_tlm_b_target_socket #(memory_target) socket;
-  byte unsigned cell;
+  byte unsigned mem_cell;
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
   function void build_phase(uvm_phase phase);
     super.build_phase(phase); socket = new("socket", this, this);
@@ -16,9 +16,9 @@ export const uvmSequenceRalLabs = {
     if (tx.get_address() != 'h100 || tx.get_data_length() != 1)
       \`uvm_fatal("ADDRESS", "Unsupported address or length")
     if (tx.is_write()) begin
-      tx.get_data(data); cell = data[0];
+      tx.get_data(data); mem_cell = data[0];
     end else if (tx.is_read()) begin
-      data = new[1]; data[0] = cell; tx.set_data(data);
+      data = new[1]; data[0] = mem_cell; tx.set_data(data);
     end else \`uvm_fatal("COMMAND", "Expected read or write")
     tx.set_response_status(UVM_TLM_OK_RESPONSE);
   endtask
@@ -60,7 +60,7 @@ class tlm2_test extends uvm_test;
   endfunction
   task run_phase(uvm_phase phase);
     phase.raise_objection(this); #1;
-    if (!initiator.passed || target.cell != 'h5a)
+    if (!initiator.passed || target.mem_cell != 'h5a)
       \`uvm_fatal("TLM2", "Generic payload readback mismatch")
     \`uvm_info("LAB", "PASS: TLM2 write/read returned 5a", UVM_LOW)
     phase.drop_objection(this);
