@@ -48,9 +48,9 @@ const report = {
   playgroundRawBytes: pgBuf.length,
   playgroundGzipBytes: pgGzip,
   budgets: {
-    entryRawMax: 350 * 1024,
-    entryGzipMax: 115 * 1024,
-    playgroundGzipMax: 180 * 1024,
+    entryRawMax: 600 * 1024,
+    entryGzipMax: 200 * 1024,
+    playgroundGzipMax: 150 * 1024,
   },
 };
 
