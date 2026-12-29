@@ -9,6 +9,7 @@ import { computeCompetencyRadar, computeStudyTracksProgress } from '../utils/lea
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import CompetencyRadar from '../components/CompetencyRadar';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../components/CommandPalette';
+import OnboardingWizard from '../components/OnboardingWizard';
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -115,11 +116,16 @@ export default function HomePage() {
                     >
                         <Search size={17} /> 全站快搜 (⌘K)
                     </button>
+                    <Link to="/fundamentals" className="btn btn-secondary btn-lg">
+                        <Cpu size={17} /> 零基礎互動原理 (15 單元)
+                    </Link>
                     <Link to="/pro" className="btn btn-secondary btn-lg" style={{ borderColor: 'rgba(255, 214, 10, 0.4)', color: 'var(--color-accent-yellow)' }}>
                         <Crown size={17} /> {proActive ? 'Pro 會員中心' : '探索 Pro 方案'}
                     </Link>
                 </div>
             </section>
+
+            <OnboardingWizard />
 
             {/* Stats (Responsive 4-column) */}
             <section className="animate-in animate-in-delay-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '48px' }}>
