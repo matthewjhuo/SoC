@@ -1,7 +1,9 @@
 # Simulator Compatibility Matrix (`SIMULATOR_COMPATIBILITY_MATRIX.md`)
 
-> **Scope**: All **289 chapter code blocks** (`svChapters.json`, `uvmChapters.json`, `socChapters.json`) + **1 standalone project RTL** (`soc-spi-project:apb_spi`)
-> **Environment**: Windows host (`Icarus Verilog 12.0`, `pyslang 12.3.0`, `Node v22.14.0 / v24.4.1`); **Verilator / WSL Linux / Docker: NOT AVAILABLE (`BLOCKED`)**; GitHub Actions Linux CI: **`NOT_RUN`** (unpushed feature branch).
+> **Scope**: All **289 legacy chapter code blocks** (`svChapters.json`, `uvmChapters.json`, `socChapters.json`) + **11 Foundation SV chapter labs** (`foundationChapters.json`) + **1 standalone project RTL** (`soc-spi-project:apb_spi`)
+> **Environments**:
+> - **GitHub Actions Linux CI (`ubuntu-24.04`, Run `52535557390`, Commit `6f7853a7`)**: `Node v22.14.0`, `Python 3.12.16`, `pyslang 12.3.0`, `Icarus Verilog 12.0 (stable)`, **`Verilator 5.020`** (`g++ 13.3.0`) — **EXECUTED & VERIFIED (`16/16` steps PASS)**.
+> - **Local Windows Host**: `Icarus Verilog 12.0`, `pyslang 12.3.0`, `Node v24.4.1`; Verilator / WSL Linux / Docker: **NOT AVAILABLE (`BLOCKED` locally; verified in Linux CI)**.
 > **Strict 6-State Evidence Taxonomy (M1.5-03 + M2 Part A.3)**:
 > - **`PASS`**: Executed by the named tool and met all deterministic pass criteria (exit 0 + positive marker + 0 negative patterns).
 > - **`FAIL`**: Executed by the named tool and encountered an error, failure pattern, or timeout.
@@ -13,7 +15,7 @@
 
 ---
 
-## 1. Stage-by-Stage Aggregate Summary (289 Chapter Code Blocks)
+## 1. Stage-by-Stage Aggregate Summary (289 Legacy Chapter Code Blocks + 11 Foundation SV Labs)
 
 | Verification Stage | Tool | `PASS` | `FAIL` | `UNSUPPORTED` | `NOT_RUN` | `BLOCKED` | `SKIPPED` | Total |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -21,7 +23,10 @@
 | **Elaboration / Semantic (L1)** | `pyslang 12.3.0` | **275** | 0 | 11 | 3 | 0 | 0 | 289 |
 | **Simulator Compile (L2)** | `iverilog 12.0 -g2012` | **52** | 0 | 237 | 0 | 0 | 0 | 289 |
 | **Runtime Simulation (L3)** | `vvp 12.0` (deterministic log check) | **52** | 0 | 237 | 0 | 0 | 0 | 289 |
-| **Cross-Simulator (L4)** | `Verilator` (Linux/WSL/CI) | **0** | 0 | 131 | 0 | 158 | 0 | 289 |
+| **Cross-Simulator (L4 — Phase 1 SoC, Linux CI)** | `Verilator 5.020 --binary --timing` + `Icarus 12.0` | **11** | 0 | 131 | 147 | 0 | 0 | 289 |
+| **Foundation SV Labs (Phase 2 Evaluation, Linux CI)** | `pyslang 12.3.0` + `Icarus 12.0` + `Verilator 5.020 --binary --timing` | **11** | 0 | 0 | 0 | 0 | 0 | 11 |
+
+> **M2.1 P0-03 L4 Rule**: `--lint-only` and compile-only are **never** promoted to `L4`. Only labs that compile in Verilator (`--binary --timing --sv`), generate a native C++ binary (`V<top>`), execute simulation, pass deterministic log assertions, **and** match Icarus Verilog's `PASS:` output character-for-character earn `L4-cross-simulator-verified`. In CI Run `52535557390`, **11/11 SoC Primary Labs (Phase 1)** and **11/11 Foundation SV Labs (Phase 2)** achieved full dual-simulator `PASS` (`22/22`).
 
 > **Re-confirmed Classification Basis for the 223 Unsimulated Primary Labs**: Every one of the 223 unsimulated primary labs carries explicit `simulator: "full-systemverilog"` and `requiredFeatures: [...]` metadata in `sv-uvm-app/data_sources/*Labs.js` (verified 1:1 against `sv-uvm-app/public/{sv,uvm}Chapters.json` by `tests/independent_labs_data.test.mjs`). Under `Icarus Verilog 12.0 -g2012`, all 223 are deterministically classified **`UNSUPPORTED`** (and verified `PASS` at `L1` static elaboration via `pyslang 12.3.0`, never `L2`/`L3`).
 
@@ -67,11 +72,26 @@
 
 ---
 
-## 4. Environment Blocker Record (Verilator / Linux / WSL / Container)
+## 4. Verilator Binary Cross-Simulation Results (M2.1 P0-03, CI Run `52535557390`)
 
-- **Host Probed**: `wsl.exe --list --verbose` reported *no installed Linux distributions*; `Docker Desktop` not installed; `verilator` binary not present in PATH or standard Windows directories.
-- **Classification**: All local Verilator cross-simulation cells are explicitly marked **`BLOCKED`** (never `PASS`, never `L4`).
-- **CI Status**: `.github/workflows/deploy-pages.yml` includes `verilator --lint-only` on Ubuntu CI, currently **`NOT_RUN`** (branch `feature/v1.6-content-quality` has not been pushed per Execution Rules).
+- **Local Windows Host**: `verilator` / WSL / Docker unavailable (`BLOCKED` locally; `verify-verilator-cross-sim.mjs` reports honest `BLOCKED` status).
+- **Linux CI (`ubuntu-24.04`, `Verilator 5.020`, `g++ 13.3.0`, `Icarus 12.0`)**: Executed `node scripts/verify-verilator-cross-sim.mjs --require-verilator --write-evidence` in Step 11 of `ci-validation.yml`.
+- **Phase 1 — 11 SoC Primary Labs (`soc-ch1` .. `soc-ch11`, Blocking Gate)**: **11 / 11 PASS** (`verilatorCompiled=true`, `verilatorBinaryGenerated=true`, `verilatorSimulated=true`, `icarusSimulated=true`, `icarusMatch=true`, `crossSimVerified=true` → **`L4`**).
+- **Phase 2 — 11 Foundation SV Labs (`fnd-ch1` .. `fnd-ch11`, Evaluation)**: **11 / 11 PASS** (`verilatorCompiled=true`, `verilatorBinaryGenerated=true`, `verilatorSimulated=true`, `icarusSimulated=true`, `icarusMatch=true`, `crossSimVerified=true`).
+
+| Foundation Lab ID | Top Module | Icarus 12.0 | Verilator 5.020 Binary Sim | Output Match | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `fnd-ch1` | `tb_fnd_ch1_semiconductor` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch2` | `tb_fnd_ch2_cmos` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch3` | `tb_fnd_ch3_binary` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch4` | `tb_fnd_ch4_boolean` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch5` | `tb_fnd_ch5_comb` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch6` | `tb_fnd_ch6_seq` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch7` | `tb_fnd_ch7_reset` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch8` | `tb_fnd_ch8_timing` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch9` | `tb_fnd_ch9_fsm` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch10` | `tb_fnd_ch10_rtl` | PASS | PASS | Exact Match | **PASS (L4)** |
+| `fnd-ch11` | `tb_fnd_ch11_sim` | PASS | PASS | Exact Match | **PASS (L4)** |
 
 ---
 
@@ -347,24 +367,24 @@
 | `uvm-cv-106:sec1` | UVM | primary-lab | **L1** | PASS | PASS | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | 0 | Icarus UNSUPPORTED (UVM-library, SystemVerilog-classes, uvm-event) |
 | `uvm-cv-107:sec1` | UVM | primary-lab | **L1** | PASS | PASS | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | 0 | Icarus UNSUPPORTED (UVM-library, SystemVerilog-classes, uvm-event-pool) |
 | `soc-ch1:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch1:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch1:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch2:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch2:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch2:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch3:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch3:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch3:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch4:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch4:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch4:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch5:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch5:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch5:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch6:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch6:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 5 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch6:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 5 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch7:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch7:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 7 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch7:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 7 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch8:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch8:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch8:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch9:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch9:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 1 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch9:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 1 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch10:sec3` | SOC | supplementary-reference | **L0** | NOT_RUN | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Non-standalone SoC architectural reference snippet (references external IP/macros) |
-| `soc-ch10:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch10:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
 | `soc-ch11:sec3` | SOC | supplementary-reference | **L0** | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | - | Embedded C CMSIS firmware reference snippet (not HDL) |
-| `soc-ch11:sec4` | SOC | primary-lab | **L3** | PASS | PASS | PASS | PASS | BLOCKED | 0 | Icarus -g2012 L3 PASS; Verilator BLOCKED locally (no Linux/WSL/Docker) |
+| `soc-ch11:sec4` | SOC | primary-lab | **L4** | PASS | PASS | PASS | PASS | PASS (CI) | 0 | Icarus 12.0 + Verilator 5.020 binary cross-sim L4 PASS (Run `52535557390`) |
