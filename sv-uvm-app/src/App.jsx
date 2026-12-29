@@ -25,6 +25,7 @@ const VerificationPlaygroundPage = lazy(() => import('./pages/VerificationPlaygr
 const InteractiveFundamentalsPage = lazy(() => import('./pages/InteractiveFundamentalsPage'));
 const FirstRtlLabPage = lazy(() => import('./pages/FirstRtlLabPage'));
 const EdaSetupWizardPage = lazy(() => import('./pages/EdaSetupWizardPage'));
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
 import PwaControls from './components/PwaControls';
 import MobileTabBar from './components/MobileTabBar';
 import CommandPalette from './components/CommandPalette';
@@ -61,6 +62,7 @@ export default function App({ missing = [] }) {
                     <Route path="/fundamentals" element={<InteractiveFundamentalsPage />} />
                     <Route path="/first-rtl-lab" element={<FirstRtlLabPage />} />
                     <Route path="/eda-setup" element={<EdaSetupWizardPage />} />
+                    <Route path="/portfolio" element={<PortfolioPage />} />
                     {/* Extended-course data is not published to the browser yet. */}
                     <Route path="/course/:courseId/:chapterId" element={<Navigate to="/" replace />} />
                     <Route path="/career" element={<Navigate to="/" replace />} />
