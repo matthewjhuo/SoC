@@ -64,10 +64,15 @@ jobs:
           node -e "
             const fs = require('fs');
             const os = require('os');
-            const { execFileSync } = require('child_process');
+            const { spawnSync } = require('child_process');
             const ver = (bin, args) => {
-              try { return execFileSync(bin, args, { encoding: 'utf8', timeout: 5000 }).split(/\r?\n/)[0].trim(); }
-              catch { return 'NOT_FOUND'; }
+              try {
+                const r = spawnSync(bin, args, { encoding: 'utf8', timeout: 5000 });
+                if (r.error) return 'NOT_FOUND';
+                const combined = (r.stdout || '') + '\n' + (r.stderr || '');
+                const line = combined.split(/\r?\n/).map(s => s.trim()).find(Boolean);
+                return line || 'NOT_FOUND';
+              } catch { return 'NOT_FOUND'; }
             };
             const envReport = {
               recordedAt: new Date().toISOString(),
