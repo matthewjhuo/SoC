@@ -1,6 +1,7 @@
 # SoC & SystemVerilog / UVM 互動式學習平台
 
 [![Live Site](https://img.shields.io/badge/🌐_線上學習網站-matthewjhuo.github.io/SoC-06D6A0?style=for-the-badge)](https://matthewjhuo.github.io/SoC/)
+[![CI Validation](https://github.com/matthewjhuo/SoC/actions/workflows/ci-validation.yml/badge.svg)](https://github.com/matthewjhuo/SoC/actions/workflows/ci-validation.yml)
 [![Deploy Pages](https://github.com/matthewjhuo/SoC/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/matthewjhuo/SoC/actions/workflows/deploy-pages.yml)
 ![React](https://img.shields.io/badge/React-19.1-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?logo=vite&logoColor=white)
@@ -10,17 +11,33 @@
 
 > **立即開始學習（免登入、免安裝、支援離線 PWA）**：**<https://matthewjhuo.github.io/SoC/>**
 
-> **商業化狀態（ADV 3.0 五層資格分級）**：目前為 **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1 單元與 13,769 項課程資料驗證、Tier 2 實機瀏覽器 E2E 10/10 與 15 張真實商店截圖、Tier 3 乾淨室衛生稽核皆已通過；**Tier 4 簽章實機與 Sandbox IAP 驗收、Tier 5 商店審查上線保持明確標記為 `NOT_EXECUTED`**）。164 章已具備審核紀錄且通過雜湊一致性檢查；275 個主範例中，52 個有 Icarus 模擬通過紀錄，另 223 個明確標示尚未實測。
+> **商業化與發布狀態（2026-12-29 · ADV 3.0 五層資格分級）**：Web / PWA 正式學習網站已上線，目前為 **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1 單元／負向／評量／課程資料與 EDA 回歸、Tier 2 實機瀏覽器 Core E2E 26/26 + Real Browser-to-Runner E2E 23/23、Tier 3 乾淨室衛生稽核 0 violations 皆已通過；**Tier 4 簽章實機與 Sandbox IAP 驗收、Tier 5 雙平台商店審查上線嚴格維持 `NOT_EXECUTED`**）。
+> - **原創性與版權簽核**：164 / 164 改編章節已完成人工審核簽核（`0` pending、`0` stale hashes、`npm run release:content-check` PASS）。
+> - **多層 EDA 驗證狀態**：`pyslang 12.3.0`（L1）275/275 主範例 + 11/11 Foundation + APB-SPI 通過；`Icarus Verilog 12.x`（L3）52 章主實驗 + 11 章 Foundation + APB-SPI 通過（另 223 個完整 SV/UVM 主範例誠實標示為未經 Icarus 模擬）；`Verilator 5.x`（L4）22/22 Mandatory Cross-Simulation（11 SoC + 11 Foundation）雙模擬器實測通過；FIFO Mutation Engine 12/12 Mutants 100% 偵測。
 >
-> **商業化治理文件總覽**：[開發計畫](./DEVELOPMENT_PLAN.md) · [系統架構](./docs/ARCHITECTURE.md) · [Freemium 與 IAP 串接指南](./docs/IAP_INTEGRATION_GUIDE.md) · [資安與隱私模型](./docs/SECURITY_AND_PRIVACY_MODEL.md) · [已知限制](./docs/KNOWN_LIMITATIONS.md) · [五層發布資格矩陣](./docs/RELEASE_QUALIFICATION_MATRIX.md) · [變更日誌](./CHANGELOG.md) · [實機上架指南](./STORE_RELEASE_GUIDE.md)
+> **工程治理與規格文件總覽**：[開發計畫](./DEVELOPMENT_PLAN.md) · [系統架構](./docs/ARCHITECTURE.md) · [五層發布資格矩陣](./docs/RELEASE_QUALIFICATION_MATRIX.md) · [Playground 架構](./PLAYGROUND_ARCHITECTURE.md) · [評量模式規格](./ASSESSMENT_MODE_SPEC.md) · [Mutation Testing 規格](./MUTATION_TESTING_SPEC.md) · [五維學習證據規格](./LEARNING_EVIDENCE_SPEC.md) · [跨平台 Hash 規格](./CROSS_PLATFORM_HASH_SPEC.md) · [模擬器相容矩陣](./SIMULATOR_COMPATIBILITY_MATRIX.md) · [Freemium 與 IAP 指南](./docs/IAP_INTEGRATION_GUIDE.md) · [資安與隱私模型](./docs/SECURITY_AND_PRIVACY_MODEL.md) · [已知限制](./docs/KNOWN_LIMITATIONS.md) · [M3.2.1 最終審查](./M3_2_1_FINAL_REVIEW.md) · [變更日誌](./CHANGELOG.md) · [實機上架指南](./STORE_RELEASE_GUIDE.md)
 
-### 最新功能與發布狀態（2026-12-27 · v1.1.0-rc.1）
+### 最新功能與里程碑（2026-12-29 · M1–M3.2.1 Web Release）
 
-- **ADV 3.0 工程治理與商業化架構**：導入 `AGENTS.md`、`.agents/skills/commercial-release/`、自動化乾淨室衛生掃描（`scripts/audit-repo-hygiene.mjs`）、真實產品商店截圖管線（`scripts/capture-store-screenshots.mjs`）與五層發布資格矩陣（`scripts/release-qualification.mjs`）。
-- **Freemium + IAP 訂閱中心（`/pro`）**：明確區分 Free 與 Pro 權益邊界（含月訂閱／年訂閱／永久買斷 3 組 SKU、恢復購買、原生 StoreKit 2 / Google Play Billing 橋接契約 `window.SoCDvBillingBridge`，以及非扣款本機預覽模式透明標示）。
-- **ADV 3.0 Agentic DV 閉環實驗室（`/agentic-dv-lab`）**：新增 4 大工業級驗證實戰關卡（Spec 抽取與 HITL 歧義審查、波形證據鏈 Triage、Coverage/Waiver 防靜默晉升、安全護欄與五層資格判級）。
-- **商業 UI/UX 與跨平台優化**：新增深色／淺色主題切換與持久化、行動版底部導覽列（`MobileTabBar`）與 Safe Area 適配、無障礙 Skip Link，以及全站搜尋、收藏、章節筆記、錯題本與 JSON 備份還原。
-- **誠實邊界聲明**：`/waveform-lab`、`/ral-lab` 與 `/agentic-dv-lab` 均為 100% 離線前端確定性教學模型，不等同商用 HDL / UVM 模擬器（VCS / Verdi / Xcelium）簽核結果；GitHub Actions 產出之未簽名 iOS IPA 與 Android debug APK 不得替代正式簽章實機 QA。
+- **Interactive Verification Playground（`/playground`）**：
+  - 採用 **CodeMirror 6**（Lazy Loaded，不膨脹首頁 Bundle）支援多檔 RTL/Testbench 編輯、語法高亮、錯誤行號跳轉、自動存檔與 Workspace 匯出／匯入。
+  - 內建 **Synchronous FIFO Verification Project**（完整規格、Golden RTL、Starter RTL/TB、12 個可重現 Buggy RTL Mutants、Reference Scoreboard 與邊界監控）。
+  - 支援 **Web Worker 非同步 VCD Waveform Viewer**（訊號樹、縮放、游標、Bin/Dec/Hex、X/Z 標示、Clock Edge 與失敗時間點跳轉）。
+  - 本機隔離模擬服務（`scripts/local-sim-runner.mjs`，嚴格僅綁定 `127.0.0.1`，支援 Icarus Verilog & Verilator，具程序樹清理、逾時與輸出上限控制；Remote Runner 維持 `BLOCKED`）。
+- **四種評量模式、雙向自動評分與 Fail-Closed 資格引擎**：
+  - 明確區分 **Demonstration Mode**、**Guided Lab Mode**、**RTL Design Challenge** 與 **Verification Challenge**（學生 Testbench 須通過 Golden DUT 並於完整 12/12 Mutation Manifest 達 ≥75% Mutation Score）。
+  - 導入 Canonical Source Comparison、Runtime Failure Taxonomy 與統一 Fail-Closed 學分資格引擎（`evaluateCreditEligibility`），未修改範例、僅改註解／空白或 Guided Lab 皆不得洩漏或灌水獨立工程能力分數。
+  - **8 維度 DV 能力評量（`dvCompetencyRubric.js`）**：RTL Design、Testbench Development、Assertion Development、Scoreboard Design、Protocol Verification、Debugging、Coverage Analysis、Mutation Detection，無法驗證的維度誠實顯示 `Not Assessed`。
+- **學習智慧引擎與五維證據模型（`/dashboard` · `/diagnostic` · `/bootcamp`）**：
+  - **Foundation Chapter 0（`/foundation/:id`）**：12 章零基礎數位邏輯與 SystemVerilog 入門（60 題原創測驗、11/11 雙模擬器 L4 通過）。
+  - **20 題獨立入學診斷**、**4 條職涯路徑**、**24 週 Bootcamp 雙軌制**（Standard Track ~169h / Professional Track ~350h）。
+  - **五維學習證據分離**（Reading / Knowledge / Lab Execution / Debug / Project）：閱讀與測驗 100% 絕不自動換算為實作或專案學分；支援 Schema v1 → v5 無損遷移與備份還原。
+- **既有商業與進階實戰模組**：
+  - **Freemium + IAP 訂閱中心（`/pro`）**、**ADV 3.0 Agentic DV Lab（`/agentic-dv-lab`）**、**IP Protocol Academy（`/protocols`）**、**vPlan & SVA Studio（`/vplan-studio`）**、**DV Studio（`/dv-studio`）**、**Silicon Calculators & Daily Challenge（`/calculators`）**、深淺色主題切換與行動版 Safe Area 適配。
+- **誠實邊界聲明**：
+  - `/waveform-lab`、`/ral-lab` 與 `/agentic-dv-lab` 為 100% 離線前端確定性教學模型，不等同商用 EDA（VCS / Verdi / Xcelium）簽核結果。
+  - `scripts/local-sim-runner.mjs` 僅供開發者本機 `127.0.0.1` 執行，非公開多租戶 OS-level 沙盒；未授權前絕不對外公開部署程式碼執行 API。
+  - GitHub Actions 產出之未簽名 iOS IPA 與 Android APK 不得替代 Tier 4 實體機簽章 QA 與 Tier 5 商店審查。
 
 從零開始，系統化掌握 **SystemVerilog (IEEE 1800)**、**UVM (IEEE 1800.2)** 與 **SoC 系統設計** 的互動式學習網站。結合各章節專屬的**實戰 RTL / Testbench 範例程式碼**、**精緻互動式 Mermaid 架構／時序／狀態圖**（支援縮放與全螢幕檢視）、**不重複多樣化章節測驗題庫**，以及 **APB-to-SPI Bridge & MX25L1605 SPI Flash 實戰驗證專案**，協助學習者系統性進階成為專業的 **SoC Design Verification (DV) Engineer**。
 
@@ -30,17 +47,20 @@
 
 | 模組 | 內容規模 | 重點主題 |
 | :--- | :--- | :--- |
+| **0. Foundation 數位邏輯與 SV 入門** (`/foundation/:id`) | **12 章節 · 11 個 L4 實作 · 60 題測驗** | 專為零基礎與轉職者設計的數位邏輯、二進位／補數、組合／時序電路與 SystemVerilog 基礎，11/11 實作通過 Icarus + Verilator 雙模擬器實測 |
 | **1. SystemVerilog 基礎與進階** (`/sv/:id`) | **147 章節 · 147 張圖表 · 755 題測驗** | 以數位電路、資料容器、可複用物件、激勵、並行控制、介面、覆蓋率及斷言組成工程能力路線；舊版外部教材來源索引只保留在[權利清查資料](./chipverify.md)，不作為課程大綱。 |
 | **2. UVM 驗證方法論** (`/uvm/:id`) | **117 章節 · 117 張圖表 · 605 題測驗** | 以交易物件、代理元件、序列、生命週期、工廠與組態、TLM、RAL 和報告機制組成工程能力路線；技術術語依 IEEE 1800.2。 |
-| **3. SoC 系統設計** (`/soc/:id`) | **11 大核心章節 · 22 張專屬圖表 · 110 題唯一測驗** | Arm Cortex-M 架構、記憶體映射與 Bit-Banding、AMBA AHB5/APB4 協議、匯流排基礎設施、CoreSight 除錯系統、WIC/SRPG 低功耗設計、外設開發、DMA 混合訊號與 RTOS 移植（對標 [SoCDesign_referencebook.md](./SoCDesign_referencebook.md)） |
-| **4. APB-to-SPI & MX25L1605 實戰驗證專案** (`/soc-spi-project`) | **完整 RTL + UVM/SV TB** | 相容 Motorola S12SPIV3 之 `apb_spi.sv` 橋接器設計、UVM 驗證環境，以及整合自 `mx25l1605-spi-flash/` 的 16Mbit SPI Flash 驗證面板與 smoke test |
-| **5. DV 互動引擎與抓蟲工作室** (`/dv-studio`) | **SV 排程 + UVM Phase + 6 題抓蟲** | IEEE 1800 七區間排程模擬、UVM Phase/Objection 視覺化與工業級 RTL/TB 逐行抓蟲實戰 |
-| **6. 面試題庫與全真模擬考** (`/interview`, `/mock-exam`) | **翻卡 + 限時白板 + 4 組模擬考** | 常見一線 IC 設計公司 SV/UVM 面試真題與詳解、限時白板自評與弱點章節導航 |
+| **3. SoC 系統設計** (`/soc/:id`) | **11 大核心章節 · 22 張專屬圖表 · 110 題唯一測驗** | Arm Cortex-M 架構、記憶體映射與 Bit-Banding、AMBA AHB5/APB4 協議、匯流排基礎設施、CoreSight 除錯系統、WIC/SRPG 低功耗設計、外設開發、DMA 混合訊號與 RTOS 移植（11/11 雙模擬器 L4 實測通過） |
+| **4. Interactive Verification Playground** (`/playground`) | **FIFO 專案 + 12 Mutants + VCD Viewer** | CodeMirror 6 多檔編輯、四種評量模式、雙向自動評分（RTL Challenge / Verification Challenge）、12/12 FIFO Mutation Engine 與 Web Worker VCD 波形檢視器 |
+| **5. 學習智慧儀表板與診斷** (`/dashboard`, `/diagnostic`, `/bootcamp`) | **20 題診斷 · 4 路徑 · 24 週雙軌** | 五維證據模型（Reading / Knowledge / Lab / Debug / Project）、8 維度 DV 能力評量、Standard (~169h) / Professional (~350h) 雙軌 Bootcamp 與個人化推薦引擎 |
+| **6. APB-to-SPI & MX25L1605 實戰驗證專案** (`/soc-spi-project`) | **完整 RTL + UVM/SV TB** | 相容 Motorola S12SPIV3 之 `apb_spi.sv` 橋接器設計、UVM 驗證環境，以及整合自 `mx25l1605-spi-flash/` 的 16Mbit SPI Flash 驗證面板與 smoke test |
+| **7. DV 互動工作室、協議學院與面試模擬考** (`/dv-studio`, `/protocols`, `/agentic-dv-lab`, `/interview`, `/mock-exam`) | **15 協議 · 4 模擬考 · 4 ADV 關卡** | IEEE 1800 排程模擬、UVM Phase/Objection、6 題抓蟲實戰、15 種主流 IP 協議、vPlan & SVA Studio、面試翻卡與限時白板 |
 
 ### 🎨 教學內容品質亮點
-- **章節專屬程式碼（289 個區塊）**：275 章各有一個獨立主範例；已移除舊版擷取的補充程式碼與靜態模擬輸出。支援 Prism 語法高亮與一鍵複製；本機開發模式另支援 Icarus Verilog 模擬與 GTKWave 波形檢視。僅 52 個 Icarus 相容主範例已納入自動模擬回歸。
-- **互動式 Mermaid 圖表（全站 286 張）**：275 章皆配有圖解；164 章改用新製的實驗流程圖。圖表支援縮放（`60% ~ 200%`）與全螢幕檢視（支援 `Esc` 關閉）。
-- **零重複多樣化測驗題庫（全站 1,470 題 100% 唯一）**：依各章實際語法與工程場景設計四選一測驗（涵蓋觀念辨析、程式碼輸出推演、Bug 除錯與實務取捨），杜絕模板重複題並附完整詳解。
+- **全站 287 章節與 164/164 原創性人工簽核**：包含 12 章 Foundation、147 章 SV、117 章 UVM、11 章 SoC；全部 164 篇改編章節均已完成人工審核簽核且 `0` stale hashes。
+- **多層級真實 EDA 驗證**：`pyslang 12.3.0`（L1）全數通過 275 主範例 + 11 Foundation + APB-SPI；`Icarus Verilog 12.x`（L3）回歸通過 52 主範例 + 11 Foundation + APB-SPI；`Verilator 5.x`（L4）強制雙模擬器 Cross-Simulation 通過 22/22（11 SoC + 11 Foundation）；另有 223 個完整 SV/UVM 主範例誠實標示為需完整商用 SV/UVM 模擬器驗證。
+- **互動式 Mermaid 圖表（全站 286 張）**：支援縮放（`60% ~ 200%`）與全螢幕檢視（支援 `Esc` 關閉）。
+- **零重複多樣化測驗題庫（1,530 題章節測驗 + 20 題獨立診斷題）**：通過嚴格 Quiz Quality Gate（`0` Answer Hint Leakage、`0` 重複題、Core 題組 `Unique Longest = 27.19%`），杜絕模板重複題並附完整詳解。
 
 ---
 
@@ -49,26 +69,44 @@
 ```text
 SoC/
 ├── README.md                            # 專案說明文件
+├── AGENTS.md                            # ADV 3.0 商業工程治理與 AI 協作規範
+├── CONTENT_RIGHTS_AUDIT.json            # 164/164 章節原創性與人工簽核稽核紀錄
+├── CODE_BLOCKS_AUDIT.json               # 全站程式碼區塊 L0–L4 驗證等級清冊
 ├── data_verify.test.mjs                 # SoC 11 章節結構與 110 題隨堂測驗自動化驗證腳本
+├── docs/
+│   ├── RELEASE_QUALIFICATION_MATRIX.md  # ADV 3.0 五層發布資格矩陣
+│   └── evidence/                        # pyslang / Icarus / Verilator / FIFO / E2E 實測證據
 ├── scripts/
-│   └── verify-integrity.mjs             # 全倉庫追蹤檔案（JSON/JS/JSX/PDF）與建置產物完整性稽核腳本
+│   ├── local-sim-runner.mjs             # 本機 127.0.0.1 隔離模擬與評分服務 (Icarus + Verilator)
+│   ├── release-qualification.mjs        # Fail-Closed 五層發布資格矩陣產生與新鮮度驗證器
+│   ├── verify-sv-pyslang.py             # pyslang 12.3.0 L1 靜態解析與展開驗證
+│   ├── verify-verilator-cross-sim.mjs   # 22/22 Mandatory Verilator 雙模擬器實測回歸
+│   ├── verify-fifo-project.mjs          # FIFO Golden RTL + 12 Mutants 自動評分回歸
+│   ├── audit-quiz-quality.mjs           # 測驗品質嚴格閘門 (Leakage / Unique Longest)
+│   ├── audit-repo-hygiene.mjs           # 商業乾淨室零密鑰／零絕對路徑／零外部 CDN 稽核
+│   ├── verify-integrity.mjs             # 全倉庫追蹤檔案與建置產物完整性稽核
+│   └── lib/                             # sourceHash / mutationEngine / autoGrader / evidenceProvenance
 ├── .github/workflows/
-│   ├── deploy-pages.yml                 # 自動建置、驗證並部署至 GitHub Pages
-│   └── ios-build.yml                    # 自動雲端 macOS 打包原生 iOS (.ipa & Xcode 專案)
-├── mx25l1605-spi-flash/                 # MX25L1605 SPI Flash SystemVerilog 驗證環境 (iverilog)
-│   ├── mx25L1605.v                      # DUT - 16Mbit SPI Flash 模型
-│   └── verification/                    # interface / agents / scoreboard / sequences / test_cases / sim
+│   ├── ci-validation.yml                # 19-Step 完整工程 CI 驗證（非部署，含 Pages Dry-Run）
+│   ├── deploy-pages.yml                 # 固定工具版本之 GitHub Pages 正式建置與部署
+│   ├── ios-build.yml                    # 自動雲端 macOS 打包原生 iOS (.ipa & Xcode 專案)
+│   └── android-build.yml                # 自動雲端打包原生 Android (.apk & Android 專案)
+├── mx25l1605-spi-flash/                 # MX25L1605 SPI Flash SystemVerilog 驗證環境（商業精簡版排除）
 └── sv-uvm-app/                          # 前端互動式學習平台主程式 (React 19 + Vite 6 + PWA)
     ├── index.html
     ├── package.json
-    ├── vite.config.js                   # 支援 VITE_BASE_PATH 子路徑部署與本機 EDA API
-    ├── scripts/                         # Mermaid 離線打包與 PWA Service Worker / 404 fallback 外掛
-    ├── public/                          # 課程資料集 (sv/uvm/socChapters.json, interviewData.json) 與 PWA 圖示
+    ├── vite.config.js                   # 支援 VITE_BASE_PATH 子路徑部署
+    ├── scripts/                         # Mermaid 離線打包、PWA Service Worker、review-chapter.mjs
+    ├── public/                          # 課程資料集 (foundation/sv/uvm/socChapters.json, curriculumGraph.json)
+    ├── tests/                           # 34 支 Tier 1 單元、負向、評量、資格與資料品質測試套件
+    ├── tests_e2e/                       # Core E2E (26 例) 與 Real Browser-to-Runner E2E (23 例)
     └── src/
-        ├── App.jsx                      # 路由設定 (SV / UVM / SoC / SPI Project / Experience / Career / Interview)
-        ├── components/                  # 共用元件 (Sidebar、CodeBlock、MermaidChart、Quiz、PwaControls 等)
-        ├── pages/                       # 各功能頁面 (HomePage, ChapterPage, SocSpiProjectPage, ...)
-        └── data/                        # 資料存取層與實務案例資料
+        ├── App.jsx                      # 路由設定 (Foundation/SV/UVM/SoC/Playground/Dashboard/Diagnostic/Pro/...)
+        ├── components/                  # 共用元件 (SvCodeEditor, WaveformViewer, MermaidChart, Quiz, ...)
+        ├── pages/                       # 各功能頁面 (VerificationPlaygroundPage, LearningDashboardPage, ...)
+        ├── utils/                       # dvCompetencyRubric, submissionQualification, vcdParser, learningProfileStorage
+        ├── workers/                     # Web Worker 非同步 VCD 解析器 (vcdParser.worker.js)
+        └── data/                        # FIFO 專案、12 Mutants、評量 Fixtures、24 週 Bootcamp 與診斷題庫
 ```
 
 ---
@@ -76,9 +114,10 @@ SoC/
 ## 🌐 線上瀏覽與 GitHub Pages 自動部署
 
 - **公開網址**：<https://matthewjhuo.github.io/SoC/>（公開倉庫，任何人免登入即可直接以瀏覽器開啟）
-- **自動部署流程**（[.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml)）：
-  - 每次推送至 `main` 分支（或於 Actions 手動觸發），GitHub Actions 會自動執行 `npm ci`、`npm test`、安裝 Icarus 後執行 `npm run test:labs`、以 `VITE_BASE_PATH=/SoC/` 建置正式版、執行 `node scripts/verify-integrity.mjs sv-uvm-app/dist` 驗證檔案完整性，並自動發佈至 GitHub Pages。
-  - 內建 `404.html` SPA 路由 fallback 與 `BASE_URL` 資源解析，直接分享任何章節連結（如 `/SoC/sv/sv-ch1`、`/SoC/uvm/uvm-ch1`、`/SoC/soc/soc-ch3`）皆可正常載入。
+- **雙軌 CI / 部署流程**：
+  - **非部署完整工程 CI**（[.github/workflows/ci-validation.yml](./.github/workflows/ci-validation.yml)）：所有 PR 與開發分支皆在固定環境 `ubuntu-24.04` + Node `22.14.0` + Python `3.12` + `pyslang 12.3.0` + `iverilog 12.x` + `verilator 5.x` 上執行 19 個驗證步驟（含全部 Tier 1、Quiz Strict Gate、164/164 Rights Check、Hygiene、L1/L3/L4 模擬、FIFO 12 Mutants、Core E2E + Real Runner E2E、Fail-Closed Release Qualification 與非部署 Pages `/SoC/` Dry-Run），並上傳完整證據 Artifact。
+  - **正式網站部署**（[.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml)）：推送至 `main` 後，於相同固定工具鏈下先完整通過全部品質、版權、靜態解析與雙模擬器回歸閘門，再以 `VITE_BASE_PATH=/SoC/` 建置正式版、驗證檔案完整性與 Bundle Size，並發佈至 GitHub Pages。
+  - 內建 `404.html` SPA 路由 fallback 與 `BASE_URL` 資源解析，直接分享任何章節或工具連結（如 `/SoC/playground`、`/SoC/dashboard`、`/SoC/sv/sv-ch1`、`/SoC/soc/soc-ch3`）皆可正常載入。
 
 ---
 
@@ -92,15 +131,19 @@ SoC/
 
 完整專案可從根目錄執行 `node scripts/test-flash.mjs`，驗證 Flash ID、狀態暫存器與寫入致能。輸出留在 `.tmp/flash-*`。商業精簡版不包含這個第三方模型，匯出步驟見 [上架指南](STORE_RELEASE_GUIDE.md)。
 
-### 2. 安裝與啟動開發伺服器
+### 2. 安裝與啟動開發伺服器（含選用本機模擬服務）
 
 ```bash
+# 啟動前端學習平台 (http://127.0.0.1:5173)
 cd sv-uvm-app
 npm install
 npm run dev
+
+# (選用) 於另一終端機啟動 /playground 專用本機模擬與自動評分服務 (僅綁定 127.0.0.1:4179)
+node scripts/local-sim-runner.mjs
 ```
 
-啟動後打開瀏覽器前往 `http://127.0.0.1:5173` 即可使用（本機開發模式會額外啟用 Verilog 線上編譯模擬與 GTKWave 按鈕）。
+啟動後打開瀏覽器前往 `http://127.0.0.1:5173` 即可使用；若同時啟動 `local-sim-runner.mjs`，`/playground` 會自動偵測連線並支援真實 Icarus / Verilator 編譯模擬、VCD 波形載入與 FIFO 12-Mutant 評量。
 
 ### 3. 建置正式版 (Production Build)
 
@@ -322,29 +365,22 @@ cd ..
 node scripts/verify-integrity.mjs sv-uvm-app/dist
 ```
 
-### 完整性檢查紀錄（2026-12-02）
+### 完整性與發布資格驗證紀錄（2026-12-29 · Web Release Closure）
 
-本次驗證以本機提交 `81a07bba` 加上測試規則修正的工作目錄為基準。驗證結果如下：
+本次正式網站發布基準為 `main` 合併提交 `ba241a89`（PR #1，`ci-validation.yml` Run #52556586984 19/19 PASS、`deploy-pages.yml` Run #52557983850 `build` & `deploy` PASS）。驗證結果如下：
 
 | 檢查範圍 | 結果 |
 | --- | --- |
-| Git 追蹤檔案 | 470 / 470 可讀，無缺檔、無空檔 |
-| JSON / Web Manifest | 14 份皆可解析 |
-| JavaScript / JSX / MJS | 62 份皆通過 UTF-8 解碼與語法解析 |
-| PDF | 8 份皆具備 PDF 檔頭與 EOF 標記；未逐頁檢查內容與排版 |
-| 課程資料 | 275 章、1,470 題、286 張 Mermaid 定義、289 個程式碼區塊；本機圖片引用無缺檔 |
-| SoC 專用驗證 | 11 章、110 題與章節欄位驗證通過 |
-| 生產建置 | 成功；1,676 個模組，135 個離線預快取檔案 |
-| Flash smoke test | Icarus Verilog 編譯成功；Read ID、Read Status、Write Enable 共 3 / 3 通過，成功產生 VCD |
-| 全課程品質測試 | 修正後 13,769 / 13,769 通過，0 項失敗；另通過 SoC 專用驗證 |
-
-先前的 380 項失敗來自 264 個 SV／UVM 章節的舊題數規則，以及 116 個 UVM 章節的固定標題要求。現在明確採用新版課程契約：SV／UVM 各前 10 個核心章節每章 7 題，進階章節每章 5 題，SoC 每章 10 題；IEEE 1800.2 導讀保留於 UVM 第一章驗證。另檢查章節總數、每章程式碼與圖表、全站題目唯一性、四個非空且不同的選項、整數答案索引與詳解。
-
-GitHub Pages workflow 已在建置前加入 `npm test`。品質檢查失敗將阻止該次自動發布。測試資料路徑以腳本位置解析，因此也可從根目錄執行 `node sv-uvm-app/tests/data_quality.test.mjs`。
-
-完整性腳本以 SHA-256 產生整體檔案清單指紋，並檢查建置檔案、PWA 預快取與圖示引用。這可驗證當次檔案可讀性與結構，但沒有原始可信校驗碼時，不能證明所有教材內容正確，亦不代表每段教學程式都已模擬。
-
-GitHub Pages 為目前 README 指定的部署目標；先前另發布的 [Sites 版本](https://soc-dv-learning.felinemirth1.chatgpt.site/) 是獨立部署快照，不會隨本機修改自動更新。本次本機建置不等同已部署至任一公開網站，也未驗證 iOS 簽名安裝與實機離線流程。
+| 課程與測驗規模 | 287 章（Foundation 12 + SV 147 + UVM 117 + SoC 11）、1,530 章節測驗 + 20 獨立診斷題、286 張 Mermaid 圖表 |
+| 原創性與版權簽核 | **164 / 164** 改編章節完成人工簽核（`0` pending、`0` stale hashes、`npm run release:content-check` PASS） |
+| Tier 1 資料與評量測試 | 13,774 / 13,774 data quality checks + 全部單元／負向／Hash 治理／M3.x 評量回歸 PASS |
+| Quiz Quality Strict Gate | `0` Answer Hint Leakage、`0` 重複題、Core 題組 `Unique Longest = 27.19%` |
+| 靜態分析 (`pyslang 12.3.0`) | L1 通過：275 / 275 主範例 + 11 / 11 Foundation + APB-SPI |
+| 模擬回歸 (`Icarus` + `Verilator`) | Icarus L3 通過 52 主範例 + 11 Foundation + APB-SPI；Verilator 雙模擬器 L4 通過 **22 / 22**；FIFO Mutation Engine **12 / 12**（100%） |
+| Tier 2 實機瀏覽器 E2E | Core E2E **26 / 26** + Real Browser-to-Runner E2E **23 / 23** PASS（皆綁定 commit 與 source hash） |
+| Tier 3 商業乾淨室稽核 | `317` clean files（`14.97 MB`）、`0` hygiene violations、`0` 第三方參考 PDF／模型 |
+| 五層發布資格判級 | **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1–3 `PASSED`；Tier 4 & Tier 5 誠實維持 **`NOT_EXECUTED`**） |
+| 正式網站部署 | GitHub Pages [https://matthewjhuo.github.io/SoC/](https://matthewjhuo.github.io/SoC/) HTTP 200 上線驗證通過 |
 
 ---
 
@@ -368,6 +404,7 @@ GitHub Pages 為目前 README 指定的部署目標；先前另發布的 [Sites 
 
 - **前端框架**：React 19、React Router v7
 - **建置工具**：Vite 6、esbuild（Mermaid 離線分包）
-- **程式碼高亮與圖表**：PrismJS（SystemVerilog / Verilog / C / Bash）、Mermaid.js v13（支援縮放與全螢幕）
-- **離線與行動支援**：自訂 PWA Service Worker 預快取外掛、Capacitor 7 iOS
-- **圖示與進度保存**：Lucide React、LocalStorage 學習進度追蹤（新版 `soc_learning_progress_v1`，支援舊資料遷移）
+- **程式碼編輯、高亮與波形**：CodeMirror 6（Lazy Loaded）、PrismJS（SystemVerilog / Verilog / C / Bash）、Mermaid.js v13（縮放與全螢幕）、Web Worker 非同步 VCD Waveform Viewer
+- **EDA 與自動化驗證工具鏈**：pyslang 12.3.0（IEEE 1800 L1）、Icarus Verilog 12.x（L3）、Verilator 5.x（L4 Cross-Simulation）、Node.js 22.14.0 LTS
+- **離線與行動支援**：自訂 PWA Service Worker 預快取外掛、Capacitor 7（iOS / Android）
+- **圖示與進度保存**：Lucide React、LocalStorage 學習檔案（Schema v5 五維證據模型，支援 v1–v4 無損遷移與 JSON 備份還原）
