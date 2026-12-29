@@ -1,11 +1,11 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle, Home, Star, List } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
 import PaywallBanner from '../components/PaywallBanner';
-import BeginnerZeroInstallLab from '../components/BeginnerZeroInstallLab';
+const BeginnerZeroInstallLab = lazy(() => import('../components/BeginnerZeroInstallLab'));
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -233,7 +233,11 @@ export default function ChapterPage({ type }) {
                     )}
 
                     <div className="chapter-content">
-                        {isFoundation && chapter.id === 'fnd-ch1' && <BeginnerZeroInstallLab />}
+                        {isFoundation && chapter.id === 'fnd-ch1' && (
+                            <Suspense fallback={null}>
+                                <BeginnerZeroInstallLab />
+                            </Suspense>
+                        )}
                         {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} courseType={type} anchorId={`chapter-sec-${idx}`} />)}
                         {collapseReferences && <details className="reference-examples">
                             <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monitor, Code, CheckSquare, Share2, Award, Activity, BookMarked, ShieldCheck, Crown, Search, PlayCircle, Network, Calculator, Flame } from 'lucide-react';
 import { svChapters as getSvChapters } from '../data/svChapters';
@@ -9,7 +9,7 @@ import { computeCompetencyRadar, computeStudyTracksProgress } from '../utils/lea
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import CompetencyRadar from '../components/CompetencyRadar';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../components/CommandPalette';
-import OnboardingWizard from '../components/OnboardingWizard';
+const OnboardingWizard = lazy(() => import('../components/OnboardingWizard'));
 
 // Helper to get Icon
 const getIcon = (iconName) => {
@@ -125,7 +125,9 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <OnboardingWizard />
+            <Suspense fallback={null}>
+                <OnboardingWizard />
+            </Suspense>
 
             {/* Stats (Responsive 4-column) */}
             <section className="animate-in animate-in-delay-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '48px' }}>
