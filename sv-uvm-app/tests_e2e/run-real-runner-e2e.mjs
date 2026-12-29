@@ -46,7 +46,7 @@ console.log('\n=== M3.1-06 Real Browser-to-Runner E2E Suite (14 Scenarios, ZERO 
 
 const runnerServer = createLocalSimServer();
 await new Promise(resolve => runnerServer.listen(RUNNER_LIMITS.defaultPort, RUNNER_LIMITS.host, resolve));
-const distServer = await startDistServer(appDir);
+const distServer = await startDistServer(path.join(appDir, 'dist'));
 let browser;
 
 try {
