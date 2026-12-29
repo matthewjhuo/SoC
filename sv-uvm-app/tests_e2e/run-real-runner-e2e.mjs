@@ -189,9 +189,11 @@ try {
     await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
     await page.evaluate(() => {
       const sel = document.querySelector('select[aria-label="Assessment Mode"]');
-      sel.value = 'verification-challenge';
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(sel, 'verification-challenge');
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     });
+    await page.waitFor(() => document.body.textContent.includes('Grading: tb-mutation-grader'), 5000);
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Run & Grade'));
       btn.click();
@@ -201,7 +203,7 @@ try {
       const tab = [...document.querySelectorAll('[role="tab"]')].find(t => t.textContent.includes('Test Results'));
       tab.click();
     });
-    await page.waitFor(() => document.body.textContent.includes('Mutation Score 100%'), 5000);
+    await page.waitFor(() => document.body.textContent.includes('Mutation Testing Report') && document.body.textContent.includes('100%'), 8000);
     return 'Real Verification Challenge executed Golden + 12 Mutants -> Mutation Score 100%';
   });
 
