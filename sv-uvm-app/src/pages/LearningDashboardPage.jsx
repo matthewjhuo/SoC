@@ -219,12 +219,12 @@ export default function LearningDashboardPage() {
           <div className="stat-value" style={{ color: 'var(--color-accent-green)' }}>
             {layers.fiveEvidenceModel.debugEvidence.score}% / {layers.fiveEvidenceModel.projectEvidence.score}%
           </div>
-          <div className="stat-label">Debug（Bug-Hunt {layers.fiveEvidenceModel.debugEvidence.bugHuntSolvedCount}）· Project（協議 {layers.fiveEvidenceModel.projectEvidence.protocolsMasteredCount} · 專案 {layers.fiveEvidenceModel.projectEvidence.explicitProjectCount}）</div>
+          <div className="stat-label">Debug（Bug-Hunt {layers.fiveEvidenceModel.debugEvidence.bugHuntSolvedCount}）· Project（已完成專案 {layers.fiveEvidenceModel.projectEvidence.explicitProjectCount}）</div>
           <div className="progress-bar" style={{ marginTop: '10px' }}>
             <div className="progress-fill" style={{ width: `${Math.round((layers.fiveEvidenceModel.debugEvidence.score + layers.fiveEvidenceModel.projectEvidence.score) / 2)}%`, background: 'var(--color-accent-green)' }} />
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
-            模擬考 {layers.fiveEvidenceModel.projectEvidence.examCount} 次 · 診斷 {layers.fiveEvidenceModel.knowledgeEvidence.hasDiagnostic ? '已完成' : '未完成'}
+            協議知識 {layers.fiveEvidenceModel.knowledgeEvidence.protocolsMasteredCount} · 模擬考 {layers.fiveEvidenceModel.knowledgeEvidence.examCount} 次 · 診斷 {layers.fiveEvidenceModel.knowledgeEvidence.hasDiagnostic ? '已完成' : '未完成'}
           </div>
         </div>
 
@@ -238,6 +238,39 @@ export default function LearningDashboardPage() {
           <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '8px', lineHeight: 1.4 }}>
             {layers.engineeringCompetency.guardNote}
           </div>
+        </div>
+      </section>
+
+      {/* 2b. Verified Project Evidence & 8-Dimension DV Competency Breakdown (M3.2-05/06) */}
+      <section className="card" aria-label="Verified Project & DV Competency Breakdown" style={{ padding: '18px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+          <h2 style={{ fontSize: '1.05rem', margin: 0 }}>已驗收專案證據與 8 維 DV 能力矩陣</h2>
+          <span data-testid="dashboard-competency-score" style={{ fontSize: '0.82rem', color: 'var(--color-accent-cyan)', fontWeight: 700 }}>
+            Engineering Competency: {layers.engineeringCompetency.score}% ({layers.engineeringCompetency.tier})
+          </span>
+        </div>
+
+        <div data-testid="verified-projects-list" style={{ marginBottom: '12px', fontSize: '0.8rem' }}>
+          {Object.entries(state.projectEvidence || {}).length === 0 ? (
+            <div style={{ color: 'var(--color-text-muted)' }}>尚無已核發獨立學分之專案證據（須於 /playground 通過獨立挑戰評量）。</div>
+          ) : (
+            Object.entries(state.projectEvidence).map(([pid, pe]) => (
+              <div key={pid} data-project-id={pid} data-run-id={pe.runId || ''} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', marginBottom: '6px' }}>
+                <strong>{pid}</strong> — {pe.title} · Provenance: <code>{pe.provenance || 'Self-Reported'}</code> · Run ID: <code>{pe.runId || 'N/A'}</code>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '8px', fontSize: '0.76rem' }}>
+          {(rec.dvCompetencyBreakdown || []).map(d => (
+            <div key={d.dimension} style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'rgba(255,255,255,0.02)' }}>
+              <div style={{ fontWeight: 700 }}>{d.dimension}</div>
+              <div style={{ color: d.status === 'Assessed' ? 'var(--color-accent-green)' : 'var(--color-text-muted)', marginTop: '2px' }}>
+                {d.status === 'Assessed' ? `${d.score}% (Assessed)` : 'Not Assessed'}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

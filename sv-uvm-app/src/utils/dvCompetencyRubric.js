@@ -1,9 +1,16 @@
-// M3.1-02 Student Achievement Protection & M3.1-08 8-Dimension DV Competency Rubric
-// Guarantees:
-//   - Unmodified Golden RTL / Starter TB, loaded Reference Solutions, Demo runs, Compile-only,
-//     and FAIL runs NEVER earn independent Project Completion Credit.
-//   - 8 independent DV competency dimensions with inspectable evidenceBreakdown.
-//   - Unsupported / unassessed dimensions return status 'Not Assessed' (score: null) — NEVER 100%!
+// M3.1-02 + M3.2-01/05: Unified Student Credit Eligibility & 8-Dimension DV Competency Rubric
+// Single Shared Eligibility Engine consumed by:
+//   - Project Completion & Lab Execution Evidence (learningProfileStorage.js)
+//   - Eight-Dimension DV Rubric & Engineering Competency (recommendationEngine.js)
+//   - Learning Dashboard & Playground UI
+//
+// Strictly separates 4 states:
+//   1. executionPassed    — simulator ran cleanly without infra/compile error
+//   2. assessmentPassed   — grader/mutation gate passed (10/10 RTL or 12/12 complete + >=75% mutation)
+//   3. creditGranted      — submission qualified (non-default, non-reference, verified provenance, not practice)
+//   4. competencyVerified — creditGranted === true (uncredited PASS runs NEVER inflate DV competency!)
+
+import { qualifySubmission } from './submissionQualification.js';
 
 export const DV_COMPETENCY_DIMENSIONS = Object.freeze([
   'RTL Design',
@@ -32,8 +39,8 @@ const VERIFIED_PROVENANCE = new Set([
 ]);
 
 /**
- * M3.1-02: Strict Student Achievement Credit Protection Gate.
- * Determines whether a Playground execution run is eligible for independent Project Completion Credit.
+ * M3.2-05: Unified Credit Eligibility Engine.
+ * Evaluates executionPassed, assessmentPassed, creditGranted, and competencyVerified in one place.
  */
 export function evaluateCreditEligibility(runEvidence = {}, options = {}) {
   const mode = runEvidence.assessmentMode || options.assessmentMode || 'demonstration';
@@ -41,93 +48,89 @@ export function evaluateCreditEligibility(runEvidence = {}, options = {}) {
   const provenance = runEvidence.evidenceProvenance || null;
   const referenceSolutionLoaded = Boolean(options.referenceSolutionLoaded || runEvidence.referenceSolutionLoaded);
   const isCompileOnly = options.mode === 'compile' || runEvidence.mode === 'compile';
+  const cancelled = Boolean(runEvidence.cancelled);
 
+  const executionPassed = !isCompileOnly && !cancelled && runEvidence.compiled === true && status !== 'NOT_RUN' && status !== 'BLOCKED';
+  const assessmentPassed = executionPassed && status === 'PASS';
+
+  const deny = (classification, reason, labExecutionCredit = false) => ({
+    executionPassed,
+    assessmentPassed,
+    creditGranted: false,
+    competencyVerified: false,
+    labExecutionCredit,
+    classification,
+    reason,
+  });
+
+  if (cancelled) {
+    return deny('CANCELLED_NO_CREDIT', 'Simulation was cancelled before completion; zero credit granted.');
+  }
   if (isCompileOnly) {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'COMPILE_ONLY_NO_CREDIT',
-      reason: 'Compile-only invocation does not execute simulation and grants zero simulation/project credit.',
-    };
+    return deny('COMPILE_ONLY_NO_CREDIT', 'Compile-only invocation does not execute simulation and grants zero credit.');
   }
   if (status === 'NOT_RUN' || status === 'BLOCKED') {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'DEMO_OR_BLOCKED_NO_CREDIT',
-      reason: `Run status is ${status} (no verified live simulation executed); zero credit granted.`,
-    };
+    return deny('DEMO_OR_BLOCKED_NO_CREDIT', `Run status is ${status} (no verified live simulation executed); zero credit granted.`);
   }
   if (status !== 'PASS') {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'SIMULATION_FAIL_NO_CREDIT',
-      reason: `Simulation did not PASS (status=${status}); zero completion credit granted.`,
-    };
+    return deny('SIMULATION_FAIL_NO_CREDIT', `Simulation did not PASS (status=${status}); zero completion credit granted.`);
   }
   if (!VERIFIED_PROVENANCE.has(provenance)) {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'UNVERIFIED_PROVENANCE_NO_CREDIT',
-      reason: 'Missing verified simulator provenance tier.',
-    };
+    return deny('UNVERIFIED_PROVENANCE_NO_CREDIT', 'Missing verified simulator provenance tier.');
   }
   if (mode === 'demonstration') {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'DEMO_EXECUTION_ONLY',
-      reason: 'Demonstration Mode records example execution only and NEVER grants independent Project Completion.',
-    };
+    return deny('DEMO_EXECUTION_ONLY', 'Demonstration Mode records example execution only and NEVER grants independent Project Credit.');
   }
   if (mode === 'guided-lab') {
-    return {
-      creditGranted: false,
-      labExecutionCredit: true,
-      classification: 'GUIDED_LAB_EXECUTION',
-      reason: 'Guided Lab Mode records lab execution progress but requires RTL/Verification Challenge for independent Project Credit.',
-    };
+    return deny('GUIDED_LAB_EXECUTION', 'Guided Lab Mode records lab execution progress only; requires RTL/Verification Challenge for independent Project Credit.', true);
   }
   if (referenceSolutionLoaded) {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'REFERENCE_SOLUTION_NO_CREDIT',
-      reason: 'Reference solution was loaded into the workspace; no independent Project Credit granted.',
-    };
+    return deny('REFERENCE_SOLUTION_NO_CREDIT', 'Reference solution was loaded into workspace; no independent Project Credit granted.');
   }
+
+  // Canonical submission qualification (if raw source or precomputed qualification is supplied)
+  const subQual = runEvidence.submissionQualification
+    || (options.rtlCode !== undefined || options.tbCode !== undefined
+      ? qualifySubmission({ assessmentMode: mode, rtlCode: options.rtlCode, tbCode: options.tbCode, referenceSolutionLoaded })
+      : null);
+
+  if (subQual && !subQual.qualified) {
+    const cls = subQual.status === 'REVIEW_REQUIRED' ? 'REVIEW_REQUIRED' : (subQual.code || 'SUBMISSION_NOT_QUALIFIED');
+    return deny(cls, subQual.reason);
+  }
+
   if (mode === 'rtl-challenge' && runEvidence.isDefaultGoldenRtl === true) {
-    return {
-      creditGranted: false,
-      labExecutionCredit: false,
-      classification: 'DEMO_EXECUTION_ONLY',
-      reason: 'Unmodified default Golden RTL cannot earn independent RTL Challenge Project Credit.',
-    };
+    return deny('DEMO_EXECUTION_ONLY', 'Unmodified default Golden RTL cannot earn independent RTL Challenge Project Credit.');
   }
+
   if (mode === 'verification-challenge') {
     if (runEvidence.isDefaultStarterTb === true) {
-      return {
-        creditGranted: false,
-        labExecutionCredit: false,
-        classification: 'DEMO_EXECUTION_ONLY',
-        reason: 'Unmodified default Starter Testbench cannot earn independent Verification Challenge Project Credit.',
-      };
+      return deny('DEMO_EXECUTION_ONLY', 'Unmodified default Starter Testbench cannot earn independent Verification Challenge Project Credit.');
     }
     const mut = runEvidence.mutationReport;
-    if (!mut || mut.goldenDutPassRate !== 100 || mut.passed !== true) {
-      return {
-        creditGranted: false,
-        labExecutionCredit: false,
-        classification: 'MUTATION_GATE_NOT_MET',
-        reason: 'Verification Challenge requires 100% Golden DUT pass rate and meeting Mutation Score threshold.',
-      };
+    if (
+      !mut
+      || mut.practiceMode === true
+      || mut.goldenDutPassRate !== 100
+      || mut.executionCompleteness !== 100
+      || (mut.missingMutants && mut.missingMutants.length > 0)
+      || (mut.duplicateMutants && mut.duplicateMutants.length > 0)
+      || (mut.unexpectedMutants && mut.unexpectedMutants.length > 0)
+      || (mut.infrastructureErrors && mut.infrastructureErrors.length > 0)
+      || mut.passed !== true
+    ) {
+      return deny(
+        mut?.practiceMode ? 'PRACTICE_ONLY_NO_CREDIT' : 'MUTATION_COMPLETENESS_OR_SCORE_NOT_MET',
+        mut?.reason || 'Verification Challenge requires 100% Golden DUT pass, 100% mutant completeness (12/12), and >=75% Mutation Score.'
+      );
     }
   }
 
   return {
+    executionPassed: true,
+    assessmentPassed: true,
     creditGranted: true,
+    competencyVerified: true,
     labExecutionCredit: true,
     classification: mode === 'verification-challenge' ? 'VERIFICATION_CHALLENGE_VERIFIED' : 'RTL_CHALLENGE_VERIFIED',
     reason: `Verified independent completion in ${mode} (${provenance}).`,
@@ -135,15 +138,23 @@ export function evaluateCreditEligibility(runEvidence = {}, options = {}) {
 }
 
 /**
- * M3.1-08: Compute 8 independent DV competency dimensions with inspectable evidenceBreakdown.
- * Dimensions without tool support or executed evidence return `status: 'Not Assessed', score: null`.
+ * M3.2-05: 8-Dimension DV Competency Breakdown strictly gated by Unified Eligibility.
+ * CRITICAL RED LINE: Runs with `creditGranted !== true` or `competencyVerified !== true`
+ * (even when `verificationStatus === 'PASS'`) MUST NEVER inflate ANY independent competency score!
+ * Also NEVER auto-awards 100 to every skill from a single run; each dimension reads its own dynamic evidence.
  */
 export function computeDvCompetencyBreakdown(progress = {}) {
   const runs = Array.isArray(progress.playgroundRuns) ? progress.playgroundRuns : [];
-  const rtlPasses = runs.filter(r => r.assessmentMode === 'rtl-challenge' && r.verificationStatus === 'PASS' && r.creditGranted);
-  const verifRuns = runs.filter(r => r.assessmentMode === 'verification-challenge');
-  const verifPasses = verifRuns.filter(r => r.verificationStatus === 'PASS');
-  const bestMutScore = verifRuns.reduce((max, r) => Math.max(max, Number(r.mutationScore || 0)), 0);
+  // Strictly filter to verified, credited runs ONLY!
+  const creditedRuns = runs.filter(r => r && r.verificationStatus === 'PASS' && r.creditGranted === true && r.competencyVerified !== false);
+  const creditedRtlRuns = creditedRuns.filter(r => r.assessmentMode === 'rtl-challenge');
+  const creditedVerifRuns = creditedRuns.filter(r => r.assessmentMode === 'verification-challenge');
+
+  const bestMutScore = creditedVerifRuns.reduce((max, r) => Math.max(max, Number(r.mutationScore || 0)), 0);
+  const maxAssertionsExec = creditedRuns.reduce((max, r) => Math.max(max, Number(r.dynamicEvidence?.assertionChecksExecuted || 0)), 0);
+  const maxScoreboardExec = creditedRuns.reduce((max, r) => Math.max(max, Number(r.dynamicEvidence?.scoreboardChecksExecuted || 0)), 0);
+  const maxBoundaryCount = creditedVerifRuns.reduce((max, r) => Math.max(max, Number(r.dynamicEvidence?.boundaryCoverageCount || 0)), 0);
+
   const bugHuntCount = Object.keys(progress.bugHuntSolved || {}).length;
   const protocolsCount = Object.keys(progress.protocolsMastered || {}).length;
   const verifiedLabsCount = Object.values(progress.labExecutions || {}).filter(x => x?.status === 'PASS').length;
@@ -155,30 +166,47 @@ export function computeDvCompetencyBreakdown(progress = {}) {
     evidenceBreakdown,
   });
 
+  // Each dimension is scored strictly from its own dynamic evidence (no blanket 100% auto-award!)
+  const rtlScore = creditedRtlRuns.length > 0
+    ? Math.min(100, 75 + Math.min(25, creditedRtlRuns.length * 15))
+    : (verifiedLabsCount > 0 ? Math.min(60, verifiedLabsCount * 15) : null);
+
+  const tbScore = creditedVerifRuns.length > 0
+    ? Math.min(100, Math.round((bestMutScore * 0.6) + ((maxBoundaryCount / 5) * 40)))
+    : null;
+
+  const assertScore = maxAssertionsExec > 0
+    ? Math.min(100, Math.round(Math.min(1, maxAssertionsExec / 100) * 100))
+    : null;
+
+  const sbScore = maxScoreboardExec > 0
+    ? Math.min(100, Math.round(Math.min(1, maxScoreboardExec / 150) * 100))
+    : null;
+
   return [
     dim(
       'RTL Design',
-      rtlPasses.length > 0 ? 100 : (verifiedLabsCount > 0 ? Math.min(70, verifiedLabsCount * 15) : null),
-      rtlPasses.length > 0 || verifiedLabsCount > 0 ? 'Assessed' : 'Not Assessed',
-      { verifiedRtlChallenges: rtlPasses.length, verifiedLabExecutions: verifiedLabsCount }
+      rtlScore,
+      rtlScore !== null ? 'Assessed' : 'Not Assessed',
+      { creditedRtlChallenges: creditedRtlRuns.length, verifiedLabExecutions: verifiedLabsCount }
     ),
     dim(
       'Testbench Development',
-      verifPasses.length > 0 ? 100 : (verifRuns.length > 0 ? 35 : null),
-      verifRuns.length > 0 ? 'Assessed' : 'Not Assessed',
-      { verificationChallengeRuns: verifRuns.length, passedRuns: verifPasses.length }
+      tbScore,
+      tbScore !== null ? 'Assessed' : 'Not Assessed',
+      { creditedVerificationChallenges: creditedVerifRuns.length, bestMutationScore: bestMutScore, boundaryEventsObserved: maxBoundaryCount }
     ),
     dim(
       'Assertion Development',
-      verifPasses.length > 0 ? Math.min(100, verifPasses.length * 100) : null,
-      verifPasses.length > 0 ? 'Assessed' : 'Not Assessed',
-      { verifiedAssertionRuns: verifPasses.length, note: 'Concurrent SVA cover/assert requires full IEEE 1800 simulator; immediate assertions assessed in Icarus/Verilator.' }
+      assertScore,
+      assertScore !== null ? 'Assessed' : 'Not Assessed',
+      { dynamicAssertionChecksExecuted: maxAssertionsExec, note: 'Scored strictly from dynamic assertion execution count in credited runs.' }
     ),
     dim(
       'Scoreboard Design',
-      rtlPasses.length > 0 || verifPasses.length > 0 ? Math.min(100, (rtlPasses.length + verifPasses.length) * 50) : null,
-      rtlPasses.length > 0 || verifPasses.length > 0 ? 'Assessed' : 'Not Assessed',
-      { referenceScoreboardPasses: rtlPasses.length, studentTbPasses: verifPasses.length }
+      sbScore,
+      sbScore !== null ? 'Assessed' : 'Not Assessed',
+      { dynamicScoreboardChecksExecuted: maxScoreboardExec, note: 'Scored strictly from dynamic scoreboard comparison checks in credited runs.' }
     ),
     dim(
       'Protocol Verification',
@@ -196,13 +224,13 @@ export function computeDvCompetencyBreakdown(progress = {}) {
       'Coverage Analysis',
       null,
       'Not Assessed',
-      { reason: 'Icarus Verilog 12.0 does not support IEEE 1800 covergroups; honestly reported as Not Assessed rather than awarding unearned points.' }
+      { reason: 'Icarus Verilog 12.0 does not support IEEE 1800 covergroups; honestly reported as Not Assessed.' }
     ),
     dim(
       'Mutation Detection',
-      verifRuns.length > 0 ? Math.round(bestMutScore) : null,
-      verifRuns.length > 0 ? 'Assessed' : 'Not Assessed',
-      { bestMutationScore: bestMutScore, verificationRuns: verifRuns.length }
+      creditedVerifRuns.length > 0 ? Math.round(bestMutScore) : null,
+      creditedVerifRuns.length > 0 ? 'Assessed' : 'Not Assessed',
+      { bestMutationScore: bestMutScore, creditedVerificationRuns: creditedVerifRuns.length }
     ),
   ];
 }

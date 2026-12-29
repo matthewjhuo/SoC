@@ -271,6 +271,7 @@ function makeMemoryStorage() {
   const goodSync = recordPlaygroundVerification(storage, 'sync-fifo-v1', {
     runId: 'run-local-9999',
     assessmentMode: 'rtl-challenge',
+    compiled: true,
     isDefaultGoldenRtl: false,
     simulator: 'icarus',
     simulatorVersion: '12.0',

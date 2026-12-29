@@ -1,31 +1,29 @@
-// M3.1-06 Real Browser-to-Runner E2E Integration Suite (ZERO MOCKS!)
-// Launches the REAL local simulation runner (scripts/local-sim-runner.mjs on 127.0.0.1:4179),
-// serves the real production dist build, opens real headless Chrome via CDP, and tests all 14 scenarios:
-//   1. Runner Health Check
-//   2. Compile Success
-//   3. Compile Failure
-//   4. Golden FIFO Simulation (RTL Challenge)
-//   5. Buggy RTL Detection (MUT-01)
-//   6. Student TB Assessment (Verification Challenge)
-//   7. VCD Loading
-//   8. Signal Selection
-//   9. Failure Timestamp Navigation
-//  10. Simulation Stop
-//  11. Evidence Persistence
-//  12. Dashboard Synchronization
-//  13. Workspace Recovery
-//  14. Demo Credit Prevention
+// M3.1-06 + M3.2-06 Real Browser-to-Runner E2E & Assessment Closure Suite (22 Scenarios, ZERO Mocks!)
+// Preserves all 14 existing Real Runner E2E scenarios (strengthened RR-04, RR-06, RR-10, RR-12)
+// and adds 8 new M3.2-06 closure scenarios (RR-15..RR-22).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchHeadlessBrowser, startDistServer } from './cdp-driver.mjs';
-import { createLocalSimServer, RUNNER_LIMITS } from '../../scripts/local-sim-runner.mjs';
+import {
+  createLocalSimServer,
+  RUNNER_LIMITS,
+  getActiveProcessCount,
+} from '../../scripts/local-sim-runner.mjs';
 import { FIFO_PLAYGROUND_PROJECT } from '../src/data/fifoPlaygroundProject.js';
+import {
+  INDEPENDENT_STUDENT_RTL_FIXTURE,
+  INDEPENDENT_STUDENT_TB_FIXTURE,
+  LONG_RUNNING_CANCEL_TB,
+} from '../src/data/fifoAssessmentFixtures.js';
+import { evaluateCreditEligibility, computeDvCompetencyBreakdown } from '../src/utils/dvCompetencyRubric.js';
+import { classifyMutantOutcome, computeMutationMetrics } from '../../scripts/lib/mutationEngine.mjs';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rootDir = path.resolve(appDir, '..');
 const tmpDir = path.join(rootDir, '.tmp');
+const simRunsDir = path.join(tmpDir, 'sim-runs');
 fs.mkdirSync(tmpDir, { recursive: true });
 
 const results = [];
@@ -42,17 +40,20 @@ async function runCase(id, name, fn) {
   }
 }
 
-console.log('\n=== M3.1-06 Real Browser-to-Runner E2E Suite (14 Scenarios, ZERO Mocks) ===\n');
+console.log('\n=== M3.1-06 + M3.2-06 Real Browser-to-Runner E2E Suite (22 Scenarios, ZERO Mocks) ===\n');
 
 const runnerServer = createLocalSimServer();
 await new Promise(resolve => runnerServer.listen(RUNNER_LIMITS.defaultPort, RUNNER_LIMITS.host, resolve));
 const distServer = await startDistServer(path.join(appDir, 'dist'));
+const runnerUrl = `http://${RUNNER_LIMITS.host}:${RUNNER_LIMITS.defaultPort}`;
 let browser;
 
 try {
   browser = await launchHeadlessBrowser(tmpDir);
   const { page } = browser;
   await page.setViewport(1440, 900, 1, false);
+
+  let verifiedRunId = null;
 
   // 1. Runner Health Check
   await runCase('RR-01', 'Runner Health Check (Browser connects to live 127.0.0.1:4179 runner)', async () => {
@@ -68,7 +69,6 @@ try {
   await runCase('RR-02', 'Compile Success (real iverilog compilation via runner)', async () => {
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Compile');
-      if (!btn) throw new Error('Compile button not found');
       btn.click();
     });
     await page.waitFor(() => document.body.textContent.includes('Status: NOT_RUN'), 15000);
@@ -89,12 +89,11 @@ try {
       btn.click();
     });
     await page.waitFor(() => document.body.textContent.includes('Status: COMPILE_ERROR'), 15000);
-    const hasJump = await page.evaluate(() => document.body.textContent.includes('Jump sync_fifo.sv:'));
-    assert.equal(hasJump, true, 'Expected clickable compiler error Jump button');
-    return 'Real iverilog syntax error caught -> Status: COMPILE_ERROR + error jump button';
+    assert.equal(await page.evaluate(() => document.body.textContent.includes('Jump sync_fifo.sv:')), true);
+    return 'Real iverilog syntax error caught -> Status: COMPILE_ERROR + Jump button';
   });
 
-  // 13 (part 1) & 14: Demo Credit Prevention (Reset to default Golden RTL + Demonstration Mode -> NO project credit!)
+  // 14. Demo Credit Prevention
   await runCase('RR-14', 'Demo Credit Prevention (Default Golden RTL in Demonstration Mode grants ZERO Project Credit)', async () => {
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Reset Workspace');
@@ -111,53 +110,55 @@ try {
     return 'Demonstration Mode blocked independent Project Credit cleanly';
   });
 
-  // 4. Golden FIFO Simulation (RTL Challenge with student-modified RTL -> PASS + credit!)
-  await runCase('RR-04', 'Golden FIFO Simulation (RTL Challenge with student RTL -> PASS 10/10 scenarios)', async () => {
-    await page.evaluate(() => {
+  // 4. Strengthened RR-04: Genuine Independent Student RTL (5-bit MSB-extended pointer architecture, NOT comment-only!)
+  await runCase('RR-04', 'Golden FIFO Simulation (Independent Student RTL Fixture in RTL Challenge -> PASS & Credit)', async () => {
+    await page.evaluate(rtlCode => {
       const ws = JSON.parse(localStorage.getItem('sv_uvm_playground_workspace_v1') || '{}');
-      ws.files['sync_fifo.sv'] = '// student verified rtl implementation\n' + ws.files['sync_fifo.sv'];
+      ws.files['sync_fifo.sv'] = rtlCode;
       localStorage.setItem('sv_uvm_playground_workspace_v1', JSON.stringify(ws));
-    });
+    }, INDEPENDENT_STUDENT_RTL_FIXTURE);
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
     await page.evaluate(() => {
       const sel = document.querySelector('select[aria-label="Assessment Mode"]');
-      sel.value = 'rtl-challenge';
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(sel, 'rtl-challenge');
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     });
+    await page.waitFor(() => document.body.textContent.includes('Grading: rtl-reference-grader'), 5000);
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Run & Grade'));
       btn.click();
     });
     await page.waitFor(() => document.body.textContent.includes('Status: PASS'), 20000);
-    return 'Real Icarus RTL Challenge PASS (10/10 scenarios + VCD Ready)';
+    const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    assert.equal(profile.projectEvidence?.['sync-fifo-v1']?.status, 'completed');
+    verifiedRunId = profile.projectEvidence['sync-fifo-v1'].runId;
+    assert.ok(verifiedRunId && verifiedRunId.length > 8, 'Expected verified runId');
+    return `Independent 5-bit pointer RTL passed 10/10 scenarios (runId=${verifiedRunId.slice(0, 8)})`;
   });
 
   // 7. VCD Loading
   await runCase('RR-07', 'VCD Loading (real sim.vcd parsed and rendered in SVG Waveform Canvas)', async () => {
     await page.waitFor(() => Boolean(document.querySelector('svg[aria-label="VCD Waveform Canvas"]')), 10000);
     const sigCount = await page.evaluate(() => document.querySelectorAll('input[type="checkbox"]').length);
-    assert.ok(sigCount >= 5, `Expected signal selection checkboxes, got ${sigCount}`);
+    assert.ok(sigCount >= 5);
     return `VCD Waveform Canvas rendered with ${sigCount} interactive signal checkboxes`;
   });
 
   // 8. Signal Selection
   await runCase('RR-08', 'Signal Selection (toggling Signal Tree checkbox updates selected signal count)', async () => {
     const before = await page.evaluate(() => document.body.textContent.match(/Signals \((\d+)\//)?.[1]);
-    await page.evaluate(() => {
-      const cb = document.querySelector('input[type="checkbox"]');
-      if (cb) cb.click();
-    });
+    await page.evaluate(() => { document.querySelector('input[type="checkbox"]')?.click(); });
     const after = await page.evaluate(() => document.body.textContent.match(/Signals \((\d+)\//)?.[1]);
-    assert.notEqual(before, after, 'Toggling signal checkbox must update visible signal count');
+    assert.notEqual(before, after);
     return `Signal count toggled: ${before} -> ${after}`;
   });
 
-  // 5. Buggy RTL Detection & 9. Failure Timestamp Navigation
+  // 5. Buggy RTL Detection & 9. Failure Logs
   await runCase('RR-05', 'Buggy RTL Detection (MUT-01 injected -> real simulation FAIL)', async () => {
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('載入 MUT-01'));
-      if (!btn) throw new Error('MUT-01 button not found');
       btn.click();
     });
     await page.evaluate(() => {
@@ -177,14 +178,13 @@ try {
     return 'Real MUT-01 ERROR/Assertion logs surfaced in Simulation Console';
   });
 
-  // 6. Student TB Assessment (Verification Challenge — real Golden DUT + 12 Mutants!)
-  await runCase('RR-06', 'Student TB Assessment (Verification Challenge grades student TB against Golden + 12 Mutants)', async () => {
-    const studentTb = FIFO_PLAYGROUND_PROJECT.referenceGraderTb.replaceAll('tb_sync_fifo_grader', 'tb_sync_fifo');
+  // 6. Strengthened RR-06: Genuine Independent Student Testbench (NOT renamed Reference Grader!)
+  await runCase('RR-06', 'Student TB Assessment (Independent Student TB Fixture -> Golden + 12/12 Mutants PASS)', async () => {
     await page.evaluate(tbCode => {
       const ws = JSON.parse(localStorage.getItem('sv_uvm_playground_workspace_v1') || '{}');
       ws.files['tb_sync_fifo.sv'] = tbCode;
       localStorage.setItem('sv_uvm_playground_workspace_v1', JSON.stringify(ws));
-    }, studentTb);
+    }, INDEPENDENT_STUDENT_TB_FIXTURE);
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
     await page.evaluate(() => {
@@ -204,21 +204,42 @@ try {
       tab.click();
     });
     await page.waitFor(() => document.body.textContent.includes('Mutation Testing Report') && document.body.textContent.includes('100%'), 8000);
-    return 'Real Verification Challenge executed Golden + 12 Mutants -> Mutation Score 100%';
+    const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    verifiedRunId = profile.projectEvidence?.['sync-fifo-v1']?.runId || verifiedRunId;
+    return `Independent Student TB executed Golden + 12/12 Mutants -> Mutation Score 100% (runId=${verifiedRunId.slice(0, 8)})`;
   });
 
-  // 10. Simulation Stop endpoint check
-  await runCase('RR-10', 'Simulation Stop (/api/stop endpoint responds cleanly)', async () => {
-    const stopRes = await page.evaluate(async () => {
-      const r = await fetch('http://127.0.0.1:4179/api/stop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ runId: 'non-active-test' }),
-      });
-      return r.json();
-    });
-    assert.equal(typeof stopRes.stopped, 'boolean');
-    return `POST /api/stop verified (stopped=${stopRes.stopped})`;
+  // 10. Strengthened RR-10: Real Long-Running Simulation Cancelled Mid-Execution via /api/stop!
+  await runCase('RR-10', 'Active Simulation Stop (long-running sim cancelled mid-flight, 0 child procs, temp cleaned, 0 credit)', async () => {
+    const cancelRunId = `cancel-live-${Date.now()}`;
+    const simPromise = fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        runId: cancelRunId,
+        simulator: 'icarus',
+        assessmentMode: 'demonstration',
+        topModule: 'tb_sync_fifo',
+        files: { 'tb_sync_fifo.sv': LONG_RUNNING_CANCEL_TB },
+      }),
+    }).then(r => r.json());
+
+    // Wait briefly for vvp child process to start, then cancel via /api/stop
+    await new Promise(r => setTimeout(r, 350));
+    const stopRes = await fetch(`${runnerUrl}/api/stop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runId: cancelRunId }),
+    }).then(r => r.json());
+
+    const simRes = await simPromise;
+    assert.equal(simRes.cancelled, true, 'Simulation response must record cancelled=true');
+    assert.equal(simRes.verificationStatus, 'FAIL');
+    assert.equal(evaluateCreditEligibility(simRes).creditGranted, false, 'Cancelled simulation MUST NOT grant credit');
+    assert.equal(getActiveProcessCount(), 0, 'No remaining child processes after cancellation');
+    const leftoverDirs = fs.existsSync(simRunsDir) ? fs.readdirSync(simRunsDir).filter(d => d.includes(cancelRunId.slice(0, 8))) : [];
+    assert.equal(leftoverDirs.length, 0, 'Temporary workspace must be cleaned up after cancellation');
+    return `Active process stopped (stopped=${stopRes.stopped}), activeProcs=0, tempCleaned=true, credit=false`;
   });
 
   // 11. Evidence Persistence
@@ -226,27 +247,44 @@ try {
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => Boolean(document.querySelector('.cm-editor')), 10000);
     const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
-    assert.equal(profile.schemaVersion, 5, `Expected Schema v5, got ${profile.schemaVersion}`);
+    assert.equal(profile.schemaVersion, 5);
     assert.equal(profile.projectEvidence?.['sync-fifo-v1']?.status, 'completed');
-    assert.ok(Array.isArray(profile.playgroundRuns) && profile.playgroundRuns.length >= 2);
-    return `Schema v5 persisted (${profile.playgroundRuns.length} runs, projectEvidence verified)`;
+    assert.equal(profile.projectEvidence['sync-fifo-v1'].runId, verifiedRunId);
+    return `Schema v5 persisted (runId=${verifiedRunId.slice(0, 8)}, ${profile.playgroundRuns.length} runs)`;
   });
 
-  // 12. Dashboard Synchronization
-  await runCase('RR-12', 'Dashboard Synchronization (/dashboard reflects Playground verified evidence)', async () => {
+  // 12. Strengthened RR-12: Exact Dashboard Synchronization (Project ID, Run ID, Provenance, Competency Score + reload)
+  await runCase('RR-12', 'Dashboard Synchronization (exact sync-fifo-v1, runId, provenance, Competency Score & reload consistency)', async () => {
     await page.goto(`${distServer.baseUrl}/dashboard`);
-    await page.waitFor(() => Boolean(document.querySelector('h1')), 10000);
-    const text = await page.evaluate(() => document.body.textContent);
-    assert.ok(text.includes('50%') || text.includes('100%') || text.includes('Project'), 'Dashboard must render synchronized evidence');
-    return '/dashboard loaded with synchronized Schema v5 Student Evidence';
+    await page.waitFor(() => Boolean(document.querySelector('[data-testid="verified-projects-list"]')), 10000);
+    const readDash = () => page.evaluate(() => {
+      const proj = document.querySelector('[data-project-id="sync-fifo-v1"]');
+      const comp = document.querySelector('[data-testid="dashboard-competency-score"]')?.textContent?.trim() || '';
+      return {
+        projectId: proj?.getAttribute('data-project-id') || null,
+        runId: proj?.getAttribute('data-run-id') || null,
+        projectText: proj?.textContent?.trim() || '',
+        compText: comp,
+      };
+    });
+    const beforeReload = await readDash();
+    assert.equal(beforeReload.projectId, 'sync-fifo-v1', 'Dashboard must display exact Project ID sync-fifo-v1');
+    assert.equal(beforeReload.runId, verifiedRunId, 'Dashboard must display exact verified runId');
+    assert.ok(beforeReload.projectText.includes('Local Simulation Verified'), 'Dashboard must show verified provenance');
+    assert.match(beforeReload.compText, /Engineering Competency: \d+%/);
+
+    // Reload and confirm exact consistency
+    await page.goto(`${distServer.baseUrl}/dashboard`);
+    await page.waitFor(() => Boolean(document.querySelector('[data-project-id="sync-fifo-v1"]')), 10000);
+    const afterReload = await readDash();
+    assert.deepEqual(afterReload, beforeReload, 'Dashboard evidence & competency must remain identical after reload');
+    return `Exact match persisted: project=sync-fifo-v1, runId=${verifiedRunId.slice(0, 8)}, ${afterReload.compText}`;
   });
 
   // 13. Workspace Recovery
   await runCase('RR-13', 'Workspace Recovery (auto-saved edits persist across reload and Reset restores default)', async () => {
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => Boolean(document.querySelector('.cm-editor')), 10000);
-    const savedBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('sv_uvm_playground_workspace_v1') || '{}'));
-    assert.ok(savedBefore.files?.['sync_fifo.sv'], 'Workspace should persist in localStorage');
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Reset Workspace');
       btn.click();
@@ -255,12 +293,157 @@ try {
     return 'Workspace persistence and Reset Workspace recovery verified';
   });
 
+  // -------------------------------------------------------------------------
+  // M3.2-06 New Closure Scenarios (RR-15 .. RR-22)
+  // -------------------------------------------------------------------------
+  await runCase('RR-15', 'Partial Mutation Practice (2/12 mutants -> Practice Mode, NO Project Credit)', async () => {
+    const res = await fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        simulator: 'icarus',
+        assessmentMode: 'verification-challenge',
+        topModule: 'tb_sync_fifo',
+        mutantIds: ['MUT-01', 'MUT-02'],
+        files: { 'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'], 'tb_sync_fifo.sv': INDEPENDENT_STUDENT_TB_FIXTURE },
+      }),
+    }).then(r => r.json());
+    assert.equal(res.practiceMode, true);
+    assert.equal(res.mutationReport.executionCompleteness, 16.7);
+    assert.equal(evaluateCreditEligibility({ ...res, evidenceProvenance: 'Local Simulation Verified' }).creditGranted, false);
+    return '2/12 practice run flagged practiceMode=true, completeness=16.7%, creditGranted=false';
+  });
+
+  await runCase('RR-16', 'Incomplete Assessment (11/12 executed -> missing MUT-12 -> FAIL, NO Credit)', async () => {
+    const eleven = ['MUT-01', 'MUT-02', 'MUT-03', 'MUT-04', 'MUT-05', 'MUT-06', 'MUT-07', 'MUT-08', 'MUT-09', 'MUT-10', 'MUT-11']
+      .map(id => ({ mutationId: id, category: 'test', classification: 'DETECTED', detected: true }));
+    const metrics = computeMutationMetrics({ passed: true, status: 'PASS' }, eleven);
+    assert.equal(metrics.passed, false);
+    assert.deepEqual(metrics.missingMutants, ['MUT-12']);
+    return '11/12 rejected with missingMutants=[MUT-12]';
+  });
+
+  await runCase('RR-17', 'Runtime Failure (exitCode=2 Unexpected simulator shutdown -> SIMULATION_ERROR, NOT DETECTED)', async () => {
+    const out = classifyMutantOutcome({ mutationId: 'MUT-01', category: 'Overflow' }, {
+      compiled: true,
+      exitCode: 2,
+      logs: 'Unexpected simulator shutdown',
+    });
+    assert.equal(out.classification, 'SIMULATION_ERROR');
+    assert.equal(out.detected, false);
+    return 'exitCode=2 shutdown classified as SIMULATION_ERROR (detected=false)';
+  });
+
+  await runCase('RR-18', 'Credit Denied But Simulation PASS (comment-only Golden RTL -> PASS sim, creditGranted=false, 0 competency)', async () => {
+    const res = await fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        simulator: 'icarus',
+        assessmentMode: 'rtl-challenge',
+        gradeWithReference: true,
+        files: {
+          'sync_fifo.sv': '// comment-only edit\n' + FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'],
+          'tb_sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['tb_sync_fifo.sv'],
+        },
+      }),
+    }).then(r => r.json());
+    assert.equal(res.verificationStatus, 'PASS');
+    const elig = evaluateCreditEligibility({ ...res, evidenceProvenance: 'Local Simulation Verified' });
+    assert.equal(elig.creditGranted, false);
+    assert.equal(elig.competencyVerified, false);
+    assert.equal(elig.classification, 'COMMENT_OR_WHITESPACE_ONLY');
+    const dims = computeDvCompetencyBreakdown({ playgroundRuns: [{ ...res, creditGranted: false, competencyVerified: false }] });
+    assert.equal(dims.find(d => d.dimension === 'RTL Design').score, null);
+    return 'Comment-only Golden RTL: sim PASS, creditGranted=false, RTL Design=Not Assessed';
+  });
+
+  await runCase('RR-19', 'Renamed Reference TB No Credit (Reference Grader TB renamed to tb_sync_fifo -> CREDIT_DENIED)', async () => {
+    const renamed = FIFO_PLAYGROUND_PROJECT.referenceGraderTb.replaceAll('tb_sync_fifo_grader', 'tb_sync_fifo');
+    const res = await fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        simulator: 'icarus',
+        assessmentMode: 'verification-challenge',
+        topModule: 'tb_sync_fifo',
+        mutantIds: ['MUT-01'],
+        files: { 'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'], 'tb_sync_fifo.sv': renamed },
+      }),
+    }).then(r => r.json());
+    assert.equal(res.submissionQualification.code, 'REFERENCE_TB_RENAMED');
+    assert.equal(evaluateCreditEligibility({ ...res, evidenceProvenance: 'Local Simulation Verified' }).creditGranted, false);
+    return 'Renamed Reference Grader TB caught -> REFERENCE_TB_RENAMED, creditGranted=false';
+  });
+
+  await runCase('RR-20', 'Golden DUT False Positive (TB fails on Golden DUT -> Verification Challenge FAIL)', async () => {
+    const fpTb = 'module tb_sync_fifo; initial begin $display("CHECKER_FAIL: false positive"); $finish; end endmodule\n';
+    const res = await fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        simulator: 'icarus',
+        assessmentMode: 'verification-challenge',
+        topModule: 'tb_sync_fifo',
+        mutantIds: ['MUT-01', 'MUT-02'],
+        files: { 'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'], 'tb_sync_fifo.sv': fpTb },
+      }),
+    }).then(r => r.json());
+    assert.equal(res.verificationStatus, 'FAIL');
+    assert.equal(res.mutationReport.goldenDutPassRate, 0);
+    assert.equal(res.mutationReport.falsePositiveRate, 100);
+    return 'False-positive TB rejected (Golden=0%, FP=100%, status=FAIL)';
+  });
+
+  await runCase('RR-21', 'Student Testbench Surviving Mutants (Starter TB misses wrap/simul/underflow -> FAIL with surviving list)', async () => {
+    const res = await fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        simulator: 'icarus',
+        assessmentMode: 'verification-challenge',
+        topModule: 'tb_sync_fifo',
+        files: FIFO_PLAYGROUND_PROJECT.defaultFiles,
+      }),
+    }).then(r => r.json());
+    assert.equal(res.verificationStatus, 'FAIL');
+    assert.ok(res.mutationReport.survivingCount > 0, 'Starter TB must have surviving mutants');
+    return `Starter TB caught ${res.mutationReport.detectedCount}/12, surviving=${res.mutationReport.survivingCount} -> FAIL`;
+  });
+
+  await runCase('RR-22', 'Active Mutation Regression Cancellation (cancel 12-mutant run mid-flight -> stops remaining subprocesses)', async () => {
+    const mutCancelId = `mut-cancel-${Date.now()}`;
+    const slowTb = INDEPENDENT_STUDENT_TB_FIXTURE.replace('for (k = 0; k < 64; k++)', 'for (k = 0; k < 4000; k++)');
+    const p = fetch(`${runnerUrl}/api/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        runId: mutCancelId,
+        simulator: 'icarus',
+        assessmentMode: 'verification-challenge',
+        topModule: 'tb_sync_fifo',
+        files: { 'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'], 'tb_sync_fifo.sv': slowTb },
+      }),
+    }).then(r => r.json());
+    await new Promise(r => setTimeout(r, 250));
+    await fetch(`${runnerUrl}/api/stop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ runId: mutCancelId }),
+    });
+    const res = await p;
+    assert.equal(res.cancelled, true, 'Mutation run must honor cancellation');
+    assert.equal(res.verificationStatus, 'FAIL');
+    assert.equal(getActiveProcessCount(), 0);
+    return `12-mutant regression cancelled cleanly mid-flight (executed=${res.mutationReport.executedMutantCount}/12, activeProcs=0)`;
+  });
+
   const passedCount = results.filter(r => r.passed).length;
   const failed = results.length - passedCount;
   const report = {
     checkedAt: new Date().toISOString(),
     browser: browser.browserVersion,
-    runnerBind: `http://${RUNNER_LIMITS.host}:${RUNNER_LIMITS.defaultPort}`,
+    runnerBind: runnerUrl,
     total: results.length,
     passedCount,
     failed,

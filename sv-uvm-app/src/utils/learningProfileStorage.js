@@ -292,8 +292,13 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
     exitCode: runEvidence.exitCode ?? null,
     verificationStatus: runEvidence.verificationStatus || 'NOT_RUN',
     provenance: provenance || 'Unverified',
+    executionPassed: eligibility.executionPassed,
+    assessmentPassed: eligibility.assessmentPassed,
     creditGranted: eligibility.creditGranted,
+    competencyVerified: eligibility.competencyVerified,
     classification: eligibility.classification,
+    submissionQualification: runEvidence.submissionQualification || null,
+    dynamicEvidence: runEvidence.dynamicEvidence || null,
     mutationScore: runEvidence.mutationReport?.mutationScore ?? null,
     timestamp: runEvidence.timestamp || now,
   };

@@ -25,9 +25,11 @@ import {
   evaluateStudentTbOnGolden,
   classifyMutantOutcome,
   computeMutationMetrics,
+  extractDynamicExecutionEvidence,
 } from './lib/mutationEngine.mjs';
 import { FIFO_PLAYGROUND_PROJECT } from '../sv-uvm-app/src/data/fifoPlaygroundProject.js';
 import { FIFO_MUTANTS } from '../sv-uvm-app/src/data/fifoMutants.js';
+import { qualifySubmission } from '../sv-uvm-app/src/utils/submissionQualification.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const GRADER_VERSION = '2.0.0';
@@ -137,8 +139,27 @@ export function buildExecutionManifest(effectiveFiles) {
 }
 
 const activeProcesses = new Map();
+const cancelledRunIds = new Set();
 let activeJobCount = 0;
 const jobQueue = [];
+
+export function getActiveProcessCount() {
+  return activeProcesses.size;
+}
+
+export function cancelActiveRun(runId) {
+  if (!runId) return { stopped: false, runId: null };
+  cancelledRunIds.add(runId);
+  let stopped = false;
+  for (const [key, child] of activeProcesses.entries()) {
+    if (key === runId || key.startsWith(`${runId}-`)) {
+      killProcessTree(child);
+      activeProcesses.delete(key);
+      stopped = true;
+    }
+  }
+  return { stopped, runId };
+}
 
 export function getRunnerQueueState() {
   return {
@@ -366,6 +387,12 @@ export async function executeIsolatedSimulation(payload = {}) {
     const referenceGraderHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.referenceGraderTb);
     const defaultGoldenRtlHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv']);
     const defaultStarterTbHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['tb_sync_fifo.sv']);
+    const submissionQualification = qualifySubmission({
+      assessmentMode,
+      rtlCode: submittedRtl,
+      tbCode: submittedTb,
+      referenceSolutionLoaded: Boolean(payload.referenceSolutionLoaded),
+    });
 
     if (!simVersion) {
       const { executionManifest, workspaceManifestHash } = buildExecutionManifest(files);
@@ -419,11 +446,18 @@ export async function executeIsolatedSimulation(payload = {}) {
       });
       const goldenEval = evaluateStudentTbOnGolden(goldenRun);
       const mutantOutcomes = [];
+      const hasSubset = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0 && payload.mutantIds.length < FIFO_MUTANTS.length;
+      const practiceMode = Boolean(payload.practiceMode || hasSubset);
       const targetMutants = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0
         ? FIFO_MUTANTS.filter(m => payload.mutantIds.includes(m.mutationId))
         : FIFO_MUTANTS;
 
+      let cancelled = cancelledRunIds.has(runId);
       for (const mut of targetMutants) {
+        if (cancelledRunIds.has(runId)) {
+          cancelled = true;
+          break;
+        }
         const mutRun = await runSingleCompileAndSim({
           runId: `${runId}-${mut.mutationId}`,
           simulator,
@@ -432,17 +466,24 @@ export async function executeIsolatedSimulation(payload = {}) {
           effectiveTop: topModule,
           captureVcd: false,
         });
+        if (cancelledRunIds.has(runId)) {
+          cancelled = true;
+          break;
+        }
         mutantOutcomes.push(classifyMutantOutcome(mut, mutRun));
       }
+      cancelledRunIds.delete(runId);
 
+      // M3.2-04: Strictly dynamic execution evidence from actual Golden simulation output!
+      const dynamicEvidence = extractDynamicExecutionEvidence(goldenRun.logs);
       const mutationReport = computeMutationMetrics(goldenEval, mutantOutcomes, {
-        coverageSupported: false, // Icarus Verilog lacks IEEE 1800 covergroup -> honestly 'Not Assessed'!
-        assertionsCount: (submittedTb.match(/assert|Assertion|FAIL:/gi) || []).length,
-        boundaryScenariosCovered: Math.min(4, (submittedTb.match(/overflow|underflow|full|empty|wrap|simul/gi) || []).length),
-        reproducible: true,
+        practiceMode,
+        dynamicEvidence,
+        reexecutionVerified: false,
       });
 
       const { executionManifest, workspaceManifestHash } = buildExecutionManifest(goldenFiles);
+      const finalStatus = cancelled ? 'FAIL' : mutationReport.verificationStatus;
       return {
         runId,
         sourceHash: submittedRtlHash,
@@ -464,24 +505,30 @@ export async function executeIsolatedSimulation(payload = {}) {
         exitCode: goldenRun.exitCode,
         duration: Date.now() - startMut,
         compiled: goldenRun.compiled,
+        cancelled,
+        practiceMode,
+        submissionQualification,
+        dynamicEvidence,
         isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
         isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
-        expectedResult: 'Student TB passes Golden DUT (0% FP) and catches >=75% of 12 FIFO mutants',
-        actualResult: `Golden=${goldenEval.status}, MutationScore=${mutationReport.mutationScore}% (${mutationReport.detectedCount}/${mutationReport.totalMutants})`,
-        verificationStatus: mutationReport.verificationStatus,
+        expectedResult: 'Student TB passes Golden DUT (0% FP), 100% mutant completeness (12/12), and >=75% Mutation Score',
+        actualResult: cancelled
+          ? 'CANCELLED mid-execution via /api/stop (zero credit)'
+          : `Golden=${goldenEval.status}, Completeness=${mutationReport.executionCompleteness}%, MutationScore=${mutationReport.mutationScore}% (${mutationReport.detectedCount}/${mutationReport.requiredMutantCount})`,
+        verificationStatus: finalStatus,
         logs: goldenRun.logs,
         vcd: goldenRun.vcd,
         resourceUsage: goldenRun.resourceUsage,
         mutationReport,
         grade: {
-          verificationStatus: mutationReport.verificationStatus,
-          passed: mutationReport.passed,
-          score: mutationReport.normalizedScore,
-          reasons: mutationReport.passed ? [] : [mutationReport.reason],
-          passedScenarios: [],
+          verificationStatus: finalStatus,
+          passed: !cancelled && mutationReport.passed,
+          score: cancelled ? 0 : mutationReport.normalizedScore,
+          reasons: cancelled ? ['Mutation regression cancelled via /api/stop.'] : (mutationReport.passed ? [] : [mutationReport.reason]),
+          passedScenarios: dynamicEvidence.scenariosPassed,
           missingScenarios: [],
-          scoreboardChecks: 0,
-          assertionsPassed: 0,
+          scoreboardChecks: dynamicEvidence.scoreboardChecksExecuted,
+          assertionsPassed: dynamicEvidence.assertionChecksExecuted,
           negativeMatches: goldenEval.passed ? [] : [goldenEval.reason],
         },
       };
@@ -539,6 +586,11 @@ export async function executeIsolatedSimulation(payload = {}) {
           minAssertionsPassed: usedRefGrader ? 300 : 1,
         });
 
+    const dynamicEvidence = extractDynamicExecutionEvidence(runRes.logs);
+    const cancelled = cancelledRunIds.has(runId);
+    cancelledRunIds.delete(runId);
+    const finalStatus = cancelled ? 'FAIL' : grade.verificationStatus;
+
     return {
       runId,
       sourceHash: submittedRtlHash,
@@ -560,17 +612,22 @@ export async function executeIsolatedSimulation(payload = {}) {
       exitCode: runRes.exitCode,
       duration: runRes.duration,
       compiled: runRes.compiled,
+      cancelled,
+      submissionQualification,
+      dynamicEvidence,
       isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
       isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
       expectedResult: usedRefGrader
         ? '10/10 FIFO scenarios + reference scoreboard + assertions PASS'
         : 'Clean compile and simulation run (not auto-graded without reference grader)',
-      actualResult: (runRes.stdout || runRes.stderr || '').split(/\r?\n/).filter(Boolean).slice(-1)[0] || grade.verificationStatus,
-      verificationStatus: grade.verificationStatus,
+      actualResult: cancelled
+        ? 'CANCELLED mid-execution via /api/stop'
+        : ((runRes.stdout || runRes.stderr || '').split(/\r?\n/).filter(Boolean).slice(-1)[0] || finalStatus),
+      verificationStatus: finalStatus,
       logs: runRes.logs,
       vcd: runRes.vcd,
       resourceUsage: runRes.resourceUsage,
-      grade,
+      grade: cancelled ? { ...grade, verificationStatus: 'FAIL', passed: false, score: 0, reasons: ['Simulation cancelled via /api/stop.'] } : grade,
     };
   } finally {
     releaseJobSlot();
@@ -625,14 +682,7 @@ export function createLocalSimServer() {
         try {
           const parsed = JSON.parse(body || '{}');
           if (req.url === '/api/stop') {
-            const child = activeProcesses.get(parsed.runId);
-            if (child) {
-              killProcessTree(child);
-              activeProcesses.delete(parsed.runId);
-              sendJson(200, { stopped: true, runId: parsed.runId });
-            } else {
-              sendJson(200, { stopped: false, runId: parsed.runId });
-            }
+            sendJson(200, cancelActiveRun(parsed.runId));
             return;
           }
           const result = await executeIsolatedSimulation({

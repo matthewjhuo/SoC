@@ -1,161 +1,322 @@
-// M3.1-03 & M3.1-04: Dual-Direction Auto Grading & Mutation Testing Engine
+// M3.1-03/04 + M3.2-02/03/04: Mutation Completeness Gate, 10-State Runtime Failure Classification,
+// and Dynamic Evidence-Based Rubric Engine.
+//
 // Strictly enforces:
-//   A. RTL Design Challenge: Student RTL + Trusted Reference TB + 10 Scenarios + Independent Scoreboard
-//   B. Verification Challenge: Student TB (NEVER replaced!) + Golden DUT + 12 Mutated DUTs
-//      - Golden DUT MUST PASS first (if Golden DUT fails, overall status = FAIL even if all mutants fail!)
-//      - Compile Error or Unrelated Timeout on a mutant is classified as `unexecuted` (NEVER `detected`!)
-//      - Computes Mutation Score, Golden DUT Pass Rate, False Positive Rate, Detected/Surviving/Equivalent/Unexecuted
+//   - M3.2-02: Mandatory 12-Mutant Manifest (MUT-01..MUT-12). Official PASS requires:
+//       Golden DUT PASS + Execution Completeness == 100% + Mutation Score >= 75% (9/12) +
+//       0 missing + 0 duplicates + 0 unexpected + 0 infrastructure errors.
+//   - M3.2-03: Non-zero exitCode alone (e.g. exitCode=2 "Unexpected simulator shutdown") is
+//       SIMULATION_ERROR — NEVER DETECTED! Only traceable Checker/Scoreboard/Assertion functional
+//       failure evidence qualifies as DETECTED.
+//   - M3.2-04: Zero static keyword-count scoring. Rubric scores strictly from dynamic execution
+//       evidence (assertion execution count, 5 boundary events, scoreboard checks, re-execution check).
 
-export const MUTATION_ENGINE_VERSION = '1.0.0';
+export const MUTATION_ENGINE_VERSION = '2.0.0';
 
-const NEGATIVE_FAILURE_PATTERNS = [
+export const REQUIRED_MUTATION_IDS = Object.freeze([
+  'MUT-01', 'MUT-02', 'MUT-03', 'MUT-04', 'MUT-05', 'MUT-06',
+  'MUT-07', 'MUT-08', 'MUT-09', 'MUT-10', 'MUT-11', 'MUT-12',
+]);
+
+export const REQUIRED_BOUNDARY_EVENTS = Object.freeze([
+  'EMPTY_READ',
+  'FULL_WRITE',
+  'SIMUL_RW',
+  'PTR_WRAP',
+  'RESET_TRAFFIC',
+]);
+
+export const MUTANT_CLASSIFICATIONS = Object.freeze([
+  'DETECTED',
+  'SURVIVING',
+  'UNEXECUTED',
+  'COMPILE_ERROR',
+  'SIMULATION_ERROR',
+  'INFRA_ERROR',
+  'TIMEOUT',
+  'RESOURCE_ERROR',
+  'INVALID_TESTBENCH',
+  'EQUIVALENT_REVIEW_REQUIRED',
+]);
+
+const INFRA_ERROR_PATTERNS = [
+  /ECONNREFUSED|ENOENT|spawn\s+\S+\s+ENOENT/i,
+  /Runner queue full|internal runner error/i,
+];
+
+const RESOURCE_ERROR_PATTERNS = [
+  /out of memory|cannot allocate memory|OOM|SIGKILL|output truncated|exceeded.*limit/i,
+];
+
+const SIM_CRASH_PATTERNS = [
+  /Unexpected simulator shutdown|segmentation fault|SIGSEGV|SIGABRT|internal error|core dumped|bus error|vvp.*aborted/i,
+];
+
+// Traceable functional verification failure markers ONLY (Checker / Scoreboard / Assertion / Reference Model)
+const TRACEABLE_FUNCTIONAL_FAILURE_PATTERNS = [
+  /\bCHECKER_FAIL:/,
+  /\bSCOREBOARD_MISMATCH\b/,
+  /\bAssertion failed\b/i,
   /\bUVM_ERROR\b/,
   /\bUVM_FATAL\b/,
-  /\bFATAL:/i,
-  /\bERROR:/i,
-  /\bFAIL:/i,
-  /Assertion failed/i,
+  /\bERROR:\s*\[[A-Za-z0-9_]+\]/,
+  /\bFAIL:\s*.+(?:mismatch|failed|error|overflow|underflow|defect|expected|got)/i,
 ];
 
 /**
- * Evaluate whether a student testbench PASSED on the Golden DUT.
- * Must compile cleanly, exit 0, not time out, print deterministic PASS:, and emit 0 failure patterns.
+ * M3.2-04: Extract dynamic execution evidence from real simulator stdout/stderr (ZERO static text regex on source!).
  */
-export function evaluateStudentTbOnGolden(runResult) {
-  if (!runResult || !runResult.compiled) {
-    return { passed: false, status: 'COMPILE_ERROR', reason: 'Student testbench failed to compile with Golden DUT.' };
-  }
-  if (runResult.timedOut || runResult.verificationStatus === 'TIMEOUT') {
-    return { passed: false, status: 'TIMEOUT', reason: 'Student testbench timed out on Golden DUT.' };
-  }
-  const logs = String(runResult.logs || '');
-  const neg = NEGATIVE_FAILURE_PATTERNS.filter(re => re.test(logs)).map(re => re.source);
-  const hasPass = /\bPASS:/i.test(logs);
-  if (runResult.exitCode !== 0 || neg.length > 0 || !hasPass) {
-    return {
-      passed: false,
-      status: 'FAIL',
-      reason: neg.length > 0
-        ? `False positive: student testbench reported failure on Golden DUT (${neg.join(', ')}).`
-        : (!hasPass ? 'Student testbench did not emit traceable PASS: marker on Golden DUT.' : `Non-zero exitCode (${runResult.exitCode}) on Golden DUT.`),
-    };
-  }
-  return { passed: true, status: 'PASS', reason: 'Student testbench passed cleanly on Golden DUT.' };
+export function extractDynamicExecutionEvidence(logs = '') {
+  const text = String(logs || '');
+  const assertMatch = text.match(/(?:ASSERTIONS_PASSED|ASSERTION_CHECK_PASS):(\d+)/);
+  const sbMatch = text.match(/SCOREBOARD_CHECKS:(\d+)/);
+  const scenariosPassed = [...new Set(
+    [...text.matchAll(/SCENARIO_PASS:([A-Za-z0-9_]+)/g)].map(m => m[1])
+  )];
+  const boundaryEventsObserved = [...new Set(
+    [...text.matchAll(/BOUNDARY_EVENT:([A-Za-z0-9_]+)/g)].map(m => m[1])
+  )].filter(ev => REQUIRED_BOUNDARY_EVENTS.includes(ev));
+
+  return {
+    assertionChecksExecuted: assertMatch ? Number(assertMatch[1]) : 0,
+    scoreboardChecksExecuted: sbMatch ? Number(sbMatch[1]) : 0,
+    scenariosPassed,
+    boundaryEventsObserved,
+    boundaryCoverageCount: boundaryEventsObserved.length,
+    boundaryCoverageTotal: REQUIRED_BOUNDARY_EVENTS.length,
+  };
 }
 
 /**
- * Classify a single mutant run outcome.
- * RED LINE (M3.1-04): NEVER count DUT compile error or unrelated timeout as a detected mutant!
+ * Evaluate whether a student testbench PASSED cleanly on the Golden DUT.
  */
-export function classifyMutantOutcome(mutant, runResult) {
-  if (!runResult || runResult.verificationStatus === 'BLOCKED' || runResult.verificationStatus === 'NOT_RUN') {
-    return {
-      mutationId: mutant.mutationId,
-      category: mutant.category,
-      classification: 'unexecuted',
-      detected: false,
-      reason: 'Runner unavailable or not executed.',
-    };
+export function evaluateStudentTbOnGolden(runResult) {
+  if (!runResult || typeof runResult !== 'object') {
+    return { passed: false, status: 'INVALID_TESTBENCH', reason: 'Missing Golden DUT execution evidence.', dynamicEvidence: extractDynamicExecutionEvidence('') };
   }
-  if (!runResult.compiled || runResult.verificationStatus === 'COMPILE_ERROR') {
-    return {
-      mutationId: mutant.mutationId,
-      category: mutant.category,
-      classification: 'unexecuted',
-      detected: false,
-      reason: 'Mutant failed to compile — excluded from detected count to prevent score inflation.',
-    };
+  if (!runResult.compiled) {
+    return { passed: false, status: 'COMPILE_ERROR', reason: 'Student testbench failed to compile with Golden DUT.', dynamicEvidence: extractDynamicExecutionEvidence('') };
   }
   if (runResult.timedOut || runResult.verificationStatus === 'TIMEOUT') {
+    return { passed: false, status: 'TIMEOUT', reason: 'Student testbench timed out on Golden DUT.', dynamicEvidence: extractDynamicExecutionEvidence(runResult.logs) };
+  }
+  const logs = String(runResult.logs || '');
+  const dynamicEvidence = extractDynamicExecutionEvidence(logs);
+  if (SIM_CRASH_PATTERNS.some(re => re.test(logs))) {
+    return { passed: false, status: 'SIMULATION_ERROR', reason: 'Simulator crashed during Golden DUT execution.', dynamicEvidence };
+  }
+  const hasFuncFail = TRACEABLE_FUNCTIONAL_FAILURE_PATTERNS.some(re => re.test(logs)) || /\bFAIL:/i.test(logs);
+  const hasPass = /\bPASS:/i.test(logs);
+  if (runResult.exitCode !== 0 || hasFuncFail || !hasPass) {
     return {
-      mutationId: mutant.mutationId,
-      category: mutant.category,
-      classification: 'unexecuted',
-      detected: false,
-      reason: 'Simulation timed out — excluded from detected count to prevent timeout score inflation.',
+      passed: false,
+      status: 'FAIL',
+      reason: hasFuncFail
+        ? 'False positive: student testbench reported failure on Golden DUT.'
+        : (!hasPass ? 'Student testbench did not emit traceable PASS: marker on Golden DUT.' : `Non-zero exitCode (${runResult.exitCode}) on Golden DUT.`),
+      dynamicEvidence,
     };
+  }
+  return {
+    passed: true,
+    status: 'PASS',
+    reason: 'Student testbench passed cleanly on Golden DUT (0% false positive).',
+    dynamicEvidence,
+  };
+}
+
+/**
+ * M3.2-03: Strict 10-State Runtime Failure Classification for a single mutant run.
+ * Non-zero exitCode alone NEVER equals DETECTED!
+ */
+export function classifyMutantOutcome(mutant, runResult) {
+  const base = {
+    mutationId: mutant?.mutationId || 'UNKNOWN',
+    category: mutant?.category || 'unknown',
+  };
+
+  if (!runResult || runResult.verificationStatus === 'BLOCKED' || runResult.verificationStatus === 'NOT_RUN') {
+    return { ...base, classification: 'UNEXECUTED', detected: false, reason: 'Runner unavailable or mutant not executed.' };
+  }
+  if (runResult.invalidTestbench) {
+    return { ...base, classification: 'INVALID_TESTBENCH', detected: false, reason: 'Invalid student testbench.' };
+  }
+  if (runResult.equivalentReviewRequired) {
+    return { ...base, classification: 'EQUIVALENT_REVIEW_REQUIRED', detected: false, reason: 'Suspected equivalent mutant; human review required.' };
   }
 
   const logs = String(runResult.logs || '');
-  const hasFailureSignal = runResult.exitCode !== 0 || NEGATIVE_FAILURE_PATTERNS.some(re => re.test(logs));
-  const hasPassMarker = /\bPASS:/i.test(logs);
 
-  if (hasFailureSignal) {
+  if (INFRA_ERROR_PATTERNS.some(re => re.test(logs)) || runResult.infraError) {
+    return { ...base, classification: 'INFRA_ERROR', detected: false, reason: 'Runner infrastructure error — NOT counted as mutant detection.' };
+  }
+  if (RESOURCE_ERROR_PATTERNS.some(re => re.test(logs)) || runResult.resourceError) {
+    return { ...base, classification: 'RESOURCE_ERROR', detected: false, reason: 'Resource limit exceeded — NOT counted as mutant detection.' };
+  }
+  if (!runResult.compiled || runResult.verificationStatus === 'COMPILE_ERROR') {
+    return { ...base, classification: 'COMPILE_ERROR', detected: false, reason: 'Mutant failed to compile — excluded from detected count.' };
+  }
+  if (runResult.timedOut || runResult.verificationStatus === 'TIMEOUT') {
+    return { ...base, classification: 'TIMEOUT', detected: false, reason: 'Simulation timed out — excluded from detected count.' };
+  }
+  if (SIM_CRASH_PATTERNS.some(re => re.test(logs))) {
+    return { ...base, classification: 'SIMULATION_ERROR', detected: false, reason: 'Simulator crashed / unexpected shutdown — NOT counted as mutant detection.' };
+  }
+
+  // Traceable functional verification failure evidence REQUIRED for DETECTED!
+  const matchedFunctional = TRACEABLE_FUNCTIONAL_FAILURE_PATTERNS.find(re => re.test(logs));
+  if (matchedFunctional) {
     return {
-      mutationId: mutant.mutationId,
-      category: mutant.category,
-      classification: 'detected',
+      ...base,
+      classification: 'DETECTED',
       detected: true,
-      reason: 'Mutant deterministically caught by testbench/checker.',
+      evidencePattern: matchedFunctional.source,
+      reason: 'Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure.',
+    };
+  }
+
+  // Non-zero exit code WITHOUT traceable functional checker/assertion evidence -> SIMULATION_ERROR (NEVER DETECTED!)
+  if (runResult.exitCode !== 0 && runResult.exitCode !== null && runResult.exitCode !== undefined) {
+    return {
+      ...base,
+      classification: 'SIMULATION_ERROR',
+      detected: false,
+      reason: `Non-zero exitCode (${runResult.exitCode}) without traceable checker/scoreboard/assertion failure evidence — classified as SIMULATION_ERROR (not DETECTED).`,
     };
   }
 
   return {
-    mutationId: mutant.mutationId,
-    category: mutant.category,
-    classification: 'surviving',
+    ...base,
+    classification: 'SURVIVING',
     detected: false,
-    reason: hasPassMarker
-      ? 'Mutant survived (testbench erroneously reported PASS on buggy RTL).'
-      : 'Mutant survived (no failure or assertion error reported).',
+    reason: 'Mutant survived (no traceable checker/scoreboard/assertion failure emitted).',
   };
 }
 
+const INFRA_OR_RUNTIME_ERROR_STATES = new Set([
+  'COMPILE_ERROR',
+  'SIMULATION_ERROR',
+  'INFRA_ERROR',
+  'TIMEOUT',
+  'RESOURCE_ERROR',
+  'INVALID_TESTBENCH',
+]);
+
 /**
- * Compute all required Mutation Testing metrics & Verification Challenge Rubric breakdown (M3.1-04 + M3.1-08).
+ * M3.2-02 + M3.2-04: Mandatory Mutation Completeness Gate & Dynamic Evidence-Based Rubric.
  */
 export function computeMutationMetrics(goldenEval, mutantOutcomes = [], options = {}) {
+  const requiredIds = Array.isArray(options.requiredMutationIds) && options.requiredMutationIds.length > 0
+    ? options.requiredMutationIds
+    : REQUIRED_MUTATION_IDS;
+  const requiredSet = new Set(requiredIds);
   const equivalentList = Array.isArray(options.equivalentMutants) ? options.equivalentMutants : [];
-  const detectedMutants = mutantOutcomes.filter(m => m.classification === 'detected');
-  const survivingMutants = mutantOutcomes.filter(m => m.classification === 'surviving');
-  const unexecutedMutants = mutantOutcomes.filter(m => m.classification === 'unexecuted');
+  const practiceMode = Boolean(options.practiceMode);
 
-  const denominator = detectedMutants.length + survivingMutants.length;
-  const mutationScore = denominator > 0
-    ? Math.round((detectedMutants.length / denominator) * 1000) / 10
+  // Deduplicate & audit required vs missing vs duplicate vs unexpected IDs
+  const seenCounts = new Map();
+  const duplicateMutants = [];
+  const unexpectedMutants = [];
+  const uniqueRequiredOutcomes = [];
+
+  for (const m of (Array.isArray(mutantOutcomes) ? mutantOutcomes : [])) {
+    const id = m?.mutationId;
+    if (!id) continue;
+    const prev = seenCounts.get(id) || 0;
+    seenCounts.set(id, prev + 1);
+    if (prev >= 1) {
+      if (!duplicateMutants.includes(id)) duplicateMutants.push(id);
+      continue;
+    }
+    if (!requiredSet.has(id)) {
+      unexpectedMutants.push(id);
+      continue;
+    }
+    uniqueRequiredOutcomes.push(m);
+  }
+
+  const missingMutants = requiredIds.filter(id => !seenCounts.has(id));
+  const detectedMutants = uniqueRequiredOutcomes.filter(m => m.classification === 'DETECTED');
+  const survivingMutants = uniqueRequiredOutcomes.filter(m => m.classification === 'SURVIVING');
+  const unexecutedMutants = uniqueRequiredOutcomes.filter(m => m.classification === 'UNEXECUTED');
+  const equivalentReviewMutants = uniqueRequiredOutcomes.filter(m => m.classification === 'EQUIVALENT_REVIEW_REQUIRED');
+  const infrastructureErrors = uniqueRequiredOutcomes.filter(m => INFRA_OR_RUNTIME_ERROR_STATES.has(m.classification));
+
+  const requiredMutantCount = requiredIds.length;
+  const executedMutantCount = detectedMutants.length + survivingMutants.length;
+  const executionCompleteness = requiredMutantCount > 0
+    ? Math.round((executedMutantCount / requiredMutantCount) * 1000) / 10
     : 0;
 
-  const goldenDutPassRate = goldenEval?.passed ? 100 : 0;
-  const falsePositiveRate = goldenEval?.passed ? 0 : (goldenEval?.status === 'FAIL' ? 100 : 0);
+  // Mutation Score computed over cleanly executed required mutants
+  const mutationScore = executedMutantCount > 0
+    ? Math.round((detectedMutants.length / executedMutantCount) * 1000) / 10
+    : 0;
 
-  // M3.1-08 Verification Challenge Rubric:
-  //   Golden DUT Correctness: 20%
-  //   Mutation Detection:     35%
-  //   Functional Coverage:    15% (Not Assessed if tool doesn't report covergroup/scenario coverage)
-  //   Assertion Quality:      15%
-  //   Boundary Testing:       10%
-  //   Reproducibility:         5%
-  const coverageSupported = options.coverageSupported !== false;
-  const assertionsFound = Number(options.assertionsCount || 0);
-  const boundaryScenariosCovered = Number(options.boundaryScenariosCovered || 0);
-  const reproducible = options.reproducible !== false;
+  const hasGoldenEvidence = Boolean(goldenEval && typeof goldenEval === 'object' && typeof goldenEval.passed === 'boolean');
+  const goldenDutPassRate = hasGoldenEvidence && goldenEval.passed ? 100 : 0;
+  const falsePositiveRate = hasGoldenEvidence && !goldenEval.passed && goldenEval.status === 'FAIL' ? 100 : 0;
 
+  // Dynamic execution evidence ONLY (zero static keyword counting!)
+  const dyn = options.dynamicEvidence || goldenEval?.dynamicEvidence || extractDynamicExecutionEvidence('');
+  const reexecutionVerified = options.reexecutionVerified === true;
+  const minMutationScore = options.minMutationScore ?? 75;
+
+  const completenessOk = executionCompleteness === 100
+    && missingMutants.length === 0
+    && duplicateMutants.length === 0
+    && unexpectedMutants.length === 0
+    && infrastructureErrors.length === 0;
+
+  const officialQualificationPassed = hasGoldenEvidence
+    && goldenEval.passed === true
+    && completenessOk
+    && !practiceMode
+    && mutationScore >= minMutationScore;
+
+  // M3.2-04 Evidence-Based Rubric (explicitly separates Dynamic vs Scenario vs IEEE Coverage!)
   const rubric = {
-    goldenDutCorrectness: { weight: 20, score: goldenEval?.passed ? 20 : 0, status: goldenEval?.passed ? 'Assessed' : 'Failed' },
-    mutationDetection: { weight: 35, score: goldenEval?.passed ? Math.round((mutationScore / 100) * 35) : 0, status: denominator > 0 ? 'Assessed' : 'Not Assessed' },
-    functionalCoverage: coverageSupported
-      ? { weight: 15, score: Math.round(Math.min(1, Number(options.coverageRatio || 0)) * 15), status: 'Assessed' }
-      : { weight: 15, score: null, status: 'Not Assessed' },
+    goldenDutCorrectness: {
+      weight: 20,
+      score: hasGoldenEvidence ? (goldenEval.passed ? 20 : 0) : null,
+      status: hasGoldenEvidence ? (goldenEval.passed ? 'Assessed' : 'Failed') : 'Not Assessed',
+      evidenceType: 'dynamic-execution',
+    },
+    mutationDetection: {
+      weight: 35,
+      score: completenessOk && goldenEval?.passed ? Math.round((mutationScore / 100) * 35) : (completenessOk ? 0 : null),
+      status: completenessOk ? 'Assessed' : 'Not Assessed',
+      evidenceType: 'dynamic-mutation-execution',
+    },
+    functionalCoverage: {
+      weight: 15,
+      score: null,
+      status: 'Not Assessed',
+      evidenceType: 'ieee-functional-coverage',
+      note: 'Icarus Verilog 12.0 does not support IEEE 1800 covergroups; honestly Not Assessed.',
+    },
     assertionQuality: {
       weight: 15,
-      score: assertionsFound > 0 ? Math.min(15, Math.round(Math.min(1, assertionsFound / 3) * 15)) : 0,
-      status: 'Assessed',
+      score: dyn.assertionChecksExecuted > 0 ? Math.min(15, Math.round(Math.min(1, dyn.assertionChecksExecuted / 10) * 15)) : null,
+      status: dyn.assertionChecksExecuted > 0 ? 'Assessed' : 'Not Assessed',
+      evidenceType: 'dynamic-assertion-execution',
+      executedCount: dyn.assertionChecksExecuted,
     },
     boundaryTesting: {
       weight: 10,
-      score: Math.min(10, Math.round(Math.min(1, boundaryScenariosCovered / 4) * 10)),
-      status: 'Assessed',
+      score: dyn.boundaryCoverageCount > 0 ? Math.round((dyn.boundaryCoverageCount / REQUIRED_BOUNDARY_EVENTS.length) * 10) : null,
+      status: dyn.boundaryCoverageCount > 0 ? 'Assessed' : 'Not Assessed',
+      evidenceType: 'dynamic-boundary-monitor',
+      observedEvents: dyn.boundaryEventsObserved,
+      requiredEvents: REQUIRED_BOUNDARY_EVENTS,
     },
     reproducibility: {
       weight: 5,
-      score: reproducible ? 5 : 0,
-      status: 'Assessed',
+      score: reexecutionVerified ? 5 : null,
+      status: reexecutionVerified ? 'Assessed' : 'Not Assessed',
+      evidenceType: 're-execution-comparison',
     },
   };
-
-  // RED LINE (M3.1-03): Golden DUT FAIL => overall Verification Challenge MUST FAIL even if 100% mutants caught!
-  const minMutationScore = options.minMutationScore ?? 75;
-  const passed = Boolean(goldenEval?.passed) && mutationScore >= minMutationScore && unexecutedMutants.length === 0;
 
   let assessedWeight = 0;
   let earnedPoints = 0;
@@ -165,33 +326,70 @@ export function computeMutationMetrics(goldenEval, mutantOutcomes = [], options 
       earnedPoints += dim.score;
     }
   }
-  const normalizedScore = goldenEval?.passed && assessedWeight > 0
+  const normalizedScore = officialQualificationPassed && assessedWeight > 0
     ? Math.round((earnedPoints / assessedWeight) * 100)
     : 0;
 
+  let verificationStatus = 'FAIL';
+  let reason = '';
+  if (!hasGoldenEvidence) {
+    verificationStatus = 'FAIL';
+    reason = 'Missing Golden DUT execution evidence.';
+  } else if (!goldenEval.passed) {
+    verificationStatus = goldenEval.status === 'COMPILE_ERROR' ? 'COMPILE_ERROR' : (goldenEval.status === 'TIMEOUT' ? 'TIMEOUT' : 'FAIL');
+    reason = `Golden DUT FAILED (${goldenEval.reason}) — cannot pass Verification Challenge regardless of mutant kills.`;
+  } else if (practiceMode) {
+    verificationStatus = 'FAIL';
+    reason = `Practice Mode (${executedMutantCount}/${requiredMutantCount} mutants executed) — does not qualify for official Project Credit.`;
+  } else if (!completenessOk) {
+    verificationStatus = 'FAIL';
+    const issues = [];
+    if (missingMutants.length) issues.push(`missing=${missingMutants.length}`);
+    if (duplicateMutants.length) issues.push(`duplicates=${duplicateMutants.length}`);
+    if (unexpectedMutants.length) issues.push(`unexpected=${unexpectedMutants.length}`);
+    if (infrastructureErrors.length) issues.push(`infraErrors=${infrastructureErrors.length}`);
+    reason = `Incomplete Mutation Assessment (completeness=${executionCompleteness}%; ${issues.join(', ')}).`;
+  } else if (mutationScore < minMutationScore) {
+    verificationStatus = 'FAIL';
+    reason = `Mutation Score ${mutationScore}% below required ${minMutationScore}% threshold (${survivingMutants.length} surviving).`;
+  } else {
+    verificationStatus = 'PASS';
+    reason = `Verification Challenge PASSED: Golden DUT 100%, Completeness 100% (${executedMutantCount}/${requiredMutantCount}), Mutation Score ${mutationScore}%.`;
+  }
+
   return {
     engineVersion: MUTATION_ENGINE_VERSION,
-    verificationStatus: passed ? 'PASS' : (goldenEval?.status === 'COMPILE_ERROR' ? 'COMPILE_ERROR' : (goldenEval?.status === 'TIMEOUT' ? 'TIMEOUT' : 'FAIL')),
-    passed,
+    verificationStatus,
+    passed: officialQualificationPassed,
+    practiceMode,
     normalizedScore,
     goldenDutPassRate,
     falsePositiveRate,
     mutationScore,
-    totalMutants: mutantOutcomes.length,
+    requiredMutantCount,
+    executedMutantCount,
+    executionCompleteness,
+    totalMutants: requiredMutantCount,
     detectedCount: detectedMutants.length,
     survivingCount: survivingMutants.length,
-    equivalentCount: equivalentList.length,
+    equivalentCount: equivalentList.length + equivalentReviewMutants.length,
     unexecutedCount: unexecutedMutants.length,
     detectedMutants: detectedMutants.map(m => m.mutationId),
     survivingMutants: survivingMutants.map(m => m.mutationId),
-    equivalentMutants: equivalentList,
+    equivalentMutants: [...equivalentList, ...equivalentReviewMutants.map(m => m.mutationId)],
     unexecutedMutants: unexecutedMutants.map(m => m.mutationId),
+    missingMutants,
+    duplicateMutants,
+    unexpectedMutants,
+    infrastructureErrors: infrastructureErrors.map(m => ({ mutationId: m.mutationId, classification: m.classification, reason: m.reason })),
+    evidenceBreakdown: {
+      staticSourceObservation: { note: 'Informational only; 0 rubric points awarded from static source text.' },
+      dynamicExecutionEvidence: dyn,
+      scenarioCoverage: { passedCount: dyn.scenariosPassed.length, scenarios: dyn.scenariosPassed },
+      ieeeFunctionalCoverage: { status: 'Not Assessed', score: null },
+    },
     rubric,
     outcomes: mutantOutcomes,
-    reason: !goldenEval?.passed
-      ? `Golden DUT FAILED (${goldenEval?.reason || 'false positive'}) — cannot pass Verification Challenge regardless of mutant kills.`
-      : (mutationScore < minMutationScore
-        ? `Mutation Score ${mutationScore}% below threshold ${minMutationScore}% (${survivingMutants.length} surviving).`
-        : 'Verification Challenge PASSED: Golden DUT verified with 0% false positive rate and mutation score threshold met.'),
+    reason,
   };
 }

@@ -5,6 +5,10 @@ import {
   ASSESSMENT_MODES,
   GUIDED_LAB_STEPS,
 } from '../src/data/fifoPlaygroundProject.js';
+import {
+  INDEPENDENT_STUDENT_RTL_FIXTURE,
+  INDEPENDENT_STUDENT_TB_FIXTURE,
+} from '../src/data/fifoAssessmentFixtures.js';
 import { FIFO_MUTANTS } from '../src/data/fifoMutants.js';
 import {
   evaluateCreditEligibility,
@@ -118,19 +122,19 @@ function makeMemoryStorage() {
     }
   }
 
-  // Anti-inflation: Compile Error & Timeout on a mutant MUST be classified `unexecuted`, NEVER `detected`!
+  // Anti-inflation: Compile Error & Timeout on a mutant MUST NEVER be counted as DETECTED!
   const cErr = classifyMutantOutcome(FIFO_MUTANTS[0], { compiled: false, verificationStatus: 'COMPILE_ERROR' });
-  assert.equal(cErr.classification, 'unexecuted');
+  assert.equal(cErr.classification, 'COMPILE_ERROR');
   assert.equal(cErr.detected, false);
 
   const tOut = classifyMutantOutcome(FIFO_MUTANTS[1], { compiled: true, timedOut: true, verificationStatus: 'TIMEOUT' });
-  assert.equal(tOut.classification, 'unexecuted');
+  assert.equal(tOut.classification, 'TIMEOUT');
   assert.equal(tOut.detected, false);
 
   // RED LINE (M3.1-03): Golden DUT FAIL MUST fail Verification Challenge even if 100% mutants are caught!
   const fakeGoldenFail = evaluateStudentTbOnGolden({ compiled: true, exitCode: 1, logs: 'FAIL: false positive on golden' });
   assert.equal(fakeGoldenFail.passed, false);
-  const allDetected = FIFO_MUTANTS.map(m => ({ mutationId: m.mutationId, category: m.category, classification: 'detected', detected: true }));
+  const allDetected = FIFO_MUTANTS.map(m => ({ mutationId: m.mutationId, category: m.category, classification: 'DETECTED', detected: true }));
   const badVerif = computeMutationMetrics(fakeGoldenFail, allDetected);
   assert.equal(badVerif.passed, false, 'Golden DUT FAIL MUST NEVER pass Verification Challenge');
   assert.equal(badVerif.falsePositiveRate, 100);
@@ -145,7 +149,7 @@ function makeMemoryStorage() {
 // 4. M3.1-05: Real Execution Evidence Integrity (RTL Challenge & Verification Challenge)
 // ---------------------------------------------------------------------------
 {
-  const studentRtl = '// student custom rtl\n' + FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'];
+  const studentRtl = INDEPENDENT_STUDENT_RTL_FIXTURE;
   const rtlRes = await executeIsolatedSimulation({
     simulator: 'icarus',
     mode: 'run',
@@ -165,14 +169,13 @@ function makeMemoryStorage() {
   assert.ok(rtlRes.workspaceManifestHash && rtlRes.executionManifest['tb_sync_fifo_grader.sv']);
   assert.equal(rtlRes.isDefaultGoldenRtl, false);
 
-  // Verification Challenge: Student TB MUST NOT be replaced! (test with 2 mutants for fast unit test)
-  const studentTb = FIFO_PLAYGROUND_PROJECT.referenceGraderTb.replaceAll('tb_sync_fifo_grader', 'tb_sync_fifo');
+  // Verification Challenge: Independent Student TB MUST NOT be replaced! (full 12/12 mandatory mutants!)
+  const studentTb = INDEPENDENT_STUDENT_TB_FIXTURE;
   const verRes = await executeIsolatedSimulation({
     simulator: 'icarus',
     mode: 'run',
     assessmentMode: 'verification-challenge',
     topModule: 'tb_sync_fifo',
-    mutantIds: ['MUT-01', 'MUT-03'],
     files: {
       'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'],
       'tb_sync_fifo.sv': studentTb,
@@ -182,6 +185,7 @@ function makeMemoryStorage() {
   assert.equal(verRes.referenceGraderHash, null, 'Verification Challenge MUST NOT replace student TB with reference grader');
   assert.equal(verRes.executedTbHash, hashTextCanonical(studentTb), 'Verification Challenge MUST execute the exact submitted student TB');
   assert.equal(verRes.mutationReport.goldenDutPassRate, 100);
+  assert.equal(verRes.mutationReport.executionCompleteness, 100);
   assert.equal(verRes.mutationReport.mutationScore, 100);
   assert.equal(verRes.mutationReport.rubric.functionalCoverage.status, 'Not Assessed', 'Icarus lacks covergroup -> must be Not Assessed');
 }

@@ -66,7 +66,7 @@ async function main() {
     });
     assert.equal(res.compiled, true, `Mutant ${mut.mutationId} MUST compile cleanly (no compile-error score inflation!)`);
     const outcome = classifyMutantOutcome(mut, res);
-    assert.equal(outcome.classification, 'detected', `Mutant ${mut.mutationId} (${mut.category}) survived! logs:\n${res.logs}`);
+    assert.equal(outcome.classification, 'DETECTED', `Mutant ${mut.mutationId} (${mut.category}) survived! logs:\n${res.logs}`);
     mutantOutcomes.push(outcome);
     console.log(`FIFO Mutant [${mut.mutationId} — ${mut.category}]: DETECTED`);
   }
@@ -76,6 +76,7 @@ async function main() {
     mutantOutcomes
   );
   assert.equal(mutationMetrics.mutationScore, 100, `Expected 100% Mutation Score, got ${mutationMetrics.mutationScore}%`);
+  assert.equal(mutationMetrics.executionCompleteness, 100, 'Expected 100% execution completeness (12/12)');
   assert.equal(mutationMetrics.detectedCount, FIFO_MUTANTS.length);
   assert.equal(mutationMetrics.survivingCount, 0);
   assert.equal(mutationMetrics.unexecutedCount, 0);

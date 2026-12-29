@@ -138,6 +138,7 @@ jobs:
           node tests/cross_sim_negative_gates.test.mjs
           node tests/playground_suite.test.mjs
           node tests/m3_1_assessment_suite.test.mjs
+          node tests/m3_2_assessment_closure.test.mjs
           node tests/code_blocks_audit.test.mjs
           node tests/ci_negative_gates.test.mjs
           node tests/foundation_chapters.test.mjs

@@ -6,7 +6,7 @@
     "sv-uvm-app/src/data/fifoPlaygroundProject.js": "fb09101cae86644c82d39fdeac51934739cbf0258d6c9361f893868f10aeafdc",
     "sv-uvm-app/src/data/fifoMutants.js": "c06e782b1682373c3208ec17c8826954af5038b33baeef36125dec79c242d952",
     "scripts/lib/autoGrader.mjs": "e77c1dbfe52e4466dbee1c87dec39eeb5cbd4f04e69beeb3224bcf9a9e469758",
-    "scripts/lib/mutationEngine.mjs": "82303dd37518f73932fd4aa31301e71b7a921e701dacd06739c12ac934c83f6e"
+    "scripts/lib/mutationEngine.mjs": "0da6f88696a98eff73d5bd4138d8227432beb182ee11e383239b330f45e6a82b"
   },
   "sourceModes": {
     "sv-uvm-app/src/data/fifoPlaygroundProject.js": "text-lf",
@@ -14,20 +14,18 @@
     "scripts/lib/autoGrader.mjs": "text-lf",
     "scripts/lib/mutationEngine.mjs": "text-lf"
   },
-  "sourceSnapshotSha256": "e4f09dce67f56a97b0f04d57f06bd1bbcd32771e8f5b2c92b6a618b6cd9af528",
+  "sourceSnapshotSha256": "85f0d02cf60e5a737872b3ffbee5666f2c5bea3500eadd2fcaba0173346fcaf5",
   "toolName": "Icarus Verilog",
   "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
   "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T14:39:11.895Z",
+  "timestamp": "2026-12-29T15:08:40.383Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "d1b2b3ba62e6b1bb33ec03e108edb9611da52bae",
-  "gitRevisionShort": "d1b2b3ba",
-  "gitBranch": "feature/v1.8.1-verification-assessment",
+  "gitRevision": "5b445e750a37c574907cd1a84247a95d094336b3",
+  "gitRevisionShort": "5b445e75",
+  "gitBranch": "feature/v1.8.2-assessment-closure",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
-    "v-uvm-app/src/data/fifoPlaygroundProject.js",
-    "scripts/lib/mutationEngine.mjs",
-    "sv-uvm-app/src/data/fifoMutants.js"
+    "cripts/lib/mutationEngine.mjs"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
   "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
@@ -51,13 +49,17 @@
   "mutantsTotal": 12,
   "mutationScore": 100,
   "mutationMetrics": {
-    "engineVersion": "1.0.0",
+    "engineVersion": "2.0.0",
     "verificationStatus": "PASS",
     "passed": true,
-    "normalizedScore": 60,
+    "practiceMode": false,
+    "normalizedScore": 100,
     "goldenDutPassRate": 100,
     "falsePositiveRate": 0,
     "mutationScore": 100,
+    "requiredMutantCount": 12,
+    "executedMutantCount": 12,
+    "executionCompleteness": 100,
     "totalMutants": 12,
     "detectedCount": 12,
     "survivingCount": 0,
@@ -80,125 +82,178 @@
     "survivingMutants": [],
     "equivalentMutants": [],
     "unexecutedMutants": [],
+    "missingMutants": [],
+    "duplicateMutants": [],
+    "unexpectedMutants": [],
+    "infrastructureErrors": [],
+    "evidenceBreakdown": {
+      "staticSourceObservation": {
+        "note": "Informational only; 0 rubric points awarded from static source text."
+      },
+      "dynamicExecutionEvidence": {
+        "assertionChecksExecuted": 0,
+        "scoreboardChecksExecuted": 0,
+        "scenariosPassed": [],
+        "boundaryEventsObserved": [],
+        "boundaryCoverageCount": 0,
+        "boundaryCoverageTotal": 5
+      },
+      "scenarioCoverage": {
+        "passedCount": 0,
+        "scenarios": []
+      },
+      "ieeeFunctionalCoverage": {
+        "status": "Not Assessed",
+        "score": null
+      }
+    },
     "rubric": {
       "goldenDutCorrectness": {
         "weight": 20,
         "score": 20,
-        "status": "Assessed"
+        "status": "Assessed",
+        "evidenceType": "dynamic-execution"
       },
       "mutationDetection": {
         "weight": 35,
         "score": 35,
-        "status": "Assessed"
+        "status": "Assessed",
+        "evidenceType": "dynamic-mutation-execution"
       },
       "functionalCoverage": {
         "weight": 15,
-        "score": 0,
-        "status": "Assessed"
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "ieee-functional-coverage",
+        "note": "Icarus Verilog 12.0 does not support IEEE 1800 covergroups; honestly Not Assessed."
       },
       "assertionQuality": {
         "weight": 15,
-        "score": 0,
-        "status": "Assessed"
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "dynamic-assertion-execution",
+        "executedCount": 0
       },
       "boundaryTesting": {
         "weight": 10,
-        "score": 0,
-        "status": "Assessed"
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "dynamic-boundary-monitor",
+        "observedEvents": [],
+        "requiredEvents": [
+          "EMPTY_READ",
+          "FULL_WRITE",
+          "SIMUL_RW",
+          "PTR_WRAP",
+          "RESET_TRAFFIC"
+        ]
       },
       "reproducibility": {
         "weight": 5,
-        "score": 5,
-        "status": "Assessed"
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "re-execution-comparison"
       }
     },
     "outcomes": [
       {
         "mutationId": "MUT-01",
         "category": "Overflow Corruption",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-02",
         "category": "Underflow Read",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-03",
         "category": "Simultaneous RW Count",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-04",
         "category": "Write Pointer Wrap",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-05",
         "category": "Read Pointer Wrap",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-06",
         "category": "Full Flag Early",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-07",
         "category": "Full Flag Late",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-08",
         "category": "Empty Flag Early",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-09",
         "category": "Empty Flag Late",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-10",
         "category": "Reset Count Failure",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-11",
         "category": "Data Ordering Failure",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       },
       {
         "mutationId": "MUT-12",
         "category": "Read Data Latency",
-        "classification": "detected",
+        "classification": "DETECTED",
         "detected": true,
-        "reason": "Mutant deterministically caught by testbench/checker."
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
       }
     ],
-    "reason": "Verification Challenge PASSED: Golden DUT verified with 0% false positive rate and mutation score threshold met."
+    "reason": "Verification Challenge PASSED: Golden DUT 100%, Completeness 100% (12/12), Mutation Score 100%."
   },
   "exitCode": 0
 }
