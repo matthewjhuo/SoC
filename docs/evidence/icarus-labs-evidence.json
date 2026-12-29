@@ -5,8 +5,8 @@
   "sourceHashes": {
     "sv-uvm-app/data_sources/independentLabs.js": "935455db6215ef37ce138a660d9935bbf135c690b0fe84ed4d7c1e090d8dddaf",
     "sv-uvm-app/data_sources/socIndependentLabs.js": "4cacbba156e9ec52f45421e034343a44041dba7b079f7bfdcf1b3ddcbf56ea7d",
-    "sv-uvm-app/public/svChapters.json": "3a246c9fea00856b6c1f5c555256765d5244984b7a0370883c8322d5cf285970",
-    "sv-uvm-app/public/uvmChapters.json": "08d2fbf9bc15925127d6277d28acadd6d1cd9f85924ca4800569307050a1753e",
+    "sv-uvm-app/public/svChapters.json": "22bbb4c05ad05fadc4afb03337f5e70923e742ae09b32c218f24c52096ef130b",
+    "sv-uvm-app/public/uvmChapters.json": "d8d94882410bfc668b6d52aacd992c064492513f8a2a35a18a228251da463dbc",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e"
   },
   "sourceModes": {
@@ -16,19 +16,21 @@
     "sv-uvm-app/public/uvmChapters.json": "text-lf",
     "sv-uvm-app/public/socChapters.json": "text-lf"
   },
-  "sourceSnapshotSha256": "2777b8c80df59593b868c886ff8c4490dfe4348a7ce516c2588b2472ab1a7608",
+  "sourceSnapshotSha256": "87738d944f05532ff27bf0af6bbb628361918db450405bb21774b818eb6fa4aa",
   "toolName": "Icarus Verilog",
   "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
   "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
   "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T13:52:20.438Z",
+  "timestamp": "2026-12-29T15:38:03.000Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "e8fa50959bf31111096e660f6c4cae9699e3172f",
-  "gitRevisionShort": "e8fa5095",
-  "gitBranch": "feature/v1.7-learning-intelligence",
+  "gitRevision": "5926ab918881a12482c50664209d800e14b11bc3",
+  "gitRevisionShort": "5926ab91",
+  "gitBranch": "feature/v1.8.2-assessment-closure",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
-    "v-uvm-app/data_sources/independentLabs.js"
+    "v-uvm-app/data_sources/independentLabs.js",
+    "sv-uvm-app/public/svChapters.json",
+    "sv-uvm-app/public/uvmChapters.json"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
   "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
