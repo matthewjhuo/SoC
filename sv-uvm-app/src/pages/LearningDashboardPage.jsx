@@ -425,14 +425,23 @@ export default function LearningDashboardPage() {
             <div key={w.week} style={{ padding: '14px', borderRadius: '10px', border: w.completed ? '1px solid rgba(6,214,160,0.4)' : '1px solid var(--color-border)', background: 'rgba(255,255,255,0.02)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                 <span style={{ fontSize: '0.74rem', color: 'var(--color-accent-cyan)', fontWeight: 700 }}>WEEK {w.week} · {w.estimatedHours} hrs</span>
-                <span style={{ fontSize: '0.76rem', fontWeight: 700, color: w.completed ? 'var(--color-accent-green)' : 'var(--color-text-muted)' }}>
-                  {w.completed ? '✓ 已達標' : `${w.percent}%`}
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: w.weekQualified ? 'var(--color-accent-green)' : 'var(--color-accent-yellow)' }}>
+                  {w.weekQualified ? '✓ 正式達標' : `${w.qualificationStatus || 'IN_PROGRESS'} (${w.percent}%)`}
                 </span>
               </div>
               <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: '4px' }}>{w.title}</div>
-              <div style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', marginBottom: '8px', lineHeight: 1.45 }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', marginBottom: '6px', lineHeight: 1.45 }}>
                 實作任務：{w.practicalAssignment}
               </div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginBottom: '6px' }}>
+                實作驗收：<strong>{w.assignmentStatus || 'MISSING_EVIDENCE'}</strong>
+                {w.weekSimLabCount > 0 ? ` · 模擬 PASS ${w.weekLabsPassed}/${w.weekSimLabCount}` : ''}
+              </div>
+              {Array.isArray(w.missingEvidence) && w.missingEvidence.length > 0 && !w.weekQualified && (
+                <div style={{ fontSize: '0.71rem', color: 'var(--color-accent-yellow)', marginBottom: '6px', lineHeight: 1.4 }}>
+                  尚缺證據：{w.missingEvidence.slice(0, 2).join('；')}
+                </div>
+              )}
               {rec.bootcampTrack === 'professional' && w.professionalTasks?.length > 0 && (
                 <div style={{ marginBottom: '8px', padding: '8px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.25)', fontSize: '0.73rem' }}>
                   {w.professionalTasks.map((t, i) => (
@@ -449,8 +458,15 @@ export default function LearningDashboardPage() {
               <div className="progress-bar" style={{ height: '6px', marginBottom: '6px' }}>
                 <div className="progress-fill" style={{ width: `${w.percent}%` }} />
               </div>
-              <div style={{ fontSize: '0.73rem', color: 'var(--color-text-muted)' }}>
-                必修閱讀 {w.requiredRead}/{w.requiredTotal} · 測驗達標 {w.requiredQuizPassed}/{w.requiredTotal}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.73rem', color: 'var(--color-text-muted)' }}>
+                  閱讀 {w.requiredRead}/{w.requiredTotal} · 測驗 {w.requiredQuizPassed}/{w.requiredTotal}
+                </span>
+                {w.actionRoute && (
+                  <Link to={w.actionRoute} className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '3px 8px' }}>
+                    {w.actionLabel || '前往任務'} <ArrowRight size={12} />
+                  </Link>
+                )}
               </div>
             </div>
           ))}

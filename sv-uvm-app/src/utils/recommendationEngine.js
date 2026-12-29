@@ -8,10 +8,11 @@
 //   5. Project Evidence         (IP protocols mastered, explicit project completions, mock exams)
 // Plus conservative Engineering Competency composite (Reading = 0% direct competency weight!).
 
-import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
+import { BOOTCAMP_24_WEEKS, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
 import { getLearningPathById } from '../data/learningPaths.js';
 import { DIAGNOSTIC_DOMAINS } from '../data/diagnosticBank.js';
 import { computeDvCompetencyBreakdown } from './dvCompetencyRubric.js';
+import { evaluateWeeklyQualification } from './weeklyQualificationEngine.js';
 
 export const RECOMMENDATION_ENGINE_VERSION = '2.1.0';
 
@@ -329,121 +330,12 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   }
   reviewQueue.sort((a, b) => (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0) || b.wrongCount - a.wrongCount);
 
-  // 24-Week Bootcamp Progress (M4-01A STRICT SEPARATION: reading + quiz NEVER equals weekQualified!)
-  const bugHuntSolvedCount = Object.keys(progress.bugHuntSolved || {}).length;
-  const completedProjectsCount = Object.values(progress.projectEvidence || {}).filter(p => p?.status === 'completed' && p?.creditGranted !== false).length;
-  const examCount = (progress.examHistory || []).length;
-
-  const weeklyProgress = BOOTCAMP_24_WEEKS.map(w => {
-    const reqTotal = w.requiredChapters.length;
-    const reqRead = w.requiredChapters.filter(id => Boolean(progress.completed?.[id])).length;
-    const reqQuizPassed = w.requiredChapters.filter(id => {
-      const r = progress.quizzes?.[id];
-      return r?.best?.total > 0 && (r.best.score / r.best.total) * 100 >= (w.weeklyAssessment?.minAccuracy || 80);
-    }).length;
-    const proTasks = getProfessionalDeliverablesForWeek(w.week);
-    const proExtraHours = proTasks.reduce((s, t) => s + t.hours, 0);
-    const trackHours = bootcampTrack === 'professional' ? (w.estimatedHours + proExtraHours) : w.estimatedHours;
-
-    const readingPercent = reqTotal > 0 ? Math.round((reqRead / reqTotal) * 100) : 0;
-    const quizPercent = reqTotal > 0 ? Math.round((reqQuizPassed / reqTotal) * 100) : 0;
-    const readingCompleted = reqTotal > 0 && reqRead === reqTotal;
-    const quizPassed = reqTotal > 0 && reqQuizPassed === reqTotal;
-    const courseworkCompleted = readingCompleted && quizPassed;
-
-    // Week-specific simulated labs & practical evidence checks (NEVER inferred from reading+quiz!)
-    const weekSimLabIds = w.requiredChapters.filter(id => Boolean(nodeById.get(id)?.assessment?.hasSimulatedLab));
-    const weekLabsPassed = weekSimLabIds.filter(id => isQualifyingLabRecord(studentLabMap[id], id, activePath.id)).length;
-    const hasWeekSimLabs = weekSimLabIds.length > 0;
-    const labCompleted = hasWeekSimLabs ? weekLabsPassed === weekSimLabIds.length : false;
-    const labStatus = hasWeekSimLabs
-      ? (labCompleted ? 'PASSED' : (weekLabsPassed > 0 ? 'IN_PROGRESS' : 'NOT_EXECUTED'))
-      : 'NOT_ASSESSED';
-
-    // Practical assignment verification (requires explicit lab/debug/project/exam evidence)
-    let assignmentCompleted = false;
-    let assignmentStatus = 'MISSING_EVIDENCE';
-    if (w.week === 24) {
-      assignmentCompleted = completedProjectsCount >= 1 && examCount >= 1;
-      assignmentStatus = assignmentCompleted ? 'PASSED' : 'MISSING_EVIDENCE';
-    } else if (w.week === 23) {
-      assignmentCompleted = completedProjectsCount >= 1;
-      assignmentStatus = assignmentCompleted ? 'PASSED' : 'MISSING_EVIDENCE';
-    } else if (w.week === 8) {
-      assignmentCompleted = bugHuntSolvedCount >= 1 || (hasWeekSimLabs && labCompleted);
-      assignmentStatus = assignmentCompleted ? 'PASSED' : 'NOT_EXECUTED';
-    } else if (hasWeekSimLabs) {
-      assignmentCompleted = labCompleted;
-      assignmentStatus = labCompleted ? 'PASSED' : 'NOT_EXECUTED';
-    } else {
-      // Weeks without automated HDL lab cannot auto-pass practical assignment from reading+quiz!
-      const explicitAssignment = progress.weeklyAssignments?.[w.week];
-      assignmentCompleted = explicitAssignment?.status === 'VERIFIED';
-      assignmentStatus = assignmentCompleted ? 'PASSED' : 'PENDING_REVIEW';
-    }
-
-    const assessmentPassed = quizPassed && (w.weeklyAssessment?.type === 'diagnostic-checkpoint'
-      ? Boolean(progress.diagnosticResult?.overallAccuracy >= 70)
-      : true);
-    const competencyVerified = (hasWeekSimLabs ? labCompleted : assignmentCompleted) && assignmentCompleted;
-    const weekQualified = courseworkCompleted && assessmentPassed && assignmentCompleted && competencyVerified;
-
-    const practicalPercent = hasWeekSimLabs
-      ? Math.round((weekLabsPassed / weekSimLabIds.length) * 100)
-      : (assignmentCompleted ? 100 : 0);
-
-    const missingEvidence = [];
-    if (!readingCompleted) missingEvidence.push(`必修閱讀尚缺 ${reqTotal - reqRead} 章`);
-    if (!quizPassed) missingEvidence.push(`必修測驗尚缺 ${reqTotal - reqQuizPassed} 章達標`);
-    if (hasWeekSimLabs && !labCompleted) missingEvidence.push(`尚缺 ${weekSimLabIds.length - weekLabsPassed} 項實作模擬 PASS 證據`);
-    if (!assignmentCompleted) missingEvidence.push(`實作任務狀態：${assignmentStatus}`);
-    if (!assessmentPassed && quizPassed) missingEvidence.push('尚未完成本週階段性診斷評量');
-
-    const qualificationStatus = weekQualified
-      ? 'QUALIFIED'
-      : (courseworkCompleted ? (assignmentStatus === 'PENDING_REVIEW' ? 'PENDING_REVIEW' : 'MISSING_EVIDENCE') : (reqRead > 0 || reqQuizPassed > 0 ? 'IN_PROGRESS' : 'NOT_STARTED'));
-
-    // Backward-compatible `percent` reflects coursework + practical combined (never 100% without practical!)
-    const percent = Math.round(readingPercent * 0.35 + quizPercent * 0.35 + practicalPercent * 0.30);
-
-    return {
-      week: w.week,
-      phase: w.phase,
-      title: w.title,
-      standardHours: w.estimatedHours,
-      professionalHours: w.estimatedHours + proExtraHours,
-      estimatedHours: trackHours,
-      professionalTasks: proTasks,
-      requiredTotal: reqTotal,
-      requiredRead: reqRead,
-      requiredQuizPassed: reqQuizPassed,
-      readingPercent,
-      quizPercent,
-      practicalPercent,
-      readingCompleted,
-      quizPassed,
-      courseworkCompleted,
-      labCompleted,
-      labStatus,
-      weekSimLabCount: weekSimLabIds.length,
-      weekLabsPassed,
-      assignmentCompleted,
-      assignmentStatus,
-      assessmentPassed,
-      competencyVerified,
-      weekQualified,
-      qualificationStatus,
-      missingEvidence,
-      percent,
-      completed: weekQualified,
-      requiredChapters: w.requiredChapters,
-      practicalAssignment: w.practicalAssignment,
-      completionCriteria: w.completionCriteria,
-    };
-  });
-  const completedWeeks = weeklyProgress.filter(w => w.weekQualified).length;
-  const courseworkCompletedWeeks = weeklyProgress.filter(w => w.courseworkCompleted).length;
-  const currentWeek = weeklyProgress.find(w => !w.weekQualified) || weeklyProgress[weeklyProgress.length - 1];
+  // 24-Week Bootcamp Progress (delegated to unified M4-02 Weekly Qualification Engine)
+  const weeklyEval = evaluateWeeklyQualification(progress, graph, { bootcampTrack, pathId: activePath.id });
+  const weeklyProgress = weeklyEval.weeks;
+  const completedWeeks = weeklyEval.qualifiedWeeks;
+  const courseworkCompletedWeeks = weeklyEval.courseworkCompletedWeeks;
+  const currentWeek = weeklyEval.currentWeek;
   const bootcampWorkload = getBootcampWorkloadSummary();
 
   // Estimated Remaining Hours
