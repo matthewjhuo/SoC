@@ -458,6 +458,49 @@ try {
     return `12-mutant regression cancelled cleanly mid-flight (executed=${res.mutationReport.executedMutantCount}/12, activeProcs=0)`;
   });
 
+  // M3.2.1 P0-01 Real Browser-to-Runner Guided Lab Competency Leakage Regression
+  await runCase('RR-23', 'Guided Lab Competency Isolation (real Guided Lab PASS -> RTL Design stays Not Assessed on /dashboard & after reload)', async () => {
+    await page.goto(`${distServer.baseUrl}/playground`);
+    await page.waitFor(() => Boolean(document.querySelector('.cm-editor')), 10000);
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`${distServer.baseUrl}/playground`);
+    await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
+    await page.evaluate(() => {
+      const sel = document.querySelector('select[aria-label="Assessment Mode"]');
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(sel, 'guided-lab');
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitFor(() => document.body.textContent.includes('Grading: rtl-reference-grader'), 5000);
+    await page.evaluate(() => {
+      const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Run & Grade'));
+      btn.click();
+    });
+    await page.waitFor(() => document.body.textContent.includes('Status: PASS'), 20000);
+
+    // Navigate to /dashboard and verify RTL Design is strictly Not Assessed (0% leakage)
+    await page.goto(`${distServer.baseUrl}/dashboard`);
+    await page.waitFor(() => Boolean(document.querySelector('[data-testid="verified-projects-list"]')), 10000);
+    const checkRtlNotAssessed = () => page.evaluate(() => {
+      const cards = [...document.querySelectorAll('section[aria-label="Verified Project & DV Competency Breakdown"] div')];
+      const rtlCard = cards.find(el => el.firstElementChild?.textContent?.trim() === 'RTL Design');
+      return {
+        rtlText: rtlCard?.textContent?.trim() || '',
+        hasProject: Boolean(document.querySelector('[data-project-id="sync-fifo-v1"]')),
+      };
+    });
+    const beforeReload = await checkRtlNotAssessed();
+    assert.ok(beforeReload.rtlText.includes('Not Assessed'), `Guided Lab leaked into RTL Design: "${beforeReload.rtlText}"`);
+    assert.equal(beforeReload.hasProject, false, 'Guided Lab must NOT grant Project Completion');
+
+    // Reload /dashboard and confirm isolation persists
+    await page.goto(`${distServer.baseUrl}/dashboard`);
+    await page.waitFor(() => Boolean(document.querySelector('[data-testid="verified-projects-list"]')), 10000);
+    const afterReload = await checkRtlNotAssessed();
+    assert.deepEqual(afterReload, beforeReload);
+    return 'Real Guided Lab PASS recorded lab progress with ZERO RTL Design leakage before & after reload';
+  });
+
   const passedCount = results.filter(r => r.passed).length;
   const failed = results.length - passedCount;
   const report = {

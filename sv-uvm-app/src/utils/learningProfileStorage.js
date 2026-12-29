@@ -87,6 +87,9 @@ function sanitizeLabExecutions(raw) {
       simulator: rec.simulator.trim().slice(0, 60),
       passLine: typeof rec.passLine === 'string' ? rec.passLine.slice(0, 200) : 'PASS',
       evidenceType: typeof rec.evidenceType === 'string' ? rec.evidenceType.slice(0, 40) : 'local-sim-log',
+      assessmentMode: typeof rec.assessmentMode === 'string' ? rec.assessmentMode.slice(0, 40) : null,
+      creditGranted: typeof rec.creditGranted === 'boolean' ? rec.creditGranted : null,
+      competencyVerified: typeof rec.competencyVerified === 'boolean' ? rec.competencyVerified : null,
       provenance: VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported',
       runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
       sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
@@ -310,18 +313,27 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
   };
 
   if (eligibility.labExecutionCredit) {
+    // P0-01: Preserve assessmentMode/creditGranted/competencyVerified on labExecutions so
+    // Guided Lab progress never leaks into independent RTL Design competency after reload/export/import!
+    const existingEntry = current.labExecutions?.[projectId];
+    const keepHigherCredit = existingEntry?.creditGranted === true && !eligibility.creditGranted;
     next.labExecutions = {
       ...current.labExecutions,
-      [projectId]: {
-        status: 'PASS',
-        simulator: `${runEvidence.simulator} (${runEvidence.simulatorVersion || 'verified'})`,
-        passLine: runEvidence.actualResult || 'PASS',
-        evidenceType: `playground-${runSummary.assessmentMode}`,
-        provenance,
-        runId: runEvidence.runId,
-        sourceHash: runSummary.submittedRtlHash,
-        executedAt: runEvidence.timestamp || now,
-      },
+      [projectId]: keepHigherCredit
+        ? existingEntry
+        : {
+            status: 'PASS',
+            simulator: `${runEvidence.simulator} (${runEvidence.simulatorVersion || 'verified'})`,
+            passLine: runEvidence.actualResult || 'PASS',
+            evidenceType: `playground-${runSummary.assessmentMode}`,
+            assessmentMode: runSummary.assessmentMode,
+            creditGranted: eligibility.creditGranted,
+            competencyVerified: eligibility.competencyVerified,
+            provenance,
+            runId: runEvidence.runId,
+            sourceHash: runSummary.submittedRtlHash,
+            executedAt: runEvidence.timestamp || now,
+          },
     };
   }
 

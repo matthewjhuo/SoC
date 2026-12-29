@@ -67,8 +67,13 @@ function makeMemoryStorage() {
 {
   const basePass = {
     runId: 'run-protect-1',
+    compiled: true,
+    exitCode: 0,
+    simulator: 'icarus',
+    sourceHash: 'a'.repeat(64),
     verificationStatus: 'PASS',
     evidenceProvenance: 'Local Simulation Verified',
+    submissionQualification: { qualified: true, status: 'QUALIFIED', code: 'INDEPENDENT_RTL_QUALIFIED' },
   };
 
   // Default Golden RTL + Default Starter TB => Demo Execution Only (NO Project Credit!)
@@ -102,7 +107,16 @@ function makeMemoryStorage() {
   );
   // Genuine student RTL in rtl-challenge => Credit Granted!
   assert.equal(
-    evaluateCreditEligibility({ ...basePass, assessmentMode: 'rtl-challenge', isDefaultGoldenRtl: false }).creditGranted,
+    evaluateCreditEligibility({
+      ...basePass,
+      assessmentMode: 'rtl-challenge',
+      compiled: true,
+      exitCode: 0,
+      simulator: 'icarus',
+      sourceHash: 'a'.repeat(64),
+      isDefaultGoldenRtl: false,
+      submissionQualification: { qualified: true, status: 'QUALIFIED', code: 'INDEPENDENT_RTL_QUALIFIED' },
+    }).creditGranted,
     true
   );
 }

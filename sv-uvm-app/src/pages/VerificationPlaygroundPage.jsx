@@ -162,6 +162,8 @@ export default function VerificationPlaygroundPage() {
         title: project.title,
         assessmentMode,
         referenceSolutionLoaded,
+        rtlCode: workspace.files['sync_fifo.sv'],
+        tbCode: workspace.files['tb_sync_fifo.sv'],
       });
       if (sync.promoted) {
         setStatusBanner(`✓ 獨立驗收通過！已更新 Student Evidence（${res.evidenceProvenance} · ${sync.eligibility?.classification} · runId=${res.runId.slice(0, 8)}）。`);
