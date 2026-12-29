@@ -88,15 +88,15 @@ class TolerantChecker extends Checker;
   endfunction
 endclass
 module tb_abstract_checkers;
-  Checker checker;
+  Checker active_checker;
   ExactChecker exact;
   TolerantChecker tolerant;
   initial begin
     exact = new(); tolerant = new();
-    checker = exact;
-    if (checker.match(10, 11)) $fatal(1, "Exact checker was too lenient");
-    checker = tolerant;
-    if (!checker.match(10, 11)) $fatal(1, "Tolerant checker rejected delta one");
+    active_checker = exact;
+    if (active_checker.match(10, 11)) $fatal(1, "Exact checker was too lenient");
+    active_checker = tolerant;
+    if (!active_checker.match(10, 11)) $fatal(1, "Tolerant checker rejected delta one");
     $display("PASS: exact and tolerant abstract checker strategies");
     $finish;
   end

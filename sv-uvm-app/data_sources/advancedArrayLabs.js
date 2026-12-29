@@ -6,17 +6,17 @@ export const advancedArrayLabs = {
     requiredFeatures: ['array-locator-methods', 'array-ordering-methods', 'array-reduction-with'],
     content: '情境：待處理優先級為 5、2、7、4；找出偶數、整體排序、加總大於 4 的值。單檔自帶輸入與預期結果。Questa 新目錄先 vlib work，再 vlog -sv lab.sv；vsim -c tb_array_methods -do "run -all; quit -f"。預期：偶數為 2／4，排序後為 2／4／5／7，條件總和為 12，印出 PASS。本環境尚未實際模擬。',
     code: `module tb_array_methods;
-  int priority[$] = {5, 2, 7, 4};
+  int priorities[$] = {5, 2, 7, 4};
   int even_values[$];
   int large_sum;
   initial begin
-    even_values = priority.find() with (item % 2 == 0);
+    even_values = priorities.find() with (item % 2 == 0);
     if (even_values.size() != 2 || even_values[0] != 2 || even_values[1] != 4)
       $fatal(1, "Locator result failed");
-    priority.sort();
-    large_sum = priority.sum() with (item > 4 ? item : 0);
-    if (priority[0] != 2 || priority[1] != 4 ||
-        priority[2] != 5 || priority[3] != 7 || large_sum != 12)
+    priorities.sort();
+    large_sum = priorities.sum() with (item > 4 ? item : 0);
+    if (priorities[0] != 2 || priorities[1] != 4 ||
+        priorities[2] != 5 || priorities[3] != 7 || large_sum != 12)
       $fatal(1, "Sort or conditional sum failed");
     $display("PASS: even filter, ascending order, conditional sum 12");
     $finish;

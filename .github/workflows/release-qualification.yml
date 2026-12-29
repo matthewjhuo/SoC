@@ -1,0 +1,45 @@
+name: Five-Tier Release Qualification Gate (No Deployment)
+
+# Strictly separated qualification workflow (Part A.2):
+# Runs full strict Tier 1-3 release qualification (including human rights sign-off
+# gate `release:content-check` and `release_qualification.test.mjs`) without deploying.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: sv-uvm-app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ./sv-uvm-app
+        run: npm ci
+
+      - name: Run full strict Tier 1 & Rights Sign-Off Gate
+        working-directory: ./sv-uvm-app
+        run: npm test && node ../scripts/audit-quiz-quality.mjs --strict && npm run release:content-check
+
+      - name: Run Tier 3 Hygiene, Clean-Room Bundle Dry-Run & Qualification Matrix
+        run: |
+          node scripts/audit-repo-hygiene.mjs
+          node scripts/export-commercial-bundle.mjs
+          node scripts/release-qualification.mjs --tier1-passed
+
+      - name: Verify production build & integrity
+        working-directory: ./sv-uvm-app
+        run: npm run build && node ../scripts/verify-integrity.mjs dist

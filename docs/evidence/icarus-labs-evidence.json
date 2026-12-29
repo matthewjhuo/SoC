@@ -1,0 +1,2405 @@
+{
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
+  "sourceHashes": {
+    "sv-uvm-app/data_sources/independentLabs.js": "935455db6215ef37ce138a660d9935bbf135c690b0fe84ed4d7c1e090d8dddaf",
+    "sv-uvm-app/data_sources/socIndependentLabs.js": "4cacbba156e9ec52f45421e034343a44041dba7b079f7bfdcf1b3ddcbf56ea7d",
+    "sv-uvm-app/public/svChapters.json": "22bbb4c05ad05fadc4afb03337f5e70923e742ae09b32c218f24c52096ef130b",
+    "sv-uvm-app/public/uvmChapters.json": "d8d94882410bfc668b6d52aacd992c064492513f8a2a35a18a228251da463dbc",
+    "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e"
+  },
+  "sourceModes": {
+    "sv-uvm-app/data_sources/independentLabs.js": "text-lf",
+    "sv-uvm-app/data_sources/socIndependentLabs.js": "text-lf",
+    "sv-uvm-app/public/svChapters.json": "text-lf",
+    "sv-uvm-app/public/uvmChapters.json": "text-lf",
+    "sv-uvm-app/public/socChapters.json": "text-lf"
+  },
+  "sourceSnapshotSha256": "87738d944f05532ff27bf0af6bbb628361918db450405bb21774b818eb6fa4aa",
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T15:38:03.000Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "5926ab918881a12482c50664209d800e14b11bc3",
+  "gitRevisionShort": "5926ab91",
+  "gitBranch": "feature/v1.8.2-assessment-closure",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [
+    "v-uvm-app/data_sources/independentLabs.js",
+    "sv-uvm-app/public/svChapters.json",
+    "sv-uvm-app/public/uvmChapters.json"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
+  "languageStandard": "IEEE 1800-2012 (-g2012 subset)",
+  "verificationLevelGranted": "L3-simulation-verified",
+  "expectedResult": "52 Icarus-compatible primary labs compile & simulate with PASS: and 0 negative error patterns; 223 full-SV/UVM labs explicitly marked not simulated",
+  "actualResult": "52 passed, 223 explicitly not simulated",
+  "exitCode": 0,
+  "evidencePath": "docs/evidence/icarus-labs-evidence.json",
+  "knownLimitations": [
+    "Icarus Verilog 12.0 does not support full IEEE 1800 classes, constraint solvers, covergroups, concurrent SVA, or IEEE 1800.2 UVM.",
+    "Cross-simulator L4 qualification is decided separately by scripts/verify-verilator-cross-sim.mjs (Verilator binary simulation + Icarus comparison, Linux CI only); this file grants L3 only.",
+    "ciWorkflowStatus distinguishes CI_EXECUTED (GitHub Actions artifact) from LOCAL_EXECUTED_NOT_CI."
+  ],
+  "summary": {
+    "passed": 52,
+    "skipped": 223
+  },
+  "results": {
+    "soc-ch1": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_reset_release",
+      "passLine": "PASS: asynchronous assert, mid-release glitch guard, and two-edge release"
+    },
+    "soc-ch2": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_byte_lanes",
+      "passLine": "PASS: little-endian byte-lane mask, we=0 guard, and MSB boundary"
+    },
+    "soc-ch3": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_apb_transfer",
+      "passLine": "PASS: APB setup/access, unmapped write guard, and address error"
+    },
+    "soc-ch4": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_address_remap",
+      "passLine": "PASS: boot remap, region boundaries, and default decode"
+    },
+    "soc-ch5": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_debug_rom",
+      "passLine": "PASS: CoreSight ROM table walk found two components and stopped at terminator"
+    },
+    "soc-ch6": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_sleep_wake",
+      "passLine": "PASS: ordered sleep/wake, spurious wake guard, and OFF reset recovery"
+    },
+    "soc-ch7": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_ahb_default",
+      "passLine": "PASS: AHB IDLE/BUSY OKAY guard and two-cycle default error response"
+    },
+    "soc-ch8": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_timer_w1c",
+      "passLine": "PASS: disabled guard, timer event, W1C clear, and reset recovery"
+    },
+    "soc-ch9": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_boot_vectors",
+      "passLine": "PASS: boot MSP, Thumb reset vector, and negative vector checks"
+    },
+    "soc-ch10": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_dma_round_robin",
+      "passLine": "PASS: empty-req guard, full round-robin, and sparse rotation"
+    },
+    "soc-ch11": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_soc_vector_relocation",
+      "passLine": "PASS: bootloader vector relocation, MSP check, and hold guard"
+    },
+    "sv-ch1": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_saturating_add",
+      "passLine": "PASS: zero, exact limit, overflow saturation"
+    },
+    "sv-ch2": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_sensor_types",
+      "passLine": "PASS: signed=-8, raw=10x00101, converted=10000101"
+    },
+    "sv-ch3": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_packet_matrix",
+      "passLine": "PASS: three independent packets decoded, checksum=0000017e"
+    },
+    "sv-ch4": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "virtual-methods"
+      ]
+    },
+    "sv-ch5": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "constraints",
+        "random-dynamic-arrays"
+      ]
+    },
+    "sv-ch6": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_isolated_timeout",
+      "passLine": "PASS: response at 5ns, timeout at 25ns, background at 60ns"
+    },
+    "sv-ch7": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-ports",
+        "modports",
+        "virtual-interfaces",
+        "classes"
+      ]
+    },
+    "sv-ch8": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-ports",
+        "clocking-blocks"
+      ]
+    },
+    "sv-ch9": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "cross-coverage"
+      ]
+    },
+    "sv-ch10": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "cover-property"
+      ]
+    },
+    "sv-ch11": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "filtered-bins"
+      ]
+    },
+    "sv-ch12": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "cross-coverage"
+      ]
+    },
+    "sv-ch13": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "transition-bins",
+        "wildcard-bins"
+      ]
+    },
+    "sv-ch14": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "semaphores",
+        "class-based-IPC"
+      ]
+    },
+    "sv-ch15": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "typed-mailboxes"
+      ]
+    },
+    "sv-ch16": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "named-events",
+        "event-triggered-property"
+      ]
+    },
+    "sv-ch17": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "immediate-assertions",
+        "concurrent-assertions"
+      ]
+    },
+    "sv-ch18": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "cover-property"
+      ]
+    },
+    "sv-ch19": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "sequence-repetition",
+        "cover-property"
+      ]
+    },
+    "sv-ch20": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "throughout-operator",
+        "cover-property"
+      ]
+    },
+    "sv-ch21": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_guarded_fork",
+      "passLine": "PASS: transaction timed out at 10ns; background survived to 40ns"
+    },
+    "sv-ch22": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "process-class",
+        "process-self",
+        "process-kill"
+      ]
+    },
+    "sv-ch23": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "DPI-C-import",
+        "C-shared-library"
+      ]
+    },
+    "sv-ch24": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "DPI-C-export",
+        "DPI-C-context-task",
+        "C-shared-library"
+      ]
+    },
+    "sv-ch25": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "polymorphism",
+        "dynamic-cast"
+      ]
+    },
+    "sv-ch26": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "virtual-classes",
+        "interface-classes",
+        "pure-virtual-methods"
+      ]
+    },
+    "sv-ch27": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "array-locator-methods",
+        "array-unique-method"
+      ]
+    },
+    "sv-ch28": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "array-ordering-methods",
+        "array-reduction-methods"
+      ]
+    },
+    "sv-ch29": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "parameterized-interfaces",
+        "virtual-interface-arrays",
+        "classes"
+      ]
+    },
+    "sv-ch30": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-ports",
+        "modports",
+        "clocking-blocks"
+      ]
+    },
+    "sv-ch31": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "pre-randomize",
+        "post-randomize"
+      ]
+    },
+    "sv-ch32": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "soft-constraints",
+        "inline-randomize"
+      ]
+    },
+    "sv-ch33": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "implication-constraints",
+        "solve-before"
+      ]
+    },
+    "sv-ch34": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "dist-operator",
+        "unique-constraint"
+      ]
+    },
+    "sv-ch35": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_control_register_layout",
+      "passLine": "PASS: raw/field views agree in both directions"
+    },
+    "sv-ch36": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "enum-methods",
+        "enum-next"
+      ]
+    },
+    "sv-ch37": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_transaction_log",
+      "passLine": "PASS: fixed-format log and independent field checks"
+    },
+    "sv-ch38": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_buffer_choices",
+      "passLine": "PASS: FIFO pop and preserving dynamic-array resize"
+    },
+    "sv-ch39": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "associative-arrays",
+        "associative-array-methods"
+      ]
+    },
+    "sv-ch40": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_reentrant_workers",
+      "passLine": "PASS: two reentrant task calls completed independently at 5ns"
+    },
+    "sv-ch41": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "parameterized-classes",
+        "static-class-members"
+      ]
+    },
+    "sv-ch42": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "object-cloning"
+      ]
+    },
+    "sv-ch43": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "forward-class-typedef",
+        "classes"
+      ]
+    },
+    "sv-ch44": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_package_namespaces",
+      "passLine": "PASS: distinct package namespaces resolve 4 and 8 channels"
+    },
+    "sv-ch45": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_hex_vectors",
+      "passLine": "PASS: wrote, readmemh-loaded, and fscanf-parsed two vectors"
+    },
+    "sv-ch46": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_plusargs_control",
+      "passLine": "PASS: plusargs selected 3 iterations, trace=1"
+    },
+    "sv-ch47": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_generated_channels",
+      "passLine": "PASS: three generated adders produce 2, 4, 6"
+    },
+    "sv-ch48": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_registered_mux",
+      "passLine": "PASS: mux changed before clock; register changed after clock"
+    },
+    "sv-ch49": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "unique-case-runtime-checks",
+        "priority-if-runtime-checks"
+      ]
+    },
+    "sv-ch50": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "virtual-callback-methods"
+      ]
+    },
+    "sv-cv-51": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_sync_reset_flop",
+      "passLine": "PASS: data, synchronous reset, data after reset"
+    },
+    "sv-cv-52": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "typed-mailboxes",
+        "fork-join"
+      ]
+    },
+    "sv-cv-53": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_state_types",
+      "passLine": "PASS: four-state X, two-state zero and integer widths"
+    },
+    "sv-cv-54": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_tristate_wire",
+      "passLine": "PASS: two exclusive tri-state drivers and undriven Z"
+    },
+    "sv-cv-55": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_integer_sizes",
+      "passLine": "PASS: signed extension gives -1; unsigned byte wraps to 0"
+    },
+    "sv-cv-56": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_string_conversion",
+      "passLine": "PASS: test prefix and decimal test number 42"
+    },
+    "sv-cv-57": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "enum-methods",
+        "enum-next-prev"
+      ]
+    },
+    "sv-cv-58": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_packet_struct_layout",
+      "passLine": "PASS: packed fields form 1234 and decode 1a05"
+    },
+    "sv-cv-59": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "net-alias",
+        "typedef-arrays"
+      ]
+    },
+    "sv-cv-60": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_packed_cube",
+      "passLine": "PASS: 2x2x4 packed layout and low-byte slice"
+    },
+    "sv-cv-61": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "array-locator-methods",
+        "array-ordering-methods",
+        "array-reduction-with"
+      ]
+    },
+    "sv-cv-62": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_unpacked_matrix",
+      "passLine": "PASS: 2x3 unpacked matrix, sum 21"
+    },
+    "sv-cv-63": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "streaming-concatenation",
+        "array-query-functions"
+      ]
+    },
+    "sv-cv-64": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_queue_fifo",
+      "passLine": "PASS: four-deep queue preserves FIFO order"
+    },
+    "sv-cv-65": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_dynamic_copy",
+      "passLine": "PASS: resize preserved values and copy remained independent"
+    },
+    "sv-cv-66": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "associative-arrays",
+        "string-keys",
+        "last-prev-delete"
+      ]
+    },
+    "sv-cv-67": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_loop_families",
+      "passLine": "PASS: six loop forms terminated with expected counts"
+    },
+    "sv-cv-68": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_reverse_packet",
+      "passLine": "PASS: four-byte packet reversed with two for indices"
+    },
+    "sv-cv-69": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_foreach_matrix",
+      "passLine": "PASS: six matrix cells visited, sum 9"
+    },
+    "sv-cv-70": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_bounded_ack",
+      "passLine": "PASS: response observed within four repeated clock events"
+    },
+    "sv-cv-71": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_poll_and_drain",
+      "passLine": "PASS: ready after three polls; queue drained with sum 6"
+    },
+    "sv-cv-72": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "break-statement",
+        "continue-statement"
+      ]
+    },
+    "sv-cv-73": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "unique-if-runtime-checks",
+        "priority-if-runtime-checks"
+      ]
+    },
+    "sv-cv-74": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "case-inside",
+        "unique-case-runtime-checks"
+      ]
+    },
+    "sv-cv-75": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_shift_parity",
+      "passLine": "PASS: shifted 1011 and odd parity 1"
+    },
+    "sv-cv-76": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "constructors"
+      ]
+    },
+    "sv-cv-77": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "object-handles"
+      ]
+    },
+    "sv-cv-78": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "inherited-constructors"
+      ]
+    },
+    "sv-cv-79": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "inherited-constraints",
+        "constraint-solver"
+      ]
+    },
+    "sv-cv-80": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "virtual-methods",
+        "class-queues"
+      ]
+    },
+    "sv-cv-81": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "virtual-method-inheritance"
+      ]
+    },
+    "sv-cv-82": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "super-method-calls"
+      ]
+    },
+    "sv-cv-83": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "this-reference"
+      ]
+    },
+    "sv-cv-84": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "parameterized-classes",
+        "type-parameters"
+      ]
+    },
+    "sv-cv-85": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "static-class-members"
+      ]
+    },
+    "sv-cv-86": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "object-copy"
+      ]
+    },
+    "sv-cv-87": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "dynamic-cast"
+      ]
+    },
+    "sv-cv-88": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_static_casts",
+      "passLine": "PASS: widened sum 260 and arithmetic shift -2"
+    },
+    "sv-cv-89": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "virtual-classes",
+        "pure-virtual-methods"
+      ]
+    },
+    "sv-cv-90": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "forward-class-typedef",
+        "extern-class-methods"
+      ]
+    },
+    "sv-cv-91": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "const-ref-arguments",
+        "classes"
+      ]
+    },
+    "sv-cv-92": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "object-srandom"
+      ]
+    },
+    "sv-cv-93": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "randc",
+        "class-randomization"
+      ]
+    },
+    "sv-cv-94": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "pre-randomize",
+        "post-randomize",
+        "class-constraints"
+      ]
+    },
+    "sv-cv-95": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-randomization",
+        "rand-mode"
+      ]
+    },
+    "sv-cv-96": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "randcase"
+      ]
+    },
+    "sv-cv-97": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "rand-dynamic-arrays",
+        "foreach-constraints",
+        "array-sum-constraint"
+      ]
+    },
+    "sv-cv-98": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "countones-in-constraints"
+      ]
+    },
+    "sv-cv-99": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "extern-constraint",
+        "class-randomization"
+      ]
+    },
+    "sv-cv-100": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "inline-randomize"
+      ]
+    },
+    "sv-cv-101": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "inside-operator"
+      ]
+    },
+    "sv-cv-102": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "bitwise-constraint-expressions"
+      ]
+    },
+    "sv-cv-103": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "implication-constraints"
+      ]
+    },
+    "sv-cv-104": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "solve-before"
+      ]
+    },
+    "sv-cv-105": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "multidimensional-foreach"
+      ]
+    },
+    "sv-cv-106": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "static-constraints",
+        "class-randomization"
+      ]
+    },
+    "sv-cv-107": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "soft-constraints",
+        "inline-randomize"
+      ]
+    },
+    "sv-cv-108": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "constraint-mode",
+        "class-randomization"
+      ]
+    },
+    "sv-cv-109": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "bus-alignment"
+      ]
+    },
+    "sv-cv-110": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "class-constraints",
+        "array-foreach"
+      ]
+    },
+    "sv-cv-111": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "coverage-start-stop"
+      ]
+    },
+    "sv-cv-112": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "functional-coverage"
+      ]
+    },
+    "sv-cv-113": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "array-bins"
+      ]
+    },
+    "sv-cv-114": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "covergroups",
+        "cross-coverage",
+        "ignore-bins"
+      ]
+    },
+    "sv-cv-115": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "cover-property"
+      ]
+    },
+    "sv-cv-116": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_immediate_limit",
+      "passLine": "PASS: three immediate range assertions completed"
+    },
+    "sv-cv-117": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "SVA-local-variables",
+        "concurrent-assertions",
+        "cover-property"
+      ]
+    },
+    "sv-cv-118": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "sampled-value-functions",
+        "concurrent-assertions",
+        "cover-property"
+      ]
+    },
+    "sv-cv-119": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "concurrent-assertions",
+        "SVA-cycle-delay",
+        "cover-property"
+      ]
+    },
+    "sv-cv-120": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-tasks",
+        "interface-ports"
+      ]
+    },
+    "sv-cv-121": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-ports",
+        "modports"
+      ]
+    },
+    "sv-cv-122": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "interface-arrays",
+        "generate-loops"
+      ]
+    },
+    "sv-cv-123": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "clocking-blocks",
+        "output-skew"
+      ]
+    },
+    "sv-cv-124": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "default-clocking",
+        "cycle-delay"
+      ]
+    },
+    "sv-cv-125": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "modports",
+        "interface-ports"
+      ]
+    },
+    "sv-cv-126": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_parallel_initialization",
+      "passLine": "PASS: three initializers finished together at 15ns"
+    },
+    "sv-cv-127": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_thread_tree",
+      "passLine": "PASS: three nested tasks joined by 12ns"
+    },
+    "sv-cv-128": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "forever-loop",
+        "break-statement"
+      ]
+    },
+    "sv-cv-129": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "automatic-fork-variables",
+        "join-none"
+      ]
+    },
+    "sv-cv-130": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_race_guard",
+      "passLine": "PASS: ack won at 8ns and timeout stayed cancelled"
+    },
+    "sv-cv-131": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_disable_scope",
+      "passLine": "PASS: transaction cleanup preserved external logger"
+    },
+    "sv-cv-132": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_wait_fork_jobs",
+      "passLine": "PASS: both background jobs finished by 9ns"
+    },
+    "sv-cv-133": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "named-events",
+        "typed-mailboxes",
+        "semaphores"
+      ]
+    },
+    "sv-cv-134": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "named-events",
+        "nonblocking-event-trigger",
+        "event-triggered-property"
+      ]
+    },
+    "sv-cv-135": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "semaphores",
+        "try-get"
+      ]
+    },
+    "sv-cv-136": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "typed-mailboxes",
+        "try-put-get-peek"
+      ]
+    },
+    "sv-cv-137": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "program-blocks",
+        "reactive-region"
+      ]
+    },
+    "sv-cv-138": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_command_options",
+      "passLine": "PASS: parsed count 3 and mode fast"
+    },
+    "sv-cv-139": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_csv_roundtrip",
+      "passLine": "PASS: CSV row parsed as id 7, data 2a"
+    },
+    "sv-cv-140": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "scope-resolution"
+      ]
+    },
+    "sv-cv-141": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "extern-methods"
+      ]
+    },
+    "sv-cv-142": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "local-protected-members"
+      ]
+    },
+    "sv-cv-143": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "ref-arguments",
+        "named-arguments"
+      ]
+    },
+    "sv-cv-144": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_explicit_packages",
+      "passLine": "PASS: CPU width 32, DMA width 16, total 48"
+    },
+    "sv-cv-145": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "DPI-C-pure-import",
+        "DPI-C-context-callback",
+        "C-shared-library"
+      ]
+    },
+    "sv-cv-146": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "classes",
+        "virtual-callback-methods",
+        "dynamic-registration"
+      ]
+    },
+    "sv-cv-147": {
+      "simulated": true,
+      "status": "icarus-regression-verified",
+      "verificationLevel": "L3-simulation-verified",
+      "top": "tb_macro_scope",
+      "passLine": "PASS: parameterized macro returned maximum 9"
+    },
+    "uvm-ch1": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes"
+      ]
+    },
+    "uvm-ch2": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes"
+      ]
+    },
+    "uvm-ch3": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequencer-driver-handshake"
+      ]
+    },
+    "uvm-ch4": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "analysis-port"
+      ]
+    },
+    "uvm-ch5": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "config-db",
+        "uvm-agent"
+      ]
+    },
+    "uvm-ch6": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence",
+        "sequencer"
+      ]
+    },
+    "uvm-ch7": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-env",
+        "analysis-connection"
+      ]
+    },
+    "uvm-ch8": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-test",
+        "inheritance"
+      ]
+    },
+    "uvm-ch9": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-blocking-put"
+      ]
+    },
+    "uvm-ch10": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "scoreboard",
+        "analysis-imp"
+      ]
+    },
+    "uvm-ch11": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-phasing",
+        "component-topology"
+      ]
+    },
+    "uvm-ch12": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "runtime-subphases"
+      ]
+    },
+    "uvm-ch13": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "phase-jump",
+        "reset-on-the-fly"
+      ]
+    },
+    "uvm-ch14": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "custom-phase",
+        "phase-domain"
+      ]
+    },
+    "uvm-ch15": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "objection",
+        "drain-time"
+      ]
+    },
+    "uvm-ch16": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-heartbeat",
+        "objection"
+      ]
+    },
+    "uvm-ch17": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-blocking-get"
+      ]
+    },
+    "uvm-ch18": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-nonblocking-put",
+        "backpressure"
+      ]
+    },
+    "uvm-ch19": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "analysis-port",
+        "uvm-subscriber",
+        "functional-coverage"
+      ]
+    },
+    "uvm-ch20": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "analysis-fifo",
+        "analysis-imp-decl"
+      ]
+    },
+    "uvm-ch21": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm2-sockets",
+        "generic-payload"
+      ]
+    },
+    "uvm-ch22": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "virtual-sequence",
+        "multi-interface"
+      ]
+    },
+    "uvm-ch23": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "virtual-sequencer",
+        "null-sequencer"
+      ]
+    },
+    "uvm-ch24": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-arbitration",
+        "strict-priority"
+      ]
+    },
+    "uvm-ch25": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-lock",
+        "sequence-grab"
+      ]
+    },
+    "uvm-ch26": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "layered-sequences",
+        "protocol-translation"
+      ]
+    },
+    "uvm-ch27": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-library",
+        "user-selection"
+      ]
+    },
+    "uvm-ch28": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-field-policies"
+      ]
+    },
+    "uvm-ch29": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-block-hierarchy",
+        "submap"
+      ]
+    },
+    "uvm-ch30": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-address-map",
+        "endianness"
+      ]
+    },
+    "uvm-ch31": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-adapter"
+      ]
+    },
+    "uvm-ch32": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-explicit-predictor"
+      ]
+    },
+    "uvm-ch33": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-frontdoor",
+        "indirect-access"
+      ]
+    },
+    "uvm-ch34": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-backdoor",
+        "hdl-path"
+      ]
+    },
+    "uvm-ch35": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-mirror",
+        "ral-predict"
+      ]
+    },
+    "uvm-ch36": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-built-in-sequences"
+      ]
+    },
+    "uvm-ch37": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-callbacks"
+      ]
+    },
+    "uvm-ch38": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "factory-type-override",
+        "factory-instance-override"
+      ]
+    },
+    "uvm-ch39": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "factory-debug"
+      ]
+    },
+    "uvm-ch40": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "parameterized-factory"
+      ]
+    },
+    "uvm-ch41": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "config-db-precedence",
+        "wildcard-scope"
+      ]
+    },
+    "uvm-ch42": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "config-db-trace"
+      ]
+    },
+    "uvm-ch43": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "resource-db"
+      ]
+    },
+    "uvm-ch44": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-cmdline-processor"
+      ]
+    },
+    "uvm-ch45": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-reporting",
+        "verbosity"
+      ]
+    },
+    "uvm-ch46": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "report-catcher"
+      ]
+    },
+    "uvm-ch47": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "field-macros",
+        "manual-copy-compare"
+      ]
+    },
+    "uvm-ch48": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-event",
+        "event-pool"
+      ]
+    },
+    "uvm-ch49": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-barrier",
+        "barrier-pool"
+      ]
+    },
+    "uvm-ch50": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "out-of-order-scoreboard",
+        "reference-model"
+      ]
+    },
+    "uvm-cv-51": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "constrained-random",
+        "transaction-model"
+      ]
+    },
+    "uvm-cv-52": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-composition"
+      ]
+    },
+    "uvm-cv-53": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-installation",
+        "factory-probe"
+      ]
+    },
+    "uvm-cv-54": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-test-selection"
+      ]
+    },
+    "uvm-cv-55": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-class-library"
+      ]
+    },
+    "uvm-cv-56": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "virtual-interface",
+        "uvm-driver",
+        "uvm-monitor",
+        "dut"
+      ]
+    },
+    "uvm-cv-57": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-object",
+        "copy-clone"
+      ]
+    },
+    "uvm-cv-58": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-sequence-item",
+        "constraints"
+      ]
+    },
+    "uvm-cv-59": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-component",
+        "hierarchy-query"
+      ]
+    },
+    "uvm-cv-60": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-driver",
+        "reset-recovery"
+      ]
+    },
+    "uvm-cv-61": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-monitor",
+        "x-check"
+      ]
+    },
+    "uvm-cv-62": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-subscriber",
+        "analysis-broadcast",
+        "functional-coverage"
+      ]
+    },
+    "uvm-cv-63": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-sequencer",
+        "custom-sequencer"
+      ]
+    },
+    "uvm-cv-64": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-lifecycle",
+        "response-handler"
+      ]
+    },
+    "uvm-cv-65": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-launch",
+        "concurrent-sequences"
+      ]
+    },
+    "uvm-cv-66": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-scoreboard",
+        "reference-memory"
+      ]
+    },
+    "uvm-cv-67": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-agent",
+        "active-passive"
+      ]
+    },
+    "uvm-cv-68": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-env",
+        "analysis-fanout"
+      ]
+    },
+    "uvm-cv-69": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-test",
+        "test-inheritance"
+      ]
+    },
+    "uvm-cv-70": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "testbench-top",
+        "virtual-interface"
+      ]
+    },
+    "uvm-cv-71": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "transaction-recording"
+      ]
+    },
+    "uvm-cv-72": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "component-hierarchy"
+      ]
+    },
+    "uvm-cv-73": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-packer"
+      ]
+    },
+    "uvm-cv-74": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-comparer"
+      ]
+    },
+    "uvm-cv-75": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-printer"
+      ]
+    },
+    "uvm-cv-76": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "field-automation"
+      ]
+    },
+    "uvm-cv-77": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "field-flags"
+      ]
+    },
+    "uvm-cv-78": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "common-phases"
+      ]
+    },
+    "uvm-cv-79": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "objection-drain"
+      ]
+    },
+    "uvm-cv-80": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "custom-phase"
+      ]
+    },
+    "uvm-cv-81": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "factory-instance-override"
+      ]
+    },
+    "uvm-cv-82": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "config-object"
+      ]
+    },
+    "uvm-cv-83": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "resource-db"
+      ]
+    },
+    "uvm-cv-84": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "config-db-wait-modified"
+      ]
+    },
+    "uvm-cv-85": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-config-db"
+      ]
+    },
+    "uvm-cv-86": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "blocking-transport"
+      ]
+    },
+    "uvm-cv-87": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "blocking-put"
+      ]
+    },
+    "uvm-cv-88": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "blocking-get-peek"
+      ]
+    },
+    "uvm-cv-89": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-fifo"
+      ]
+    },
+    "uvm-cv-90": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "hierarchical-tlm"
+      ]
+    },
+    "uvm-cv-91": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "analysis-port"
+      ]
+    },
+    "uvm-cv-92": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm2-blocking-socket"
+      ]
+    },
+    "uvm-cv-93": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-imp-decl"
+      ]
+    },
+    "uvm-cv-94": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "nonblocking-put"
+      ]
+    },
+    "uvm-cv-95": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "tlm-export"
+      ]
+    },
+    "uvm-cv-96": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "nonblocking-get"
+      ]
+    },
+    "uvm-cv-97": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-start"
+      ]
+    },
+    "uvm-cv-98": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-macros"
+      ]
+    },
+    "uvm-cv-99": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-inline-constraint"
+      ]
+    },
+    "uvm-cv-100": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-action-macros"
+      ]
+    },
+    "uvm-cv-101": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "virtual-sequence"
+      ]
+    },
+    "uvm-cv-102": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "virtual-sequencer"
+      ]
+    },
+    "uvm-cv-103": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-library"
+      ]
+    },
+    "uvm-cv-104": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequence-arbitration"
+      ]
+    },
+    "uvm-cv-105": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-callback"
+      ]
+    },
+    "uvm-cv-106": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-event"
+      ]
+    },
+    "uvm-cv-107": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "uvm-event-pool"
+      ]
+    },
+    "uvm-cv-108": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-register-map"
+      ]
+    },
+    "uvm-cv-109": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-class-family"
+      ]
+    },
+    "uvm-cv-110": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-environment"
+      ]
+    },
+    "uvm-cv-111": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-predictor-wiring"
+      ]
+    },
+    "uvm-cv-112": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "ral-backdoor",
+        "DPI-VPI"
+      ]
+    },
+    "uvm-cv-113": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "apb-rtl",
+        "ral-mirror"
+      ]
+    },
+    "uvm-cv-114": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "get-next-item"
+      ]
+    },
+    "uvm-cv-115": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "transaction-copy-compare"
+      ]
+    },
+    "uvm-cv-116": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "sequencer-get-put"
+      ]
+    },
+    "uvm-cv-117": {
+      "simulated": false,
+      "status": "not-simulated-full-sv",
+      "requiredFeatures": [
+        "UVM-library",
+        "SystemVerilog-classes",
+        "DPI-VPI",
+        "hdl-access"
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
+  "sourceHashes": {
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
+  },
+  "sourceModes": {
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
+  },
+  "sourceSnapshotSha256": "0d09dd9b8b47aa2a8cf1e0b21cefdbee2050940a65df12fc9aaaee4177b71f8c",
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "command": "node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T13:52:20.782Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "e8fa50959bf31111096e660f6c4cae9699e3172f",
+  "gitRevisionShort": "e8fa5095",
+  "gitBranch": "feature/v1.7-learning-intelligence",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [
+    "v-uvm-app/src/pages/SocSpiProjectPage.jsx"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
+  "rtlSha256": "84c1f4946b30d685b17baee7bc66d2ddfcf3571e6ac1e1515b460383422592ea",
+  "verificationLevelGranted": "L3-simulation-verified",
+  "expectedResult": "All APB-to-SPI scenarios (WAIT_CYCLES=0,1,2,5,10; AMB-SPI-01..03; assertions; scoreboard; TT-01..TT-07) pass with PASS:",
+  "actualResult": "PASS: APB-to-SPI regression passed (WAIT_CYCLES=0,1,2,5,10; AMB-SPI-01..03; assertions=3; scoreboard_checks=5)",
+  "exitCode": 0,
+  "evidencePath": "docs/evidence/apb-spi-evidence.json",
+  "knownLimitations": [
+    "Single-simulator L3 verification in Icarus Verilog 12.0; Verilator cross-simulation is tracked separately.",
+    "AMB-SPI-01..03 are Approved Teaching IP Design Decisions layered over AMBA APB + S12SPIV3 register map (NOT claimed as original NXP S12SPIV3 requirements)."
+  ]
+}

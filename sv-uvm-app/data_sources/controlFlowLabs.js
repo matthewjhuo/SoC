@@ -122,6 +122,7 @@ endmodule`
     content: '情境：同步 Reset 清除暫存器；每個後續正緣把 serial_in 推進 4-bit 移位暫存器，always_comb 即時計算 XOR parity。單檔含 DUT、四個定向 bit 和自檢；不以鎖存器示範未完整賦值，避免混淆主測試目標。iverilog -g2012 -s tb_shift_parity -o lab.vvp lab.sv；vvp lab.vvp。預期：輸入 1、0、1、1 後暫存器為 1011，parity 為 1，印出 PASS。',
     code: `module shift_parity(input logic clk, rst_n, serial_in,
                     output logic [3:0] stored, output logic parity);
+  timeunit 1ns; timeprecision 1ps;
   always_ff @(posedge clk) begin
     if (!rst_n) stored <= 0;
     else stored <= {stored[2:0], serial_in};

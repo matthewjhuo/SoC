@@ -1,0 +1,104 @@
+{
+  "benchmarkedAt": "2026-12-29T14:40:55.011Z",
+  "nodeVersion": "v24.4.1",
+  "totalCases": 8,
+  "allPassed": true,
+  "cases": [
+    {
+      "case": "Small VCD (~35 KB)",
+      "bytes": 35851,
+      "ok": true,
+      "signals": 12,
+      "timestamps": 2135,
+      "truncated": false,
+      "parseMs": 2.38,
+      "renderEstimateMs": 0.1,
+      "memoryDeltaKb": 1360,
+      "formattedCount": 12
+    },
+    {
+      "case": "512 KB VCD",
+      "bytes": 524299,
+      "ok": true,
+      "signals": 16,
+      "timestamps": 28143,
+      "truncated": false,
+      "parseMs": 18.83,
+      "renderEstimateMs": 0.06,
+      "memoryDeltaKb": 7202,
+      "formattedCount": 16
+    },
+    {
+      "case": "1 MB VCD",
+      "bytes": 1048579,
+      "ok": true,
+      "signals": 24,
+      "timestamps": 50000,
+      "truncated": true,
+      "parseMs": 28.21,
+      "renderEstimateMs": 0.06,
+      "memoryDeltaKb": 14794,
+      "formattedCount": 24
+    },
+    {
+      "case": "2 MB VCD (limit boundary)",
+      "bytes": 1996814,
+      "ok": true,
+      "signals": 24,
+      "timestamps": 50000,
+      "truncated": true,
+      "parseMs": 34.73,
+      "renderEstimateMs": 0.05,
+      "memoryDeltaKb": 0,
+      "formattedCount": 24
+    },
+    {
+      "case": "Malformed VCD",
+      "bytes": 50,
+      "ok": false,
+      "signals": 0,
+      "timestamps": 0,
+      "truncated": false,
+      "parseMs": 0.03,
+      "renderEstimateMs": 0,
+      "memoryDeltaKb": 2,
+      "formattedCount": 0
+    },
+    {
+      "case": "Large Signal Count (256 signals)",
+      "bytes": 262152,
+      "ok": true,
+      "signals": 256,
+      "timestamps": 13088,
+      "truncated": false,
+      "parseMs": 5.95,
+      "renderEstimateMs": 0.03,
+      "memoryDeltaKb": 10656,
+      "formattedCount": 24
+    },
+    {
+      "case": "Long Simulation Time (50k timestamps)",
+      "bytes": 868024,
+      "ok": true,
+      "signals": 6,
+      "timestamps": 50000,
+      "truncated": false,
+      "parseMs": 14.54,
+      "renderEstimateMs": 0.01,
+      "memoryDeltaKb": 36341,
+      "formattedCount": 6
+    },
+    {
+      "case": "Unknown X/Z Values",
+      "bytes": 65548,
+      "ok": true,
+      "signals": 12,
+      "timestamps": 3819,
+      "truncated": false,
+      "parseMs": 2.44,
+      "renderEstimateMs": 0.01,
+      "memoryDeltaKb": 2934,
+      "formattedCount": 12
+    }
+  ]
+}

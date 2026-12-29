@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Copy, Check, Play, Activity, TerminalSquare } from 'lucide-react';
 import { highlightCode } from '../utils/highlightCode';
 
-export default function CodeBlock({ code, lang = 'verilog', title, simulator }) {
+export default function CodeBlock({ code, lang = 'verilog', title, simulator, verificationMeta }) {
     const [copied, setCopied] = useState(false);
     const [copyError, setCopyError] = useState('');
 
@@ -86,7 +86,20 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator }) 
                 </div>
             </div>
             <div className="code-block-body">
-                {simulator === 'full-systemverilog' && <p style={{ padding: '8px 16px' }}>此範例不適用內建 Icarus 模擬。請複製完整程式，依章節說明使用支援所需功能的 SystemVerilog 模擬器。</p>}
+                {verificationMeta && (
+                    <div className={`code-verify-meta level-${verificationMeta.level.toLowerCase()}`} role="note" aria-label="程式碼驗證資訊">
+                        <span className="code-verify-badge">{verificationMeta.level} · {verificationMeta.levelLabel}</span>
+                        <span className="code-verify-item"><strong>工具：</strong>{verificationMeta.tool}</span>
+                        <span className="code-verify-item"><strong>標準：</strong>{verificationMeta.standard}</span>
+                        {verificationMeta.expectedOutput && (
+                            <span className="code-verify-item"><strong>預期：</strong>{verificationMeta.expectedOutput}</span>
+                        )}
+                        {verificationMeta.limitations && (
+                            <span className="code-verify-item code-verify-limit"><strong>邊界限制：</strong>{verificationMeta.limitations}</span>
+                        )}
+                    </div>
+                )}
+                {!verificationMeta && simulator === 'full-systemverilog' && <p style={{ padding: '8px 16px' }}>此範例不適用內建 Icarus 模擬。請複製完整程式，依章節說明使用支援所需功能的 SystemVerilog 模擬器。</p>}
                 {lang === 'verilog' && import.meta.env.PROD && <p style={{ padding: '8px 16px' }}>公開版提供程式碼閱讀與複製；執行模擬與 GTKWave 請使用本機版。</p>}
                 {copyError && <p role="alert" className="copy-error">{copyError}</p>}
                 <pre><code dangerouslySetInnerHTML={{ __html: highlightCode(code, lang) }} /></pre>

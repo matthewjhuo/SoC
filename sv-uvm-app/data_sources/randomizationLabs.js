@@ -101,10 +101,10 @@ endmodule`
     content: '情境：DMA 長度以 dist 加權選 1、2、4；四通道優先級須互異。單檔自帶類別及逐次合法性檢查。Questa 新目錄先 vlib work，再 vlog -sv lab.sv；vsim -c tb_weighted_priorities -do "run -all; quit -f"。預期：20 次求解均合法且四個優先級恰涵蓋 0–3，印出 PASS。加權分布是傾向而非每 20 次必須達成的硬性命中數。本環境尚未實際模擬。',
     code: `class DmaPriorities;
   rand bit [2:0] length;
-  rand bit [1:0] priority[4];
+  rand bit [1:0] prio[4];
   constraint legal {
     length dist {1 := 1, 2 := 2, 4 := 4};
-    unique {priority};
+    unique {prio};
   }
 endclass
 module tb_weighted_priorities;
@@ -116,7 +116,7 @@ module tb_weighted_priorities;
       if (!cfg.randomize()) $fatal(1, "Weighted solver failed");
       if (!(cfg.length inside {1, 2, 4})) $fatal(1, "Illegal length");
       seen = 0;
-      foreach (cfg.priority[i]) seen[cfg.priority[i]] = 1;
+      foreach (cfg.prio[i]) seen[cfg.prio[i]] = 1;
       if (seen !== 4'b1111) $fatal(1, "Priorities are not a permutation");
     end
     $display("PASS: 20 legal weighted-length configurations with unique priorities");

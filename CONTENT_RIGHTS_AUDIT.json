@@ -5,7 +5,7 @@
     {
       "id": "sv-cv-51",
       "title": "同步 Reset 的 D 觸發器",
-      "contentSha256": "fd462c63fee687313945fa2c5834db16125f95fc73a9532d20063b05ec50011b",
+      "contentSha256": "5e51f09649b860e3a941f468a7d7b88946be17b058bce67ae29eacddcca48868",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -13,14 +13,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-53",
       "title": "比較二態與四態的初始化結果",
-      "contentSha256": "c69f7663f4875c17d4309d3b979ba1dd94cedd65576ea2264d4f8c2d3d85fc51",
+      "contentSha256": "1e1245b1e1221cbe26b8c441b4cb531edaf7c2d756338e571153afb569fc06f5",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -28,14 +28,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-54",
       "title": "Logic 控制與 Wire 三態匯流排",
-      "contentSha256": "32e67ecb9c70186bcd180be2d35658d619548581beca97c908ce628391a22f19",
+      "contentSha256": "27b54f61ec1fb8a494f26c872775c58030b87362d9bb1ff74e8534b264396622",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -43,14 +43,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-55",
       "title": "有號延伸與無號 Byte 回捲",
-      "contentSha256": "a21a7b17179b179ae9a043c5d087b4ec21443888ba9c054306ea332842cae095",
+      "contentSha256": "8ba42a8d32143baa159d283f42786b3dd41e677f6a0df51ef3a737a6b8cd331a",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -58,14 +58,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-56",
       "title": "由字串解析十進位測試參數",
-      "contentSha256": "14c44dfc62725065d7bf3ca00f68b7ed1a64ce6310680703bdb8624da370e145",
+      "contentSha256": "71acf4b84fdf00fa104d3b25841ee10a421b63e83588e8b674ea6336476f98a1",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -73,14 +73,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-57",
       "title": "Enum 指令步進與回退",
-      "contentSha256": "a32443ec6474fd5b509d6f98de9adf8fdc9310000c4b5d5e2c219891270c2d42",
+      "contentSha256": "5ee8c1c0a4e294b1b4545ef76712a94eafac8232553ad19ea17d29b5137b5be5",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -88,14 +88,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-58",
       "title": "Packed Struct 封包欄位與整體位元佈局",
-      "contentSha256": "30336a4dbd872240fa9b0e9638e392017b22db96593d5db564cf27ef73015e21",
+      "contentSha256": "47b9f72d8a4cfccf7a67adb2f857755f618f3263a11ae021be6b98db4eb213f8",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -103,14 +103,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-59",
       "title": "Typedef 宣告陣列與 Alias 網路連結",
-      "contentSha256": "e749544beed42e43e2454e34b2e9cfdb61f66f45c087f18e366b8c97024ee0a4",
+      "contentSha256": "4c2554f4ad3431d9b3412160d58ce1922638c8b7da527c9688725095606d4d1b",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -118,9 +118,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-60",
@@ -140,7 +140,7 @@
     {
       "id": "sv-cv-61",
       "title": "陣列篩選、排序與條件總和",
-      "contentSha256": "76d249a05a8ec582b39c462e96d2a78e618814979ddf4ec6852acdadf3c71519",
+      "contentSha256": "75fa3ebda5643842ec9e3e14c9b0f34c959b75efa678853bcc7ed70acd7fd62c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -148,9 +148,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-62",
@@ -200,7 +200,7 @@
     {
       "id": "sv-cv-65",
       "title": "Dynamic Array 擴容與值複製",
-      "contentSha256": "402660149b79b31e88256d3ad2fc1ecc8982cb04ff90ff78558f1ae06178bfc2",
+      "contentSha256": "9e8379f57f4fc5169495891a49cb12f9d9d1f420792e92bd1e28b5e47e1507a9",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -208,9 +208,9 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-66",
@@ -230,7 +230,7 @@
     {
       "id": "sv-cv-67",
       "title": "多種迴圈完成同一個計數任務",
-      "contentSha256": "4fd0f8d7509538fc137f7f1141737f596b502446434ca14171076085acedc682",
+      "contentSha256": "3e2b30be8074787c09dadba3a056df9e822ad974649083f24b84711e637ecd2d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -238,14 +238,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-68",
       "title": "雙指標 For 迴圈反轉封包",
-      "contentSha256": "d443df88da02db42b4cc0a5a929bfa9facd074e7dc399cee1913ff317c7b8300",
+      "contentSha256": "d0cbc58730dd40254bbe068dc96c3a2f9851a69a0e51110e2410219a95513ee4",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -253,14 +253,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-69",
       "title": "Foreach 掃描二維矩陣",
-      "contentSha256": "6aeb7737c6bac7eef0ef507de002dabe31ec7dcfbca3894c3bfccf822804da78",
+      "contentSha256": "83df65e2a60ba5700f3f0a88f7df72fc0d43a73c159c57dda6fd16b4a7b49b8d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -268,14 +268,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-70",
       "title": "Repeat 設定握手等待上限",
-      "contentSha256": "dbd4a07c679aa1b29f8b971efef6214adeaca01bc86531e36c649ba59c7b8034",
+      "contentSha256": "9f1e4f3e5a9e448ae38f00f4fc45e7d920602bd303403ec24c13fc1c544ae627",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -283,14 +283,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-71",
       "title": "Do-While 輪詢與 While 排空 Queue",
-      "contentSha256": "05f614af6e462211b884af336e3880c5e3376cc26352fed351a68057ea42d18b",
+      "contentSha256": "0eb11d4901383e9f7d7e0d62f8fdf97cbb788da98e9a3d6115139550ece8c9ab",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -298,14 +298,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-72",
       "title": "Continue 略過無效樣本，Break 在首錯停下",
-      "contentSha256": "ee09736adace7922acfe1eeb018d4976bd9de484006a32242d1407456ee2d494",
+      "contentSha256": "e61d862679548740011e107d504007e12910ca74791af47943ea07da18326eb3",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -313,9 +313,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-73",
@@ -350,7 +350,7 @@
     {
       "id": "sv-cv-75",
       "title": "移位暫存器與組合奇偶校驗",
-      "contentSha256": "9742506b4c43511c59a088623333f7b4f5397e4dcda546f4cfa79c50defdebb4",
+      "contentSha256": "60cbd1a522aa84f749d1a0ef5f68bdc5d66136fb97cb6ac52776902fb7243643",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -358,9 +358,9 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-76",
@@ -380,7 +380,7 @@
     {
       "id": "sv-cv-77",
       "title": "Handle 共享與物件獨立性",
-      "contentSha256": "855811190a8068cd71f2468e595f48651d7ce1e6c1d05e080ee45454c762c805",
+      "contentSha256": "4953e45378622d44d122026bfe3214c0080a6bbba124f8a224ed0411f310449e",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -388,14 +388,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-78",
       "title": "子類建構子正確傳遞父類參數",
-      "contentSha256": "a104eac19855e865df6b74cfc589b2a377fd6adb0b2c4f9161b877f123c2a18a",
+      "contentSha256": "bca9747886cef2f91e498b30d0ea53bcf50599b363ab1ec3357c50b5c3ba45ea",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -403,14 +403,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-79",
       "title": "子類約束與父類約束疊加",
-      "contentSha256": "fac84b770fb22a9b993ed1dc659d50d7213714931093ec1f1f9fd734cf0855ec",
+      "contentSha256": "8d68965e06ddc3280ae164e6b8884096ce6984ebeacb48343851fddf19f1a223",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -418,14 +418,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-80",
       "title": "異質訊息共用 Virtual 優先級介面",
-      "contentSha256": "91a5c6e885361fa6b622f8660e7e143ff01bc58cceb023907fc4fbf1b634b54e",
+      "contentSha256": "580f5aa61c053a57876a8826d79a655671dbc1df1d7da80d057f9ae3191f4367",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -433,14 +433,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-81",
       "title": "Virtual 方法跨兩層繼承派發",
-      "contentSha256": "d8461a4eb879e7f20736bb8ac1451be86884139a9a700dab74a56a1180c1608c",
+      "contentSha256": "84a1742b87bfbeb97a4873bb460d2d27de0296a1e2f86ad02b4062faf7e46d28",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -448,14 +448,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-82",
       "title": "三層 Super 呼叫累加設定值",
-      "contentSha256": "53a3db1e317b17877402f243e8675c1c9d2b5f036f0f009ff9b8b8021317d7f1",
+      "contentSha256": "da86d468787ecd2cbae044b77f0dfde7fbc8047aa70fe036e0c4bf31d98ea452",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -463,14 +463,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-83",
       "title": "This 解決參數遮蔽",
-      "contentSha256": "3b2b0f7525e0938a5a998b8371ce34b48dbd24a51b4e464c9a10d4088e301cde",
+      "contentSha256": "a954db19af962bb8034c0f19b0d19192e77aabed4bf8eab0f41ade1af6aec2ea",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -478,14 +478,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-84",
       "title": "型別與深度雙參數泛型 Stack",
-      "contentSha256": "bbfd4e48ec60edd126476b1abc1b19459d146d5901d5e9115d70d82bebffbc74",
+      "contentSha256": "2f1a025275444849de237c0a64f39a882b5a61b24208595bdd19e356e1ea1493",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -493,14 +493,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-85",
       "title": "Static 流水號與物件別欄位",
-      "contentSha256": "0d7114890224964befe407dca3fb1bc611ca798c8204fde3cf3ad0082d426d54",
+      "contentSha256": "3de345b4566602021b6f4b2f98754a0427f27fbc126273443cf5b88c4468abb1",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -508,9 +508,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-86",
@@ -545,7 +545,7 @@
     {
       "id": "sv-cv-88",
       "title": "Static Cast 控制位寬與有號右移",
-      "contentSha256": "a6b3e196ebf070b4def6caf7f75b8c81035efd40b4a91e6f349d606d8c12cd94",
+      "contentSha256": "03ecd3d8c3f9dc3b64bf92058b5b1707f5c2118c9c6796e9aee588d66bb551d4",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -553,14 +553,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-89",
       "title": "抽象比對器的精確與容差策略",
-      "contentSha256": "bef4082933f9e0d4e71acc8d894fb32d7964295185fa60376a578d6c31a5ea73",
+      "contentSha256": "98e8a103adac20e29dac4df12e471b8b3acdbc82dd2c2ec735201805e9964fa8",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -568,14 +568,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-90",
       "title": "Forward Typedef 與延後定義方法",
-      "contentSha256": "188cc625ccb464a4473a276286926c709dc9e7b1dc80426bd2dab336036d8e71",
+      "contentSha256": "3eac7618a33df385a81194cc0af0515986889bcd95140d6e50ec338cdcb9c12d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -583,14 +583,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-91",
       "title": "Const Ref 校驗輸入緩衝",
-      "contentSha256": "c98fe34a3c9c805605bf5485c341244f6714a53935ee7e41dbf252d0edd44d3c",
+      "contentSha256": "bac4c1639d3c1e4cc2ec7ba23f17e07f19064de7b683c787d856a64253a1232b",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -598,14 +598,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-140",
       "title": "Package 與類別 Static 的作用域解析",
-      "contentSha256": "aac35b0dd32d350039ef50f279420079fb316080c9e8909a93b66cebd96c8621",
+      "contentSha256": "71ab6c0b16e3f88980895249edc175f3b3219dc3b3cb54fe97f4c0bfb47fc32d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -613,14 +613,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-141",
       "title": "Extern 類別方法分離宣告與實作",
-      "contentSha256": "125e6d09993fb31c999a2ee96557caeca2f0d9d9c6e7b0b521e05ee0eebbe0a2",
+      "contentSha256": "97e38e3f7ada9f610c355e9dd6ec6780079d769597e230d2fc39110080ed2874",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -628,14 +628,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-142",
       "title": "Local 密鑰與 Protected 子類欄位",
-      "contentSha256": "38de41185a6bdc8fb22a88abaa79f09df06d781c91603ac9111981191a27d9e5",
+      "contentSha256": "e0fbd663fc82164c15a552a3b39fcae55b187b7e8cefc3166aede6556b6fb6f2",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -643,14 +643,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-143",
       "title": "Ref 原地交換與具名參數呼叫",
-      "contentSha256": "a1f195e53fe9cbabf73938a3d896af83faccde272202acf61867481a985791fa",
+      "contentSha256": "e3b28e54914efbc8a4a498516112c799670830ad0cabf1541ca8c25700edd295",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -658,14 +658,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-144",
       "title": "兩個 Package 常數的顯式選取",
-      "contentSha256": "c6aa29562e0797224fdfa9690b6c47ce55d5be6210162c305ba3b78da7db561f",
+      "contentSha256": "88435877004ae70c559e6edf34d72692768b52c83af6841c85ffa7068cbb0a8f",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -673,14 +673,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-146",
       "title": "動態掛載與卸載 Callback",
-      "contentSha256": "a42f2c2ae0e76ac946a9beedf0fdeda2363714aeb6ae666bc886c405bd0de7b8",
+      "contentSha256": "8cb6c0d4af6c6f720661f2f92a2b76482a5f1a2cbac844cf38b396b72de5b369",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -688,14 +688,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-92",
       "title": "可重現的約束隨機序列",
-      "contentSha256": "e2d558419a8c21a771e84de03a474b1647948262e3d46694ae8247b00b325f6f",
+      "contentSha256": "98275296845f411f4f00de13b1203c02ace2c35ebe85cea487ab5d68a1b7057c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -703,9 +703,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-93",
@@ -725,7 +725,7 @@
     {
       "id": "sv-cv-94",
       "title": "Pre/Post Randomize 切換模式並更新校驗",
-      "contentSha256": "c2309e343323eb15d920e16e90c75283a6d999192099e4d2e81362d5b6a56f1f",
+      "contentSha256": "abce0a90fdefc3eb6a0154c942ebe8c616a7a08b8c3145bb7f669136700e8f11",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -733,14 +733,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-95",
       "title": "Rand Mode 鎖定固定位址",
-      "contentSha256": "19b16200604ef020ea96fd5734f48753551491e58fc23da4e808c962e64a2ec3",
+      "contentSha256": "73059307e38c38a714708f86b2c626e29735485de97e1df4a836317c4391e8cc",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -748,9 +748,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-96",
@@ -785,7 +785,7 @@
     {
       "id": "sv-cv-98",
       "title": "Countones 限制四位元旗標",
-      "contentSha256": "2906a3005a87fa36b1a29a1b57c8f6434c75a463ecce88ac3abe0eb45d62ffe3",
+      "contentSha256": "28a40e6a5d7c74a2a9bf17b36793ebfe2b2b37c35d6483df6cec1841a1ac7f4e",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -793,14 +793,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-99",
       "title": "Extern Constraint 類別外定義",
-      "contentSha256": "becee589dc909dfd3260db1af4c8c4aa503f23df46d3fdc191fc3b54b1515ae4",
+      "contentSha256": "20d9b93845978f1c93fcab4d8007d2267d834485530fcbd906b27f699509b190",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -808,14 +808,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-100",
       "title": "Inline 約束指定測試要求的位址",
-      "contentSha256": "ad4e85c49f6568ffdd892e2c0e0411cea3a70cece6c32943c77eef33d61698eb",
+      "contentSha256": "de26de3a050c83152ad4d9b6ce88faefbd5ae3f845556a3e3336c97b9172271e",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -823,14 +823,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-101",
       "title": "Inside 避開已佔用的通道 ID",
-      "contentSha256": "6f20bbe62a121c37a50a79eb28db828c8d70de19be6d1bde004427eea258e8c5",
+      "contentSha256": "243f3147365195b2b40d2340513d1d8e7c2880ab367d047645a4c572af5d28b7",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -838,14 +838,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-102",
       "title": "4KB 邊界內的二次冪搬移長度",
-      "contentSha256": "c4fe6012b44ecf5ec7d71adbdeebc036902e3f2b0857c64792d1da68c0c1e8d1",
+      "contentSha256": "4f36f7905602cee25d491aa30872a5005fc075b57878b0b4abc5e15a010caa91",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -853,14 +853,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-103",
       "title": "模式蘊含選擇對應資料範圍",
-      "contentSha256": "836640be3c03f4849ee4f5e189731e70affaea8f2cfb021ad8adcba8e914553c",
+      "contentSha256": "1edd067a891ef7c05829278334927b2fa0f672b2447b97b9cc23d29b60484a82",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -868,14 +868,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-104",
       "title": "先選交易型別再選資料長度",
-      "contentSha256": "99b138c1596ef24dd44fc934d9d34981ab3955469b383287b595fff32d50d5c2",
+      "contentSha256": "b3d1f9c43cdea49a49c3f6b7dac3a677619df9321942e66cc188c3277878b9ff",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -883,14 +883,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-105",
       "title": "Foreach 建構對角線為零的矩陣",
-      "contentSha256": "bf691d51aeb6151292c5bcb5b4b551e69d6f9a38d8594aa82754a34b4af9b7fb",
+      "contentSha256": "b4aee530e912d4b9dd76cb93869b2942f3028462c952809f12410614a0094d01",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -898,9 +898,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-106",
@@ -920,7 +920,7 @@
     {
       "id": "sv-cv-107",
       "title": "Inline 硬約束覆寫 Soft 預設值",
-      "contentSha256": "c55a839dbda026199186527727655bc4ef9c88fd63f683d8074f72db9436b82a",
+      "contentSha256": "9d3bde9b1f21940478344bb31d73ac7ea9ac8feaf7753a51a8d0489714e8ecfe",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -928,14 +928,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-108",
       "title": "暫停對齊約束以注入一次錯誤",
-      "contentSha256": "b560fdbe16317d6ece207e93bd5bacefe6607a7b48560d23fd107f83c289aba9",
+      "contentSha256": "102b26196f3a7ed16163efd63ce80f9181abd2ba98aea519710bb3641b5281cf",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -943,9 +943,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-109",
@@ -965,7 +965,7 @@
     {
       "id": "sv-cv-110",
       "title": "三個 RAM 分區保留安全間距",
-      "contentSha256": "90a7a4e0c8ad48a4597ebae66dd8c2087248cac80c3cfeb74d596b8c05c9c128",
+      "contentSha256": "df75fdb1cbfcf481d683d424b6c4dd4cb604b2c0c44cfac89b391703d7bf97de",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -973,9 +973,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-126",
@@ -1040,7 +1040,7 @@
     {
       "id": "sv-cv-130",
       "title": "Join Any 回應先於 Watchdog",
-      "contentSha256": "f87e536faf62999b6ced6adc004cacd5644bffc7b07420be7ed87754defbedb4",
+      "contentSha256": "b621a3b4f088d2c077c0a62d925c406211bee86a288f96ce2d81e3f9025f0cd7",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1048,9 +1048,9 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-131",
@@ -1175,7 +1175,7 @@
     {
       "id": "sv-cv-122",
       "title": "三個 Interface 實例的獨立資料",
-      "contentSha256": "dcdb03445a1a2f64f5c17e35f9b20182b6b47e636ae948609fcbf54ed98da951",
+      "contentSha256": "14c78724bd4bbf13a76691d8096df851c1cf054deefd8af4e9130d453d758827",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1183,9 +1183,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-123",
@@ -1205,7 +1205,7 @@
     {
       "id": "sv-cv-124",
       "title": "Default Clocking 等待兩個週期",
-      "contentSha256": "04adbe8980758801eebae29efa7df656121e9cb0396db1910177724d7a1fb6e5",
+      "contentSha256": "940db3e3c05ab35557b3be1c787840025d8a66ca2079a120d2964f376f741fa0",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1213,14 +1213,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-125",
       "title": "Modport 限定 DUT 與 Monitor 方向",
-      "contentSha256": "a997ebe8ab8897c3161738836b65b900173447b5d1ff6e92f4a55e0e3d12b16f",
+      "contentSha256": "d395446b77845bd0777937fd4749ea90934c6bc87e9b25af6d271db3f4da7385",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1228,9 +1228,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-111",
@@ -1265,7 +1265,7 @@
     {
       "id": "sv-cv-113",
       "title": "逐值分箱與整區間分箱差異",
-      "contentSha256": "29e7d90b2b92cbdbd247e0db0e405a329173ddb7409166b271619f9b6b86143b",
+      "contentSha256": "8ef9106a6f8d914f8df2b952e51b1acf5abca6964132c076b2dd4da0a8b5a3af",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1273,9 +1273,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-114",
@@ -1295,7 +1295,7 @@
     {
       "id": "sv-cv-115",
       "title": "管線化重疊請求的一拍回應斷言",
-      "contentSha256": "3ae391efcf80fe12332f8daa18c0c3cee48a747e2253977fbceafd4301b4684a",
+      "contentSha256": "5291a717e8c518835d2ecfa27b5e6dcc4b4745f239e8caa22ea11a559cb6e059",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1303,14 +1303,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-116",
       "title": "即時 Assertion 檢查資料上限",
-      "contentSha256": "2f2d508e897f7092d475646fdb92ab4eae93a3570fe9ab7bcd5c04345c0eba9d",
+      "contentSha256": "6decaad9c438dcfed510eee0b8aad9d80bca7651cf8ce4ae1daa8c8310f03843",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1318,14 +1318,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-117",
       "title": "SVA Local Variable 保留請求資料",
-      "contentSha256": "1d10b68b898ca0c7aadbfe1967e2ee935e922244ecf5f0e16cf2070d0b4800ee",
+      "contentSha256": "14e0c3b4e8dd428d2eea4c2642f546c37f377033e89c8d21901bbcd99ce535cd",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1333,9 +1333,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-118",
@@ -1355,7 +1355,7 @@
     {
       "id": "sv-cv-119",
       "title": "固定兩拍回應 SVA",
-      "contentSha256": "cd215fd15bebe5272b3b58b27bae2c7d063987a9912da0ff668f7f4b30a89c24",
+      "contentSha256": "8d9cef72bde68d718b658e447e183354c7c90f20cade463cbed89f0ba904cc90",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1363,9 +1363,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-52",
@@ -1385,7 +1385,7 @@
     {
       "id": "sv-cv-137",
       "title": "Program Block 觀察 NBA 更新後的值",
-      "contentSha256": "f342e1403f3bb0628edb86aa070aea8bdab2a6d67795f89d7fa1c8285fc033e2",
+      "contentSha256": "8f00e8453e29cf5d6f4f76f5c07ea1a447f2230e471a6d5bdb87a8701d576aad",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1393,14 +1393,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-138",
       "title": "Plusargs 同時解析數量與模式",
-      "contentSha256": "0e9376309e7fed486b70c696e38f4842cc3f1194b848808eeb370ff278104692",
+      "contentSha256": "806d643179c41daf70e3ac7ffa2b00acc9416598122c5cab8e8c4d4e88f4a67d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1408,9 +1408,9 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "sv-cv-139",
@@ -1445,7 +1445,7 @@
     {
       "id": "sv-cv-147",
       "title": "帶參數巨集與 Undef 作用域",
-      "contentSha256": "997ea8f7073bbec87098178bb2e1f9f6ea64e7f9f72616d2b0cff2f9a504480c",
+      "contentSha256": "bd24786bed0769053d7f5fdfa37b70ccdd1a8be139273cdd903b8f1e74536135",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1453,14 +1453,14 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-53",
       "title": "UVM 類別庫安裝與 Factory 探測",
-      "contentSha256": "499956b5ab212fe17d07e8322cc73b4637b37e8f3ea909f1d3ce48469b01ab52",
+      "contentSha256": "cdb9756c20e067d65e4bc910568715a36e7f152c7534271ee8a4f50b046c6e03",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1468,14 +1468,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-54",
       "title": "兩種 Hello UVM Test",
-      "contentSha256": "250e57b16f66a730e7e9b9c78ffc89dc41c4f981be025c043dd1eb4f64b77769",
+      "contentSha256": "624ff2363055de2dc04a7586f84488c340288f4463f16a1c5a83b1908b8bcf33",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1483,14 +1483,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-55",
       "title": "Object 與 Component 繼承差異",
-      "contentSha256": "46d90cdd180c85b2006b5dc67ab2d31576003b6a08d0f0f9c4df7e0985b99750",
+      "contentSha256": "c5a34268c685c583d70217bcc66c52080005d58e1fefabe029bdc55da9317652",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1498,14 +1498,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-56",
       "title": "小型 DUT 的端到端 UVM 平台",
-      "contentSha256": "0c80da2bc44721bae841680c91f4c7c42261a668c73682793d42008899727e11",
+      "contentSha256": "a52e84c3978dfa628f7298a70cac80b51a373be4137b26f7399e42763dbb47cd",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1513,14 +1513,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-57",
       "title": "Object Copy、Clone 與實例 ID",
-      "contentSha256": "480fa2ee946a3b29172dc9ba47e68d012f96481c7703f774aee6effee6173c41",
+      "contentSha256": "f974fbda530ffd16a3cbdfdeb3939803eff976ef48ade195d4089c92409bd7b3",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1528,14 +1528,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-58",
       "title": "Transaction 約束與回覆欄位",
-      "contentSha256": "78740d31aa4c607985561208239333ef348ba6dab3a32d9b7ec5c2fc87f53ef7",
+      "contentSha256": "ffe3c1a4ba66a6dbcd85c4b25f69eca70b545437bd6e9dd9b37a8077843d20f8",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1543,9 +1543,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-59",
@@ -1595,7 +1595,7 @@
     {
       "id": "uvm-cv-73",
       "title": "物件位元組打包與還原",
-      "contentSha256": "3450485a6cb23e87daa049f043aee9a63f94174221684af9d0db036d49d48b55",
+      "contentSha256": "816de884d60f41e488ef36731194304f86fcd0e69f578522b465c18b89c9bb53",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1603,9 +1603,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-74",
@@ -1625,7 +1625,7 @@
     {
       "id": "uvm-cv-75",
       "title": "物件表格與單行列印",
-      "contentSha256": "7d0d1460064e80e1d4bb060dc346ab0b8f3532f7161a180c6615cf2b126fef52",
+      "contentSha256": "41eebf4124534b4aedbc348bcf9693ac8bc47dd03cfabaae22c690ea6127f206",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1633,9 +1633,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-76",
@@ -1655,7 +1655,7 @@
     {
       "id": "uvm-cv-77",
       "title": "深拷貝、參照與不複製欄位",
-      "contentSha256": "40d24615c293f51faab7db75be7fe01807be226e6f8f8cd8b718810b2448e048",
+      "contentSha256": "8699f40a4ebd083937af95c8501251389324c23ef34abc4117d8ed2f9f4d5d9d",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1663,14 +1663,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-60",
       "title": "Driver 重置中斷後恢復",
-      "contentSha256": "c7a1fd2dc319542a286913496e07eb6781e0831a7ea523cab2270506a2903a29",
+      "contentSha256": "4c25fe1b036a0bd9a37b72e0df8500e37cd183676e4922c0fb0a7255fb8d9de1",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1678,14 +1678,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-61",
       "title": "Monitor 取樣與 X 檢查",
-      "contentSha256": "743834c21d12768637645f8c5333329b6c6b1a5ce4599b6ba8c06c39bb9c2178",
+      "contentSha256": "55f49b16e884f9bf44d9cb54ee338fcc8205d1a592410144bb132277d0973743",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1693,9 +1693,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-62",
@@ -1745,7 +1745,7 @@
     {
       "id": "uvm-cv-68",
       "title": "Env 封裝廣播與比對",
-      "contentSha256": "6e7df17995b71f1ae8f82b9540454c2d8e1ef27551e94866e830fd651c1a78fa",
+      "contentSha256": "dce52f3d0ae07768f342e04fb15fae44b59b48a9183c1a243435da0e6c094b50",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1753,9 +1753,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-69",
@@ -1940,7 +1940,7 @@
     {
       "id": "uvm-cv-101",
       "title": "Virtual Sequence 協調兩路",
-      "contentSha256": "5b83efe13f0527a5f767817e8cf3d4011ecf348969a0146cbb1a26d44cfc71a7",
+      "contentSha256": "5f580596e54e16e9d0ebb374803cbe7129870d633138e79b9138ecc18aac9fde",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1948,9 +1948,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-102",
@@ -1985,7 +1985,7 @@
     {
       "id": "uvm-cv-104",
       "title": "Sequencer 仲裁模式切換",
-      "contentSha256": "fb817e2a0f4ff82dbb61a293f1127ccd558f6b6c03211150a6a91c0f8dd4b178",
+      "contentSha256": "b75368d195ac9f57ec05f36b1dc03a5dce6c5a862b8d8430b564bebedab3584f",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1993,14 +1993,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-114",
       "title": "get_next_item 與 item_done 配對",
-      "contentSha256": "d66f99fa83981315d799e80fa878d19af5c6083d373164f2507dd1a0e9d2b71e",
+      "contentSha256": "d66ccbe293633166c2d0397ce66913887ac73f29aad870565866df0c5c4ead19",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2008,14 +2008,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-116",
       "title": "Driver get／put 回應",
-      "contentSha256": "c74a65c93b757313a67e435ed64338f950aeaaee7172dbf01a629844efd499d4",
+      "contentSha256": "b17cf3b3e994ab57b1520c5ff0df9de59e41cb075801b478d7a8aa36af1464d8",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2023,14 +2023,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-78",
       "title": "Common Phase 執行次序",
-      "contentSha256": "c46d3c8fc9406dfdef06d1820085532a73e8c34bee8f5e3ac7223f14e147d539",
+      "contentSha256": "d0407d2c885b94ed40841f6c403e91aed801199bc4eba221c7e8d83386f82341",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2038,14 +2038,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-79",
       "title": "Objection 與 Drain Time",
-      "contentSha256": "53e6019eeaebcdb02adfcb138c92303d0048dcd7c95d2a4be357109743205d83",
+      "contentSha256": "fa6f6d01b025b515ac9c642af3f915b32f8f26a90ff17cfae961158b7f93e23a",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2053,9 +2053,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-80",
@@ -2075,7 +2075,7 @@
     {
       "id": "uvm-cv-81",
       "title": "單一實例 Factory 覆寫",
-      "contentSha256": "1a75067466d1898fa042df6434eb67abc37d6cd8a7e9f966de20fbecf8f2fa6f",
+      "contentSha256": "f20ce93654b911126843771da916d287d2f23f1ef97a8e5910c8297ccfc6172c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2083,14 +2083,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-82",
       "title": "多個從屬元件共用配置型別",
-      "contentSha256": "9ba30fd69fb5ada2a8b90e2439713a47c311e0ff41f22d703399698f2298b962",
+      "contentSha256": "cff89249ec3536860149a586d76500698c7fd38c9f17fdb60fa8b291aef9072a",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2098,9 +2098,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-83",
@@ -2120,7 +2120,7 @@
     {
       "id": "uvm-cv-84",
       "title": "Config DB 四種操作",
-      "contentSha256": "f3855a500066c0ac8372b909cbff92018cc01f61c11e60eae6d23eaa9c18fe85",
+      "contentSha256": "130ee2f43597df0f67423bb0555b685f4f31379f153660f4b50fb3fd6b739c9f",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2128,14 +2128,14 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-85",
       "title": "Sequence 依 Sequencer 讀取配置",
-      "contentSha256": "8e5ebcc3404587b1fb38bc1f360c4d62067ec9bb8a1bc0bd0fb1e8d88e8923f3",
+      "contentSha256": "4597527e5a497c76c75b3e329b50e4f84f0474c212a57bf29846441c5f2c8e12",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2143,9 +2143,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-86",
@@ -2165,7 +2165,7 @@
     {
       "id": "uvm-cv-87",
       "title": "Blocking Put 背壓",
-      "contentSha256": "79f2268366cbd040478eb53c2350f4023e083b9505761a3e7af82415edd567f5",
+      "contentSha256": "fc9004acbec6c053ca2674db21d399c7fe3044050e67401d904aa8a87c2c0309",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2173,9 +2173,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-88",
@@ -2195,7 +2195,7 @@
     {
       "id": "uvm-cv-89",
       "title": "有界 TLM FIFO 水位與清除",
-      "contentSha256": "7fb12a450f9e84ed9dfc68c5570d25d0944398adc9d276493abfa0bdee6e4c52",
+      "contentSha256": "80cca78b70dcea3d5dfe6c150ee6e383b49f014d42f300607bff6cde00dd4728",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2203,9 +2203,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     },
     {
       "id": "uvm-cv-90",
@@ -2450,7 +2450,7 @@
     {
       "id": "uvm-cv-107",
       "title": "Event Pool 依名稱共用事件",
-      "contentSha256": "2ac5524b059e9a4d91bd046770a5cdf5028c015a9b5f12006d9963b22ab880a6",
+      "contentSha256": "06cf18667a95206feab8b19c327fb6aa1fbe6ea0b1ddca5fad2fef983ac15dee",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2458,9 +2458,9 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-29",
+      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     }
   ]
 }

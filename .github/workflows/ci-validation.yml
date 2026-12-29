@@ -1,0 +1,237 @@
+name: Engineering CI Validation (No Deployment)
+
+# Strictly separated from production deployment (M2 Part A.2 + M2.1 P0-02):
+# Feature branches and Pull Requests run full 16-step engineering verification ONLY
+# and NEVER hold Pages/release deployment permissions.
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    # Pinned runner image (not ubuntu-latest) so apt-provided Icarus/Verilator versions stay reproducible.
+    runs-on: ubuntu-24.04
+    steps:
+      # Step 1: Checkout
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node 22 LTS (pinned)
+      - name: 2. Setup Node.js 22.14.0 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+          cache: 'npm'
+          cache-dependency-path: sv-uvm-app/package-lock.json
+
+      # Step 3: Setup Python 3.12
+      - name: 3. Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Step 4: Install app dependencies
+      - name: 4. Install Node dependencies (npm ci)
+        working-directory: ./sv-uvm-app
+        run: npm ci
+
+      # Step 5: Install pinned pyslang
+      - name: 5. Install pinned pyslang (12.3.0)
+        run: pip install --no-cache-dir pyslang==12.3.0
+
+      # Step 6: Install Icarus Verilog, Verilator & C++ toolchain BEFORE any tests
+      - name: 6. Install Icarus Verilog, Verilator & build-essential
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog verilator build-essential
+
+      # Step 7: Verify all tool versions & record actual GitHub Runner environment
+      - name: 7. Verify all tool versions & record Runner environment
+        run: |
+          node -e "
+            const fs = require('fs');
+            const os = require('os');
+            const { spawnSync } = require('child_process');
+            const ver = (bin, args) => {
+              try {
+                const r = spawnSync(bin, args, { encoding: 'utf8', timeout: 5000 });
+                if (r.error) return 'NOT_FOUND';
+                const combined = (r.stdout || '') + '\n' + (r.stderr || '');
+                const line = combined.split(/\r?\n/).map(s => s.trim()).find(Boolean);
+                return line || 'NOT_FOUND';
+              } catch { return 'NOT_FOUND'; }
+            };
+            const envReport = {
+              recordedAt: new Date().toISOString(),
+              githubSha: process.env.GITHUB_SHA || 'local',
+              githubRef: process.env.GITHUB_REF_NAME || 'local',
+              githubRunId: process.env.GITHUB_RUN_ID || 'local',
+              runnerOs: os.platform() + ' ' + os.release() + ' (' + os.arch() + ')',
+              cpuCount: os.cpus().length,
+              totalMemGb: Number((os.totalmem() / 1024 / 1024 / 1024).toFixed(2)),
+              tools: {
+                node: ver('node', ['-v']),
+                npm: ver('npm', ['-v']),
+                python: ver('python3', ['--version']),
+                pyslang: ver('python3', ['-c', 'import pyslang; print(f\"{pyslang.VersionInfo.getMajor()}.{pyslang.VersionInfo.getMinor()}.{pyslang.VersionInfo.getPatch()}\")']),
+                iverilog: ver('iverilog', ['-V']),
+                vvp: ver('vvp', ['-V']),
+                verilator: ver('verilator', ['--version']),
+                gpp: ver('g++', ['--version']),
+                chrome: ver('google-chrome', ['--version']) !== 'NOT_FOUND' ? ver('google-chrome', ['--version']) : ver('chromium-browser', ['--version']),
+              },
+            };
+            fs.mkdirSync('docs/evidence', { recursive: true });
+            fs.writeFileSync('docs/evidence/ci-runner-env.json', JSON.stringify(envReport, null, 2) + '\n');
+            console.log(JSON.stringify(envReport, null, 2));
+            // Fail-closed tool version gate: every required tool must exist and match the pinned major/exact version.
+            const required = [
+              ['node', /^v22\.14\.0$/],
+              ['python', /^Python 3\.12\./],
+              ['pyslang', /^12\.3\.0$/],
+              ['iverilog', /version 12\./],
+              ['vvp', /version 12\./],
+              ['verilator', /^Verilator 5\./],
+              ['gpp', /g\+\+/],
+            ];
+            const bad = required.filter(([k, re]) => !re.test(envReport.tools[k]));
+            if (bad.length) {
+              console.error('Tool version gate FAILED: ' + bad.map(([k]) => k + '=' + envReport.tools[k]).join('; '));
+              process.exit(1);
+            }
+            console.log('Tool version gate PASSED (node 22.14.0, python 3.12, pyslang 12.3.0, icarus 12.x, verilator 5.x, g++).');
+          "
+
+      # Step 8: Tier 1 Deterministic Unit, Integration, Negative, Hash & Compat Tests
+      - name: 8. Run Tier 1 Tests (unit, hash governance, negative CI, curriculum, graph, diagnostic, compat)
+        working-directory: ./sv-uvm-app
+        run: |
+          node tests/learning_progress.test.mjs
+          node tests/backward_compatibility.test.mjs
+          node tests/dv_pro_tools.test.mjs
+          node tests/entitlements.test.mjs
+          node tests/native_billing_adapter.test.mjs
+          node tests/agentic_dv_lab.test.mjs
+          node tests/dv_studio_and_analytics.test.mjs
+          node tests/ip_protocols.test.mjs
+          node tests/calculators_and_daily.test.mjs
+          node tests/interview_and_glossary.test.mjs
+          node tests/vplan_studio.test.mjs
+          node tests/store_readiness.test.mjs
+          node tests/content_warning.test.mjs
+          node tests/curriculum_provenance.test.mjs
+          node tests/review_chapter.test.mjs
+          node tests/source_hash_governance.test.mjs
+          node tests/cross_sim_negative_gates.test.mjs
+          node tests/playground_suite.test.mjs
+          node tests/m3_1_assessment_suite.test.mjs
+          node tests/m3_2_assessment_closure.test.mjs
+          node tests/m3_2_1_integrity_fix.test.mjs
+          node tests/code_blocks_audit.test.mjs
+          node tests/ci_negative_gates.test.mjs
+          node tests/foundation_chapters.test.mjs
+          node tests/curriculum_graph.test.mjs
+          node tests/diagnostic_and_recommendation.test.mjs
+          node tests/commercial_bundle.test.mjs
+          node tests/repo_hygiene.test.mjs
+          node tests/code_highlight.test.mjs
+          node tests/data_quality.test.mjs
+          node tests/independent_labs_data.test.mjs
+          node ../data_verify.test.mjs
+
+      # Step 9: Quiz Quality Strict Gate, Commercial Rights Check & Commercial Repo Hygiene
+      - name: 9. Run Quiz Quality Strict Gate, Rights Gate & Commercial Hygiene
+        run: |
+          node scripts/audit-quiz-quality.mjs --strict
+          node sv-uvm-app/scripts/check-commercial-content.mjs
+          node scripts/audit-repo-hygiene.mjs
+
+      # Step 10: Static Analysis (pyslang L1)
+      - name: 10. Run Static Analysis (pyslang 12.3.0 L1)
+        run: python3 scripts/verify-sv-pyslang.py --write-evidence
+
+      # Step 11: Simulation Regression (Icarus L3 + APB-SPI + Real Verilator Binary Cross-Simulation L4)
+      - name: 11. Run Simulation Regression (Icarus L3 + APB-SPI + Real Verilator Cross-Sim L4)
+        run: |
+          node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence
+          node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence
+          node scripts/verify-verilator-cross-sim.mjs --require-verilator --write-evidence
+          node scripts/verify-fifo-project.mjs --write-evidence
+          node scripts/benchmark-vcd-parser.mjs --write-evidence
+
+      # Step 12: Evidence Validation (live CI evidence + L4 cross-sim qualification check)
+      - name: 12. Run Evidence Validation (CODE_BLOCKS_AUDIT + L4 check)
+        run: |
+          node sv-uvm-app/scripts/audit-code-blocks.mjs --write
+          node sv-uvm-app/tests/code_blocks_audit.test.mjs
+
+      # Step 13: Production Build (Node 22 LTS)
+      - name: 13. Run Production Build (Vite + React + PWA)
+        working-directory: ./sv-uvm-app
+        run: npm run build
+
+      # Step 14: Build, Bundle Size & Repository Integrity
+      - name: 14. Verify Production Build, Bundle Size & Repository Integrity
+        run: |
+          node scripts/verify-integrity.mjs sv-uvm-app/dist
+          node scripts/verify-bundle-size.mjs sv-uvm-app/dist
+
+      # Step 15: Real-Browser E2E Regression + Real Browser-to-Runner E2E (M3.1-06)
+      - name: 15. Run Real-Browser E2E & Real Runner E2E Suites
+        working-directory: ./sv-uvm-app
+        run: |
+          node tests_e2e/run-e2e.mjs
+          node tests_e2e/run-real-runner-e2e.mjs
+
+      # Step 15a: Verify Release Qualification Matrix against fresh live CI evidence
+      - name: 15a. Verify Release Qualification Matrix (fresh Tier 1-3, Tier 4-5 NOT_EXECUTED)
+        run: |
+          node scripts/release-qualification.mjs --tier1-passed --require-commit-match --require-candidate
+          node sv-uvm-app/tests/release_qualification.test.mjs
+
+      # Step 15b: Verify Required CI Artifact Manifest (M3-00A) before Upload
+      - name: 15b. Verify Required CI Artifact Manifest (non-empty & valid JSON)
+        run: node scripts/verify-ci-artifacts.mjs --write
+
+      # Step 15c: Non-Deploy GitHub Pages Build Dry-Run (VITE_BASE_PATH=/SoC/)
+      - name: 15c. Verify GitHub Pages Build (Non-Deploy Dry-Run, VITE_BASE_PATH=/SoC/)
+        run: |
+          cd sv-uvm-app && VITE_BASE_PATH=/SoC/ npm run build
+          cd ..
+          node scripts/verify-integrity.mjs sv-uvm-app/dist
+          node scripts/verify-bundle-size.mjs sv-uvm-app/dist
+
+      # Step 16: Upload CI Reports & Evidence Artifacts (zero deployment)
+      - name: 16. Upload CI Validation Evidence & Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-validation-evidence-${{ github.run_id }}
+          retention-days: 30
+          path: |
+            docs/evidence/ci-runner-env.json
+            docs/evidence/pyslang-evidence.json
+            docs/evidence/icarus-labs-evidence.json
+            docs/evidence/apb-spi-evidence.json
+            docs/evidence/verilator-cross-sim-evidence.json
+            docs/evidence/fifo-project-evidence.json
+            docs/evidence/vcd-benchmark-evidence.json
+            docs/evidence/e2e-report.json
+            docs/evidence/real-runner-e2e-report.json
+            docs/evidence/artifact-manifest.json
+            docs/evidence/m1_5-screenshots/
+            docs/RELEASE_QUALIFICATION_MATRIX.md
+            CODE_BLOCKS_AUDIT.json

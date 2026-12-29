@@ -16,50 +16,115 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned runner image aligned with ci-validation.yml so apt-provided Icarus/Verilator stay reproducible.
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
+      - name: 1. Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: 2. Setup Node.js 22.14.0 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.14.0'
           cache: 'npm'
           cache-dependency-path: sv-uvm-app/package-lock.json
 
-      - name: Install dependencies
+      - name: 3. Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 4. Install Node dependencies (npm ci)
         working-directory: ./sv-uvm-app
         run: npm ci
 
-      - name: Verify curriculum quality
+      - name: 5. Install pinned pyslang (12.3.0)
+        run: pip install --no-cache-dir pyslang==12.3.0
+
+      - name: 6. Install Icarus Verilog, Verilator & build-essential BEFORE tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog verilator build-essential
+
+      - name: 7. Verify all pinned tool versions (Node 22.14.0, pyslang 12.3.0, Icarus, vvp, Verilator, g++)
+        run: |
+          node -e "
+            const { spawnSync } = require('child_process');
+            const ver = (bin, args) => {
+              try {
+                const r = spawnSync(bin, args, { encoding: 'utf8', timeout: 5000 });
+                if (r.error) return 'NOT_FOUND';
+                const combined = (r.stdout || '') + '\n' + (r.stderr || '');
+                return combined.split(/\r?\n/).map(s => s.trim()).find(Boolean) || 'NOT_FOUND';
+              } catch { return 'NOT_FOUND'; }
+            };
+            const tools = {
+              node: ver('node', ['-v']),
+              python: ver('python3', ['--version']),
+              pyslang: ver('python3', ['-c', 'import pyslang; print(f\"{pyslang.VersionInfo.getMajor()}.{pyslang.VersionInfo.getMinor()}.{pyslang.VersionInfo.getPatch()}\")']),
+              iverilog: ver('iverilog', ['-V']),
+              vvp: ver('vvp', ['-V']),
+              verilator: ver('verilator', ['--version']),
+              gpp: ver('g++', ['--version']),
+            };
+            console.log(JSON.stringify(tools, null, 2));
+            const required = [
+              ['node', /^v22\.14\.0$/],
+              ['python', /^Python 3\.12\./],
+              ['pyslang', /^12\.3\.0$/],
+              ['iverilog', /version 12\./],
+              ['vvp', /version 12\./],
+              ['verilator', /^Verilator 5\./],
+              ['gpp', /g\+\+/],
+            ];
+            const bad = required.filter(([k, re]) => !re.test(tools[k]));
+            if (bad.length) {
+              console.error('Tool version gate FAILED: ' + bad.map(([k]) => k + '=' + tools[k]).join('; '));
+              process.exit(1);
+            }
+            console.log('Deploy workflow tool version gate PASSED.');
+          "
+
+      - name: 8. Verify Tier 1 curriculum, assessment, quiz quality & commercial rights gates
         working-directory: ./sv-uvm-app
-        run: npm test && npm run release:content-check
+        run: |
+          npm test
+          node tests/cross_sim_negative_gates.test.mjs
+          node tests/playground_suite.test.mjs
+          node tests/m3_1_assessment_suite.test.mjs
+          node tests/m3_2_assessment_closure.test.mjs
+          node tests/m3_2_1_integrity_fix.test.mjs
+          node ../scripts/audit-quiz-quality.mjs --strict
+          npm run release:content-check
+          npm run audit:hygiene
 
-      - name: Verify commercial repository hygiene
-        working-directory: ./sv-uvm-app
-        run: npm run audit:hygiene
+      - name: 9. Run Static Analysis (pyslang 12.3.0 L1)
+        run: python3 scripts/verify-sv-pyslang.py --write-evidence
 
-      - name: Install Icarus Verilog
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: 10. Simulate Icarus L3, APB-SPI, Mandatory Verilator Cross-Sim L4 & FIFO Mutation Engine
+        run: |
+          node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence
+          node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence
+          node scripts/verify-verilator-cross-sim.mjs --require-verilator --write-evidence
+          node scripts/verify-fifo-project.mjs --write-evidence
+          node sv-uvm-app/scripts/audit-code-blocks.mjs --write
+          node sv-uvm-app/tests/code_blocks_audit.test.mjs
 
-      - name: Simulate Icarus-compatible chapter labs
-        working-directory: ./sv-uvm-app
-        run: npm run test:labs
-
-      - name: Build production site for GitHub Pages
+      - name: 11. Build production site for GitHub Pages (VITE_BASE_PATH=/SoC/)
         working-directory: ./sv-uvm-app
         env:
           VITE_BASE_PATH: /SoC/
         run: npm run build
 
-      - name: Verify repository and build integrity
-        run: node scripts/verify-integrity.mjs sv-uvm-app/dist
+      - name: 12. Verify repository, build & bundle size integrity
+        run: |
+          node scripts/verify-integrity.mjs sv-uvm-app/dist
+          node scripts/verify-bundle-size.mjs sv-uvm-app/dist
 
-      - name: Setup Pages
+      - name: 13. Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: 14. Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: sv-uvm-app/dist
@@ -68,7 +133,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     steps:
       - name: Deploy to GitHub Pages

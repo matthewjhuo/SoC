@@ -28,8 +28,8 @@
       {
         "title": "獨立主範例：Cortex-M 系統重置同步釋放",
         "top": "tb_soc_reset_release",
-        "content": "情境：外部低有效重置非同步拉低、同步於兩個時脈正緣釋放。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_reset_release -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule soc_reset_sync(input clk, input ext_rst_n, output reg rst_n);\n  reg stage;\n  always @(posedge clk or negedge ext_rst_n) begin\n    if (!ext_rst_n) begin stage<=0; rst_n<=0; end\n    else begin stage<=1; rst_n<=stage; end\n  end\nendmodule\nmodule tb_soc_reset_release;\n  reg clk=0, ext_rst_n=1;\n  wire rst_n;\n  always #5 clk=~clk;\n  soc_reset_sync dut(clk,ext_rst_n,rst_n);\n  initial begin\n    #1; ext_rst_n=0;\n    #1; if (rst_n!==0) $fatal(1,\"Async reset assertion failed\");\n    #1; ext_rst_n=1;\n    @(posedge clk); #1;\n    if (rst_n!==0) $fatal(1,\"Reset released after only one edge\");\n    @(posedge clk); #1;\n    if (rst_n!==1) $fatal(1,\"Reset not released after two edges\");\n    ext_rst_n=0; #1;\n    if (rst_n!==0) $fatal(1,\"Reset did not reassert asynchronously\");\n    $display(\"PASS: asynchronous assert and two-edge release\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：外部低有效重置非同步拉低、同步於兩個時脈正緣釋放；負向測試涵蓋釋放中途毛刺再拉低必須重新計算兩拍。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_reset_release -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule soc_reset_sync(input clk, input ext_rst_n, output reg rst_n);\n  reg stage;\n  always @(posedge clk or negedge ext_rst_n) begin\n    if (!ext_rst_n) begin stage<=0; rst_n<=0; end\n    else begin stage<=1; rst_n<=stage; end\n  end\nendmodule\nmodule tb_soc_reset_release;\n  reg clk=0, ext_rst_n=1;\n  wire rst_n;\n  always #5 clk=~clk;\n  soc_reset_sync dut(clk,ext_rst_n,rst_n);\n  initial begin\n    #1; ext_rst_n=0;\n    #1; if (rst_n!==0) $fatal(1,\"Async reset assertion failed\");\n    #1; ext_rst_n=1;\n    @(posedge clk); #1;\n    if (rst_n!==0) $fatal(1,\"Reset released after only one edge\");\n    // Negative test: mid-release glitch reasserts ext_rst_n before second edge\n    ext_rst_n=0; #1;\n    if (rst_n!==0) $fatal(1,\"Mid-release reassertion failed\");\n    #1; ext_rst_n=1;\n    @(posedge clk); #1;\n    if (rst_n!==0) $fatal(1,\"Reset released early after mid-release glitch\");\n    @(posedge clk); #1;\n    if (rst_n!==1) $fatal(1,\"Reset not released after two clean edges\");\n    ext_rst_n=0; #1;\n    if (rst_n!==0) $fatal(1,\"Reset did not reassert asynchronously\");\n    $display(\"PASS: asynchronous assert, mid-release glitch guard, and two-edge release\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -82,10 +82,10 @@
       {
         "question": "在 Armv7-M（如 Cortex-M3/M4）中，若軟體欲屏蔽除 NMI 與 HardFault 之外的所有異常與中斷，應設定哪一個中斷屏蔽暫存器？",
         "options": [
-          "PRIMASK（將優先權提升至 0）",
-          "BASEPRI（依門檻屏蔽低於指定優先權的中斷）",
-          "FAULTMASK（將當前優先權提升至 -1，屏蔽含 BusFault/MemManage/UsageFault）",
-          "CONTROL（切換特權與堆疊指標）"
+          "PRIMASK（將當前執行優先權提升至 0，屏蔽所有可程式化中斷）",
+          "BASEPRI（依設定門檻屏蔽所有優先權數值大於或等於門檻之中斷）",
+          "FAULTMASK（將優先權提升至 -1，僅放行 NMI 與 HardFault）",
+          "CONTROL（用來切換 Thread Mode 特權層級與目前使用之堆疊指標）"
         ],
         "answer": 2,
         "explanation": "FAULTMASK 可將當前執行優先權提升至 -1，能屏蔽除 NMI（-2）與 HardFault（-1 固定不可屏蔽）外之所有異常與中斷，且於異常返回時自動清除。"
@@ -104,10 +104,10 @@
       {
         "question": "關於 Arm DesignStart Eval 與 DesignStart Pro 授權交付物的差異，下列敘述何者正確？",
         "options": [
-          "DesignStart Eval 交付完整可組態之未混淆 RTL 原始碼",
-          "DesignStart Eval 交付混淆後 Verilog（頂層訊號清晰、內部展平、固定配置），DesignStart Pro 則交付完整可組態 RTL 並採零前期授權金＋量產權利金",
-          "DesignStart Eval 僅能模擬，絕對無法綜合到任何 FPGA",
-          "DesignStart Pro 僅支援 Cortex-A 系列處理器"
+          "DesignStart Eval 交付完整可組態之未混淆 Verilog RTL 原始碼供商業量產使用",
+          "Eval 交付固定配置混淆版 Verilog；Pro 交付完整可組態 RTL 並採量產權利金模式",
+          "DesignStart Eval 僅允許於軟體模擬器中執行，技術上無法綜合至任何 FPGA 開發板",
+          "DesignStart Pro 僅涵蓋 Cortex-A 應用處理器，Cortex-M 系列皆歸類於 Eval 方案"
         ],
         "answer": 1,
         "explanation": "DesignStart Eval 提供免費且固定組態的混淆版 Verilog（可模擬亦可綜合至 FPGA，惟最佳化受限）；DesignStart Pro 則提供完整可參數化 RTL 與 CoreLink 子系統。"
@@ -115,9 +115,9 @@
       {
         "question": "在 Arm 提供的官方技術文件中，若 SoC 系統整合工程師想查詢特定處理器 IP 的 Verilog 參數配置選項與 Execution Testbench 整合步驟，應查閱哪一份文件？",
         "options": [
-          "Architecture Reference Manual (ARM)",
-          "Errata（勘誤表）",
-          "Release Notes（版本發行說明）",
+          "Architecture Reference Manual (ARM) 架構手冊",
+          "Errata（已發布硬體勘誤表與軟體繞過指南）",
+          "Release Notes（版本變更紀錄與已知限制清單）",
           "Integration and Implementation Manual (IIM)"
         ],
         "answer": 3,
@@ -137,10 +137,10 @@
       {
         "question": "在 SoC 重置架構設計（如 1.4 節 `soc_clk_rst_gen`）中，為何軟體請求 `SYSRESETREQ` 只拉低 `hreset_n` 而不應拉低 `poreset_n`？",
         "options": [
-          "因為 `poreset_n` 無法以同步器產生",
-          "因為 `SYSRESETREQ` 僅用於重置 SRAM 資料",
-          "若連同 `poreset_n` 一併重置，會重置 CoreSight Debug/DAP 邏輯，導致除錯器連線與斷點狀態在系統熱重置時意外中斷",
-          "因為 Cortex-M 不允許軟體觸發系統重置"
+          "因為 `poreset_n` 僅供類比電源管理單元使用，無法以數位同步器安全產生",
+          "因為 `SYSRESETREQ` 在架構定義上僅用於清空片上 SRAM，不應重置周邊控制器",
+          "若一併重置 `poreset_n` 會連帶重置 CoreSight DAP，導致熱重置時除錯斷線",
+          "因為 Armv7-M 架構禁止軟體經由 `AIRCR` 暫存器觸發系統級軟重置請求"
         ],
         "answer": 2,
         "explanation": "依據 Cortex-M 整合規範，除錯邏輯由上電重置 PORESETn 保護，使除錯主機能夠在透過 SYSRESETREQ 觸發系統重置後仍保持連線並於重置向量處停機除錯。"
@@ -176,8 +176,8 @@
       {
         "title": "獨立主範例：小端序 Byte-Lane SRAM",
         "top": "tb_soc_byte_lanes",
-        "content": "情境：完整寫入 32-bit word，再只更新第 1 個 byte lane，驗證其餘位元組不變。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_byte_lanes -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule lane_sram(input clk, input we, input [3:0] byte_en,\n  input [31:0] wdata, output [31:0] rdata);\n  reg [31:0] word0=0;\n  genvar i;\n  generate for(i=0;i<4;i=i+1) begin: lanes\n    always @(posedge clk)\n      if (we && byte_en[i]) word0[i*8+:8]<=wdata[i*8+:8];\n  end endgenerate\n  assign rdata=word0;\nendmodule\nmodule tb_soc_byte_lanes;\n  reg clk=0,we=0;\n  reg [3:0] byte_en=0;\n  reg [31:0] wdata=0;\n  wire [31:0] rdata;\n  always #5 clk=~clk;\n  lane_sram dut(clk,we,byte_en,wdata,rdata);\n  initial begin\n    @(negedge clk); we=1; byte_en=4'b1111; wdata=32'hAABBCCDD;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABBCCDD) $fatal(1,\"Full-word write failed\");\n    @(negedge clk); byte_en=4'b0010; wdata=32'h00005500;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABB55DD) $fatal(1,\"Byte-lane update corrupted other bytes\");\n    $display(\"PASS: little-endian byte-lane write mask\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：完整寫入 32-bit word，再更新單一 byte lane；負向測試驗證 we=0、byte_en=0 皆不得破壞原值，並檢驗最高位元組邊界。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_byte_lanes -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule lane_sram(input clk, input we, input [3:0] byte_en,\n  input [31:0] wdata, output [31:0] rdata);\n  reg [31:0] word0=0;\n  genvar i;\n  generate for(i=0;i<4;i=i+1) begin: lanes\n    always @(posedge clk)\n      if (we && byte_en[i]) word0[i*8+:8]<=wdata[i*8+:8];\n  end endgenerate\n  assign rdata=word0;\nendmodule\nmodule tb_soc_byte_lanes;\n  reg clk=0,we=0;\n  reg [3:0] byte_en=0;\n  reg [31:0] wdata=0;\n  wire [31:0] rdata;\n  always #5 clk=~clk;\n  lane_sram dut(clk,we,byte_en,wdata,rdata);\n  initial begin\n    @(negedge clk); we=1; byte_en=4'b1111; wdata=32'hAABBCCDD;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABBCCDD) $fatal(1,\"Full-word write failed\");\n    // Negative test: we=0 with all byte_en=1 must not overwrite\n    @(negedge clk); we=0; byte_en=4'b1111; wdata=32'h11223344;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABBCCDD) $fatal(1,\"Write occurred while we=0\");\n    // Boundary test: we=1 with byte_en=0000 must not modify any lane\n    @(negedge clk); we=1; byte_en=4'b0000; wdata=32'hDEADBEEF;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABBCCDD) $fatal(1,\"Zero byte_en corrupted SRAM\");\n    @(negedge clk); byte_en=4'b0010; wdata=32'h00005500;\n    @(posedge clk); #1;\n    if (rdata!==32'hAABB55DD) $fatal(1,\"Byte-lane 1 update corrupted other bytes\");\n    @(negedge clk); byte_en=4'b1000; wdata=32'h99000000;\n    @(posedge clk); #1;\n    if (rdata!==32'h99BB55DD) $fatal(1,\"MSB byte-lane 3 boundary update failed\");\n    $display(\"PASS: little-endian byte-lane mask, we=0 guard, and MSB boundary\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -186,10 +186,10 @@
       {
         "question": "在 Cortex-M 系統中，若將關鍵即時控制迴圈與中斷資料置於緊耦合記憶體 (TCM)，其最核心的系統優勢為何？",
         "options": [
-          "提供單週期零等待、免快取未命中抖動的確定性（Deterministic）存取時序",
-          "能自動將 32 位元資料壓縮為 8 位元節省面積",
-          "僅能供 DMA 存取而不佔用 CPU 位址空間",
-          "內建非揮發性快閃記憶功能，斷電後資料永久保存"
+          "提供單週期零等待、免快取未命中抖動的確定性存取時序",
+          "能由硬體自動將 32-bit 指令與資料壓縮為 8-bit 儲存以節省晶片面積",
+          "僅能由系統 DMA 控制器獨立存取，不會佔用處理器的 4GB 線性位址空間",
+          "屬於內建非揮發性快閃記憶體架構，晶片斷電後仍可永久保存中斷向量資料"
         ],
         "answer": 0,
         "explanation": "TCM（ITCM/DTCM）直連處理器專用介面並繞過快取與系統匯流排仲裁，消除 Cache Miss 抖動，為即時中斷與控制迴圈提供確定性低延遲。"
@@ -208,10 +208,10 @@
       {
         "question": "若一顆 Cortex-M 處理器被組態為大端序（Big-Endian）資料模式，下列哪兩項存取「仍強制維持小端序 (Little-Endian)」？",
         "options": [
-          "SRAM 讀寫與外部 RAM 讀寫",
-          "DMA 資料搬移與週邊資料暫存器",
-          "指令碼（Instruction Fetch）與私有週邊匯流排（PPB）存取",
-          "僅 Bit-Band Alias 區域"
+          "片上 SRAM 資料讀寫與外部擴充 RAM 區域存取",
+          "多通道 DMA 資料搬移與一般 APB 週邊資料暫存器",
+          "指令擷取（Instruction Fetch）與 PPB 存取",
+          "僅限 SRAM 與週邊區域的 Bit-Band Alias 位址存取"
         ],
         "answer": 2,
         "explanation": "根據 Arm 架構與 Joseph Yiu 參考書 2.2.4 節，端序組態只影響資料存取；指令編碼以及 PPB（0xE000_0000 起）存取始終固定為小端序。"
@@ -252,10 +252,10 @@
       {
         "question": "在 ASIC 設計中，因嵌入式 Flash 讀取頻率常僅 30~50MHz 而 CPU 達 100MHz 以上，系統常整合哪項硬體來兼顧效能與跨廠商相容性？",
         "options": [
-          "直接以行為級 Verilog 陣列綜合出嵌入式 Flash",
-          "搭配 AHB Flash Cache（或寬匯流排預取緩衝）與 Generic Flash Bus (GFB) 控制器",
-          "強制將所有程式搬到 APB 匯流排執行",
-          "關閉所有位址對齊檢查以加速讀取"
+          "直接以可綜合行為級 Verilog 陣列取代實體嵌入式 Flash Macro 以提升頻率",
+          "搭配 AHB Flash Cache／預取緩衝與 Generic Flash Bus (GFB) 控制器",
+          "強制將所有程式碼執行區段重新映射至低速 APB 匯流排以避免等待週期",
+          "關閉所有位址對齊與存取權限檢查，讓處理器能跨週期預先讀取未對齊指令"
         ],
         "answer": 1,
         "explanation": "ASIC 中 Flash 無法由行為級 RTL 綜合，需實例化製程專用 Macro 並透過 GFB 介面與 AHB Flash Cache（或 128-bit 預取緩衝）彌平速度落差。"
@@ -274,10 +274,10 @@
       {
         "question": "關於 Cortex-M 外部中斷訊號連接至處理器的硬體設計規則，下列何者「正確」？",
         "options": [
-          "來自非同步時脈域的外設中斷可直接接入 NVIC 無需同步器",
-          "中斷訊號為低電平有效，未使用的腳位可保持浮接（Floating）",
-          "中斷訊號為高電平有效且須同步於處理器系統時脈，未使用的中斷腳位必須固定接 0 避免 X 態傳播",
-          "脈衝觸發中斷的寬度可以短於半個系統時脈週期"
+          "來自外部非同步時脈域的中斷訊號可直接接入 NVIC，不需經過 2-FF 同步器",
+          "中斷訊號為低電平有效，未使用的外部中斷輸入腳位在頂層可直接保持浮接",
+          "高電平有效且須同步於系統時脈；未用中斷腳位須固定接 0",
+          "脈衝觸發中斷的寬度可以短於半個系統時脈週期，NVIC 會以非同步鎖存捕捉"
         ],
         "answer": 2,
         "explanation": "所有現行 Cortex-M 中斷皆為高電平有效並同步於系統時脈；脈衝觸發至少需維持一個完整時脈週期，跨時脈源需經 2-FF 同步器，未用腳位必接 0。"
@@ -285,10 +285,10 @@
       {
         "question": "在支援 Bit-Banding 的系統中，Cortex-M3/M4 寫入 Bit-Band Alias 區時，為何能確保單一位元更新不會受其他 Bus Master 干擾？",
         "options": [
-          "因為寫入 Alias 區會暫時重置其他 Bus Master",
-          "因為編譯器自動在每次寫入前後插入停機指令",
-          "因為 SRAM 具有內建的 1-bit 寫入引腳",
-          "因為處理器硬體自動發起帶有 HMASTLOCK 鎖定訊號的原子性 Read-Modify-Write 傳輸序列"
+          "因為寫入 Bit-Band Alias 區時，匯流排矩陣會暫時重置其他所有 Bus Master",
+          "因為 C 編譯器會自動在每次 Bit-Band 寫入前後插入關中斷與停機保護指令",
+          "因為片上 SRAM 具備實體 1-bit 寫入致能引腳，無須讀出原始 32-bit 字組",
+          "處理器硬體自動發起帶 `HMASTLOCK` 的原子性 Read-Modify-Write 序列"
         ],
         "answer": 3,
         "explanation": "Cortex-M3/M4 執行 Bit-Band 寫入時，會於 AHB 匯流排拉高 HMASTLOCK 鎖定匯流排使用權，完成不可中斷之原子 Read-Modify-Write 操作。"
@@ -324,8 +324,8 @@
       {
         "title": "獨立主範例：APB Setup／Access 協定",
         "top": "tb_soc_apb_transfer",
-        "content": "情境：APB slave 只在 Access phase 寫入暫存器；Setup phase 不可提前提交。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_apb_transfer -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule apb_word_slave(input clk, input psel,penable,pwrite,\n  input [7:0] paddr, input [31:0] pwdata,\n  output pready,pslverr, output [31:0] prdata);\n  reg [31:0] value=0;\n  wire access=psel && penable;\n  assign pready=1'b1;\n  assign pslverr=access && paddr!=8'h04;\n  assign prdata=(access && !pwrite && paddr==8'h04)?value:32'b0;\n  always @(posedge clk)\n    if (access && pwrite && !pslverr) value<=pwdata;\nendmodule\nmodule tb_soc_apb_transfer;\n  reg clk=0,psel=0,penable=0,pwrite=0;\n  reg [7:0] paddr=0;\n  reg [31:0] pwdata=0;\n  wire pready,pslverr;\n  wire [31:0] prdata;\n  always #5 clk=~clk;\n  apb_word_slave dut(clk,psel,penable,pwrite,paddr,pwdata,pready,pslverr,prdata);\n  initial begin\n    @(negedge clk); psel=1; penable=0; pwrite=1; paddr=8'h04; pwdata=32'h12345678;\n    @(posedge clk); #1;\n    if (dut.value!==0) $fatal(1,\"Setup phase wrote early\");\n    @(negedge clk); penable=1;\n    @(posedge clk); #1;\n    if (dut.value!==32'h12345678 || !pready || pslverr)\n      $fatal(1,\"Access phase write failed\");\n    @(negedge clk); pwrite=0;\n    #1; if (prdata!==32'h12345678) $fatal(1,\"APB readback failed\");\n    paddr=8'h08; #1;\n    if (!pslverr) $fatal(1,\"Unmapped address did not signal error\");\n    $display(\"PASS: APB setup/access and address error\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：APB slave 只在 Access phase 寫入暫存器；負向測試驗證 Setup phase 不可提前提交，且未映射位址寫入報 pslverr 而不破壞資料。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_apb_transfer -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule apb_word_slave(input clk, input psel,penable,pwrite,\n  input [7:0] paddr, input [31:0] pwdata,\n  output pready,pslverr, output [31:0] prdata);\n  reg [31:0] value=0;\n  wire access=psel && penable;\n  assign pready=1'b1;\n  assign pslverr=access && paddr!=8'h04;\n  assign prdata=(access && !pwrite && paddr==8'h04)?value:32'b0;\n  always @(posedge clk)\n    if (access && pwrite && !pslverr) value<=pwdata;\nendmodule\nmodule tb_soc_apb_transfer;\n  reg clk=0,psel=0,penable=0,pwrite=0;\n  reg [7:0] paddr=0;\n  reg [31:0] pwdata=0;\n  wire pready,pslverr;\n  wire [31:0] prdata;\n  always #5 clk=~clk;\n  apb_word_slave dut(clk,psel,penable,pwrite,paddr,pwdata,pready,pslverr,prdata);\n  initial begin\n    @(negedge clk); psel=1; penable=0; pwrite=1; paddr=8'h04; pwdata=32'h12345678;\n    @(posedge clk); #1;\n    if (dut.value!==0) $fatal(1,\"Setup phase wrote early\");\n    @(negedge clk); penable=1;\n    @(posedge clk); #1;\n    if (dut.value!==32'h12345678 || !pready || pslverr)\n      $fatal(1,\"Access phase write failed\");\n    // Negative test: unmapped write asserts pslverr and must not corrupt stored value\n    @(negedge clk); psel=1; penable=1; pwrite=1; paddr=8'h08; pwdata=32'hDEAD0000;\n    @(posedge clk); #1;\n    if (!pslverr || dut.value!==32'h12345678)\n      $fatal(1,\"Unmapped write failed error check or corrupted register\");\n    // Readback check & unmapped read error\n    @(negedge clk); pwrite=0; paddr=8'h04;\n    #1; if (prdata!==32'h12345678 || pslverr) $fatal(1,\"APB readback failed\");\n    paddr=8'h08; #1;\n    if (!pslverr || prdata!==32'b0) $fatal(1,\"Unmapped read did not signal error\");\n    $display(\"PASS: APB setup/access, unmapped write guard, and address error\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -345,10 +345,10 @@
       {
         "question": "在 APB3/APB4 讀取或寫入傳輸中，關於 `PSEL`、`PENABLE`、`PREADY` 與 `PSLVERR` 的時序規則，下列何者正確？",
         "options": [
-          "PSEL 與 PENABLE 在第一拍 SETUP 同時拉高，若 PREADY=1 則單拍完成",
-          "第一拍 SETUP 拉高 PSEL 且 PENABLE=0（此時忽略 PREADY/PSLVERR）；第二拍起進入 ACCESS 拉高 PENABLE=1，待 PREADY=1 時完成傳輸並取樣 PSLVERR",
-          "PENABLE 必須早於 PSEL 一拍拉高以通知 Slave 預熱",
-          "APB 每次寫入皆固定消耗 4 個 PCLK 週期"
+          "PSEL 與 PENABLE 在第一拍 SETUP 同時拉高，若 PREADY=1 則單拍完成傳輸",
+          "首拍 SETUP（PSEL=1, PENABLE=0）；次拍 ACCESS（PENABLE=1）待 PREADY=1 完成",
+          "PENABLE 必須早於 PSEL 一個 PCLK 週期拉高，以便先通知下游週邊預熱位址解碼器",
+          "APB3/APB4 每次寫入傳輸皆固定消耗 4 個 PCLK 週期且不允許 Slave 插入等待狀態"
         ],
         "answer": 1,
         "explanation": "APB 傳輸至少需要兩拍（SETUP 與 ACCESS）；第一拍 SETUP 階段忽略 PREADY 與 PSLVERR，直至 ACCESS 階段 PREADY=1 才結束傳輸並判定 PSLVERR。"
@@ -367,10 +367,10 @@
       {
         "question": "AMBA AHB 規範嚴格規定「單一 Burst 突發傳輸不可跨越 1KB 位址邊界」，其最主要之兩項硬體設計考量為何？",
         "options": [
-          "因為 AHB 位址線寬度上限只有 10 bits",
-          "為了配合 SRAM 的單一頁大小固定為 1KB",
-          "因為 ARM 處理器無法存取超過 1KB 的資料結構",
-          "可將突發位址計數器簡化至 10-bit，並避免突發跨入另一顆 AHB Slave 導致該 Slave 首拍收到違規的 SEQ 傳輸"
+          "因為 AMBA AHB 協議規定位址匯流排有效寬度上限為 10 bits，超過將發生溢位",
+          "為了與標準片上 SRAM 的單一實體分頁大小固定為 1KB 保持對齊以簡化控制器",
+          "因為 Arm Cortex-M 處理器的單一載入／儲存指令無法跨超過 1KB 的連續資料結構",
+          "可將突發計數器限縮至 10-bit，並防突發跨入另顆 Slave 造成首拍違規 SEQ"
         ],
         "answer": 3,
         "explanation": "依參考書 3.3.1 節：1KB 邊界限制讓主從端的突發計數器僅需 10 bits，並防止突發跨越最小 1KB 顆粒度的 Slave 位址空間邊界造成協定違規。"
@@ -389,10 +389,10 @@
       {
         "question": "AMBA 5 AHB（AHB5）相較於 AMBA 3 AHB-Lite，新增了哪一組關鍵訊號以支援 TrustZone 安全擴充與多主控獨佔存取（Exclusive Access）？",
         "options": [
-          "HBUSREQ、HGRANT 與 HSPLIT",
-          "HNONSEC、HEXCL 與 HEXOKAY（並將 HPROT 擴充為 7 bits）",
-          "PSTRB 與 PPROT",
-          "HREADYOUT 與 HMASTLOCK"
+          "HBUSREQ、HGRANT 與 HSPLIT（多主控仲裁與分割傳輸訊號）",
+          "HNONSEC、HEXCL 與 HEXOKAY（並擴充 HPROT 為 7 bits）",
+          "PSTRB、PPROT 與 PSLVERR（位元組致能與保護屬性訊號）",
+          "HREADYOUT、HMASTLOCK 與 HRESP（基本從屬回應控制訊號）"
         ],
         "answer": 1,
         "explanation": "AHB5 新增 HNONSEC（區分 Secure/Non-secure）、HEXCL/HEXOKAY（搭配 HMASTER 支援 LDREX/STREX 獨佔存取）與 7-bit HPROT[6:0]。"
@@ -400,10 +400,10 @@
       {
         "question": "AMBA 4 APB（APBv2.0）相較於 AMBA 3 APB，新增了 `PPROT[2:0]` 與 `PSTRB[3:0]` 兩個訊號；若需將 AMBA 4 APB Slave（僅支援 32-bit 寫入）連接到 AMBA 3 APB Master，應如何處理 `PSTRB[3:0]`？",
         "options": [
-          "將 PSTRB[3:0] 永久接地（4'b0000）",
-          "直接浮接不連線",
-          "將 PSTRB[3:0] 全部連接至 {4{PWRITE}}，使寫入時四條 Byte Lane 皆致能、讀取時為 0",
-          "將 PSTRB[3:0] 連接至 PADDR[3:0]"
+          "將 PSTRB[3:0] 永久固定接地（4'b0000），由 Slave 內部預設解碼為全寬度寫入",
+          "直接將 PSTRB[3:0] 維持浮接不連線，讓 Slave 透過預設上拉電阻自動致能四組通道",
+          "將 PSTRB[3:0] 接至 `{4{PWRITE}}`（寫入全致能、讀取為 0）",
+          "將 PSTRB[3:0] 直接連接至位址低位 PADDR[3:0] 以依位址偏移選擇對應位元組通道"
         ],
         "answer": 2,
         "explanation": "依參考書 3.6.5 節：AMBA 3 APB Master 無 PSTRB 輸出，若連接僅需 32-bit 寫入的 APB4 Slave，可將 PSTRB[3:0] 皆接至 PWRITE。"
@@ -422,10 +422,10 @@
       {
         "question": "在 Cortex-M3/M4 連接 1-bit `HRESP` 的標準 AHB-Lite Slave 時，因處理器端暴露的是早期 2-bit `HRESP[1:0]` 埠，硬體整合時應如何連接？",
         "options": [
-          "將 Slave 的 1-bit HRESP 接至處理器 HRESP[0]，並將 HRESP[1] 固定接 0",
-          "將 Slave 的 HRESP 同時接至 HRESP[1] 與 HRESP[0]",
-          "將 HRESP[0] 接地、HRESP[1] 接 Slave HRESP",
-          "無法相容，必須加入雙向轉換橋接器"
+          "Slave 1-bit HRESP 接處理器 HRESP[0]，HRESP[1] 固定接 0",
+          "將 Slave 的 1-bit HRESP 同時並聯連接至處理器端的 HRESP[1] 與 HRESP[0]",
+          "將處理器的 HRESP[0] 固定接地為 0，並將 HRESP[1] 連接至 Slave 的 HRESP",
+          "兩者匯流排協議不相容，必須在中間插入專用的 AHB-to-AHB-Lite 雙向轉換橋接器"
         ],
         "answer": 0,
         "explanation": "依參考書 3.3.2 節：AHB-Lite 只有 OKAY(00) 與 ERROR(01)，不含 RETRY(10)/SPLIT(11)，因此僅需連接 HRESP[0]，並將 HRESP[1] 固定綁定 0。"
@@ -433,10 +433,10 @@
       {
         "question": "在 AHB-Lite 傳輸中，當系統匯流排 `HREADY = 0`（目前資料階段的 Slave 插入等待週期）時，匯流排上其他被下一筆位址階段選中（`HSEL = 1`）的 Slave 應採取何種行為？",
         "options": [
-          "立即開始處理新的位址並強制覆寫 HRDATA",
-          "暫不接受該筆新傳輸，須等待系統 HREADY 回升為 1 的時脈沿方可鎖存新位址進入其資料階段",
-          "立即拉低自身的 HREADYOUT 回應錯誤",
-          "將內部所有暫存器清零復位"
+          "立即接受該筆新位址並開始執行讀取，同時強制覆寫匯流排上的 HRDATA 輸出",
+          "暫不接受新傳輸，須待系統 HREADY=1 的時脈沿才鎖存位址進入資料階段",
+          "立即將自身的 HREADYOUT 拉低並同步回傳 HRESP=ERROR 以通知主控端重試",
+          "將內部所有狀態機與控制暫存器清零復位，等待匯流排重新回到 IDLE 狀態"
         ],
         "answer": 1,
         "explanation": "AHB Slave 的有效傳輸條件必為 `HSEL & HREADY & HTRANS[1]`；唯有上一筆資料階段結束（系統 HREADY=1）時，新選中的 Slave 才能鎖存位址階段訊號。"
@@ -472,8 +472,8 @@
       {
         "title": "獨立主範例：Boot 位址重映射與解碼",
         "top": "tb_soc_address_remap",
-        "content": "情境：0x0000_0000 視 remap 設定指向 Flash 或 SRAM；未映射位址走預設從屬器。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_address_remap -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule boot_decoder(input remap_sram, input [31:0] address,\n  output reg [31:0] physical, output reg [1:0] target);\n  always @* begin\n    physical=address; target=2'd3;\n    if (address<32'h00100000) begin\n      physical=(remap_sram?32'h20000000:32'h08000000)|address;\n      target=remap_sram?2'd1:2'd0;\n    end else if (address>=32'h40000000 && address<32'h50000000)\n      target=2'd2;\n  end\nendmodule\nmodule tb_soc_address_remap;\n  reg remap_sram=0;\n  reg [31:0] address=32'hFFFFFFFF;\n  wire [31:0] physical;\n  wire [1:0] target;\n  boot_decoder dut(remap_sram,address,physical,target);\n  initial begin\n    address=0; #1;\n    if (physical!==32'h08000000 || target!==0) $fatal(1,\"Flash boot decode failed\");\n    remap_sram=1; address=32'h00000020; #1;\n    if (physical!==32'h20000020 || target!==1) $fatal(1,\"SRAM remap failed\");\n    address=32'h40000004; #1;\n    if (physical!==address || target!==2) $fatal(1,\"Peripheral decode failed\");\n    address=32'h60000000; #1;\n    if (target!==3) $fatal(1,\"Default slave decode failed\");\n    $display(\"PASS: boot remap and default decode\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：0x0000_0000 視 remap 指向 Flash 或 SRAM；邊界測試驗證 Boot 區與週邊區上下界及未映射位址落入預設從屬器。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_address_remap -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule boot_decoder(input remap_sram, input [31:0] address,\n  output reg [31:0] physical, output reg [1:0] target);\n  always @* begin\n    physical=address; target=2'd3;\n    if (address<32'h00100000) begin\n      physical=(remap_sram?32'h20000000:32'h08000000)|address;\n      target=remap_sram?2'd1:2'd0;\n    end else if (address>=32'h40000000 && address<32'h50000000)\n      target=2'd2;\n  end\nendmodule\nmodule tb_soc_address_remap;\n  reg remap_sram=0;\n  reg [31:0] address=32'hFFFFFFFF;\n  wire [31:0] physical;\n  wire [1:0] target;\n  boot_decoder dut(remap_sram,address,physical,target);\n  initial begin\n    address=32'h00000000; #1;\n    if (physical!==32'h08000000 || target!==0) $fatal(1,\"Flash boot decode failed\");\n    // Upper boundary of boot region\n    address=32'h000FFFFF; #1;\n    if (physical!==32'h080FFFFF || target!==0) $fatal(1,\"Boot upper boundary failed\");\n    // First address outside boot region -> default slave\n    address=32'h00100000; #1;\n    if (target!==3 || physical!==32'h00100000) $fatal(1,\"Post-boot boundary did not hit default slave\");\n    remap_sram=1; address=32'h00000020; #1;\n    if (physical!==32'h20000020 || target!==1) $fatal(1,\"SRAM remap failed\");\n    address=32'h40000004; #1;\n    if (physical!==address || target!==2) $fatal(1,\"Peripheral decode failed\");\n    // Peripheral upper boundary vs first out-of-range address\n    address=32'h4FFFFFFF; #1;\n    if (target!==2) $fatal(1,\"Peripheral upper boundary failed\");\n    address=32'h50000000; #1;\n    if (target!==3) $fatal(1,\"Post-peripheral address did not hit default slave\");\n    $display(\"PASS: boot remap, region boundaries, and default decode\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -482,10 +482,10 @@
       {
         "question": "在 Cortex-M3/M4 系統中，若採用精簡閘數的 `cm3_code_mux` 來合併 I-CODE 與 D-CODE 匯流排，必須將處理器的哪一個控制腳位固定綁定為 `1`？",
         "options": [
-          "DNOTITRANS（禁止 I-CODE 與 D-CODE 同拍同時發起傳輸）",
-          "HMASTLOCK",
-          "SYSRESETREQ",
-          "BIGEND"
+          "DNOTITRANS",
+          "HMASTLOCK（匯流排鎖定輸出）",
+          "SYSRESETREQ（系統軟重置請求）",
+          "BIGEND（大端序資料模式組態）"
         ],
         "answer": 0,
         "explanation": "依參考書 4.5 節：`cm3_code_mux` 無內部仲裁與暫存緩衝，必須將 Cortex-M3/M4 的 DNOTITRANS 接 1，確保 D-CODE 啟用時 I-CODE 不會同時發起交易；若要雙埠同時活躍則改用 `cm3_flash_mux`（DNOTITRANS=0）。"
@@ -504,10 +504,10 @@
       {
         "question": "若系統設計將某個一般週邊錯誤地掛載至 Cortex-M3 的外部 PPB（Private Peripheral Bus），會遭遇下列哪一項架構限制？",
         "options": [
-          "PPB 僅支援非特權使用者模式讀寫",
-          "PPB 支援自動 Bit-Banding 與非對齊 8/16-bit 存取",
-          "PPB 僅限特權模式、固定小端序、Strongly Ordered、無 Bit-Band、僅支援 32-bit 對齊存取且其他 Bus Master 無法存取",
-          "PPB 無法被除錯器存取"
+          "PPB 僅支援非特權使用者模式（User Mode）讀寫，特權程式碼存取將觸發 UsageFault",
+          "PPB 強制啟用自動 Bit-Banding 與非對齊 8/16-bit 存取，但禁止標準 32-bit 寫入",
+          "僅限特權、固定小端序、Strongly Ordered、限 32-bit 對齊且不供其他 Master 存取",
+          "PPB 屬於處理器內部隱藏區段，無法被任何 CoreSight 外部除錯器透過 DAP 存取"
         ],
         "answer": 2,
         "explanation": "依參考書 4.5 節：PPB 專供除錯與核心系統組件使用，具備特權限定、固定小端序、Strongly Ordered、無 Bit-Band、限 32-bit 且他核/DMA 不可見等嚴格限制。"
@@ -515,10 +515,10 @@
       {
         "question": "當 CPU 存取了一個未映射任何記憶體或週邊的空白位址時，若系統未配置 Default Slave 或匯流排無錯誤回報機制，最可能發生什麼後果？",
         "options": [
-          "CPU 會自動將該位址重映射至 SRAM",
-          "處理器自動進入 Deep Sleep 節電狀態",
-          "DMA 自動接手該筆無效讀取",
-          "無人驅動有效 HREADYOUT 回應，導致匯流排永久掛起死鎖（Deadlock）或無法觸發 BusFault 捕捉軟體指標錯誤"
+          "CPU 會自動將該空白位址重新映射至片上 SRAM 起始位置並回傳預設零值",
+          "處理器偵測到未映射區間後會自動進入 Deep Sleep 節電狀態等待外部喚醒",
+          "系統 DMA 控制器會自動接手該筆無效讀取並以背景中斷回報軟體錯誤",
+          "無人驅動有效 HREADYOUT，恐致匯流排永久死鎖或漏觸發 BusFault"
         ],
         "answer": 3,
         "explanation": "Default Slave 負責接手所有未映射或違規存取，回傳 2-Cycle ERROR（並最終拉高 HREADYOUT=1 釋放匯流排），觸發 BusFault 讓軟體能安全處理錯誤。"
@@ -526,10 +526,10 @@
       {
         "question": "在多主控系統（例如 Cortex-M3 + DMA + USB）採用 Multi-Layer AHB Bus Matrix 時，所謂「Sparse Connectivity（稀疏連接）」設計原則指的是什麼？",
         "options": [
-          "只將每個 Master 連接到它實際需要存取的下游 Slave 區段（如 I-CODE 不連至 APB、USB 不連至 Flash），以減少矩陣面積與改善時序",
-          "降低系統主時脈頻率以節省功耗",
-          "強制所有 Master 每次傳輸間插入至少一個 IDLE 週期",
-          "移除所有 Slave 的位址解碼器"
+          "僅連接各 Master 實際需存取的 Slave 區段，減少矩陣面積並改善時序",
+          "在多主控並發存取發生競爭時自動降低系統主時脈頻率以節省動態功耗",
+          "強制所有 AHB Master 在每兩筆連續傳輸之間至少插入一個 IDLE 等待週期",
+          "移除各層獨立位址解碼器，改由單一中央廣播介面將所有交易同時送往全部 Slave"
         ],
         "answer": 0,
         "explanation": "依參考書 4.6 節：稀疏連接可裁除無意義的 Master-to-Slave 交叉點，顯著降低 AHB Bus Matrix 閘數、功耗與關鍵路徑延遲。"
@@ -548,10 +548,10 @@
       {
         "question": "在具備特權/非特權分離（如 Cortex-M0+ / M3 / M4）的系統中，從安全防護角度出發，DMA 控制器的配置暫存器介面應如何規劃？",
         "options": [
-          "允許任何非特權應用程式任意寫入以提升效率",
-          "直接掛載在 I-CODE 匯流排上",
-          "限制為特權存取專用（檢查 HPROT[1]=1），防止非特權程式碼操控 DMA 繞過 MPU 竊取特權記憶體",
-          "不需位址解碼，改由軟體輪詢"
+          "允許任何非特權應用程式直接讀寫 DMA 配置暫存器，以降低系統呼叫切換延遲",
+          "將 DMA 配置暫存器直接掛載在 I-CODE 指令匯流排上以確保最高優先權存取",
+          "限制為特權存取（HPROT[1]=1），防非特權程式借 DMA 繞過 MPU 竊取記憶體",
+          "不須配置位址解碼器與存取保護，改由軟體輪詢方式在背景管理 DMA 通道權限"
         ],
         "answer": 2,
         "explanation": "依參考書 4.6 節安全原則：若非特權程式碼可任意設定 DMA，即可透過 DMA Master 繞過 CPU 內建 MPU 讀寫特權記憶體，故 DMA 配置埠必限特權存取。"
@@ -559,10 +559,10 @@
       {
         "question": "關於在 Cortex-M3/M4 系統中同時對 I-CODE 與 D-CODE 分流並於 D-CODE 加入常數資料快取（Literal Data Cache）的設計動機，下列何者正確？",
         "options": [
-          "為了讓 D-CODE 取代 System Bus 存取 SRAM",
-          "為了減少 FPGA 的 Block RAM 使用量",
-          "為了支援大端序指令解碼",
-          "當慢速 128-bit Flash 正在預取指令時，避免頻繁的非連續常數讀取（Literal Pool）打斷預取緩衝而造成嚴重管線停頓"
+          "為了讓 D-CODE 介面完全取代 System Bus 來執行片上 SRAM 與外部週邊的資料讀寫",
+          "為了縮減 FPGA 實作時的雙埠 Block RAM 使用量並省略獨立的 SRAM 介面控制器",
+          "為了讓 Cortex-M3/M4 在大端序模式下能同步完成 32-bit 指令與常數的位元組反轉",
+          "避免頻繁非連續常數池讀取打斷慢速寬匯流排 Flash 的指令預取緩衝造成停頓"
         ],
         "answer": 3,
         "explanation": "依參考書 4.5 節：慢速 Flash 靠寬匯流排預取加速連續指令，但迴圈中的常數讀取會打斷預取；分離 I/D-CODE 並在 D-CODE 加常數快取可消除此停頓。"
@@ -570,10 +570,10 @@
       {
         "question": "在多主控（多核或 CPU + 協處理器）的 AHB5 系統中，Global Exclusive Access Monitor（全域獨佔存取監視器）應放置於架構中哪一個位置？",
         "options": [
-          "放置於 APB Bridge 下游的 UART 週邊內部",
-          "放置於每顆處理器核心內部的暫存器檔中",
-          "放置於 AHB Bus Matrix 或 Master Multiplexer 下游（匯聚各 Master 存取且可接收 HMASTER ID 處）",
-          "放置於 Address Remap Mux 上游"
+          "放置於低速 APB Bridge 下游的 UART 與 Timer 週邊內部以追蹤各通道狀態",
+          "分別放置於每顆處理器核心內部的私有暫存器檔中，彼此不需共享主控端識別資訊",
+          "置於 Bus Matrix 或 Master Mux 下游，匯聚各 Master 存取並接收 HMASTER ID",
+          "放置於系統開機 Address Remap Mux 上游，僅針對 Flash 開機區段進行獨佔監控"
         ],
         "answer": 2,
         "explanation": "依參考書 4.7 節：全域獨佔監視器必須看見所有 Master 對共享記憶體（如 SRAM）的存取並比對 HMASTER ID，故須置於 Bus Matrix 下游。"
@@ -581,10 +581,10 @@
       {
         "question": "若使用 Cortex-M1 設計 FPGA SoC 並啟用除錯選項，為何 I-TCM 與 D-TCM 通常配置為 FPGA 的雙埠（Dual-Port）Block RAM？",
         "options": [
-          "因為 Cortex-M1 沒有 AHB 系統匯流排",
-          "為了支援硬體 Deep Sleep 電源閘控",
-          "為了將 32-bit 記憶體轉成 64-bit",
-          "讓處理器核心的 TCM 介面與除錯器的 Debug TCM 介面可分別連接兩個埠，使除錯器能以全速存取 TCM"
+          "因為 Cortex-M1 軟核心不具備標準 AHB 系統匯流排，所有週邊須經由第二埠存取",
+          "為了在 FPGA 內部支援硬體級 Deep Sleep 電源閘控與狀態保留（SRPG）機制",
+          "為了在單一時脈週期內將兩個 32-bit 記憶體埠合併輸出成 64-bit 指令擷取寬度",
+          "讓核心 TCM 與 Debug TCM 分接雙埠，使除錯器可全速存取 TCM"
         ],
         "answer": 3,
         "explanation": "依參考書 4.4 節 Figure 4.4：Cortex-M1 啟用除錯時會提供獨立的 Debug I-TCM/D-TCM 埠，利用 FPGA 雙埠 BRAM 即可同時服務核心與除錯存取。"
@@ -620,8 +620,8 @@
       {
         "title": "獨立主範例：CoreSight ROM Table 探索",
         "top": "tb_soc_debug_rom",
-        "content": "情境：從 debug ROM table 讀出兩筆元件偏移與終止項，驗證 walker 的位址還原。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_debug_rom -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule debug_rom_table(input [1:0] index, output reg [31:0] entry);\n  always @* case(index)\n    2'd0: entry=32'h00001003;\n    2'd1: entry=32'h00002003;\n    default: entry=0;\n  endcase\nendmodule\nmodule tb_soc_debug_rom;\n  reg [1:0] index=3;\n  wire [31:0] entry;\n  reg [31:0] component_addr;\n  integer count=0;\n  debug_rom_table dut(index,entry);\n  initial begin\n    for(integer i=0;i<3;i=i+1) begin\n      index=i; #1;\n      if (i<2) begin\n        if (!entry[0]) $fatal(1,\"ROM entry not present\");\n        component_addr=32'hE00FF000 + (entry & 32'hFFFFF000);\n        if (component_addr !== (i==0?32'hE0100000:32'hE0101000))\n          $fatal(1,\"Component address decode failed\");\n        count=count+1;\n      end else if (entry!==0) $fatal(1,\"Missing ROM table terminator\");\n    end\n    if (count!=2) $fatal(1,\"Incorrect component count\");\n    $display(\"PASS: CoreSight ROM table walk found two components\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：從 debug ROM table 讀出兩筆元件偏移與終止項；負向測試驗證遇到終止項 0x0 後立即停止探索，不誤將後續空槽解碼成元件。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_debug_rom -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule debug_rom_table(input [1:0] index, output reg [31:0] entry);\n  always @* case(index)\n    2'd0: entry=32'h00001003;\n    2'd1: entry=32'h00002003;\n    default: entry=0;\n  endcase\nendmodule\nmodule tb_soc_debug_rom;\n  reg [1:0] index=3;\n  wire [31:0] entry;\n  reg [31:0] component_addr;\n  integer count=0;\n  reg terminated=0;\n  debug_rom_table dut(index,entry);\n  initial begin\n    for(integer i=0;i<4;i=i+1) begin\n      index=i[1:0]; #1;\n      if (!terminated) begin\n        if (entry===32'h0) begin\n          terminated=1;\n        end else begin\n          if (!entry[0]) $fatal(1,\"ROM entry not present\");\n          component_addr=32'hE00FF000 + (entry & 32'hFFFFF000);\n          if (component_addr !== (count==0?32'hE0100000:32'hE0101000))\n            $fatal(1,\"Component address decode failed\");\n          count=count+1;\n        end\n      end else if (entry!==32'h0) begin\n        $fatal(1,\"Non-zero entry found after terminator\");\n      end\n    end\n    if (!terminated || count!=2) $fatal(1,\"Incorrect component count or missing terminator\");\n    $display(\"PASS: CoreSight ROM table walk found two components and stopped at terminator\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -630,10 +630,10 @@
       {
         "question": "CoreSight 架構中的 DAP（Debug Access Port）為了將外部除錯協議與晶片內部匯流排解耦，由哪兩個核心子模組構成？",
         "options": [
-          "DP（Debug Port，如 SWJ-DP）與 AP（Access Port，如 AHB-AP / APB-AP）",
-          "ETM 與 ITM",
-          "TPIU 與 MTB",
-          "FPB 與 NVIC"
+          "DP（Debug Port）與 AP（Access Port）",
+          "ETM（指令追蹤）與 ITM（軟體追蹤）",
+          "TPIU（追蹤輸出）與 MTB（微追蹤緩衝）",
+          "FPB（硬體斷點）與 NVIC（中斷控制器）"
         ],
         "answer": 0,
         "explanation": "DAP 由對外處理 JTAG/SWD 協議的 DP 以及將命令轉為片上 AHB/APB 交易的 AP（最多支援 256 個 AP）組成。"
@@ -641,10 +641,10 @@
       {
         "question": "在共用引腳的 SWJ-DP 整合中，當切換為兩線式 SWD 模式後，原本的 JTAG `TDO` 引腳常會複用為何種低成本追蹤輸出？",
         "options": [
-          "ETM 4-bit 並行資料線",
-          "SWO（Serial Wire Output，輸出 ITM/DWT 串列追蹤與 printf 訊息）",
-          "MTB SRAM 寫入致能線",
-          "JTAG nTRST 重置線"
+          "ETM 4-bit 並行即時指令追蹤資料線",
+          "SWO（Serial Wire Output）",
+          "MTB 片上 SRAM 寫入致能控制線",
+          "JTAG nTRST 非同步除錯測試重置線"
         ],
         "answer": 1,
         "explanation": "依參考書 5.3.1 節：於 SWD 模式下，JTAG 的 TDO 腳位可透過 JTAGNSW 多工為單腳 SWO（SWV），免額外封裝腳位即可輸出 ITM/DWT 追蹤資料。"
@@ -652,10 +652,10 @@
       {
         "question": "除錯主機欲執行 CoreSight 自動組件探索時，會先讀取 AHB-AP 哪一個偏移位址的暫存器以取得頂層 ROM Table 基底位址？又 ROM Table 尾端必須以什麼數值作為結束標記？",
         "options": [
-          "偏移 0x00；尾端為 0xFFFF_FFFF",
-          "偏移 0xFCC；尾端為 0xB105_F00D",
-          "偏移 0xF8（BASE 暫存器）；尾端最後一筆 Entry 必為 0x0000_0000",
-          "偏移 0xFF0；尾端為 0x0000_0001"
+          "偏移 0x00（CSW 暫存器）；尾端結束標記為 0xFFFF_FFFF",
+          "偏移 0xFCC（MEMTYPE 暫存器）；尾端結束標記為 0xB105_F00D",
+          "偏移 0xF8（BASE）；尾端 Entry 為 0x0000_0000",
+          "偏移 0xFF0（CID0 暫存器）；尾端結束標記為 0x0000_0001"
         ],
         "answer": 2,
         "explanation": "依參考書 5.2.7 節：AHB-AP 的 BASE 暫存器位於偏移 0xF8，指向 4KB ROM Table；ROM Table 尾端必須以 0x0000_0000 宣告結束。"
@@ -663,10 +663,10 @@
       {
         "question": "在 CoreSight ROM Table 中，偏移 `0xFCC` 處的 `MEMTYPE` 暫存器之 `Bit[0] (SYSMEM)` 設為 `1` 代表什麼意義？",
         "options": [
-          "該 ROM Table 採用 8-bit 格式",
-          "該除錯系統已進入安全鎖定狀態",
-          "該系統不支援硬體斷點",
-          "系統主記憶體（System Memory）於此 ROM Table 所連匯流排上可見（Cortex-M 固定設為 1）"
+          "表示該 ROM Table 採用精簡 8-bit 舊版格式而非標準 32-bit 格式",
+          "表示該 CoreSight 除錯子系統目前已進入量產安全鎖定狀態",
+          "表示該處理器系統僅支援軟體 `BKPT` 而不支援硬體斷點單元",
+          "系統主記憶體於此 ROM Table 所連匯流排上可見"
         ],
         "answer": 3,
         "explanation": "MEMTYPE[0]（SYSMEM）=1 告知除錯主機可透過該 AP 存取系統記憶體（SRAM/Flash/週邊），而非僅限除錯暫存器。"
@@ -676,8 +676,8 @@
         "options": [
           "SPIDEN = 1 但 DBGEN = 0（允許安全侵入式除錯卻禁止非安全侵入式除錯）",
           "DBGEN = 1 且 NIDEN = 1，SPIDEN = 0 且 SPNIDEN = 0",
-          "四個認證訊號全為 0（量產完全關閉除錯與追蹤）",
-          "四個認證訊號全為 1（研發階段全開放除錯）"
+          "四個認證訊號全為 0",
+          "四個認證訊號全為 1"
         ],
         "answer": 0,
         "explanation": "依參考書 5.2.8 節：若允許 Secure 狀態除錯或追蹤，必同時允許 Non-secure 狀態，故絕不可出現 SPIDEN=1/DBGEN=0 或 SPNIDEN=1/NIDEN=0。"
@@ -686,7 +686,7 @@
         "question": "下列哪一種 CoreSight 指令追蹤方案完全「不使用 ATB 匯流排也不需額外晶片追蹤引腳」，而是將指令歷史以環形緩衝寫入片上 SRAM？",
         "options": [
           "ETM (Embedded Trace Macrocell)",
-          "MTB (Micro Trace Buffer，支援於 Cortex-M0+/M23/M33)",
+          "MTB (Micro Trace Buffer)",
           "TPIU (Trace Port Interface Unit)",
           "CTI (Cross Trigger Interface)"
         ],
@@ -696,10 +696,10 @@
       {
         "question": "當除錯主機剛連上處於低功耗或休眠的 Cortex-M SoC 時，DAP 必須先透過哪一對握手訊號請求系統為除錯域供電與開啟時脈？",
         "options": [
-          "HREADY / HRESP",
-          "PSEL / PENABLE",
-          "CDBGPWRUPREQ 與 CDBGPWRUPACK（須經跨時脈同步）",
-          "WICLOAD 與 WICCLEAR"
+          "HREADY / HRESP（AHB 匯流排完成與錯誤握手）",
+          "PSEL / PENABLE（APB 週邊選擇與傳輸致能）",
+          "CDBGPWRUPREQ 與 CDBGPWRUPACK",
+          "WICLOAD 與 WICCLEAR（喚醒中斷載入控制）"
         ],
         "answer": 2,
         "explanation": "依參考書 5.2.9 節：DAP 位於 SWCLKTCK 時脈域，透過 CDBGPWRUPREQ/CDBGPWRUPACK 跨時脈握手向系統電源管理單元請求開啟除錯電源與時脈。"
@@ -707,10 +707,10 @@
       {
         "question": "在 Cortex-M3/M4 系統中，關於 `TRACECLKIN` 時脈源的系統設計考量，為何在使用單腳 SWO（Serial Wire Output）輸出 ITM `printf` 時不建議直接共用會動態切換頻率的 CPU 時脈？",
         "options": [
-          "因為 SWO 只能運轉在 32kHz",
-          "因為 ITM 無法在主時脈超過 10MHz 時工作",
-          "因為 SWO 與 JTAG TDI 發生電氣衝突",
-          "因為 SWO 為非同步串列輸出無隨路時脈，若系統執行期動態變頻，除錯探棒將無法即時得知新鮑率而遺失追蹤資料"
+          "因為 SWO 協定實體層上限僅支援 32 kHz，無法承受高頻 CPU 時脈除頻",
+          "因為 CoreSight ITM 內部 FIFO 在主時脈超過 10 MHz 時會發生亞穩態溢位",
+          "因為 SWO 與 JTAG TDI 引腳共用驅動電路，動態變頻會引發三態電氣衝突",
+          "SWO 為無隨路時脈非同步串列輸出，CPU 動態變頻將致鮑率失步掉包"
         ],
         "answer": 3,
         "explanation": "依參考書 5.3.3 節：4-bit 並行 Trace Port 附帶 TRACECLK 參考時脈可容忍變頻，但單腳 SWO 仰賴固定資料率，故理想上需提供穩定常速時脈源。"
@@ -718,10 +718,10 @@
       {
         "question": "關於硬體斷點（Hardware Breakpoint）與軟體斷點（`BKPT` 指令）之比較，下列敘述何者正確？",
         "options": [
-          "硬體斷點利用位址比較器（Cortex-M0 最多 4 個、M3/M4 最多 6 個指令＋2 個常數），可用於唯讀 Flash/ROM；軟體斷點以 `BKPT` 替換指令，數量不限但需可改寫記憶體",
-          "硬體斷點數量無上限，軟體斷點最多僅支援 2 個",
-          "軟體斷點可直接寫入遮罩式唯讀 ROM（Masked ROM）而無需改寫記憶體",
-          "硬體斷點僅用於監控資料寫入，無法比對程式計數器 PC"
+          "硬體斷點以位址比較器實作可用於 Flash/ROM（數量有限）；軟體斷點以 `BKPT` 覆寫指令（需可寫記憶體）",
+          "硬體斷點數量無硬體上限且僅能用於 SRAM；軟體斷點受限於 FPB 比較器最多僅支援 2 個",
+          "軟體斷點可直接透過 JTAG 寫入遮罩式唯讀 ROM（Masked ROM）而無需任何可改寫記憶體",
+          "硬體斷點僅用於監控資料匯流排讀寫（Watchpoint），無法針對程式計數器 PC 設定斷點"
         ],
         "answer": 0,
         "explanation": "依參考書 5.1 節：硬體斷點透過比較器監看 PC，適用不可改寫之 ROM/Flash 但個數有限；軟體 `BKPT` 不限數量，適用於可改寫 RAM/Flash。"
@@ -729,10 +729,10 @@
       {
         "question": "在多核心 SoC（如雙核 Cortex-M 或 Cortex-A + Cortex-M 異質晶片）中，哪一個 CoreSight 組件負責在各核心之間傳遞除錯事件，使所有核心能同步 Halt 與 Resume？",
         "options": [
-          "AHB-AP",
+          "AHB-AP（記憶體匯流排存取埠）",
           "CTI (Cross Trigger Interface)",
-          "ROM Table",
-          "SWJ-DP"
+          "CoreSight ROM Table（系統元件探索表）",
+          "SWJ-DP（串列與 JTAG 除錯埠）"
         ],
         "answer": 1,
         "explanation": "依參考書 5.2.11 節：CTI（Cross Trigger Interface）透過跨觸發矩陣廣播斷點與監視點事件，達成多處理器核心同步停機與同步恢復執行。"
@@ -768,8 +768,8 @@
       {
         "title": "獨立主範例：休眠電源握手",
         "top": "tb_soc_sleep_wake",
-        "content": "情境：控制器接到 sleep 請求後先 gate 時脈再切電；wake 時先上電再開時脈。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_sleep_wake -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule sleep_controller(input clk,rst_n,sleep_req,wake,\n  output reg clock_enabled,power_enabled);\n  reg [1:0] state;\n  localparam ON=0,GATED=1,OFF=2,RESTORE=3;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin state<=ON; clock_enabled<=1; power_enabled<=1; end\n    else case(state)\n      ON: if(sleep_req) begin clock_enabled<=0; state<=GATED; end\n      GATED: begin power_enabled<=0; state<=OFF; end\n      OFF: if(wake) begin power_enabled<=1; state<=RESTORE; end\n      RESTORE: begin clock_enabled<=1; state<=ON; end\n    endcase\n  end\nendmodule\nmodule tb_soc_sleep_wake;\n  reg clk=0,rst_n=1,sleep_req=0,wake=0;\n  wire clock_enabled,power_enabled;\n  always #5 clk=~clk;\n  sleep_controller dut(clk,rst_n,sleep_req,wake,clock_enabled,power_enabled);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    @(negedge clk); sleep_req=1;\n    @(posedge clk); #1;\n    if(clock_enabled!==0 || power_enabled!==1) $fatal(1,\"Clock not gated first\");\n    @(posedge clk); #1;\n    if(power_enabled!==0) $fatal(1,\"Power not removed\");\n    @(negedge clk); sleep_req=0; wake=1;\n    @(posedge clk); #1;\n    if(power_enabled!==1 || clock_enabled!==0) $fatal(1,\"Power not restored first\");\n    @(posedge clk); #1;\n    if(clock_enabled!==1) $fatal(1,\"Clock not restored\");\n    $display(\"PASS: ordered sleep and wake handshake\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：sleep 先 gate 時脈再切電、wake 先上電再開時脈；負向測試驗證 ON 狀態誤發 wake 不破壞狀態，且 OFF 狀態下非同步重置能安全恢復。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_sleep_wake -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule sleep_controller(input clk,rst_n,sleep_req,wake,\n  output reg clock_enabled,power_enabled);\n  reg [1:0] state;\n  localparam ON=0,GATED=1,OFF=2,RESTORE=3;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin state<=ON; clock_enabled<=1; power_enabled<=1; end\n    else case(state)\n      ON: if(sleep_req) begin clock_enabled<=0; state<=GATED; end\n      GATED: begin power_enabled<=0; state<=OFF; end\n      OFF: if(wake) begin power_enabled<=1; state<=RESTORE; end\n      RESTORE: begin clock_enabled<=1; state<=ON; end\n    endcase\n  end\nendmodule\nmodule tb_soc_sleep_wake;\n  reg clk=0,rst_n=1,sleep_req=0,wake=0;\n  wire clock_enabled,power_enabled;\n  always #5 clk=~clk;\n  sleep_controller dut(clk,rst_n,sleep_req,wake,clock_enabled,power_enabled);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    // Negative test: spurious wake while already ON keeps clock/power enabled\n    @(negedge clk); wake=1;\n    @(posedge clk); #1;\n    if(clock_enabled!==1 || power_enabled!==1) $fatal(1,\"Spurious wake disrupted ON state\");\n    @(negedge clk); wake=0; sleep_req=1;\n    @(posedge clk); #1;\n    if(clock_enabled!==0 || power_enabled!==1) $fatal(1,\"Clock not gated first\");\n    @(posedge clk); #1;\n    if(power_enabled!==0) $fatal(1,\"Power not removed\");\n    @(negedge clk); sleep_req=0; wake=1;\n    @(posedge clk); #1;\n    if(power_enabled!==1 || clock_enabled!==0) $fatal(1,\"Power not restored first\");\n    @(posedge clk); #1;\n    if(clock_enabled!==1) $fatal(1,\"Clock not restored\");\n    // Boundary test: async reset during OFF restores safe ON state\n    @(negedge clk); wake=0; sleep_req=1;\n    repeat(2) @(posedge clk); #1;\n    if(power_enabled!==0) $fatal(1,\"Second sleep entry failed\");\n    rst_n=0; #1;\n    if(clock_enabled!==1 || power_enabled!==1) $fatal(1,\"Reset during OFF did not restore ON\");\n    $display(\"PASS: ordered sleep/wake, spurious wake guard, and OFF reset recovery\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -778,10 +778,10 @@
       {
         "question": "當 Cortex-M 處理器進入休眠模式時，為何系統時脈控制器應以 `GATEHCLK` 而非單純只看 `SLEEPING` 來決定是否切斷系統匯流排時脈 `HCLK`？",
         "options": [
-          "因為 `GATEHCLK = 1` 才代表核心已休眠「且目前沒有除錯器透過 AHB-AP 發起的匯流排交易」，避免除錯連線被卡死",
-          "因為 `SLEEPING` 訊號只在 Deep Sleep 時才會拉高",
-          "因為 `GATEHCLK` 用於控制主電源開關",
-          "因為 `SLEEPING` 訊號屬於非同步類比輸出"
+          "`GATEHCLK = 1` 才表示核心休眠且無除錯器匯流排交易，避免卡死除錯",
+          "因為 `SLEEPING` 訊號只有在進入 Deep Sleep 模式時才會拉高，一般休眠維持為 0",
+          "因為 `GATEHCLK` 同時負責驅動外部電源管理晶片切斷核心主電源供應網格",
+          "因為 `SLEEPING` 屬於類比比較器非同步輸出，不可直接作為數位時脈閘控致能"
         ],
         "answer": 0,
         "explanation": "依參考書 6.3.1 節：休眠期間除錯主機仍可能存取 SRAM 或暫存器，GATEHCLK 綜合確認無進行中的除錯 AHB 傳輸後才會拉高。"
@@ -790,7 +790,7 @@
         "question": "在 AMBA 4 低功耗介面規範（應用於 Cortex-M23/M33/M35P）的 Q-Channel 4 線握手協議中，若 PMU 剛拉低 `QREQn` 請求斷電，但處理器剛好收到一筆中斷，處理器應拉高哪一條訊號拒絕進入低功耗？",
         "options": [
           "QACCEPTn",
-          "QDENY（高電平有效，拒絕此次低功耗狀態轉換請求）",
+          "QDENY",
           "QACTIVE",
           "SLEEPHOLDACKn"
         ],
@@ -800,10 +800,10 @@
       {
         "question": "依據 Arm 參考書的 SRPG（State Retention Power Gating）安全斷電流程，在切斷主電源（`POWERDOWN = 1`）之前，各物理控制步驟的正確先後順序為何？",
         "options": [
-          "切斷電源 -> 狀態保留 -> 訊號隔離 -> 切斷時脈",
-          "訊號隔離 -> 切斷電源 -> 切斷時脈 -> 狀態保留",
-          "建立 Sleep Hold -> 切斷時脈 -> 訊號隔離（ISOLATEn=0）-> 狀態保留（RETAINn=0）-> 切斷電源（POWERDOWN=1）",
-          "狀態保留 -> 解除隔離 -> 切斷電源 -> 切斷時脈"
+          "切斷電源 -> 啟動狀態保留 -> 啟動訊號隔離 -> 切斷系統時脈",
+          "啟動訊號隔離 -> 切斷主電源 -> 切斷系統時脈 -> 啟動狀態保留",
+          "Sleep Hold -> 斷時脈 -> 訊號隔離 -> 狀態保留 -> 斷電",
+          "啟動狀態保留 -> 解除訊號隔離 -> 切斷主電源 -> 切斷系統時脈"
         ],
         "answer": 2,
         "explanation": "依參考書 Figure 6.15：必須先鎖住核心並停止時脈，再隔離跨電源域輸出、鎖存 Retention FF 狀態，最後才切斷主電源；喚醒時則嚴格反向執行。"
@@ -811,10 +811,10 @@
       {
         "question": "關於 Sleep Hold 介面（`SLEEPHOLDREQn` / `SLEEPHOLDACKn`）在 Cortex-M SoC 低功耗設計中的主要用途，下列敘述何者正確？",
         "options": [
-          "用來在休眠期間替代 NVIC 監聽外部中斷",
-          "用來強制清空所有內部暫存器",
-          "用來切換處理器的特權執行模式",
-          "當休眠喚醒時，讓系統控制器暫時延遲處理器恢復取指執行，直到嵌入式 Flash 供電或 PLL 時脈完全穩定就緒"
+          "用來在核心斷電休眠期間替代 NVIC 監聽並緩衝所有外部中斷事件",
+          "用來於進入低功耗前強制清空處理器內部所有通用暫存器與狀態旗標",
+          "用來在休眠喚醒瞬間自動將處理器從非特權模式切換回特權級執行模式",
+          "喚醒時暫延核心取指，待 Flash 供電與 PLL 時脈穩定就緒"
         ],
         "answer": 3,
         "explanation": "依參考書 6.3.3 節：中斷到達時核心會撤銷 SLEEPING，但只要 PMU 仍拉低 SLEEPHOLDREQn，核心就會暫停取指，待 Flash/PLL 穩定後再釋放執行 ISR。"
@@ -822,10 +822,10 @@
       {
         "question": "在採用 WIC（Wakeup Interrupt Controller）搭配 SRPG 深度休眠的系統中，軟體與 RTOS 開發者必須特別注意哪一項硬體行為影響？",
         "options": [
-          "核心斷電期間內建 SysTick 會停止計數，RTOS 須改用外部常開低頻計時器（如 32kHz RTC）負責喚醒；且連接除錯器時通常會自動停用斷電模式",
-          "SysTick 在核心斷電期間仍會以 100MHz 持續計數",
-          "WIC 會自動保存並執行所有中斷服務常式（ISR）的 C 語言程式碼",
-          "使用 SRPG 後中斷喚醒延遲必定小於 2 個系統時脈週期"
+          "核心斷電時 SysTick 停擺，須改用常開低頻計時器喚醒；連除錯器常停用斷電",
+          "核心斷電期間內建 SysTick 仍會由備用電源維持 100 MHz 持續計數與喚醒",
+          "WIC 具備獨立精簡核心，可在主處理器斷電期間自動保存並執行完整 C 語言 ISR",
+          "啟用 SRPG 後因免除快閃記憶重新讀取，中斷喚醒延遲必定小於 2 個系統時脈週期"
         ],
         "answer": 0,
         "explanation": "依參考書 6.3.5 節：核心斷電時內部 SysTick 隨之停止且喚醒延遲增加，須由外部常開 Timer 喚醒；另除錯器連線時常抑制斷電以維持除錯存取。"
@@ -833,10 +833,10 @@
       {
         "question": "在電源閘控（Power Gating）斷電區域與常開區域（Always-On Domain）的邊界處，必須放置 Isolation Cell（隔離鉗位單元）的核心原因為何？",
         "options": [
-          "提升跨電源域訊號的傳輸頻率",
-          "斷電域輸出將變為浮接不定態（X），隔離單元可將邊界鉗位至已知安全邏輯 0 或 1，防止常開域 CMOS 閘出現短路貫穿大電流與錯誤觸發",
-          "將單端訊號轉換為差分訊號",
-          "在斷電期間自動壓縮 SRAM 內容"
+          "提高跨電源域介面訊號的邊緣斜率與最高同步傳輸時脈頻率",
+          "鉗位斷電域浮接輸出為已知邏輯，防常開域短路貫穿電流與誤觸發",
+          "將單端數位控制訊號轉換為低擺幅差分訊號以降低電源雜訊耦合",
+          "在電源關閉期間自動壓縮並備份片上 SRAM 資料至常開暫存器區"
         ],
         "answer": 1,
         "explanation": "未隔離的斷電域輸出浮接在中間電位時，會使常開域接收端 PMOS 與 NMOS 同時導通造成嚴重短路電流與邏輯異常。"
@@ -844,10 +844,10 @@
       {
         "question": "在無毛刺時脈閘控單元（ICG Cell，如 6.4 節 `icg_cell`）中，為何必須在 `AND` 閘前放置一個「低電平敏感鎖存器（Active-Low Latch）」？",
         "options": [
-          "將輸入時脈頻率除以 2",
-          "產生 90 度相位差時脈",
-          "確保 `enable` 訊號僅在時脈為低電平期間更新，避免在 `clk_in = 1` 期間切換 enable 而於輸出時脈上截出窄脈衝毛刺（Glitch）",
-          "增加時脈樹的扇出延遲"
+          "將輸入系統時脈頻率精準除以 2 以產生 50% 佔空比低頻時脈",
+          "使輸出時脈相較於輸入時脈產生固定 90 度相位偏移以滿足保持時間",
+          "使 `enable` 僅於時脈低電平更新，避免高電平切換切出時脈毛刺",
+          "刻意增加時脈樹根部的扇出負載與延遲以平衡各分支時脈偏斜"
         ],
         "answer": 2,
         "explanation": "若直接用組合邏輯 `clk & enable`，enable 在時脈高電平時翻轉會產生毛刺；以低電平透明 Latch 鎖存 enable 可保證輸出時脈無毛刺且完整。"
@@ -855,10 +855,10 @@
       {
         "question": "在 CMOS 數位電路動態電壓頻率調整（DVFS）設計中，動態切換功耗 $P_{dynamic}$ 與工作電壓 $V$、時脈頻率 $f$ 的物理關係為何？",
         "options": [
-          "$P_{dynamic} \\propto V \\cdot f^2$",
-          "$P_{dynamic} \\propto V / f$",
-          "$P_{dynamic} \\propto V^3 \\cdot f$",
-          "$P_{dynamic} \\propto C \\cdot V^2 \\cdot f$（降壓帶來平方級動態功耗縮減）"
+          "$P_{dynamic} \\propto C \\cdot V \\cdot f^2$",
+          "$P_{dynamic} \\propto C \\cdot V^2 / f$",
+          "$P_{dynamic} \\propto C \\cdot V^3 \\cdot f$",
+          "$P_{dynamic} \\propto C \\cdot V^2 \\cdot f$"
         ],
         "answer": 3,
         "explanation": "動態功耗公式為 $P_{dynamic} = \\alpha \\cdot C \\cdot V^2 \\cdot f$，與頻率成線性正比、與供電電壓成平方正比。"
@@ -877,10 +877,10 @@
       {
         "question": "為何 Cortex-M0+ 與 Cortex-M23 的 2 級管線設計比更長管線（如 5~6 級）在微控制器低功耗場景下具備更低的「分支陰影（Branch Shadow）」耗能？",
         "options": [
-          "因為 2 級管線不支援任何分支跳轉指令",
-          "因為 2 級管線內建大型動態分支預測表",
-          "因為 2 級管線強制所有指令都在 SRAM 中執行",
-          "分支跳轉發生時，管線中已預取卻被迫丟棄的無效指令最多只有 1 個 Word，大幅減少浪費在記憶體讀取上的能量"
+          "因為 2 級管線在指令集架構層面不支援條件分支與間接跳轉指令",
+          "因為 2 級管線內建大型動態分支目標緩衝表，可將預測錯誤率降至零",
+          "因為 2 級管線強制所有程式碼都必須載入單週期 SRAM 執行而避開 Flash",
+          "分支跳轉時管線內被丟棄的預取指令最多僅 1 Word，顯著降低取指耗能"
         ],
         "answer": 3,
         "explanation": "依參考書 6.4.2 節：較短管線免除耗電的分支預測器，且跳轉時浪費預取的分支陰影僅 1 Word，顯著節省 Flash/ROM 讀取功耗。"
@@ -916,8 +916,8 @@
       {
         "title": "獨立主範例：AHB Default Slave 雙週期 ERROR",
         "top": "tb_soc_ahb_default",
-        "content": "情境：未映射有效傳輸進入預設從屬器，依序回傳一拍等待 ERROR 與一拍完成 ERROR。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_ahb_default -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule ahb_default_slave(input clk,rst_n,hsel, input [1:0] htrans,\n  output reg hreadyout,hresp);\n  reg [1:0] state;\n  localparam IDLE=0,ERR1=1,ERR2=2;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) state<=IDLE;\n    else case(state)\n      IDLE: if(hsel && htrans[1]) state<=ERR1;\n      ERR1: state<=ERR2;\n      ERR2: state<=IDLE;\n    endcase\n  end\n  always @* begin\n    hreadyout=(state!=ERR1);\n    hresp=(state==ERR1 || state==ERR2);\n  end\nendmodule\nmodule tb_soc_ahb_default;\n  reg clk=0,rst_n=1,hsel=0;\n  reg [1:0] htrans=0;\n  wire hreadyout,hresp;\n  always #5 clk=~clk;\n  ahb_default_slave dut(clk,rst_n,hsel,htrans,hreadyout,hresp);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    @(negedge clk); hsel=1; htrans=2'b10;\n    @(posedge clk); #1;\n    if(hreadyout!==0 || hresp!==1) $fatal(1,\"First ERROR cycle incorrect\");\n    @(negedge clk); hsel=0;\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==1) $fatal(1,\"Second ERROR cycle incorrect\");\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==0) $fatal(1,\"Default slave did not return to idle\");\n    $display(\"PASS: AHB two-cycle default error response\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：未映射有效傳輸（NONSEQ/SEQ）回傳兩拍 ERROR；負向測試驗證 IDLE 與 BUSY 傳輸必須回傳單拍 OKAY（hreadyout=1, hresp=0）。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_ahb_default -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule ahb_default_slave(input clk,rst_n,hsel, input [1:0] htrans,\n  output reg hreadyout,hresp);\n  reg [1:0] state;\n  localparam IDLE=0,ERR1=1,ERR2=2;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) state<=IDLE;\n    else case(state)\n      IDLE: if(hsel && htrans[1]) state<=ERR1;\n      ERR1: state<=ERR2;\n      ERR2: state<=IDLE;\n    endcase\n  end\n  always @* begin\n    hreadyout=(state!=ERR1);\n    hresp=(state==ERR1 || state==ERR2);\n  end\nendmodule\nmodule tb_soc_ahb_default;\n  reg clk=0,rst_n=1,hsel=0;\n  reg [1:0] htrans=0;\n  wire hreadyout,hresp;\n  always #5 clk=~clk;\n  ahb_default_slave dut(clk,rst_n,hsel,htrans,hreadyout,hresp);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    // Negative tests: IDLE (2'b00) and BUSY (2'b01) must respond OKAY\n    @(negedge clk); hsel=1; htrans=2'b00;\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==0) $fatal(1,\"IDLE transfer triggered ERROR\");\n    @(negedge clk); htrans=2'b01;\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==0) $fatal(1,\"BUSY transfer triggered ERROR\");\n    // Valid NONSEQ transfer triggers two-cycle ERROR\n    @(negedge clk); hsel=1; htrans=2'b10;\n    @(posedge clk); #1;\n    if(hreadyout!==0 || hresp!==1) $fatal(1,\"First ERROR cycle incorrect\");\n    @(negedge clk); hsel=0;\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==1) $fatal(1,\"Second ERROR cycle incorrect\");\n    @(posedge clk); #1;\n    if(hreadyout!==1 || hresp!==0) $fatal(1,\"Default slave did not return to idle\");\n    $display(\"PASS: AHB IDLE/BUSY OKAY guard and two-cycle default error response\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -926,10 +926,10 @@
       {
         "question": "在 AHB5 Slave Multiplexer（如 7.4 節 `ahb5_slavemux`）中，為何必須以「系統匯流排 `HREADY` 作為致能」將位址階段的 `HSEL` 延遲暫存一拍至 `SampledHselReg`？",
         "options": [
-          "因為 AHB 位址階段與資料階段重疊管線化，且前筆資料若插入 Wait State（HREADY=0）時不可過早切換資料多工器，須於 HREADY=1 推進至下一拍",
-          "為了將系統時脈除頻一半以節省功耗",
-          "因為 APB 協議要求固定延遲兩拍",
-          "為了將 32-bit HRDATA 拆成兩個 16-bit 傳輸"
+          "因 AHB 管線化且 Wait State（HREADY=0）不可提前切多工器，須待 HREADY=1 鎖存",
+          "為了將系統匯流排工作時脈除頻為一半，藉此簡化高速資料多工器的時序收斂",
+          "因為 AMBA APB 協議規範要求所有從屬選擇訊號必須固定延遲兩個時脈週期生效",
+          "為了將寬度為 32-bit 的系統 HRDATA 依序拆解為兩個連續的 16-bit 資料階段輸出"
         ],
         "answer": 0,
         "explanation": "AHB Slave Mux 服務的是「資料階段」回傳訊號，故須鎖存上一拍的位址階段 HSEL，且僅於系統 HREADY=1（當前資料階段完成）時更新。"
@@ -937,10 +937,10 @@
       {
         "question": "在 `ahb5_slavemux` 剛結束復位（`HRESETn` 剛釋放）且 `SampledHselReg == 4'b0000` 尚未選中任何 Slave 時，Slave Mux 輸出的系統 `HREADYOUT` 必須為何值？為什麼？",
         "options": [
-          "必為 0，強制等待主控端發起初始化",
-          "必為 1，否則復位後所有主從端皆會看到 HREADY=0 而陷入永久匯流排死鎖",
-          "可為高阻抗 Z，由外部電阻上拉",
-          "取決於 HRDATA 的最低位"
+          "必為 0，強制要求主控端於復位後先等待從屬端發起初始化握手",
+          "必為 1，避免復位後主從端皆看到 HREADY=0 陷入死鎖",
+          "應維持高阻抗狀態 Z，並由晶片頂層的外部上拉電阻決定預設電位",
+          "取決於復位後第一個預設從屬器所輸出之 HRDATA 最低位元數值"
         ],
         "answer": 1,
         "explanation": "依參考書 7.3.3 節：`HREADYOUT = ... | (SampledHselReg == 4'b0000)`，確保復位後無 Slave 被選中時系統 HREADY=1，Master 方可發起第一筆傳輸。"
@@ -950,7 +950,7 @@
         "options": [
           "2'b00 -> 2'b01 -> 2'b10",
           "2'b01 -> 2'b11 -> 2'b10",
-          "2'b01 (IDLE) -> 2'b10 (ERR1: HREADYOUT=0, HRESP=1) -> 2'b11 (ERR2: HREADYOUT=1, HRESP=1)",
+          "2'b01 -> 2'b10 -> 2'b11",
           "2'b11 -> 2'b10 -> 2'b01"
         ],
         "answer": 2,
@@ -962,7 +962,7 @@
           "PPROT = {HPROT[0], HNONSEC, HPROT[1]}",
           "PPROT = {HPROT[1], ~HNONSEC, HPROT[0]}",
           "PPROT = {HNONSEC, HPROT[1], HPROT[0]}",
-          "PPROT = {~HPROT[0], HNONSEC, HPROT[1]}（因 AHB HPROT[0]=0 表指令、1 表資料，而 APB PPROT[2]=1 表指令、0 表資料，極性相反）"
+          "PPROT = {~HPROT[0], HNONSEC, HPROT[1]}"
         ],
         "answer": 3,
         "explanation": "這是極易出錯的實務細節！AHB `HPROT[0]` 為 0=Opcode/1=Data，而 APB4 `PPROT[2]` 為 0=Data/1=Instruction，兩者極性相反，故必須取反 `~HPROT[0]`。"
@@ -970,10 +970,10 @@
       {
         "question": "在 AHB-to-APB Bridge（如 7.5 節 `ahb5_to_apb4_bridge_lite`）中，當下游某個 APB3/APB4 週邊在 ACCESS 階段回報 `PREADY=1` 且 `PSLVERR=1` 時，Bridge 在 AHB 端必須如何回應？",
         "options": [
-          "轉譯為標準 2-Cycle AHB ERROR（先進入 ST_ERR1 輸出 HREADYOUT=0/HRESP=1，下一拍進入 ST_ERR2 輸出 HREADYOUT=1/HRESP=1）",
-          "單拍拉高 HREADYOUT=1 與 HRESP=1 立即結束",
-          "自動忽略 PSLVERR 並回傳 OKAY",
-          "永久拉低 HREADYOUT 直到硬體重置"
+          "轉譯為標準 2-Cycle AHB ERROR（ST_ERR1: HREADYOUT=0/HRESP=1，次拍 1/1）",
+          "於當拍單週期拉高 HREADYOUT=1 與 HRESP=1 立即結束該筆異常傳輸",
+          "自動屏蔽並忽略下游週邊回報的 PSLVERR，於 AHB 端一律回傳 OKAY 避免當機",
+          "永久將 AHB 端 HREADYOUT 拉低凍結匯流排，直到系統執行硬體復位為止"
         ],
         "answer": 0,
         "explanation": "AHB 協議嚴禁單拍 ERROR，因此 Bridge FSM 專門配置兩拍錯誤狀態（ST_ERR1 -> ST_ERR2）將單拍 APB PSLVERR 合法轉譯回 AHB。"
@@ -981,10 +981,10 @@
       {
         "question": "為何 AHB-to-APB Bridge 實務上常將 APB 讀回的 `PRDATA` 額外經過一級暫存器（`RDataReg`）再輸出至 AHB 的 `HRDATA`，而寫入資料 `HWDATA` 卻常直接連至 `PWDATA`？",
         "options": [
-          "因為 PRDATA 是非同步訊號而 HWDATA 不是",
-          "讀取路徑需經多顆 APB Slave 解碼與 APB Mux 再經 AHB Slave Mux 組合邏輯延遲極長，暫存 PRDATA 可切斷關鍵路徑大幅提升系統最高頻率；而寫入路徑無多工器故直連即可",
-          "因為 APB 協定禁止暫存寫入資料",
-          "為了讓讀取比寫入省電一半"
+          "因為下游 APB PRDATA 屬非同步時脈域訊號，而上游 AHB HWDATA 屬同步訊號",
+          "讀取經多級 APB/AHB Mux 組合路徑長，暫存 PRDATA 可提 Fmax；寫入無 Mux 可直連",
+          "因為 AMBA APB 協議嚴格禁止橋接器內部對寫入資料 PWDATA 進行任何暫存打拍",
+          "為了平衡讀寫兩側的動態翻轉電流，使讀取路徑功耗縮減為寫入路徑的一半"
         ],
         "answer": 1,
         "explanation": "依參考書 7.3.5 節：暫存 PRDATA 雖增加 1 拍讀取延遲，但能有效切斷 APB 讀取長組合路徑以達成高頻時序收斂；寫入側僅需緩衝器無需多工器，故可直連。"
@@ -992,10 +992,10 @@
       {
         "question": "在參考書 7.3.4 節具 AHB5 Exclusive Access 支援的 `ahb_ram` 模型中，當 Master A 執行完獨佔讀取（`HEXCL=1, Read`）後，Master B 對同一 16-Byte 區間執行一般寫入，隨後 Master A 嘗試執行獨佔寫入（`HEXCL=1, Write`）時，SRAM 應如何處置？",
         "options": [
-          "照常寫入 SRAM 並回傳 HEXOKAY=1",
-          "回傳 2-Cycle AHB ERROR 回應",
-          "阻擋（Block）此次寫入不修改 SRAM 內容，並回傳 HRESP=OKAY 且 HEXOKAY=0 通知 Master A 獨佔失敗需重試",
-          "重置 Master B 的 HMASTER ID"
+          "照常將獨佔寫入資料寫入 SRAM 陣列，並回傳 HRESP=OKAY 且 HEXOKAY=1",
+          "將此衝突視為嚴重匯流排違規，立即於 AHB 端回傳標準 2-Cycle ERROR 回應",
+          "阻擋寫入不改 SRAM，並回傳 HRESP=OKAY 與 HEXOKAY=0 通知重試",
+          "清除並重置 Master B 的 HMASTER 識別碼，同時保留 Master A 的獨佔監視紀錄"
         ],
         "answer": 2,
         "explanation": "依參考書 7.3.4 節：Exclusive Monitor 偵測衝突後拉高 ExclStoreFail 阻擋寫入並令 HEXOKAY=0（但 HRESP 仍為 OKAY，切記不可同時拉高 HRESP 與 HEXOKAY）。"
@@ -1014,10 +1014,10 @@
       {
         "question": "在 AHB-Lite/AHB5 系統中，關於 `ahb_rom` 與 `ahb_ram` 行為模型實作管線階段的差異，下列敘述何者正確？",
         "options": [
-          "AHB ROM 可在位址階段直接讀取陣列並暫存輸出資料；而 AHB RAM 須暫存位址與控制訊號至資料階段再讀寫，以確保先寫後讀（Write-then-Read）連拍能讀回最新寫入值",
-          "AHB ROM 與 AHB RAM 都不需要任何正反器暫存器",
-          "AHB RAM 必須在位址階段就將 HWDATA 寫入陣列",
-          "AHB ROM 必須拉低 HREADYOUT 兩拍才能讀出資料"
+          "ROM 可於位址階段讀取並暫存輸出；RAM 須暫存位址控制至資料階段保先寫後讀一致",
+          "AHB ROM 與 AHB RAM 均屬純組合記憶體模型，內部不需要任何正反器暫存器",
+          "AHB RAM 必須在位址階段就將 HWDATA 立即寫入記憶體陣列以縮短存取延遲",
+          "AHB ROM 每次讀取皆必須強制拉低 HREADYOUT 兩拍才能將有效資料送至 HRDATA"
         ],
         "answer": 0,
         "explanation": "依參考書 7.3.4 節：AHB 寫資料 HWDATA 在資料階段才有效，故 RAM 將控制與位址暫存至資料階段執行讀寫，可避免緊接其後的讀取讀到舊值。"
@@ -1025,10 +1025,10 @@
       {
         "question": "當 HCLK（例如 100MHz）與 PCLK（例如 50MHz）為整數倍同步分頻關係時，AHB-to-APB Bridge 應如何安全跨越兩者？若兩者完全非同步又該如何處理？",
         "options": [
-          "同步分頻直接短接即可；非同步則提高電壓",
-          "同步分頻可利用同步時脈邊沿致能（Clock Enable Pulse）對齊 PCLK 邊沿；若完全非同步則須於橋接器內導入雙時脈握手同步器或非同步 FIFO",
-          "兩者情況皆無法設計橋接器，必須強制 HCLK == PCLK",
-          "直接將 HREADYOUT 固定接 1 並忽略時脈差"
+          "同步分頻情況直接跨時脈短接即可；非同步情況則透過提高核心電壓縮小建立時間",
+          "同步分頻用 Clock Enable Pulse 對齊邊沿；非同步則用握手同步器或非同步 FIFO",
+          "兩種情況在 AHB-to-APB 架構中均無法安全跨頻，實務上強制要求 HCLK 等於 PCLK",
+          "直接將橋接器輸出的 HREADYOUT 固定接 1 並以假路徑約束忽略跨時脈時序檢查"
         ],
         "answer": 1,
         "explanation": "同步整數倍分頻可藉相位致能訊號零亞穩態風險對齊邊沿；完全非同步時脈域則必須採用跨時脈握手或 Async FIFO 處理 CDC。"
@@ -1064,8 +1064,8 @@
       {
         "title": "獨立主範例：APB Timer W1C 中斷旗標",
         "top": "tb_soc_timer_w1c",
-        "content": "情境：timer 到達設定門檻後置位 IRQ；寫入 0 不清除，寫入 1 才清除。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_timer_w1c -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule timer_w1c(input clk,rst_n,enable, input clear_write,clear_bit,\n  output reg irq);\n  reg [2:0] count;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin count<=0; irq<=0; end\n    else begin\n      if(enable && count<3) count<=count+1'b1;\n      if(enable && count==2) irq<=1;\n      if(clear_write && clear_bit) irq<=0;\n    end\n  end\nendmodule\nmodule tb_soc_timer_w1c;\n  reg clk=0,rst_n=1,enable=0,clear_write=0,clear_bit=0;\n  wire irq;\n  always #5 clk=~clk;\n  timer_w1c dut(clk,rst_n,enable,clear_write,clear_bit,irq);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1; enable=1;\n    repeat(3) @(posedge clk); #1;\n    if(irq!==1) $fatal(1,\"Timer did not raise interrupt\");\n    @(negedge clk); enable=0; clear_write=1; clear_bit=0;\n    @(posedge clk); #1;\n    if(irq!==1) $fatal(1,\"W1C cleared on zero write\");\n    @(negedge clk); clear_bit=1;\n    @(posedge clk); #1;\n    if(irq!==0) $fatal(1,\"W1C failed to clear on one write\");\n    $display(\"PASS: timer event and write-one-to-clear\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：timer 達門檻置位 IRQ；負向測試驗證 enable=0 不計數、寫 0 不清旗標、寫 1 清除，且硬體重置立即清中斷。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_timer_w1c -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule timer_w1c(input clk,rst_n,enable, input clear_write,clear_bit,\n  output reg irq);\n  reg [2:0] count;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin count<=0; irq<=0; end\n    else begin\n      if(enable && count<3) count<=count+1'b1;\n      if(enable && count==2) irq<=1;\n      if(clear_write && clear_bit) irq<=0;\n    end\n  end\nendmodule\nmodule tb_soc_timer_w1c;\n  reg clk=0,rst_n=1,enable=0,clear_write=0,clear_bit=0;\n  wire irq;\n  always #5 clk=~clk;\n  timer_w1c dut(clk,rst_n,enable,clear_write,clear_bit,irq);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    // Negative test: enable=0 must not advance timer or assert irq\n    repeat(4) @(posedge clk); #1;\n    if(irq!==0) $fatal(1,\"Disabled timer raised interrupt\");\n    @(negedge clk); enable=1;\n    repeat(3) @(posedge clk); #1;\n    if(irq!==1) $fatal(1,\"Timer did not raise interrupt\");\n    @(negedge clk); enable=0; clear_write=1; clear_bit=0;\n    @(posedge clk); #1;\n    if(irq!==1) $fatal(1,\"W1C cleared on zero write\");\n    @(negedge clk); clear_bit=1;\n    @(posedge clk); #1;\n    if(irq!==0) $fatal(1,\"W1C failed to clear on one write\");\n    // Reset clears latched state cleanly\n    @(negedge clk); clear_write=0; rst_n=0; #1; rst_n=1; enable=1;\n    repeat(3) @(posedge clk); #1;\n    if(irq!==1) $fatal(1,\"Timer failed to re-trigger after reset\");\n    rst_n=0; #1;\n    if(irq!==0) $fatal(1,\"Async reset did not clear active IRQ\");\n    $display(\"PASS: disabled guard, timer event, W1C clear, and reset recovery\"); $finish;\n  end\n  initial begin #200; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -1074,10 +1074,10 @@
       {
         "question": "在 Arm 參考書 8.1 節的週邊設計最佳實務中，為何強烈建議事件狀態旗標採用「W1C（Write 1 to Clear）」而非「寫 0 清除」？",
         "options": [
-          "避免軟體執行 Read-Modify-Write 清除某旗標期間，硬體剛好置位同一暫存器的另一個事件旗標卻被寫回的舊值 0 意外抹除",
-          "因為 APB 匯流排無法傳輸數值 0",
-          "因為 W1C 可將 32-bit 暫存器縮減為 16-bit",
-          "因為 C 語言不支援位元清除運算子"
+          "防軟體 RMW 清旗標期間，硬體同暫存器新置位的其他旗標被舊值 0 抹除",
+          "因為 AMBA APB 寫入通道在特定組態下無法對狀態暫存器傳送全零數值",
+          "因為採用 W1C 語意可將 32-bit 中斷狀態暫存器壓縮為 16-bit 以節省閘數",
+          "因為標準嵌入式 C 語言不支援對 `volatile` 暫存器執行位元清除運算子"
         ],
         "answer": 0,
         "explanation": "W1C 只需直接對欲清除位元寫 1（其餘位寫 0 不受影響），徹底免除 Read-Modify-Write 期間遺失新發生事件旗標的競態問題。"
@@ -1085,10 +1085,10 @@
       {
         "question": "為何週邊設計準則建議盡量避免採用「Clear-on-Read（讀取即自動清除）」的狀態暫存器？",
         "options": [
-          "因為硬體上無法用 Verilog 實作讀清電路",
-          "因為當除錯器在程式運行期間背景讀取暫存器視窗時，會意外清掉狀態旗標而干擾或破壞正常軟體流程",
-          "因為讀清暫存器會增加 10 倍靜態漏電流",
-          "因為 ARM 指令集禁止對週邊區執行 LDR 指令"
+          "因為標準可綜合 Verilog 語法無法正確描述讀取動作同步清除正反器的電路",
+          "除錯器背景讀取暫存器視窗時會意外清除旗標，干擾正常軟體流程",
+          "因為具備讀清邏輯的狀態暫存器在待機時會使晶片靜態漏電流增加十倍以上",
+          "因為 Arm Cortex-M 指令集禁止對外部週邊位址空間執行單字載入 `LDR` 指令"
         ],
         "answer": 1,
         "explanation": "依參考書 8.1 節：除錯主機常在背景讀取週邊記憶體映射以更新 IDE 暫存器視窗，若為 Clear-on-Read 會造成『觀測即破壞』的 Heisenbug。"
@@ -1096,10 +1096,10 @@
       {
         "question": "在 8.4 節的 `apb_timer` 模組中，若系統時脈 `PCLK = 50 MHz`，軟體設定 `CTRL = 4'b1001`（使用內部時脈並致能中斷），欲精準產生每 `1 ms` 一次週期性中斷，`RELOAD` 暫存器應設定為何值？",
         "options": [
-          "50000",
-          "1000",
-          "49999（因計數序列包含 0，每週期共計數 RELOAD + 1 = 50000 拍）",
-          "24999"
+          "50000（直接以 50MHz / 1kHz 設定）",
+          "1000（以微秒為單位直接載入）",
+          "49999",
+          "24999（半週期計數門檻）"
         ],
         "answer": 2,
         "explanation": "50 MHz 下 1 ms 對應 50,000 個時脈週期；下數計數器從 RELOAD 遞減至 0 再於下一拍重載，共歷經 RELOAD + 1 拍，故設為 49999。"
@@ -1107,10 +1107,10 @@
       {
         "question": "在參考書 8.2.1 節的 `apb_gpio` 設計中，為何三態輸出緩衝器（Tri-state Buffer）並不直接寫死在 `apb_gpio` 模組內部，而是改以輸出 `PORTOUT` 與 `PORTEN` 到晶片頂層？",
         "options": [
-          "因為 Verilog 語法不支援 `inout` 埠",
-          "因為 GPIO 只能作輸入使用",
-          "因為 APB 介面無法控制三態訊號",
-          "因為三態 Pad 具製程電氣特性相依性（驅動強度/斜率），且頂層常須先經過 Pin Multiplexer 與其他週邊共用實體引腳"
+          "因為可綜合 Verilog 語法禁止在子模組埠宣告中使用 `inout` 雙向埠型別",
+          "因為標準 APB GPIO 週邊僅能作為純輸入感測埠，三態輸出由專屬硬核處理",
+          "因為 APB 介面缺少方向控制訊號，無法在週邊內部產生輸出致能控制位元",
+          "三態 Pad 具製程相依性，且頂層常須經 Pin Mux 與其他週邊共用引腳"
         ],
         "answer": 3,
         "explanation": "依參考書 8.2.1 節：晶片頂層需依封裝進行引腳多工並實例化特定製程的 I/O Pad 單元，故週邊邏輯一律輸出分離的輸入/輸出/致能三條單向訊號。"
@@ -1118,10 +1118,10 @@
       {
         "question": "在高速 APB 週邊（如 `apb_gpio`、`apb_timer`）內部，將讀取多工器輸出鎖存於一級暫存器 `ReadMuxReg`（於 SETUP 拍更新、ACCESS 拍輸出），其核心效益為何？",
         "options": [
-          "切斷從週邊暫存器經 APB Mux 到橋接器的長組合邏輯路徑以提高 Fmax，且因重疊在原本兩拍 APB 傳輸內而完全不增加額外等待週期",
-          "將 APB 傳輸縮短為單週期完成",
-          "使週邊能支援 64-bit 突發傳輸",
-          "免除外部輸入訊號的 2-FF 同步器"
+          "切斷長組合讀取路徑提升 Fmax，且重疊於原 APB 兩拍內不增等待週期",
+          "可將原本需要兩拍完成的 APB 讀取傳輸壓縮為單一 PCLK 週期直接完成",
+          "使低速 APB 週邊得以支援 64-bit 寬度與多拍突發傳輸以提升資料吞吐量",
+          "可藉此直接省去所有來自外部非同步引腳的 2-FF 跨時脈同步器邏輯電路"
         ],
         "answer": 0,
         "explanation": "依參考書 8.2 節 Figure 8.2：APB 傳輸至少兩拍，利用第 1 拍 SETUP 鎖存 ReadMux，第 2 拍 ACCESS 即可零等待輸出穩定的 PRDATA，大幅優化時序。"
@@ -1129,10 +1129,10 @@
       {
         "question": "當需要透過 APB 介面整合一顆採用雙向三態匯流排的舊式非同步週邊時，包裝器 FSM（`apb_to_async_wrapper`）必須插入 Turn-around Cycle（換向週期），其原因為何？",
         "options": [
-          "用來提高匯流排頻率",
-          "防止讀寫方向切換瞬間，主端與從端三態緩衝器短暫同時導通造成匯流排爭用（Bus Contention）與大電流尖峰",
-          "為了滿足 APB2 必須大於 10 拍的規範",
-          "用來自動換算鮑率除頻值"
+          "用來將非同步週邊的實體介面工作頻率提升至與系統 PCLK 相同水準",
+          "防讀寫切換瞬間主從三態緩衝器同時導通，避免匯流排爭用與大電流",
+          "為了滿足 AMBA APB 協議強制每次外部存取不得少於 10 個週期的規範",
+          "用來在每筆讀寫交易之間讓包裝器 FSM 自動重新校準串列鮑率除頻值"
         ],
         "answer": 1,
         "explanation": "依參考書 8.2 節：雙向三態匯流排換向時若無 Turn-around 緩衝拍，雙方輸出致能重疊會導致短路尖峰電流並損傷元件。"
@@ -1140,10 +1140,10 @@
       {
         "question": "在 `apb_timer` 的控制暫存器 `CTRL[3:0]`（偏移 `0x00`）中，若軟體將 `CTRL` 設為 `4'b1101`（`IntrEN=1, ExtCLKSel=1, ExtENSel=0, Enable=1`），此時定時器將執行何種功能？",
         "options": [
-          "以內部 PCLK 進行一般定時下數",
-          "完全停止計數",
-          "每偵測到外部同步後 `EXTIN` 的一個上升沿即遞減 1（作為外部事件計數器或頻率計），減至 0 時觸發中斷",
-          "自動將 EXTIN 訊號直接輸出至 TIMERINT"
+          "以內部 PCLK 作為計數時脈進行一般週期性下數定時並於歸零時觸發中斷",
+          "因同時設定外部時脈選擇且停用外部致能，定時器將完全停止計數保持現值",
+          "每逢同步後 `EXTIN` 上升沿遞減 1，減至 0 觸發中斷（外部事件計數）",
+          "繞過計數器邏輯，直接將同步後的 `EXTIN` 訊號輸出至 `TIMERINT` 中斷線"
         ],
         "answer": 2,
         "explanation": "依參考書 Table 8.2：`CTRL[2]=1` 選擇外部輸入上升沿作為計數脈衝來源，搭配 `Enable=1` 與 `IntrEN=1` 即可作為外部脈衝計數器。"
@@ -1151,10 +1151,10 @@
       {
         "question": "在參考書 8.2.3 節的簡易 `apb_uart` 接收器設計中，採用「16 倍超取樣（16x Oversampling）搭配 2-FF 同步器與 3-bit 濾波器」的主要優勢為何？",
         "options": [
-          "將實體 UART 鮑率硬體加速 16 倍",
-          "使 UART 不需要起始位與停止位即可通訊",
-          "消除 APB 匯流排的位址解碼邏輯",
-          "有效消除跨時脈亞穩態與短暫毛刺雜訊，並在每個資料位元中段精準取樣，容忍收發兩端時脈頻率誤差"
+          "透過倍頻器將實體 UART 串列線上的通訊鮑率硬體加速至原本的 16 倍",
+          "使 UART 接收器能在不傳送起始位元與停止位元的前提下完成非同步封包對齊",
+          "利用超取樣時序取代 APB 匯流排的位址解碼與暫存器讀寫等待狀態機邏輯",
+          "消除亞穩態與毛刺雜訊，於位元中段精準取樣並容忍雙方時脈頻差"
         ],
         "answer": 3,
         "explanation": "16x 超取樣能於偵測起始位下降沿後精確對準每個 Bit 中點（約第 8 個 Tick）採樣，搭配多數決濾波大幅提升非同步串列通訊抗干擾能力。"
@@ -1162,10 +1162,10 @@
       {
         "question": "關於週邊中斷設計為何優先推薦「準位觸發（Level-Triggered）」而非「單拍脈衝觸發（Pulse-Triggered）」，下列解釋何者正確？",
         "options": [
-          "準位觸發中斷不需軟體清除即可自動結束",
-          "Cortex-M NVIC 完全不支援脈衝觸發中斷",
-          "準位觸發中斷在跨越非同步時脈域時僅需標準 2-FF 同步器即可安全傳遞，不易因目標時脈較慢而遺失脈衝",
-          "脈衝觸發中斷只能用於 Cortex-M7"
+          "因為準位觸發中斷進入 ISR 後不需軟體主動清除狀態旗標即可由硬體自動結束",
+          "因為 Cortex-M NVIC 硬體架構僅支援準位觸發，完全無法接收任何脈衝觸發中斷",
+          "跨非同步時脈域僅需標準 2-FF 同步器即可傳遞，不易因慢時脈漏失脈衝",
+          "因為單拍脈衝觸發中斷僅為 Cortex-M7 專屬擴充，其餘核心均不支援該模式"
         ],
         "answer": 2,
         "explanation": "依參考書 8.1 節：若快時脈域產生單拍脈衝送往慢時脈域，2-FF 同步器容易漏抓；準位中斷維持高電平直至軟體 W1C 清除，跨時脈同步最為穩健。"
@@ -1173,10 +1173,10 @@
       {
         "question": "在什麼系統需求下，工程師會選擇將某個週邊直接設計為「AHB 週邊」而非掛在 APB 匯流排下？",
         "options": [
-          "該週邊僅有 4 個慢速 32-bit 配置暫存器",
-          "該週邊為了刻意增加等待週期",
-          "該週邊不需要連接任何時脈訊號",
-          "該週邊需要超低存取延遲、支援 Byte/Half-word 不同傳輸寬度、支援 Exclusive Access 或需依 `HMASTER` 區分不同主控端存取"
+          "該週邊僅包含四個低頻配置暫存器且只需要偶爾於系統開機時初始化一次",
+          "該週邊為了刻意增加讀取等待週期以配合慢速外部感測器的類比轉換時間",
+          "該週邊屬純組合邏輯單元，不需要連接系統時脈訊號即可完成資料交換",
+          "需低延遲、Byte/Half-word 寬度、Exclusive Access 或依 `HMASTER` 區分主控"
         ],
         "answer": 3,
         "explanation": "依參考書 8.2 節：APB 無 HSIZE/HEXCL/HMASTER 且至少需兩拍；若週邊需多寬度定址、獨佔存取、主控識別或極低延遲（如高速 GPIO），應掛載於 AHB。"
@@ -1212,8 +1212,8 @@
       {
         "title": "獨立主範例：開機向量表讀取",
         "top": "tb_soc_boot_vectors",
-        "content": "情境：模擬 ROM 的前兩個 32-bit 向量，確認 MSP 位於 SRAM 且 Reset_Handler 帶 Thumb 位元。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_boot_vectors -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule boot_vector_rom(input index, output reg [31:0] value);\n  always @* case(index)\n    1'b0: value=32'h20001000;\n    1'b1: value=32'h00000101;\n  endcase\nendmodule\nmodule tb_soc_boot_vectors;\n  reg index=1;\n  wire [31:0] value;\n  reg [31:0] msp,reset_handler;\n  boot_vector_rom dut(index,value);\n  initial begin\n    index=0; #1; msp=value;\n    index=1; #1; reset_handler=value;\n    if(msp[31:28]!==4'h2 || msp[2:0]!==0 || !reset_handler[0])\n      $fatal(1,\"Invalid Cortex-M boot vector\");\n    $display(\"PASS: boot MSP and Thumb reset vector\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：驗證 ROM 前兩個 32-bit 向量之 MSP 對齊與 Thumb 位元；負向測試確認錯位 MSP、非 SRAM MSP 與 ARM 模式 Reset 向量皆被檢出拒絕。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_boot_vectors -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule boot_vector_rom(input index, output reg [31:0] value);\n  always @* case(index)\n    1'b0: value=32'h20001000;\n    1'b1: value=32'h00000101;\n  endcase\nendmodule\nmodule tb_soc_boot_vectors;\n  reg index=1;\n  wire [31:0] value;\n  reg [31:0] msp,reset_handler;\n  boot_vector_rom dut(index,value);\n  function automatic bit is_valid_boot(input [31:0] sp, input [31:0] pc);\n    is_valid_boot = (sp[31:28]===4'h2) && (sp[2:0]===3'b000) && (pc[0]===1'b1);\n  endfunction\n  initial begin\n    index=0; #1; msp=value;\n    index=1; #1; reset_handler=value;\n    if(!is_valid_boot(msp, reset_handler))\n      $fatal(1,\"Invalid Cortex-M boot vector\");\n    // Negative boundary checks\n    if(is_valid_boot(32'h20001004, 32'h00000101)) $fatal(1,\"Misaligned MSP not rejected\");\n    if(is_valid_boot(32'h08001000, 32'h00000101)) $fatal(1,\"Non-SRAM MSP not rejected\");\n    if(is_valid_boot(32'h20001000, 32'h00000100)) $fatal(1,\"Non-Thumb reset vector not rejected\");\n    $display(\"PASS: boot MSP, Thumb reset vector, and negative vector checks\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -1222,10 +1222,10 @@
       {
         "question": "在參考書 9.2 節的微控制器分層設計（Design Partitioning）中，為何建議將 `Pin Multiplexing` 與 `I/O Pads` 放置在純可綜合子系統 `cm3_processor_subsystem` 之外？",
         "options": [
-          "使純數位子系統能一次完成邏輯綜合並在不同封裝、不同製程 Pad 與含類比接腳的專案間高度重用",
-          "因為 Verilog 語法禁止在同一檔案內實例化子模組",
-          "為了減少 AHB 匯流排的位址寬度",
-          "因為 Pin Multiplexing 只能用 C 語言撰寫"
+          "使純數位子系統可一次綜合，並跨不同封裝、製程 Pad 與專案重用",
+          "因為 IEEE 1800 語法禁止在同一份 Verilog 檔案中實例化類比 Pad 與數位模組",
+          "為了縮減系統 AHB 匯流排的實體位址線寬度並省略頂層的 Default Slave 模組",
+          "因為晶片頂層的 Pin Multiplexing 邏輯僅能透過嵌入式 C 語言於開機後動態建立"
         ],
         "answer": 0,
         "explanation": "將純數位可綜合子系統、記憶體驗證模型/Macro、引腳多工與製程專用 I/O Pads 明確分層，是 SoC 可重用性與物理實作流暢的關鍵。"
@@ -1233,10 +1233,10 @@
       {
         "question": "在全晶片軟硬體聯調模擬中，當 C 語言程式呼叫 `printf(\"Hello world\\n\")` 並想在 Verilog 模擬器終端機看到輸出與自動結束模擬時，參考書採用哪一種機制？",
         "options": [
-          "直接由 Verilog 編譯器解析 C 原始碼",
-          "透過 Retargeting 將 `stdout_putchar` 導向 `UART0->TXD`，由 Testbench 的 `uart_mon` 監聽串列腳位印出文字，並於收到 `0x04` (EOT) 時自動 `$finish`",
-          "透過修改 CPU 內部的 xPSR 暫存器列印文字",
-          "將字串寫入 Default Slave 觸發 BusFault 印出"
+          "直接由 Verilog 模擬器內建的 C 語言編譯引擎解析並同步執行 `printf` 原始碼",
+          "Retarget `stdout` 至 `UART0->TXD`，由 `uart_mon` 列印並遇 `0x04` 呼叫 `$finish`",
+          "透過修改處理器內部的 `xPSR` 狀態暫存器保留位元，由模擬器攔截並印出字元",
+          "將待列印字串寫入未映射的 Default Slave 區段，藉由觸發 BusFault 輸出至終端機"
         ],
         "answer": 1,
         "explanation": "依參考書 9.3 與 9.4.6 節：透過 retarget_io 將標準輸出導至 UART0，搭配 Testbench 的 uart_mon 即可在無除錯器下完成自動化回歸測試。"
@@ -1255,10 +1255,10 @@
       {
         "question": "在 `startup_cm3_mcu.s` 啟動組合語言檔案中，將外部中斷服務常式（如 `TIMER0_Handler`）宣告為 `[WEAK]` 弱符號（Weak Symbol）的目的為何？",
         "options": [
-          "降低中斷的硬體搶佔優先權",
-          "使該中斷只能在非特權模式下執行",
-          "通知連結器自動刪除所有中斷向量",
-          "若使用者未在 C 程式中實作該 ISR，連結器自動指向預設無窮迴圈避免連結錯誤；一旦使用者定義同名函數即自動覆寫接管"
+          "用來將該外部中斷的硬體搶佔優先權自動降為最低，避免打斷核心系統異常",
+          "用來限定該中斷服務常式只能在非特權使用者模式下執行以強化系統隔離性",
+          "用來通知連結器在最佳化階段自動刪除所有未被呼叫的外部中斷向量表條目",
+          "未實作時預設連至無窮迴圈防連結錯誤；使用者定義同名函數即自動覆寫"
         ],
         "answer": 3,
         "explanation": "`[WEAK]` 預設處理常式讓最小系統無須撰寫全部中斷函數即可順利編譯連結，同時保留使用者隨時覆寫的彈性。"
@@ -1266,10 +1266,10 @@
       {
         "question": "在 SoC 系統整合中，`SystemInit()` 函數通常在什麼時機被誰呼叫執行？",
         "options": [
-          "由啟動程式碼（Startup Code 的 `Reset_Handler`）在跳轉進入使用者 C 語言 `main()` 之前呼叫，用以初始化時脈/PLL 與 `SystemCoreClock`",
-          "由作業系統排程器在每次 SysTick 中斷時呼叫",
-          "由 AHB-to-APB Bridge 硬體自動觸發",
-          "在 `main()` 執行結束返回之後才呼叫"
+          "由啟動碼 `Reset_Handler` 在進入 `main()` 前呼叫，初始化時脈與 `SystemCoreClock`",
+          "由嵌入式作業系統排程器在每次 `SysTick_Handler` 中斷發生時週期性呼叫更新",
+          "由系統 AHB-to-APB Bridge 硬體在復位釋放後的第一個時脈週期自動觸發執行",
+          "在應用程式 `main()` 執行完畢返回啟動碼之後呼叫，用以執行晶片安全關機程序"
         ],
         "answer": 0,
         "explanation": "依 CMSIS-CORE 啟動流程：復位 -> `Reset_Handler` -> `SystemInit()` -> C Runtime 初始化（`.data` 複製、`.bss` 清零）-> `main()`。"
@@ -1277,10 +1277,10 @@
       {
         "question": "在多層次 SoC 簽核驗證（Verification Sign-off）中，為何對「匯流排橋接器（Bus Bridge）」等中小型關鍵介面元件常採用 **Formal Verification（形式驗證）**，而非僅依賴系統級模擬？",
         "options": [
-          "因為形式驗證比模擬更快能跑完一整套作業系統開機",
-          "因為形式驗證能以數學引擎窮舉所有合法輸入組合與時序角落案例（Corner Cases），找出一般模擬極難觸發的死鎖或協定違規",
-          "因為形式驗證不需要撰寫任何規格約束或斷言",
-          "因為形式驗證能直接取代實體晶片的製造測試（ATE）"
+          "因為形式驗證的執行速度遠快於 RTL 模擬，能在數分鐘內跑完完整作業系統開機",
+          "能以數學引擎窮舉所有合法輸入與角落案例，揪出模擬難觸發的死鎖與違規",
+          "因為形式驗證完全不需要撰寫規格假設約束或 SVA 斷言即可自動推導所有協定",
+          "因為形式驗證通過後即可直接保證物理製程良率，完全取代量產 ATE 掃描測試"
         ],
         "answer": 1,
         "explanation": "依參考書 9.7 節：系統級模擬難以窮舉所有等待週期與錯誤交錯的角落狀態；Formal 驗證可在元件級別以數學方式證明協定 100% 無漏洞。"
@@ -1288,10 +1288,10 @@
       {
         "question": "在晶片合成與繞線完成後執行的「閘級網表模擬（Gate-Level Netlist Simulation）」中，通常會反標（Back-annotate）哪一種標準檔案格式以檢驗真實細胞與線延遲下的時序？",
         "options": [
-          "CMSIS-SVD (.svd)",
-          "ELF (.elf)",
+          "CMSIS-SVD (.svd，週邊暫存器描述檔)",
+          "ELF (.elf，可執行與連結格式映像)",
           "SDF（Standard Delay Format）",
-          "HEX (.hex)"
+          "Intel HEX (.hex，燒錄映像檔)"
         ],
         "answer": 2,
         "explanation": "依參考書 9.7 節：網表模擬會載入佈局繞線工具產生的 SDF（Standard Delay Format）時序延遲檔，驗證真實延遲與掃描鏈測試向量。"
@@ -1299,10 +1299,10 @@
       {
         "question": "在 ASIC 可測試性設計（DFT, Design for Testability）的掃描鏈測試（Scan Test）模式下，晶片內的時脈閘控單元（ICG）與內部重置訊號必須如何處理？",
         "options": [
-          "保持完全鎖死關閉，禁止任何外部控制",
-          "必須實體移除所有正反器",
-          "僅在正常工作電壓兩倍下執行測試",
-          "導入 DFT 旁路控制（如 `test_en` / `scan_mode`），確保 ATE 測試機台能直接完全控制掃描時脈與重置以達到高故障覆蓋率"
+          "於掃描測試期間保持完全鎖死關閉，禁止任何外部測試機台訊號接管時脈路徑",
+          "在進入 DFT 流程前必須先由合成工具移除所有非同步重置正反器改為組合鎖存器",
+          "僅需在兩倍標稱工作電壓下執行高速功能測試，不需額外加入任何旁路控制邏輯",
+          "導入 `test_en`/`scan_mode` 旁路控制，讓 ATE 直接控管掃描時脈與重置"
         ],
         "answer": 3,
         "explanation": "依參考書 9.9 與 10.1.4 節：掃描測試期間必須繞過內部 PLL、時脈閘控與內部產生之重置，讓外部 ATE 能精準移入/移出 ATPG 測試向量。"
@@ -1310,10 +1310,10 @@
       {
         "question": "關於 Arm Corstone Foundation IP 系列產品線對應的核心架構，下列配對何者正確？",
         "options": [
-          "Corstone-050/100 對應 Cortex-M3；Corstone-200/201 對應具 TrustZone 之 Cortex-M33；Corstone-700 對應 Cortex-A 搭配 Cortex-M 子系統",
-          "Corstone-100 專供 Cortex-A53 使用",
-          "Corstone-200 僅包含純軟體函式庫不含硬體 RTL",
-          "Corstone-700 不支援任何 Cortex-M 核心"
+          "Corstone-050/100→M3；Corstone-200/201→M33(TrustZone)；Corstone-700→A+M 異質",
+          "Corstone-100 專供 Cortex-A53 64-bit 多核應用處理器與高效能 AXI 互連使用",
+          "Corstone-200 僅提供純軟體 CMSIS 驅動與作業系統函式庫，不包含硬體 RTL 子系統",
+          "Corstone-700 屬於純 Cortex-A 高效能運算子系統，架構上不支援整合任何 Cortex-M 核心"
         ],
         "answer": 0,
         "explanation": "依參考書 9.6 節：Corstone-050/100 為 Cortex-M3 參考子系統（前者隨 DesignStart 提供），Corstone-200/201 支援 Cortex-M33 TrustZone，Corstone-700 面向 Cortex-A+M 異質系統。"
@@ -1321,10 +1321,10 @@
       {
         "question": "在全晶片 Verilog Testbench 中設定 `$timeformat(-9, 2, \" ns\", 10)` 後，於模擬時間 `563.7 ns` 呼叫 `$display(\"[%0t]\", $time)` 時，參數 `-9` 與 `2` 分別代表什麼意義？",
         "options": [
-          "時間單位為皮秒 (ps)，小數點後顯示 9 位",
-          "時間單位為奈秒 (10^-9 秒, ns)，並以小數點後 2 位精度格式化輸出",
-          "模擬總時長為 9 奈秒，每 2 奈秒取樣一次",
-          "延遲 9 個時脈週期，重複 2 次"
+          "時間單位為皮秒（10^-12 秒, ps），且輸出時於小數點後固定顯示 9 位有效數字",
+          "時間單位為奈秒（10^-9 秒, ns），小數點後顯示 2 位精度",
+          "設定全晶片模擬總時長上限為 9 奈秒，並強制波形紀錄器每 2 奈秒取樣儲存一次",
+          "表示後續每次 `$display` 呼叫將自動延遲 9 個時脈週期並重複輸出 2 次時間戳"
         ],
         "answer": 1,
         "explanation": "`$timeformat(units, precision, suffix, min_width)` 中 `-9` 表示 `10^-9 s`（ns），`2` 表示顯示至小數點後 2 位精度。"
@@ -1360,8 +1360,8 @@
       {
         "title": "獨立主範例：四通道 DMA Round-Robin 仲裁",
         "top": "tb_soc_dma_round_robin",
-        "content": "情境：四通道同時請求時，仲裁器依序授權 0、1、2、3，避免固定優先權飢餓。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_dma_round_robin -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule dma_rr(input clk,rst_n, input [3:0] req, output reg [3:0] grant);\n  integer pointer,idx,k;\n  reg found;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin pointer<=0; grant<=0; end\n    else begin\n      grant<=0; found=0;\n      for(k=0;k<4;k=k+1) begin\n        idx=(pointer+k)%4;\n        if(!found && req[idx]) begin\n          grant[idx]<=1; pointer<=((idx+1)%4); found=1;\n        end\n      end\n    end\n  end\nendmodule\nmodule tb_soc_dma_round_robin;\n  reg clk=0,rst_n=1;\n  reg [3:0] req=0;\n  wire [3:0] grant;\n  always #5 clk=~clk;\n  dma_rr dut(clk,rst_n,req,grant);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1; req=4'b1111;\n    for(integer i=0;i<4;i=i+1) begin\n      @(posedge clk); #1;\n      if(grant !== (4'b0001<<i)) $fatal(1,\"Round-robin order failed at %0d\",i);\n    end\n    $display(\"PASS: four DMA channels granted without starvation\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：四通道並發時依序輪詢授權避免飢餓；負向測試驗證零請求不誤授權，且稀疏請求能依指標公平輪轉。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_dma_round_robin -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule dma_rr(input clk,rst_n, input [3:0] req, output reg [3:0] grant);\n  integer pointer,idx,k;\n  reg found;\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin pointer<=0; grant<=0; end\n    else begin\n      grant<=0; found=0;\n      for(k=0;k<4;k=k+1) begin\n        idx=(pointer+k)%4;\n        if(!found && req[idx]) begin\n          grant[idx]<=1; pointer<=((idx+1)%4); found=1;\n        end\n      end\n    end\n  end\nendmodule\nmodule tb_soc_dma_round_robin;\n  reg clk=0,rst_n=1;\n  reg [3:0] req=0;\n  wire [3:0] grant;\n  always #5 clk=~clk;\n  dma_rr dut(clk,rst_n,req,grant);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    // Negative test: zero requests must produce zero grant\n    req=4'b0000;\n    @(posedge clk); #1;\n    if(grant!==4'b0000) $fatal(1,\"Spurious grant on empty request\");\n    // Full contention round-robin\n    @(negedge clk); req=4'b1111;\n    for(integer i=0;i<4;i=i+1) begin\n      @(posedge clk); #1;\n      if(grant !== (4'b0001<<i)) $fatal(1,\"Round-robin order failed at %0d\",i);\n    end\n    // Sparse contention: ch2 then ch3\n    @(negedge clk); req=4'b0100;\n    @(posedge clk); #1;\n    if(grant!==4'b0100) $fatal(1,\"Sparse ch2 grant failed\");\n    @(negedge clk); req=4'b1100;\n    @(posedge clk); #1;\n    if(grant!==4'b1000) $fatal(1,\"Pointer did not advance past ch2 to ch3\");\n    $display(\"PASS: empty-req guard, full round-robin, and sparse rotation\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -1370,10 +1370,10 @@
       {
         "question": "在多時脈源 SoC 中（例如 8MHz 晶振切換至 100MHz PLL），為何參考書 10.1.2 節強調無毛刺時脈切換器（Glitch-Free Clock Switcher）的最後級時脈閘控與 OR 閘應直接實例化標準庫單元，而不建議放任邏輯合成工具自由重組？",
         "options": [
-          "避免合成工具為優化面積而重排組合邏輯閘順序，導致切換瞬間產生窄脈衝毛刺（Glitch）引發系統正反器亞穩態當機",
-          "因為 Verilog 無法描述 OR 閘",
-          "為了刻意拉長時脈路徑延遲",
-          "因為晶振時脈無法連接至數位邏輯"
+          "防合成工具重排組合閘序，導致時脈切換瞬間產生毛刺引發亞穩態",
+          "因為標準 Verilog 語法無法以行為級描述多輸入 OR 閘與時脈閘控邏輯",
+          "為了刻意拉長時脈切換路徑的組合邏輯延遲，以消除高速 PLL 的抖動雜訊",
+          "因為外部晶振時脈屬於類比正弦波，無法經由標準數位邏輯閘直接進行切換"
         ],
         "answer": 0,
         "explanation": "依參考書 10.1.2 節：合成工具的重組可能破壞互斥切換保護而引入組合毛刺，故時脈多工核心閘必須以標準庫單元明確實例化並設定 dont_touch 約束。"
@@ -1381,10 +1381,10 @@
       {
         "question": "當一個大型電源閘控島（Power Island）從斷電狀態重新上電時，若所有高閾值 PMOS Header / NMOS Footer 開關在同一瞬間同時導通，會引發何種嚴重實體晶片問題？業界如何克服？",
         "options": [
-          "會造成資料自動由小端序轉大端序；改用軟體延遲解決",
-          "會引發劇烈湧浪電流（In-rush Current）拉低全晶片電源網格壓降甚至損壞晶片；實務上將開關控制腳菊鏈串接（Daisy-Chained）分批依序導通",
-          "會使晶振頻率自動倍增；改用 RC 振盪器解決",
-          "會造成 Flash 記憶體容量減半；改用外部電阻解決"
+          "會造成片上記憶體資料由小端序翻轉為大端序；實務上以軟體延遲等待解決",
+          "引發劇烈湧浪電流致電源壓降甚至損毀；實務以菊鏈串接開關分批導通",
+          "會使外部石英晶振頻率在復位瞬間自動倍增；實務上改用內部 RC 振盪器解決",
+          "會導致嵌入式 Flash 儲存容量暫時減半；實務上於晶片外掛高阻值限流電阻解決"
         ],
         "answer": 1,
         "explanation": "依參考書 10.2 節：大面積電源島瞬間充電會產生巨額 In-rush Current，透過菊鏈延遲串接 Header/Footer 睡眠電晶體即可平緩充電電流。"
@@ -1414,10 +1414,10 @@
       {
         "question": "某混合訊號感測晶片欲對最高頻率為 `4 kHz` 的類比弦波訊號進行可靠波形重建，根據參考書 10.3.2 節之實務建議，ADC 取樣率應如何選定？",
         "options": [
-          "奈奎斯特下限為 8 kHz，但為避免剛好每次都採樣在零交越點，實務上常選取大於 4 倍頻寬（> 16 kHz）之取樣率",
-          "只需 2 kHz 即可完整重建",
-          "剛好 4 kHz 即可確保零失真",
-          "必須至少達到 100 MHz"
+          "奈奎斯特下限為 8 kHz，實務常取逾 4 倍頻寬（> 16 kHz）以避開零交越採樣",
+          "依據欠採樣定理只需選定 2 kHz 取樣率即可完整無失真重建 4 kHz 弦波",
+          "取樣率剛好等於訊號最高頻率 4 kHz 即可確保每個週期擷取足夠波形特徵",
+          "為消除全部量化雜訊，取樣率必須強制拉高至至少 100 MHz 以上方可重建"
         ],
         "answer": 0,
         "explanation": "依參考書 10.3.2 節舉例：4 kHz 弦波若僅以理論下限 8 kHz 取樣，極可能恰巧全採在 0V 交越點，故實務常要求取樣率大於訊號頻寬 4 倍以上。"
@@ -1425,10 +1425,10 @@
       {
         "question": "在 Arm Beetle IoT 測試晶片案例（TSMC 55ULP、Cortex-M3 + CoreLink SDK-100 + Cordio BLE 4.2）中，為何需要在 PCB 上額外送入電源跌落偵測訊號，並由常開 32 kHz 振盪器驅動片上 FSM？",
         "options": [
-          "用來替藍牙天線產生 2.4 GHz 載波",
-          "因為嵌入式 Flash Macro 具有嚴格的斷電時序要求，若未依安全順序關閉可能永久損毀晶片，須靠常開 32 kHz FSM 在斷電前完成保護關機",
-          "因為 Cortex-M3 無法在超過 32 kHz 下開機",
-          "用來執行雙斜率 ADC 放電計時"
+          "用來替 2.4 GHz 藍牙射頻天線提供精準低相噪的參考載波與調變基準時脈",
+          "因嵌入式 Flash 具嚴格斷電時序要求，須靠常開 32 kHz FSM 安全關機防損毀",
+          "因為 Cortex-M3 核心於冷開機階段無法在超過 32 kHz 的系統時脈下讀取向量表",
+          "用來提供雙斜率積分型 ADC 內部計數器在放電階段所需的精準固定參考週期"
         ],
         "answer": 1,
         "explanation": "依參考書 10.4.2 節：Beetle 晶片之 55ULP 嵌入式 Flash 對斷電程序有嚴格限制，故藉 PCB 電壓跌落預警與常開 32 kHz FSM 確保安全關機。"
@@ -1436,10 +1436,10 @@
       {
         "question": "Arm Beetle 測試晶片自晶圓廠回片後，在 ATE 機台掃描測試（Scan Test）全數通過，裝上開發板卻完全無法開機，最終查出的根本原因與解決方式為何？",
         "options": [
-          "Cortex-M3 RTL 存在匯流排解碼死鎖，重新改版流片",
-          "嵌入式 Flash 映像檔忘記以小端序編譯",
-          "與 GPIO 共用腳位的 DFT Scan Enable 腳位在 PCB 上處於浮接（Floating）狀態引發亞穩態，補上一顆下拉電阻後立即成功開機",
-          "80-pin QFN 封裝底部接地焊盤漏接"
+          "Cortex-M3 系統匯流排解碼器存在死鎖邏輯錯誤，最終必須修改 RTL 重新流片",
+          "嵌入式 Flash 測試映像檔編譯時誤設為大端序格式，導致處理器啟動向量錯誤",
+          "共用腳位的 DFT Scan Enable 在 PCB 上浮接引發亞穩態，補下拉電阻即開機",
+          "80-pin QFN 封裝底部散熱接地焊盤在回焊時漏接，造成核心供電迴路無法建立"
         ],
         "answer": 2,
         "explanation": "這是參考書 10.4.5 節記載的經典真實矽晶片除錯案例！浮接的 Scan Enable 腳位在實板環境下引發亞穩態誤觸發掃描模式，加上拉低電阻即解。"
@@ -1447,10 +1447,10 @@
       {
         "question": "在混合訊號 SoC 實體佈局（Floorplanning）中，為防止高速數位電路與 PLL/電荷泵的開關雜訊透過矽基板干擾敏感的類比 ADC 或無線射頻（RF）硬核，應採取何種實體防護策略？",
         "options": [
-          "將 PLL 與無線射頻硬核緊貼重疊擺放以縮短走線",
-          "讓類比與數位邏輯完全共用同一條電源線與接地線",
-          "將所有類比電路改用 Verilog 行為合成",
-          "為類比/RF 劃分獨立電源域、將無線硬核置於晶片角落遠離 PLL/Flash 電荷泵，並加入保護環（Guard Rings）與井隔離（Well Isolation）"
+          "將高速 PLL 與無線射頻硬核緊貼重疊擺放，以大幅縮短時脈與天線的頂層走線",
+          "讓類比前端與高速數位核心完全共用同一條電源與接地網格，以維持等電位參考",
+          "將所有類比比較器與 ADC 電路改以數位標準細胞合成，從根本消除混合訊號干擾",
+          "劃分類比／RF 獨立電源域、遠離 PLL／電荷泵並置於角落，輔以保護環與井隔離"
         ],
         "answer": 3,
         "explanation": "依參考書 10.3.1 與 10.4.4 節：獨立電源域、實體距離隔離（遠離 PLL 與電荷泵）加上 Guard Rings/Well Isolation 是混合訊號抗基板耦合雜訊的標準手法。"
@@ -1458,10 +1458,10 @@
       {
         "question": "在 10.4 節的 `dma_channel_arbiter` 模組中，若系統有高頻率觸發的 ADC（Ch0）與低速 UART（Ch1）同時持續請求，切換至 **Round-Robin（輪詢，`rr_mode = 1`）** 相較於 Fixed-Priority（固定優先權）的核心優點為何？",
         "options": [
-          "將 DMA 突發傳輸長度固定減半",
-          "讓高優先權的 Ch0 永遠霸佔匯流排不釋放",
-          "保證所有提出請求的通道都能公平輪流獲得授權，防止低優先權通道因高優先權通道持續忙碌而發生「飢餓（Starvation）」",
-          "免除 DMA 控制器對 AHB 匯流排的連線"
+          "能將每個 DMA 通道的單次突發傳輸長度固定減半，以縮短匯流排單筆佔用時間",
+          "讓高頻率觸發的 Ch0 永遠優先佔用匯流排直到 FIFO 全空，確保即時感測不掉包",
+          "讓所有請求通道公平輪流獲授權，防止低優先權通道發生飢餓（Starvation）",
+          "可免除 DMA 控制器對高速 AHB 匯流排的連線，改由 APB 週邊介面直接搬移資料"
         ],
         "answer": 2,
         "explanation": "固定優先權在 Ch0 持續忙碌時會讓 Ch1 長期無法取得授權（飢餓）；Round-Robin 每次授權後移動輪詢指標，確保公平排程。"
@@ -1469,10 +1469,10 @@
       {
         "question": "關於 DMA 控制器與混合訊號數位包裝器（如 10.5 節 `adc_fifo_wrapper`）的系統協作，在包裝器中設置多深度同步 FIFO 並於達水位門檻（Watermark）時才發出 `DMA_REQ` 的主要好處為何？",
         "options": [
-          "降低 ADC 的類比輸入電壓範圍",
-          "讓 CPU 不必設定 DMA 目的位址",
-          "直接把類比電壓轉換為 UART 鮑率",
-          "吸收系統匯流排仲裁延遲防範取樣資料遺失（Overrun），並將零散單筆採樣集結成高效率的 DMA Burst 批次搬移"
+          "可大幅降低片上 ADC 類比前端所需的參考電壓輸入範圍並減少量化位元誤差",
+          "讓 CPU 在啟動感測任務前不須設定 DMA 目的位址與傳輸長度即可自動搬移",
+          "能由硬體直接將取樣後的類比電壓數值轉換為標準 UART 串列鮑率除頻係數",
+          "吸收匯流排仲裁延遲防 Overrun，並集結單筆取樣以高效率 DMA Burst 搬移"
         ],
         "answer": 3,
         "explanation": "FIFO 既能在匯流排被 CPU 佔用時暫存定時湧入的 ADC 樣本避免遺失，又可累積至門檻後觸發多拍 Burst 傳輸大幅提升匯流排利用率。"
@@ -1508,8 +1508,8 @@
       {
         "title": "獨立主範例：Bootloader 向量表切換條件",
         "top": "tb_soc_vector_relocation",
-        "content": "情境：bootloader 只接受 128-byte 對齊 APP 基址、有效 SRAM MSP 與帶 Thumb bit 的 reset 向量。 單檔包含待測邏輯與自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_vector_relocation -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
-        "code": "`timescale 1ns/1ps\nmodule vector_relocator(input clk,rst_n,commit,\n  input [31:0] app_base,app_msp,app_reset,\n  output reg [31:0] vtor, output reg accepted);\n  wire valid=(app_base[6:0]==0) && (app_msp[31:28]==4'h2) && app_reset[0];\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin vtor<=0; accepted<=0; end\n    else if(commit) begin\n      accepted<=valid;\n      if(valid) vtor<=app_base;\n    end\n  end\nendmodule\nmodule tb_soc_vector_relocation;\n  reg clk=0,rst_n=1,commit=0;\n  reg [31:0] app_base=0,app_msp=0,app_reset=0;\n  wire [31:0] vtor;\n  wire accepted;\n  always #5 clk=~clk;\n  vector_relocator dut(clk,rst_n,commit,app_base,app_msp,app_reset,vtor,accepted);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    @(negedge clk); commit=1; app_base=32'h08004004;\n    app_msp=32'h20002000; app_reset=32'h08004101;\n    @(posedge clk); #1;\n    if(accepted || vtor!==0) $fatal(1,\"Unaligned image was accepted\");\n    @(negedge clk); app_base=32'h08004000; app_reset=32'h08004100;\n    @(posedge clk); #1;\n    if(accepted || vtor!==0) $fatal(1,\"Non-Thumb reset vector was accepted\");\n    @(negedge clk); app_reset=32'h08004101;\n    @(posedge clk); #1;\n    if(!accepted || vtor!==32'h08004000) $fatal(1,\"Valid image was rejected\");\n    $display(\"PASS: bootloader vector relocation validation\"); $finish;\n  end\n  initial begin #100; $fatal(1,\"Watchdog expired\"); end\nendmodule",
+        "content": "情境：僅接受 128-byte 對齊基址、有效 SRAM MSP 與 Thumb reset；負向測試補齊非 SRAM MSP 拒絕及 commit=0 保持原 VTOR 不被破壞。 單檔包含待測邏輯、正向測試與負向／邊界自檢驗。使用 Icarus Verilog：iverilog -g2012 -s tb_soc_vector_relocation -o lab.vvp lab.sv；再執行 vvp lab.vvp。預期印出 PASS。",
+        "code": "`timescale 1ns/1ps\nmodule vector_relocator(input clk,rst_n,commit,\n  input [31:0] app_base,app_msp,app_reset,\n  output reg [31:0] vtor, output reg accepted);\n  wire valid=(app_base[6:0]==0) && (app_msp[31:28]==4'h2) && app_reset[0];\n  always @(posedge clk or negedge rst_n) begin\n    if(!rst_n) begin vtor<=0; accepted<=0; end\n    else if(commit) begin\n      accepted<=valid;\n      if(valid) vtor<=app_base;\n    end\n  end\nendmodule\nmodule tb_soc_vector_relocation;\n  reg clk=0,rst_n=1,commit=0;\n  reg [31:0] app_base=0,app_msp=0,app_reset=0;\n  wire [31:0] vtor;\n  wire accepted;\n  always #5 clk=~clk;\n  vector_relocator dut(clk,rst_n,commit,app_base,app_msp,app_reset,vtor,accepted);\n  initial begin\n    #1; rst_n=0; #1; rst_n=1;\n    @(negedge clk); commit=1; app_base=32'h08004004;\n    app_msp=32'h20002000; app_reset=32'h08004101;\n    @(posedge clk); #1;\n    if(accepted || vtor!==0) $fatal(1,\"Unaligned image was accepted\");\n    @(negedge clk); app_base=32'h08004000; app_reset=32'h08004100;\n    @(posedge clk); #1;\n    if(accepted || vtor!==0) $fatal(1,\"Non-Thumb reset vector was accepted\");\n    // Negative test: non-SRAM MSP must be rejected\n    @(negedge clk); app_msp=32'h08002000; app_reset=32'h08004101;\n    @(posedge clk); #1;\n    if(accepted || vtor!==0) $fatal(1,\"Non-SRAM MSP was accepted\");\n    @(negedge clk); app_msp=32'h20002000;\n    @(posedge clk); #1;\n    if(!accepted || vtor!==32'h08004000) $fatal(1,\"Valid image was rejected\");\n    // Hold test: commit=0 with invalid inputs must preserve accepted VTOR\n    @(negedge clk); commit=0; app_base=32'h08004004; app_msp=32'h0; app_reset=32'h0;\n    @(posedge clk); #1;\n    if(!accepted || vtor!==32'h08004000) $fatal(1,\"commit=0 corrupted valid VTOR\");\n    $display(\"PASS: bootloader vector relocation, MSP check, and hold guard\"); $finish;\n  end\n  initial begin #150; $fatal(1,\"Watchdog expired\"); end\nendmodule",
         "lang": "verilog",
         "exampleRole": "primary"
       }
@@ -1518,10 +1518,10 @@
       {
         "question": "在 CMSIS 軟體生態系中，哪一個組件採用 XML 格式完整描述晶片所有週邊的暫存器基底位址、偏移量與位元域定義，讓除錯器能視覺化顯示週邊狀態？",
         "options": [
-          "CMSIS-SVD (System View Description)",
-          "CMSIS-DSP",
-          "CMSIS-NN",
-          "CMSIS-DAP"
+          "CMSIS-SVD",
+          "CMSIS-DSP（數位訊號處理函式庫）",
+          "CMSIS-NN（神經網路推論核心庫）",
+          "CMSIS-DAP（除錯探棒韌體介面）"
         ],
         "answer": 0,
         "explanation": "依參考書 9.4.7 與 11.1 節：CMSIS-SVD 是描述週邊 Programmer's Model 的 XML 檔案，供 IDE 顯示暫存器視窗並可自動產生裝置標頭檔。"
@@ -1529,10 +1529,10 @@
       {
         "question": "若開發團隊正在設計基於 Armv8-M（如 Cortex-M23 或 Cortex-M33）的 SoC 並規劃使用 Arm 官方編譯器，下列關於工具鏈版本的敘述何者正確？",
         "options": [
-          "仍可繼續使用舊版 Arm Compiler 5（`armcc`）完整編譯 TrustZone 程式碼",
-          "必須升級使用基於 Clang/LLVM 的 Arm Compiler 6（`armclang`），因為 Arm Compiler 5 並不支援 Armv8-M 架構",
-          "Armv8-M 只能使用純組合語言撰寫，不支援 C 編譯器",
-          "Arm Compiler 6 移除了對 Cortex-M3 的支援"
+          "仍可繼續使用舊版 Arm Compiler 5（`armcc`）完整編譯含 TrustZone 的安全程式碼",
+          "須升級 Arm Compiler 6（`armclang`），因 Arm Compiler 5 不支援 Armv8-M",
+          "Armv8-M 架構因導入安全狀態切換指令，目前僅能以純組合語言撰寫核心韌體",
+          "Arm Compiler 6 專為 Armv8-M 設計，已正式移除對舊款 Cortex-M3 核心的編譯支援"
         ],
         "answer": 1,
         "explanation": "依參考書 11.2.2 節：Arm Compiler 5 不支援 Armv8-M，開發 Cortex-M23/M33 必須採用 Arm Compiler 6（`armclang`）或支援 Armv8-M 的 GNU GCC。"
@@ -1540,10 +1540,10 @@
       {
         "question": "在 Bootloader 準備從 `0x0800_0000` 跳轉至位於 `0x0801_0000` 的應用程式（APP）時，除了重設 `SCB->VTOR = 0x0801_0000` 與 MSP 外，為何建議先執行 `__DSB()` 與 `__ISB()` 屏障指令？",
         "options": [
-          "用來自動清除所有 Flash 分區",
-          "用來把系統時脈頻率提高一倍",
-          "確保 `SCB->VTOR` 寫入已確實完成生效且沖刷處理器預取管線，保證後續異常與跳轉皆依據新的向量表執行",
-          "用來啟用硬體浮點運算單元 FPU"
+          "用來在跳轉至應用程式前由硬體自動抹除 Bootloader 所在的 Flash 保護區段",
+          "用來觸發片上 PLL 倍頻鎖定流程，將系統執行時脈頻率即時切換為原本兩倍",
+          "確保 `SCB->VTOR` 寫入生效並沖刷預取管線，使後續異常依新向量表執行",
+          "用來在進入應用程式 `main()` 前啟用硬體浮點運算單元 FPU 與 DSP 延伸指令"
         ],
         "answer": 2,
         "explanation": "`__DSB()`（Data Synchronization Barrier）確保對系統控制暫存器的寫入完成，`__ISB()`（Instruction Synchronization Barrier）沖刷管線使新組態立即生效。"
@@ -1551,10 +1551,10 @@
       {
         "question": "在 NVIC 中斷嵌套規則下，若中斷 A 的搶佔優先權（Preemption Priority）為 `1`、子優先權為 `3`；中斷 B 的搶佔優先權為 `2`、子優先權為 `0`。下列行為何者正確？",
         "options": [
-          "因中斷 B 的子優先權數字較小，故中斷 B 可打斷正在執行的中斷 A",
-          "兩者永遠無法互相打斷",
-          "同時觸發時 NVIC 會升級為 HardFault",
-          "中斷 A 的搶佔優先權較高（數字越小優先權越高）：B 執行時 A 可搶佔打斷 B；A 執行時 B 則必須等待 A 執行完畢"
+          "因中斷 B 的子優先權數字較小，故中斷 B 觸發時可搶佔打斷正在執行的中斷 A",
+          "兩者屬於同一優先權群組，因此無論誰先觸發均永遠無法互相搶佔打斷執行",
+          "若兩者於同一時脈沿同時觸發，NVIC 會判定優先權衝突並自動升級為 HardFault",
+          "中斷 A 搶佔優先權較高（數小優先）：A 可打斷 B，但 B 須等 A 完成"
         ],
         "answer": 3,
         "explanation": "NVIC 優先權數字越小代表優先權越高；唯有「搶佔優先權」更高者能實作中斷嵌套打斷，子優先權僅於同搶佔等級同時掛起時決定先後順序。"
@@ -1562,10 +1562,10 @@
       {
         "question": "開發者想透過 CoreSight ITM 與單腳 SWO 輸出 `printf` 除錯訊息以節省晶片 UART 資源，下列哪一組 Cortex-M 處理器「完全不支援」ITM 功能？",
         "options": [
-          "Cortex-M0、Cortex-M0+、Cortex-M1 與 Cortex-M23（Armv6-M 與 Armv8-M Baseline）",
-          "Cortex-M3 與 Cortex-M4",
-          "Cortex-M7",
-          "Cortex-M33 與 Cortex-M35P"
+          "Cortex-M0、M0+、M1 與 M23（Baseline 架構）",
+          "Cortex-M3 與 Cortex-M4（Armv7-M Mainline 架構）",
+          "Cortex-M7（具超純量管線與快取之高效能核心）",
+          "Cortex-M33 與 Cortex-M35P（Armv8-M Mainline 架構）"
         ],
         "answer": 0,
         "explanation": "依參考書 Table 5.1 與 11.3.10 節：ITM 僅支援於 Armv7-M（M3/M4/M7）與 Armv8-M Mainline（M33/M35P），M0/M0+/M1/M23 均不具備 ITM。"
@@ -1573,10 +1573,10 @@
       {
         "question": "在 RTOS 移植至 Cortex-M（如 Keil RTX5 / FreeRTOS）時，為何多數 RTOS 核心將實際的任務脈絡切換（Context Switch）安排在最低優先權的 **`PendSV`** 異常中，而非直接在 `SysTick_Handler` 內硬切？",
         "options": [
-          "因為 SysTick 無法存取通用暫存器",
-          "將 PendSV 設為最低優先權可確保所有高即時性硬體中斷（如馬達控制、通訊 ISR）全數服務完畢後才進行耗時的任務切換，避免拖延硬體中斷響應",
-          "因為 Cortex-M 硬體規定 SysTick 不能觸發異常",
-          "因為 PendSV 只能運行在非特權模式"
+          "因為硬體架構限制 `SysTick_Handler` 內部無法存取處理器的通用暫存器與堆疊指標",
+          "最低優先權確保所有高即時性硬體 ISR 服務完畢才做任務切換，不拖延中斷響應",
+          "因為 Cortex-M NVIC 規範禁止由內部系統計時器 SysTick 直接觸發任何軟硬體異常",
+          "因為 `PendSV` 是唯一強制運行於非特權模式的系統異常，可保護核心資料不被誤改"
         ],
         "answer": 1,
         "explanation": "將 PendSV 設為最低中斷優先權，讓 SysTick 只做排程決策並掛起 PendSV，確保任何同時存在的高優先權硬體 ISR 不會被 OS 脈絡切換延遲。"
@@ -1584,10 +1584,10 @@
       {
         "question": "若 `SystemCoreClock = 80 MHz`，開發者欲透過 CMSIS-CORE 的 `SysTick_Config()` 產生 `1 kHz`（每 1 ms 一次）的 RTOS 滴答心跳，傳入 `SysTick_Config(ticks)` 的參數與硬體實際寫入 `SysTick->LOAD` 的數值分別為何？",
         "options": [
-          "參數 8000，LOAD 寫入 8000",
-          "參數 79999，LOAD 寫入 79999",
-          "參數 80000（80MHz / 1kHz），而 `SysTick_Config` 內部會將 `ticks - 1 = 79999` 寫入 24-bit `SysTick->LOAD` 暫存器",
-          "參數 800000，LOAD 寫入 800000"
+          "參數 `8000`，`SysTick->LOAD` 實際寫入 `8000`",
+          "參數 `79999`，`SysTick->LOAD` 實際寫入 `79999`",
+          "參數 `80000`，`SysTick->LOAD` 寫入 `79999`",
+          "參數 `800000`，`SysTick->LOAD` 實際寫入 `800000`"
         ],
         "answer": 2,
         "explanation": "1ms 在 80MHz 下為 80,000 個週期；標準 CMSIS `SysTick_Config(ticks)` 內部自動設定 `SysTick->LOAD = ticks - 1U`（即 79999），並檢查是否超過 24-bit 上限。"
@@ -1606,10 +1606,10 @@
       {
         "question": "在 Keil RTX5 專案開發中，開啟 `RTX_Config.h` 內的 **Stack Usage Watermark（堆疊水位標記）** 功能進行 RAM 最佳化時，下列哪項實務提醒最為關鍵？",
         "options": [
-          "開發除錯期可藉此於 RTX RTOS Viewer 觀測各執行緒實際最大堆疊用量以精準縮減 RAM，但最佳化完畢於量產編譯前「務必關閉」該功能以避免額外 OS 執行開銷",
-          "該功能必須在量產韌體中永久保持開啟以加速任務切換",
-          "開啟後會自動將所有執行緒的堆疊搬移到唯讀 Flash",
-          "該功能僅適用於沒有 RTOS 的無限迴圈裸機程式"
+          "除錯期觀測最大堆疊用量以縮減 RAM，量產前應關閉以避免額外 OS 開銷",
+          "該功能必須在量產韌體中永久保持開啟，否則 RTX5 排程器無法安全切換任務堆疊",
+          "開啟後會自動將所有執行緒的靜態堆疊區段搬移至唯讀 Flash 以釋放片上 SRAM",
+          "該功能僅適用於沒有 RTOS 的裸機無窮迴圈程式，在多工環境下會引發 HardFault"
         ],
         "answer": 0,
         "explanation": "依參考書 11.4.3.3 節特別提醒：Stack Watermarking 在填滿與掃描堆疊標記時會帶來額外 CPU 與開機開銷，調優完堆疊大小後應記得關閉。"
@@ -1617,10 +1617,10 @@
       {
         "question": "在 11.4 節的 C 驅動程式中，所有週邊暫存器結構成員與中斷共享變數 `g_ms_ticks` 均強制加上 `volatile`（`__IO` / `__I`）關鍵字，若遺漏 `volatile` 最可能導致哪種除錯噩夢？",
         "options": [
-          "程式無法通過 C 語言的語法檢查",
-          "編譯器開啟 `-O2`/`-O3` 最佳化後，會認為變數在迴圈內未被軟體修改而將其快取於 CPU 暫存器中，導致 `Delay_ms()` 或輪詢狀態旗標陷入永久無窮迴圈",
-          "處理器會自動切換至大端序模式",
-          "NVIC 會自動停用所有外部中斷"
+          "程式在編譯階段會立即無法通過標準 C 語言的語法與型別相容性檢查",
+          "編譯器最佳化（`-O2`/`-O3`）會將變數快取於暫存器，導致輪詢迴圈永不退出",
+          "處理器在存取未標記 `volatile` 的週邊位址時會自動切換至大端序解讀資料",
+          "NVIC 控制器偵測到非 `volatile` 存取後會自動遮蔽並停用所有外部週邊中斷"
         ],
         "answer": 1,
         "explanation": "`volatile` 告知編譯器該記憶體位址可能被硬體或中斷隨時非同步修改，強制每次讀寫都必須真正發出記憶體存取指令，禁止暫存器快取最佳化。"

@@ -4,6 +4,7 @@ import { Search, X, CornerDownLeft, Sparkles, BookOpen, Terminal, Sun } from 'lu
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { foundationChapters as getFoundationChapters } from '../data/foundationChapters';
 import { interviewData as getInterviewData } from '../data/interviewData';
 import { IP_PROTOCOLS } from '../data/ipProtocolsData';
 import { GLOSSARY_TERMS } from '../data/glossaryData';
@@ -12,6 +13,8 @@ import { readTheme, setThemePreference } from '../utils/theme';
 export const OPEN_COMMAND_PALETTE_EVENT = 'soc-open-command-palette';
 
 const QUICK_COMMANDS = [
+    { id: 'cmd-dashboard', type: '儀表板', title: '個人學習儀表板、4 條路線與 24 週 Bootcamp 進度', route: '/dashboard', keywords: 'dashboard learning path bootcamp 24 week radar competency 儀表板 路線 推薦' },
+    { id: 'cmd-diagnostic', type: '診斷', title: '20 題原創入學程度診斷評量（10 大工程領域定位）', route: '/diagnostic', keywords: 'diagnostic placement assessment entry test 診斷 入學 測驗 程度' },
     { id: 'cmd-studio', type: '工具', title: 'DV 互動引擎與抓蟲工作室（SV 排程 / UVM Phase / Bug-Hunt）', route: '/dv-studio', keywords: 'event queue nba preponed uvm phase objection bug hunt studio' },
     { id: 'cmd-protocols', type: '學院', title: 'IP Protocol 實戰學院（Peripheral / CPU / Memory / High-Speed 15 種協議）', route: '/ip-protocols', keywords: 'ip protocol peripheral cpu high speed pcie ddr5 usb4 ethernet ucie cxl i2c i3c uart can chi moesi gic dma' },
     { id: 'cmd-calcs', type: '工具', title: '晶片工程實戰計算機（FIFO 深度 / SerDes 頻寬 / UART / DDR 時序 / AXI 4KB）', route: '/dv-calculators', keywords: 'calculator fifo depth gray code bandwidth pcie ddr uart baud axi 4kb split 計算機' },
@@ -65,6 +68,14 @@ export default function CommandPalette() {
 
     const allItems = useMemo(() => {
         if (!open) return [];
+        const fnd = getFoundationChapters().map(ch => ({
+            id: `fnd-${ch.id}`,
+            type: `Ch0 #${ch.num}`,
+            title: ch.title,
+            subtitle: ch.group || ch.desc || '',
+            route: `/foundation/${ch.id}`,
+            search: `foundation ch0 ${ch.id} ${ch.title} ${ch.group || ''} ${ch.desc || ''}`.toLowerCase(),
+        }));
         const sv = getSvChapters().map(ch => ({
             id: `sv-${ch.id}`,
             type: `SV Ch${ch.num}`,
@@ -133,7 +144,7 @@ export default function CommandPalette() {
             search: `${cmd.type} ${cmd.title} ${cmd.keywords}`.toLowerCase(),
         }));
 
-        return [...commands, ...protocolItems, ...glossaryItems, ...sv, ...uvm, ...soc, ...interviewItems];
+        return [...commands, ...protocolItems, ...glossaryItems, ...fnd, ...sv, ...uvm, ...soc, ...interviewItems];
     }, [open]);
 
     const results = useMemo(() => {

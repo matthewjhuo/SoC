@@ -4,6 +4,7 @@ import { Home, BookOpen, Layers, MessageSquare, ChevronRight, Cpu, Menu, X, Plus
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { foundationChapters as getFoundationChapters } from '../data/foundationChapters';
 import { getBookmarkCount, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import { readTheme, setThemePreference, THEME_EVENT } from '../utils/theme';
@@ -28,6 +29,8 @@ export default function Sidebar() {
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
+    const foundationChapters = getFoundationChapters();
+    const [fndOpen, setFndOpen] = useState(true);
     const [svOpen, setSvOpen] = useState(true);
     const [uvmOpen, setUvmOpen] = useState(true);
     const [socOpen, setSocOpen] = useState(true);
@@ -81,6 +84,7 @@ export default function Sidebar() {
 
     useEffect(() => { setMobileOpen(false); }, [location]);
 
+    const fndDone = foundationChapters.filter(c => progress.completed[c.id]).length;
     const svDone = svChapters.filter(c => progress.completed[c.id]).length;
     const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
     const socDone = socChapters.filter(c => progress.completed[c.id]).length;
@@ -88,6 +92,7 @@ export default function Sidebar() {
     const bookmarkCount = getBookmarkCount(progress);
 
     const allIndexedChapters = [
+        ...foundationChapters.map(ch => ({ ...ch, course: 'foundation', badge: 'Ch0' })),
         ...svChapters.map(ch => ({ ...ch, course: 'sv', badge: 'SV' })),
         ...uvmChapters.map(ch => ({ ...ch, course: 'uvm', badge: 'UVM' })),
         ...socChapters.map(ch => ({ ...ch, course: 'soc', badge: 'SoC' })),
@@ -201,11 +206,42 @@ export default function Sidebar() {
                             )}
                         </div>
                     )}
-                    {/* Home */}
+                    {/* Home & Learning Intelligence */}
                     <div className="sidebar-section">
                         <NavLink to="/" end className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Home size={18} className="sidebar-link-icon" /> 首頁
                         </NavLink>
+                        <NavLink to="/dashboard" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Activity size={17} className="sidebar-link-icon" /> 個人學習儀表板
+                        </NavLink>
+                        <NavLink to="/diagnostic" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Award size={17} className="sidebar-link-icon" /> 20 題入學程度診斷
+                        </NavLink>
+                        <NavLink to="/playground" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Cpu size={17} className="sidebar-link-icon" /> Verification Playground
+                        </NavLink>
+                    </div>
+
+                    {/* Chapter 0 Foundation */}
+                    <div className="sidebar-section">
+                        <div className="sidebar-section-title" onClick={() => setFndOpen(!fndOpen)}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><Cpu size={14} /> Chapter 0 入門 (12)</span>
+                            {foundationChapters.length > 0 && <ChevronRight size={14} className={`chevron ${fndOpen ? 'open' : ''}`} />}
+                        </div>
+                        {fndOpen && foundationChapters.length > 0 && (
+                            <>
+                                <div className="sidebar-progress-bar"><div className="sidebar-progress-fill blue" style={{ width: `${(fndDone / foundationChapters.length) * 100}%`, backgroundColor: 'var(--color-accent-green)' }} /></div>
+                                <div style={{ marginLeft: '4px' }}>
+                                    {foundationChapters.map(ch => (
+                                        <NavLink key={ch.id} to={`/foundation/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '18px', fontSize: '0.75rem' }}>
+                                            <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
+                                            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
+                                            {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-green)', fontSize: '10px' }}>✓</span>}
+                                        </NavLink>
+                                    ))}
+                                </div>
+                            </>
+                        )}
                     </div>
 
                     {/* SV Chapters */}

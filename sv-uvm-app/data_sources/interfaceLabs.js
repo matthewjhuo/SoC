@@ -10,7 +10,7 @@ export const interfaceLabs = {
 endinterface
 class ChannelReader;
   virtual channel_if #(8) handles[2];
-  function void bind(int index, virtual channel_if #(8) vif);
+  function void bind_channel(int index, virtual channel_if #(8) vif);
     if (index < 0 || index >= 2 || vif == null) $fatal(1, "Invalid channel binding");
     handles[index] = vif;
   endfunction
@@ -28,8 +28,8 @@ module tb_dual_channel_binding;
     channel0.response = 8'd11;
     channel1.response = 8'd22;
     reader = new();
-    reader.bind(0, channel0);
-    reader.bind(1, channel1);
+    reader.bind_channel(0, channel0);
+    reader.bind_channel(1, channel1);
     if (reader.read(0) != 11 || reader.read(1) != 22)
       $fatal(1, "Virtual interface mapping was swapped");
     $display("PASS: two independently bound interface handles");

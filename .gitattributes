@@ -1,0 +1,61 @@
+# Cross-Platform Line-Ending & Binary Governance (M2.1 P0-01)
+# Enforce LF on all text/source/data files so Windows and Linux/macOS CI produce identical checkouts.
+* text=auto eol=lf
+
+# Source, Scripts & HDL
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.py text eol=lf
+*.sv text eol=lf
+*.svh text eol=lf
+*.v text eol=lf
+*.vh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.sh text eol=lf
+Makefile text eol=lf
+
+# Web, Docs & Config
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+*.txt text eol=lf
+*.webmanifest text eol=lf
+*.storekit text eol=lf
+*.xcprivacy text eol=lf
+
+# Windows batch/PowerShell scripts only
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files — NEVER apply line-ending conversion
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.vcd binary
+*.vvp binary
+
+# Third-party reference model (excluded from commercial bundle): preserve committed bytes verbatim
+mx25l1605-spi-flash/** -text

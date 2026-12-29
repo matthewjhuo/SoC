@@ -1,0 +1,257 @@
+{
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
+  "sourceHashes": {
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "fb09101cae86644c82d39fdeac51934739cbf0258d6c9361f893868f10aeafdc",
+    "sv-uvm-app/src/data/fifoMutants.js": "c06e782b1682373c3208ec17c8826954af5038b33baeef36125dec79c242d952",
+    "scripts/lib/autoGrader.mjs": "e77c1dbfe52e4466dbee1c87dec39eeb5cbd4f04e69beeb3224bcf9a9e469758",
+    "scripts/lib/mutationEngine.mjs": "0da6f88696a98eff73d5bd4138d8227432beb182ee11e383239b330f45e6a82b"
+  },
+  "sourceModes": {
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "text-lf",
+    "sv-uvm-app/src/data/fifoMutants.js": "text-lf",
+    "scripts/lib/autoGrader.mjs": "text-lf",
+    "scripts/lib/mutationEngine.mjs": "text-lf"
+  },
+  "sourceSnapshotSha256": "85f0d02cf60e5a737872b3ffbee5666f2c5bea3500eadd2fcaba0173346fcaf5",
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T15:48:33.717Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "bdacf1b57fddf8bed79b4477d0a74f34f5bfafa5",
+  "gitRevisionShort": "bdacf1b5",
+  "gitBranch": "feature/v1.8.2-assessment-closure",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [],
+  "sourceSnapshotBinding": "HEAD_CLEAN_SOURCES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
+  "projectId": "sync-fifo-v1",
+  "goldenIcarus": {
+    "status": "PASS",
+    "scenariosPassed": 10,
+    "scoreboardChecks": 205,
+    "assertionsPassed": 621,
+    "vcdBytes": 35412
+  },
+  "goldenVerilator": {
+    "status": "BLOCKED",
+    "passed": false
+  },
+  "mutantsCaught": 12,
+  "mutantsTotal": 12,
+  "mutationScore": 100,
+  "mutationMetrics": {
+    "engineVersion": "2.0.0",
+    "verificationStatus": "PASS",
+    "passed": true,
+    "practiceMode": false,
+    "normalizedScore": 100,
+    "goldenDutPassRate": 100,
+    "falsePositiveRate": 0,
+    "mutationScore": 100,
+    "requiredMutantCount": 12,
+    "executedMutantCount": 12,
+    "executionCompleteness": 100,
+    "totalMutants": 12,
+    "detectedCount": 12,
+    "survivingCount": 0,
+    "equivalentCount": 0,
+    "unexecutedCount": 0,
+    "detectedMutants": [
+      "MUT-01",
+      "MUT-02",
+      "MUT-03",
+      "MUT-04",
+      "MUT-05",
+      "MUT-06",
+      "MUT-07",
+      "MUT-08",
+      "MUT-09",
+      "MUT-10",
+      "MUT-11",
+      "MUT-12"
+    ],
+    "survivingMutants": [],
+    "equivalentMutants": [],
+    "unexecutedMutants": [],
+    "missingMutants": [],
+    "duplicateMutants": [],
+    "unexpectedMutants": [],
+    "infrastructureErrors": [],
+    "evidenceBreakdown": {
+      "staticSourceObservation": {
+        "note": "Informational only; 0 rubric points awarded from static source text."
+      },
+      "dynamicExecutionEvidence": {
+        "assertionChecksExecuted": 0,
+        "scoreboardChecksExecuted": 0,
+        "scenariosPassed": [],
+        "boundaryEventsObserved": [],
+        "boundaryCoverageCount": 0,
+        "boundaryCoverageTotal": 5
+      },
+      "scenarioCoverage": {
+        "passedCount": 0,
+        "scenarios": []
+      },
+      "ieeeFunctionalCoverage": {
+        "status": "Not Assessed",
+        "score": null
+      }
+    },
+    "rubric": {
+      "goldenDutCorrectness": {
+        "weight": 20,
+        "score": 20,
+        "status": "Assessed",
+        "evidenceType": "dynamic-execution"
+      },
+      "mutationDetection": {
+        "weight": 35,
+        "score": 35,
+        "status": "Assessed",
+        "evidenceType": "dynamic-mutation-execution"
+      },
+      "functionalCoverage": {
+        "weight": 15,
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "ieee-functional-coverage",
+        "note": "Icarus Verilog 12.0 does not support IEEE 1800 covergroups; honestly Not Assessed."
+      },
+      "assertionQuality": {
+        "weight": 15,
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "dynamic-assertion-execution",
+        "executedCount": 0
+      },
+      "boundaryTesting": {
+        "weight": 10,
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "dynamic-boundary-monitor",
+        "observedEvents": [],
+        "requiredEvents": [
+          "EMPTY_READ",
+          "FULL_WRITE",
+          "SIMUL_RW",
+          "PTR_WRAP",
+          "RESET_TRAFFIC"
+        ]
+      },
+      "reproducibility": {
+        "weight": 5,
+        "score": null,
+        "status": "Not Assessed",
+        "evidenceType": "re-execution-comparison"
+      }
+    },
+    "outcomes": [
+      {
+        "mutationId": "MUT-01",
+        "category": "Overflow Corruption",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-02",
+        "category": "Underflow Read",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-03",
+        "category": "Simultaneous RW Count",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-04",
+        "category": "Write Pointer Wrap",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-05",
+        "category": "Read Pointer Wrap",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-06",
+        "category": "Full Flag Early",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-07",
+        "category": "Full Flag Late",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-08",
+        "category": "Empty Flag Early",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-09",
+        "category": "Empty Flag Late",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bAssertion failed\\b",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-10",
+        "category": "Reset Count Failure",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-11",
+        "category": "Data Ordering Failure",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      },
+      {
+        "mutationId": "MUT-12",
+        "category": "Read Data Latency",
+        "classification": "DETECTED",
+        "detected": true,
+        "evidencePattern": "\\bERROR:\\s*\\[[A-Za-z0-9_]+\\]",
+        "reason": "Mutant deterministically caught by traceable Checker / Scoreboard / Assertion failure."
+      }
+    ],
+    "reason": "Verification Challenge PASSED: Golden DUT 100%, Completeness 100% (12/12), Mutation Score 100%."
+  },
+  "exitCode": 0
+}

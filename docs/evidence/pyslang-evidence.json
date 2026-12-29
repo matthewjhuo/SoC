@@ -1,0 +1,2276 @@
+{
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
+  "toolName": "pyslang",
+  "toolVersion": "12.3.0",
+  "command": "python scripts/verify-sv-pyslang.py --write-evidence",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T15:37:59Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "5926ab918881a12482c50664209d800e14b11bc3",
+  "gitRevisionShort": "5926ab91",
+  "gitBranch": "feature/v1.8.2-assessment-closure",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [
+    "v-uvm-app/public/svChapters.json",
+    "sv-uvm-app/public/uvmChapters.json",
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
+  "sourceHashes": {
+    "sv-uvm-app/public/svChapters.json": "22bbb4c05ad05fadc4afb03337f5e70923e742ae09b32c218f24c52096ef130b",
+    "sv-uvm-app/public/uvmChapters.json": "d8d94882410bfc668b6d52aacd992c064492513f8a2a35a18a228251da463dbc",
+    "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e",
+    "sv-uvm-app/public/foundationChapters.json": "c05e64d86c1daf8e7dbf974141f4d2ea46bae50360e5da2c8b35c32bbf9381a7",
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
+  },
+  "sourceModes": {
+    "sv-uvm-app/public/svChapters.json": "text-lf",
+    "sv-uvm-app/public/uvmChapters.json": "text-lf",
+    "sv-uvm-app/public/socChapters.json": "text-lf",
+    "sv-uvm-app/public/foundationChapters.json": "text-lf",
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
+  },
+  "sourceSnapshotSha256": "485fbaa6461b70222559c178503ed81889ec87f0b775cc15f0d5e0c9fc83f94c",
+  "uvmHeadersAvailable": true,
+  "languageStandards": [
+    "IEEE 1800-2017",
+    "IEEE 1800.2-2020"
+  ],
+  "verificationLevelGranted": "L1-syntax-checked",
+  "expectedResult": "275/275 primary labs + 11/11 Chapter 0 SV labs + APB_SPI_RTL pass pyslang parse & elaboration with 0 errors",
+  "actualResult": "275/275 primary labs + 11/11 foundation labs passed; APB_SPI_RTL passed=True; warningBlocks=46",
+  "exitCode": 0,
+  "evidencePath": "docs/evidence/pyslang-evidence.json",
+  "knownLimitations": [
+    "pyslang performs static IEEE 1800 syntax/semantic elaboration (L1) only; it does NOT compile or simulate HDL runtime behavior (never L2/L3).",
+    "Supplementary non-standalone snippets and 3 DPI-C companion files remain L0.",
+    "ciWorkflowStatus distinguishes CI_EXECUTED (GitHub Actions artifact) from LOCAL_EXECUTED_NOT_CI."
+  ],
+  "summary": {
+    "primaryTotal": 275,
+    "primaryPassed": 275,
+    "primaryFailed": 0,
+    "foundationTotal": 11,
+    "foundationPassed": 11,
+    "warningBlocks": 46,
+    "apbSpiPassed": true
+  },
+  "apbSpi": {
+    "passed": true,
+    "mode": "pyslang-elaboration-ieee-1800",
+    "parseErrors": 0,
+    "elaborationErrors": 0,
+    "warnings": 3,
+    "sampleErrors": []
+  },
+  "failures": [],
+  "blocks": {
+    "sv-ch1:sec2": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch2:sec2": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-ch35:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch36:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-51:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-53:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-54:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-55:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-56:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-57:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-58:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-59:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-60:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "sv-ch3:sec2": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch27:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch28:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-ch38:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch39:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-61:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-62:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-63:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-64:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-65:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-66:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch40:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch47:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 6,
+      "sampleErrors": []
+    },
+    "sv-ch48:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch49:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "sv-cv-67:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-68:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-69:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-70:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-71:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-72:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-73:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-74:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-75:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch4:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch25:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch26:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch41:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch42:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch43:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch44:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch50:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-76:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-77:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-78:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-79:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-80:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-81:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-82:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-83:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-84:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-85:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-86:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-87:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-88:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-89:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-90:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-91:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-140:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-141:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-142:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-143:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-144:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-146:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch5:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 9,
+      "sampleErrors": []
+    },
+    "sv-ch31:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch32:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch33:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch34:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-92:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-93:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-94:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-95:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-96:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-97:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-98:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-99:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-100:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-101:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-102:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-103:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-104:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-105:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-106:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-107:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-108:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-109:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-110:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch6:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch14:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch15:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch16:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch21:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch22:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-126:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-127:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-128:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-129:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-130:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-131:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-132:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-133:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-134:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-135:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-136:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-ch7:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch8:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch29:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch30:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-120:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-121:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-122:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-123:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-124:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-125:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch9:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch11:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 6,
+      "sampleErrors": []
+    },
+    "sv-ch12:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch13:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-111:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-112:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-113:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-114:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch10:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch17:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch18:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch19:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch20:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-115:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-116:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-117:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "sv-cv-118:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-119:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch23:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch24:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch37:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch45:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-ch46:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-52:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-137:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-138:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-139:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-145:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "sv-cv-147:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch1:sec2": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch2:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch11:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch47:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 10,
+      "sampleErrors": []
+    },
+    "uvm-cv-53:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-54:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-55:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-56:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 7,
+      "sampleErrors": []
+    },
+    "uvm-cv-57:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 10,
+      "sampleErrors": []
+    },
+    "uvm-cv-58:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-59:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-71:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-cv-72:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-73:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 8,
+      "sampleErrors": []
+    },
+    "uvm-cv-74:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 8,
+      "sampleErrors": []
+    },
+    "uvm-cv-75:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 20,
+      "sampleErrors": []
+    },
+    "uvm-cv-76:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 52,
+      "sampleErrors": []
+    },
+    "uvm-cv-77:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 93,
+      "sampleErrors": []
+    },
+    "uvm-ch3:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch4:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch5:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch7:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch8:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch10:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch50:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-60:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-61:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-cv-62:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-66:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 4,
+      "sampleErrors": []
+    },
+    "uvm-cv-67:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-68:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-cv-69:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-70:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-115:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch6:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch22:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch23:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch24:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch25:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch26:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch27:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-51:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-52:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-63:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-64:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-65:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-97:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-98:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-99:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-100:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-cv-101:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-102:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-103:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-104:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-114:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-116:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch12:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch13:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch14:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch15:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch16:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-cv-78:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-79:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-80:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch38:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch39:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch40:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch41:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch42:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch43:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch44:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-81:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-82:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-83:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-84:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-85:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch9:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch17:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch18:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch19:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-ch20:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch21:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-86:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-87:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-88:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-89:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-90:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-91:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-92:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-93:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-94:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-95:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-96:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch28:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch29:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch30:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch31:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 4,
+      "sampleErrors": []
+    },
+    "uvm-ch32:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 4,
+      "sampleErrors": []
+    },
+    "uvm-ch33:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-ch34:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "uvm-ch35:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch36:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 2,
+      "sampleErrors": []
+    },
+    "uvm-cv-108:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-109:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-110:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 4,
+      "sampleErrors": []
+    },
+    "uvm-cv-111:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 4,
+      "sampleErrors": []
+    },
+    "uvm-cv-112:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-113:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 3,
+      "sampleErrors": []
+    },
+    "uvm-cv-117:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch37:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch45:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch46:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch48:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-ch49:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-105:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-106:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "uvm-cv-107:sec1": {
+      "passed": true,
+      "mode": "pyslang-elaboration-with-uvm-1800.2",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch1:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch2:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch3:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch4:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch5:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch6:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 5,
+      "sampleErrors": []
+    },
+    "soc-ch7:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 7,
+      "sampleErrors": []
+    },
+    "soc-ch8:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch9:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 1,
+      "sampleErrors": []
+    },
+    "soc-ch10:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    },
+    "soc-ch11:sec4": {
+      "passed": true,
+      "mode": "pyslang-elaboration-ieee-1800",
+      "parseErrors": 0,
+      "elaborationErrors": 0,
+      "warnings": 0,
+      "sampleErrors": []
+    }
+  }
+}

@@ -82,11 +82,11 @@ endmodule`
     content: '情境：待處理交易 ID 為 4、7、4、9；以 find() 找出所有 ID=4，再以 unique() 檢查不同 ID 數量。單檔自帶輸入與預期結果。Questa 新目錄先 vlib work，再 vlog -sv lab.sv；vsim -c tb_duplicate_ids -do "run -all; quit -f"。預期：find 找到兩筆、unique 得三個 ID，印出 PASS。本環境尚未實際模擬。',
     code: `module tb_duplicate_ids;
   int ids[$] = {4, 7, 4, 9};
-  int matches[$], distinct[$];
+  int matched_ids[$], distinct[$];
   initial begin
-    matches = ids.find() with (item == 4);
+    matched_ids = ids.find() with (item == 4);
     distinct = ids.unique();
-    if (matches.size() != 2 || matches[0] != 4 || matches[1] != 4)
+    if (matched_ids.size() != 2 || matched_ids[0] != 4 || matched_ids[1] != 4)
       $fatal(1, "find() did not return both duplicate IDs");
     if (distinct.size() != 3) $fatal(1, "unique() returned wrong count");
     if (!(4 inside {distinct}) || !(7 inside {distinct}) || !(9 inside {distinct}))

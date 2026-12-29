@@ -11,6 +11,9 @@
  */
 
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { auditQuizQuality } from '../../scripts/audit-quiz-quality.mjs';
 const readData = name => JSON.parse(fs.readFileSync(new URL(`../public/${name}.json`, import.meta.url), 'utf8'));
 const svChapters = readData('svChapters');
 const uvmChapters = readData('uvmChapters');
@@ -180,6 +183,16 @@ for (const q of [...interviewData.sv, ...interviewData.uvm]) {
     assert(typeof q.q === 'string' && q.q.length > 5, 'interview Q: has question content', `Q is "${q.q}"`);
     assert(typeof q.a === 'string' && q.a.length > 5, 'interview A: has answer content', `A is "${q.a}"`);
 }
+
+// Check M1 / P0-03 Quiz Quality Metrics (ALL 1,470 + Core 228)
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const quizQuality = auditQuizQuality(repoRoot);
+assert(quizQuality.counts.core === 228, 'quizQuality: core 228 count (SV 64 + UVM 54 + SoC 110)', `got ${quizQuality.counts.core}`);
+assert(quizQuality.all.answerHintLeakage === 0, 'quizQuality: zero answer hint leakage across all 1,470 quizzes', `found ${quizQuality.all.answerHintLeakage} leaks`);
+assert(quizQuality.all.duplicateQuestions === 0, 'quizQuality: zero duplicate questions across all 1,470 quizzes', `found ${quizQuality.all.duplicateQuestions}`);
+assert(quizQuality.core.uniqueLongestRate <= 35, 'quizQuality: core 228 unique longest correct answer rate <= 35%', `got ${quizQuality.core.uniqueLongestRate}%`);
+assert(quizQuality.core.explanationCompleteness.rate === 100, 'quizQuality: core 228 explanation completeness 100%', `got ${quizQuality.core.explanationCompleteness.rate}%`);
+console.log(`Quiz Quality Gate: ALL leaks=${quizQuality.all.answerHintLeakage}/1470 | CORE(228) uniqueLongest=${quizQuality.core.uniqueLongestRate}% (ratio=${quizQuality.core.distractorQuality.distractorToCorrectRatio})`);
 
 // Print summary
 console.log(`\n${'='.repeat(60)}`);
