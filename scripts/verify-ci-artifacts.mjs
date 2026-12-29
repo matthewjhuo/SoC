@@ -36,10 +36,20 @@ export const REQUIRED_CI_ARTIFACTS = Object.freeze([
   {
     path: 'docs/evidence/fifo-project-evidence.json',
     type: 'json',
-    requiredKeys: ['hashSchemaVersion', 'sourceHashes', 'projectId', 'goldenIcarus', 'mutantsCaught', 'exitCode'],
+    requiredKeys: ['hashSchemaVersion', 'sourceHashes', 'projectId', 'goldenIcarus', 'mutantsCaught', 'mutationScore', 'exitCode'],
+  },
+  {
+    path: 'docs/evidence/vcd-benchmark-evidence.json',
+    type: 'json',
+    requiredKeys: ['benchmarkedAt', 'totalCases', 'allPassed', 'cases'],
   },
   {
     path: 'docs/evidence/e2e-report.json',
+    type: 'json',
+    requiredKeys: ['checkedAt', 'total', 'passedCount', 'failed', 'passed', 'cases'],
+  },
+  {
+    path: 'docs/evidence/real-runner-e2e-report.json',
     type: 'json',
     requiredKeys: ['checkedAt', 'total', 'passedCount', 'failed', 'passed', 'cases'],
   },

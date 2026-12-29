@@ -4,6 +4,49 @@
 
 export const FIFO_PROJECT_ID = 'sync-fifo-v1';
 
+// M3.1-01: Strictly separated Assessment Modes (separate from Execution Mode & Grading Mode)
+export const ASSESSMENT_MODES = Object.freeze([
+  {
+    id: 'demonstration',
+    label: 'Demonstration Mode',
+    labelZh: '示範模式（Demonstration）',
+    gradingMode: 'none',
+    eligibleForProjectCredit: false,
+    description: '使用完整 Golden RTL 與範例 Testbench 觀察真實模擬與波形；可記錄示範執行，但絕不核發專案完成學分。',
+  },
+  {
+    id: 'guided-lab',
+    label: 'Guided Lab Mode',
+    labelZh: '引導實驗模式（Guided Lab）',
+    gradingMode: 'rtl-reference-grader',
+    eligibleForProjectCredit: false,
+    description: '依循明確步驟驗證 Reset、Overflow、Simultaneous R/W 與 Wrap-Around 邊界行為。',
+  },
+  {
+    id: 'rtl-challenge',
+    label: 'RTL Design Challenge',
+    labelZh: 'RTL 設計挑戰（RTL Challenge）',
+    gradingMode: 'rtl-reference-grader',
+    eligibleForProjectCredit: true,
+    description: '由學生實作 sync_fifo.sv，透過獨立可信 Reference Testbench（10 情境＋Scoreboard＋斷言）驗收；未修改之預設 Golden 範例不得直接取得學分。',
+  },
+  {
+    id: 'verification-challenge',
+    label: 'Verification Challenge',
+    labelZh: '驗證工程挑戰（Verification Challenge）',
+    gradingMode: 'tb-mutation-grader',
+    eligibleForProjectCredit: true,
+    description: '由學生撰寫 tb_sync_fifo.sv（絕不替換學生 TB），須先通過 Golden DUT（0% 誤報）並偵測 12 組 FIFO Mutants。',
+  },
+]);
+
+export const GUIDED_LAB_STEPS = Object.freeze([
+  { step: 1, title: '檢查 Active-Low Reset 與 1-cycle 同步讀取延遲', target: 'T01_RESET, T02_SINGLE_WR_RD' },
+  { step: 2, title: '驗證 Fill-to-Full / Drain-to-Empty 與 Overflow/Underflow 保護', target: 'T03..T06' },
+  { step: 3, title: '驗證 Simultaneous R/W 與 Pointer Wrap-Around 邊界條件', target: 'T07_SIMUL_RW, T08_WRAP_AROUND' },
+  { step: 4, title: '載入缺陷 Mutant 並透過 VCD Waveform Viewer 定位錯誤時間點', target: 'MUT-01..MUT-12' },
+]);
+
 export const FIFO_REQUIRED_SCENARIOS = Object.freeze([
   'T01_RESET',
   'T02_SINGLE_WR_RD',

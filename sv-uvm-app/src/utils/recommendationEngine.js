@@ -11,6 +11,7 @@
 import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
 import { getLearningPathById } from '../data/learningPaths.js';
 import { DIAGNOSTIC_DOMAINS } from '../data/diagnosticBank.js';
+import { computeDvCompetencyBreakdown } from './dvCompetencyRubric.js';
 
 export const RECOMMENDATION_ENGINE_VERSION = '2.0.0';
 
@@ -437,6 +438,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
     bootcampTrack,
     bootcampWorkload,
     layers,
+    dvCompetencyBreakdown: computeDvCompetencyBreakdown(progress),
     skillRadar,
     masteredSkills,
     weakSkills,

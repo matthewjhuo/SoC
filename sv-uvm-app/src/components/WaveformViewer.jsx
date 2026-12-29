@@ -16,13 +16,53 @@ const CORE_SIGNAL_NAMES = new Set([
   'full', 'empty', 'count', 'overflow_flag', 'underflow_flag',
 ]);
 
+const WORKER_THRESHOLD_BYTES = 64 * 1024;
+
 export default function WaveformViewer({ vcdText, logs = '' }) {
-  const parsed = useMemo(() => (vcdText ? parseVcd(vcdText) : null), [vcdText]);
+  const [parsedState, setParsedState] = useState({ parsed: null, parseMs: 0, viaWorker: false, parsing: false });
   const [selectedPaths, setSelectedPaths] = useState([]);
   const [radix, setRadix] = useState('hex');
   const [zoom, setZoom] = useState(1);
   const [cursorTime, setCursorTime] = useState(0);
 
+  useEffect(() => {
+    if (!vcdText) {
+      setParsedState({ parsed: null, parseMs: 0, viaWorker: false, parsing: false });
+      return;
+    }
+    let cancelled = false;
+    const useWorker = typeof Worker !== 'undefined' && vcdText.length >= WORKER_THRESHOLD_BYTES;
+    if (useWorker) {
+      setParsedState(prev => ({ ...prev, parsing: true }));
+      try {
+        const worker = new Worker(new URL('../workers/vcdParser.worker.js', import.meta.url), { type: 'module' });
+        worker.onmessage = ev => {
+          if (!cancelled && ev.data?.ok) {
+            setParsedState({ parsed: ev.data.parsed, parseMs: ev.data.parseMs || 0, viaWorker: true, parsing: false });
+          }
+          worker.terminate();
+        };
+        worker.onerror = () => {
+          if (!cancelled) {
+            const t0 = performance.now();
+            const parsed = parseVcd(vcdText);
+            setParsedState({ parsed, parseMs: Math.round((performance.now() - t0) * 100) / 100, viaWorker: false, parsing: false });
+          }
+          worker.terminate();
+        };
+        worker.postMessage({ id: 1, vcdText });
+        return () => { cancelled = true; worker.terminate(); };
+      } catch {
+        // Fallback to synchronous parse
+      }
+    }
+    const t0 = performance.now();
+    const parsed = parseVcd(vcdText);
+    setParsedState({ parsed, parseMs: Math.round((performance.now() - t0) * 100) / 100, viaWorker: false, parsing: false });
+    return () => { cancelled = true; };
+  }, [vcdText]);
+
+  const parsed = parsedState.parsed;
   const failurePoints = useMemo(() => extractFailureTimestamps(logs), [logs]);
 
   useEffect(() => {

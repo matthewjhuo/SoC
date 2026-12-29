@@ -3,26 +3,31 @@
   "hashAlgorithm": "sha256",
   "textNormalization": "lf-no-bom",
   "sourceHashes": {
-    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "2afcc7545936ae27fe834f27a222d317b06a16357b4a160be004614386d3660d",
-    "scripts/lib/autoGrader.mjs": "e77c1dbfe52e4466dbee1c87dec39eeb5cbd4f04e69beeb3224bcf9a9e469758"
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "fb09101cae86644c82d39fdeac51934739cbf0258d6c9361f893868f10aeafdc",
+    "sv-uvm-app/src/data/fifoMutants.js": "c06e782b1682373c3208ec17c8826954af5038b33baeef36125dec79c242d952",
+    "scripts/lib/autoGrader.mjs": "e77c1dbfe52e4466dbee1c87dec39eeb5cbd4f04e69beeb3224bcf9a9e469758",
+    "scripts/lib/mutationEngine.mjs": "82303dd37518f73932fd4aa31301e71b7a921e701dacd06739c12ac934c83f6e"
   },
   "sourceModes": {
     "sv-uvm-app/src/data/fifoPlaygroundProject.js": "text-lf",
-    "scripts/lib/autoGrader.mjs": "text-lf"
+    "sv-uvm-app/src/data/fifoMutants.js": "text-lf",
+    "scripts/lib/autoGrader.mjs": "text-lf",
+    "scripts/lib/mutationEngine.mjs": "text-lf"
   },
-  "sourceSnapshotSha256": "a1be9b6f8cf13e0fefbb5f5d1029db593f1af9a33c88594ac7bb387f1d02b770",
+  "sourceSnapshotSha256": "e4f09dce67f56a97b0f04d57f06bd1bbcd32771e8f5b2c92b6a618b6cd9af528",
   "toolName": "Icarus Verilog",
   "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
   "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T14:21:06.416Z",
+  "timestamp": "2026-12-29T14:39:11.895Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "65587dc79b1c84e4f6e38176a9fb7b5737ca608e",
-  "gitRevisionShort": "65587dc7",
-  "gitBranch": "feature/v1.8-verification-playground",
+  "gitRevision": "d1b2b3ba62e6b1bb33ec03e108edb9611da52bae",
+  "gitRevisionShort": "d1b2b3ba",
+  "gitBranch": "feature/v1.8.1-verification-assessment",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
-    "scripts/lib/autoGrader.mjs",
-    "sv-uvm-app/src/data/fifoPlaygroundProject.js"
+    "v-uvm-app/src/data/fifoPlaygroundProject.js",
+    "scripts/lib/mutationEngine.mjs",
+    "sv-uvm-app/src/data/fifoMutants.js"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
   "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
@@ -42,59 +47,158 @@
     "status": "BLOCKED",
     "passed": false
   },
-  "mutantsCaught": 3,
-  "mutantsTotal": 3,
-  "mutants": [
-    {
-      "id": "bug_overflow_corrupt",
-      "caught": true,
-      "status": "FAIL",
-      "missingScenarios": [
-        "T04_DRAIN_TO_EMPTY",
-        "T05_OVERFLOW",
-        "T06_UNDERFLOW"
-      ],
-      "negativeMatches": [
-        "ERROR:",
-        "FAIL:",
-        "Assertion failed"
-      ]
+  "mutantsCaught": 12,
+  "mutantsTotal": 12,
+  "mutationScore": 100,
+  "mutationMetrics": {
+    "engineVersion": "1.0.0",
+    "verificationStatus": "PASS",
+    "passed": true,
+    "normalizedScore": 60,
+    "goldenDutPassRate": 100,
+    "falsePositiveRate": 0,
+    "mutationScore": 100,
+    "totalMutants": 12,
+    "detectedCount": 12,
+    "survivingCount": 0,
+    "equivalentCount": 0,
+    "unexecutedCount": 0,
+    "detectedMutants": [
+      "MUT-01",
+      "MUT-02",
+      "MUT-03",
+      "MUT-04",
+      "MUT-05",
+      "MUT-06",
+      "MUT-07",
+      "MUT-08",
+      "MUT-09",
+      "MUT-10",
+      "MUT-11",
+      "MUT-12"
+    ],
+    "survivingMutants": [],
+    "equivalentMutants": [],
+    "unexecutedMutants": [],
+    "rubric": {
+      "goldenDutCorrectness": {
+        "weight": 20,
+        "score": 20,
+        "status": "Assessed"
+      },
+      "mutationDetection": {
+        "weight": 35,
+        "score": 35,
+        "status": "Assessed"
+      },
+      "functionalCoverage": {
+        "weight": 15,
+        "score": 0,
+        "status": "Assessed"
+      },
+      "assertionQuality": {
+        "weight": 15,
+        "score": 0,
+        "status": "Assessed"
+      },
+      "boundaryTesting": {
+        "weight": 10,
+        "score": 0,
+        "status": "Assessed"
+      },
+      "reproducibility": {
+        "weight": 5,
+        "score": 5,
+        "status": "Assessed"
+      }
     },
-    {
-      "id": "bug_simul_rw_count",
-      "caught": true,
-      "status": "FAIL",
-      "missingScenarios": [
-        "T07_SIMUL_RW",
-        "T08_WRAP_AROUND",
-        "T09_RESET_DURING_TRAFFIC",
-        "T10_RANDOM_STRESS"
-      ],
-      "negativeMatches": [
-        "ERROR:",
-        "FAIL:",
-        "Assertion failed"
-      ]
-    },
-    {
-      "id": "bug_wrap_full_flag",
-      "caught": true,
-      "status": "FAIL",
-      "missingScenarios": [
-        "T03_FILL_TO_FULL",
-        "T04_DRAIN_TO_EMPTY",
-        "T05_OVERFLOW",
-        "T06_UNDERFLOW",
-        "T07_SIMUL_RW",
-        "T08_WRAP_AROUND",
-        "T09_RESET_DURING_TRAFFIC"
-      ],
-      "negativeMatches": [
-        "ERROR:",
-        "FAIL:",
-        "Assertion failed"
-      ]
-    }
-  ],
+    "outcomes": [
+      {
+        "mutationId": "MUT-01",
+        "category": "Overflow Corruption",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-02",
+        "category": "Underflow Read",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-03",
+        "category": "Simultaneous RW Count",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-04",
+        "category": "Write Pointer Wrap",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-05",
+        "category": "Read Pointer Wrap",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-06",
+        "category": "Full Flag Early",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-07",
+        "category": "Full Flag Late",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-08",
+        "category": "Empty Flag Early",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-09",
+        "category": "Empty Flag Late",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-10",
+        "category": "Reset Count Failure",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-11",
+        "category": "Data Ordering Failure",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      },
+      {
+        "mutationId": "MUT-12",
+        "category": "Read Data Latency",
+        "classification": "detected",
+        "detected": true,
+        "reason": "Mutant deterministically caught by testbench/checker."
+      }
+    ],
+    "reason": "Verification Challenge PASSED: Golden DUT verified with 0% false positive rate and mutation score threshold met."
+  },
   "exitCode": 0
 }

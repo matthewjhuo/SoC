@@ -233,7 +233,7 @@ function makeMemoryStorage() {
 // 6. M3-07: Schema v4 Migration & Student Evidence Provenance Integrity
 // ---------------------------------------------------------------------------
 {
-  assert.equal(PROFILE_SCHEMA_VERSION, 4);
+  assert.equal(PROFILE_SCHEMA_VERSION, 5);
   assert.deepEqual(EVIDENCE_PROVENANCE_LEVELS, [
     'Self-Reported',
     'Local Simulation Verified',
@@ -253,7 +253,7 @@ function makeMemoryStorage() {
     projectEvidence: {},
   }));
   const migrated = readLearningProfile(storage);
-  assert.equal(migrated.schemaVersion, 4);
+  assert.equal(migrated.schemaVersion, 5);
   assert.equal(migrated.bootcampTrack, 'professional');
   assert.equal(migrated.labExecutions['fnd-ch1'].status, 'PASS');
   assert.ok(migrated.migratedFromV3At, 'v3->v4 migration timestamp must be recorded');
@@ -267,9 +267,11 @@ function makeMemoryStorage() {
   assert.equal(badSync.promoted, false);
   assert.equal(readLearningProfile(storage).projectEvidence['sync-fifo-v1'], undefined);
 
-  // Local Simulation Verified PASS promotes BOTH labExecutions & projectEvidence
+  // Local Simulation Verified PASS in rtl-challenge (non-default RTL) promotes BOTH labExecutions & projectEvidence
   const goodSync = recordPlaygroundVerification(storage, 'sync-fifo-v1', {
     runId: 'run-local-9999',
+    assessmentMode: 'rtl-challenge',
+    isDefaultGoldenRtl: false,
     simulator: 'icarus',
     simulatorVersion: '12.0',
     sourceHash: 'a'.repeat(64),

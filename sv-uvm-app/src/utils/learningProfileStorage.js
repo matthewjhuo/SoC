@@ -11,8 +11,9 @@ import {
   importLearningProgressJson,
 } from './learningProgress.js';
 import { DEFAULT_LEARNING_PATH_ID, LEARNING_PATHS } from '../data/learningPaths.js';
+import { evaluateCreditEligibility } from './dvCompetencyRubric.js';
 
-export const PROFILE_SCHEMA_VERSION = 4;
+export const PROFILE_SCHEMA_VERSION = 5;
 export const PROFILE_KEY = 'soc_learning_profile_v2';
 export const BACKUP_KEY = 'soc_learning_backup_v2';
 export const PROFILE_EVENT = 'soc-learning-profile-changed';
@@ -43,6 +44,7 @@ export function createDefaultProfile() {
     migratedFromV1At: null,
     migratedFromV2At: null,
     migratedFromV3At: null,
+    migratedFromV4At: null,
     updatedAt: null,
   };
 }
@@ -116,7 +118,7 @@ function sanitizeProjectEvidence(raw) {
 
 function sanitizeProfileObject(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  if (![1, 2, 3, 4].includes(raw.schemaVersion)) return null;
+  if (![1, 2, 3, 4, 5].includes(raw.schemaVersion)) return null;
   const activeLearningPath = VALID_PATH_IDS.has(raw.activeLearningPath)
     ? raw.activeLearningPath
     : DEFAULT_LEARNING_PATH_ID;
@@ -143,6 +145,7 @@ function sanitizeProfileObject(raw) {
     migratedFromV1At: typeof raw.migratedFromV1At === 'string' ? raw.migratedFromV1At : null,
     migratedFromV2At: typeof raw.migratedFromV2At === 'string' ? raw.migratedFromV2At : null,
     migratedFromV3At: typeof raw.migratedFromV3At === 'string' ? raw.migratedFromV3At : (raw.schemaVersion === 3 ? new Date().toISOString() : null),
+    migratedFromV4At: typeof raw.migratedFromV4At === 'string' ? raw.migratedFromV4At : (raw.schemaVersion === 4 ? new Date().toISOString() : null),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
   };
 }
@@ -267,23 +270,31 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
   const now = options.now || new Date().toISOString();
   const current = readLearningProfile(storage);
   if (!runEvidence || typeof runEvidence !== 'object' || !runEvidence.runId) {
-    return { saved: false, promoted: false, error: 'Missing runEvidence.runId', profile: current };
+    return { saved: false, promoted: false, creditGranted: false, error: 'Missing runEvidence.runId', profile: current };
   }
   const provenance = runEvidence.evidenceProvenance || null;
-  const isVerifiedTier = provenance === 'Local Simulation Verified'
-    || provenance === 'Remote Simulation Verified'
-    || provenance === 'Instructor Reviewed';
-  const isPass = runEvidence.verificationStatus === 'PASS' && isVerifiedTier;
+  const eligibility = evaluateCreditEligibility(runEvidence, options);
 
   const runSummary = {
     runId: runEvidence.runId,
     projectId,
+    assessmentMode: runEvidence.assessmentMode || options.assessmentMode || 'demonstration',
+    graderVersion: runEvidence.graderVersion || null,
     simulator: runEvidence.simulator || 'unknown',
     simulatorVersion: runEvidence.simulatorVersion || 'unknown',
-    sourceHash: runEvidence.sourceHash || null,
-    testbenchHash: runEvidence.testbenchHash || null,
+    submittedRtlHash: runEvidence.submittedRtlHash || runEvidence.sourceHash || null,
+    submittedTbHash: runEvidence.submittedTbHash || runEvidence.testbenchHash || null,
+    executedRtlHash: runEvidence.executedRtlHash || null,
+    executedTbHash: runEvidence.executedTbHash || null,
+    referenceGraderHash: runEvidence.referenceGraderHash || null,
+    workspaceManifestHash: runEvidence.workspaceManifestHash || null,
+    simulationSeed: runEvidence.simulationSeed ?? null,
+    exitCode: runEvidence.exitCode ?? null,
     verificationStatus: runEvidence.verificationStatus || 'NOT_RUN',
     provenance: provenance || 'Unverified',
+    creditGranted: eligibility.creditGranted,
+    classification: eligibility.classification,
+    mutationScore: runEvidence.mutationReport?.mutationScore ?? null,
     timestamp: runEvidence.timestamp || now,
   };
 
@@ -293,29 +304,32 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
     updatedAt: now,
   };
 
-  if (isPass) {
+  if (eligibility.labExecutionCredit) {
     next.labExecutions = {
       ...current.labExecutions,
       [projectId]: {
         status: 'PASS',
         simulator: `${runEvidence.simulator} (${runEvidence.simulatorVersion || 'verified'})`,
         passLine: runEvidence.actualResult || 'PASS',
-        evidenceType: 'playground-auto-grader',
+        evidenceType: `playground-${runSummary.assessmentMode}`,
         provenance,
         runId: runEvidence.runId,
-        sourceHash: runEvidence.sourceHash || null,
+        sourceHash: runSummary.submittedRtlHash,
         executedAt: runEvidence.timestamp || now,
       },
     };
+  }
+
+  if (eligibility.creditGranted) {
     next.projectEvidence = {
       ...current.projectEvidence,
       [projectId]: {
         status: 'completed',
         title: options.title || projectId,
-        evidenceNote: `Auto-graded PASS (${runEvidence.simulator}, runId=${runEvidence.runId.slice(0, 8)})`,
+        evidenceNote: `Verified ${runSummary.assessmentMode} PASS (${runEvidence.simulator}, runId=${runEvidence.runId.slice(0, 8)})`,
         provenance,
         runId: runEvidence.runId,
-        sourceHash: runEvidence.sourceHash || null,
+        sourceHash: runSummary.submittedRtlHash,
         simulator: runEvidence.simulator,
         completedAt: runEvidence.timestamp || now,
       },
@@ -323,7 +337,7 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
   }
 
   const saved = saveLearningProfile(storage, next);
-  return { ...saved, promoted: isPass };
+  return { ...saved, promoted: eligibility.creditGranted, eligibility };
 }
 
 export function saveDiagnosticAssessment(storage, evaluation, options = {}) {
@@ -356,8 +370,11 @@ export function readCombinedLearningState(storage) {
     diagnosticHistory: profile.diagnosticHistory,
     labExecutions: profile.labExecutions,
     projectEvidence: profile.projectEvidence,
+    playgroundRuns: profile.playgroundRuns || [],
     migratedFromV1At: profile.migratedFromV1At,
     migratedFromV2At: profile.migratedFromV2At,
+    migratedFromV3At: profile.migratedFromV3At,
+    migratedFromV4At: profile.migratedFromV4At,
   };
 }
 
@@ -497,7 +514,7 @@ export function importUnifiedProgressJson(storage, rawJson, now = new Date().toI
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT));
   return {
     imported: true,
-    schemaVersion: [2, 3, 4].includes(parsed.schemaVersion) ? parsed.schemaVersion : 1,
+    schemaVersion: [2, 3, 4, 5].includes(parsed.schemaVersion) ? parsed.schemaVersion : 1,
     progress: v1Res.progress,
     profile,
   };

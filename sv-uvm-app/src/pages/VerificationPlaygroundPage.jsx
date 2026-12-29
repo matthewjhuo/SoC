@@ -9,7 +9,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SvCodeEditor from '../components/SvCodeEditor.jsx';
 import WaveformViewer from '../components/WaveformViewer.jsx';
-import { FIFO_PLAYGROUND_PROJECT } from '../data/fifoPlaygroundProject.js';
+import { FIFO_PLAYGROUND_PROJECT, ASSESSMENT_MODES, GUIDED_LAB_STEPS } from '../data/fifoPlaygroundProject.js';
+import { FIFO_MUTANTS } from '../data/fifoMutants.js';
 import { createSimulationAdapter } from '../utils/simulationAdapter.js';
 import {
   createDefaultWorkspace,
@@ -36,10 +37,14 @@ const STATUS_COLORS = {
 export default function VerificationPlaygroundPage() {
   const project = FIFO_PLAYGROUND_PROJECT;
   const [workspace, setWorkspace] = useState(() => loadPlaygroundWorkspace(project));
+  const [assessmentMode, setAssessmentMode] = useState('demonstration');
   const [adapterMode, setAdapterMode] = useState('local-runner');
   const [simulator, setSimulator] = useState('icarus');
-  const [gradeWithReference, setGradeWithReference] = useState(true);
+  const [referenceSolutionLoaded, setReferenceSolutionLoaded] = useState(false);
   const [runnerHealth, setRunnerHealth] = useState({ checked: false, connected: false });
+
+  const currentAssessment = ASSESSMENT_MODES.find(m => m.id === assessmentMode) || ASSESSMENT_MODES[0];
+  const gradeWithReference = currentAssessment.gradingMode === 'rtl-reference-grader';
 
   const [status, setStatus] = useState('IDLE');
   const [logs, setLogs] = useState('');
@@ -141,6 +146,7 @@ export default function VerificationPlaygroundPage() {
     setJumpLine(null);
     const req = {
       simulator,
+      assessmentMode,
       topModule: project.topModule,
       gradeWithReference: kind === 'run' ? gradeWithReference : false,
       files: workspace.files,
@@ -152,11 +158,17 @@ export default function VerificationPlaygroundPage() {
     setEvidence(res);
 
     if (kind === 'run') {
-      const sync = recordPlaygroundVerification(undefined, project.id, res, { title: project.title });
+      const sync = recordPlaygroundVerification(undefined, project.id, res, {
+        title: project.title,
+        assessmentMode,
+        referenceSolutionLoaded,
+      });
       if (sync.promoted) {
-        setStatusBanner(`✓ 真實模擬評分通過！已更新 Student Evidence（${res.evidenceProvenance} · runId=${res.runId.slice(0, 8)}）。`);
+        setStatusBanner(`✓ 獨立驗收通過！已更新 Student Evidence（${res.evidenceProvenance} · ${sync.eligibility?.classification} · runId=${res.runId.slice(0, 8)}）。`);
       } else if (res.verificationStatus === 'BLOCKED' || res.verificationStatus === 'NOT_RUN') {
         setStatusBanner(`目前為 ${res.verificationStatus} 狀態（未連接真實模擬器），絕不會產生 PASS 或更新學生實作證據。`);
+      } else if (sync.eligibility?.reason) {
+        setStatusBanner(`執行狀態：${res.verificationStatus}｜學分保護：${sync.eligibility.reason}`);
       }
       setActiveBottomTab(res.vcd ? 'waveform' : 'results');
     } else {
@@ -219,6 +231,11 @@ export default function VerificationPlaygroundPage() {
       {/* Controls Toolbar */}
       <div className="card" style={{ padding: '12px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <select value={assessmentMode} onChange={e => setAssessmentMode(e.target.value)} aria-label="Assessment Mode" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem', fontWeight: 600 }}>
+            {ASSESSMENT_MODES.map(m => (
+              <option key={m.id} value={m.id}>{m.labelZh}</option>
+            ))}
+          </select>
           <select value={adapterMode} onChange={e => setAdapterMode(e.target.value)} aria-label="Execution Adapter Mode" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem' }}>
             <option value="local-runner">Local Simulation Runner (127.0.0.1)</option>
             <option value="read-only-demo">Read-Only Demo Mode (Offline)</option>
@@ -228,10 +245,9 @@ export default function VerificationPlaygroundPage() {
             <option value="icarus">Icarus Verilog (-g2012)</option>
             <option value="verilator">Verilator (--binary --timing)</option>
           </select>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem', cursor: 'pointer' }}>
-            <input type="checkbox" checked={gradeWithReference} onChange={e => setGradeWithReference(e.target.checked)} />
-            獨立參考評分器 (10 Scenarios)
-          </label>
+          <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>
+            Grading: <strong>{currentAssessment.gradingMode}</strong>
+          </span>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -258,14 +274,23 @@ export default function VerificationPlaygroundPage() {
               {project.specSummary.map((line, i) => <li key={i} style={{ marginBottom: '4px' }}>{line}</li>)}
             </ul>
 
-            <h3 style={{ fontSize: '0.9rem', margin: '12px 0 6px 0' }}>Buggy RTL Variants（缺陷注入測試）</h3>
+            <div style={{ padding: '8px', marginBottom: '10px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.28)', fontSize: '0.78rem' }}>
+              <strong>{currentAssessment.label}</strong>：{currentAssessment.description}
+              {assessmentMode === 'guided-lab' && (
+                <ol style={{ margin: '6px 0 0 0', paddingLeft: '18px' }}>
+                  {GUIDED_LAB_STEPS.map(s => <li key={s.step}>{s.title} (<code>{s.target}</code>)</li>)}
+                </ol>
+              )}
+            </div>
+
+            <h3 style={{ fontSize: '0.9rem', margin: '12px 0 6px 0' }}>FIFO Mutants（{FIFO_MUTANTS.length} 組缺陷注入變體）</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
-              {project.buggyVariants.map(v => (
-                <div key={v.id} style={{ padding: '8px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', fontSize: '0.78rem' }}>
-                  <div style={{ fontWeight: 700 }}>{v.title}</div>
+              {FIFO_MUTANTS.map(v => (
+                <div key={v.mutationId} style={{ padding: '8px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', fontSize: '0.76rem' }}>
+                  <div style={{ fontWeight: 700 }}>{v.title} <span style={{ color: 'var(--color-accent-yellow)' }}>[{v.severity}]</span></div>
                   <div style={{ color: 'var(--color-text-muted)', margin: '2px 0 6px 0' }}>{v.description}</div>
-                  <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '3px 8px' }} onClick={() => handleLoadBuggyVariant(v)}>
-                    載入此缺陷 RTL
+                  <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '3px 8px' }} onClick={() => { setReferenceSolutionLoaded(false); handleLoadBuggyVariant(v); }}>
+                    載入 {v.mutationId}
                   </button>
                 </div>
               ))}
@@ -399,6 +424,15 @@ export default function VerificationPlaygroundPage() {
                     );
                   })}
                 </div>
+                {evidence.mutationReport && (
+                  <div style={{ marginTop: '12px', padding: '10px', borderRadius: '8px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)' }}>
+                    <strong>Mutation Testing Report</strong>：
+                    Mutation Score <strong>{evidence.mutationReport.mutationScore}%</strong> ({evidence.mutationReport.detectedCount}/{evidence.mutationReport.totalMutants}) ·
+                    Golden DUT Pass Rate <strong>{evidence.mutationReport.goldenDutPassRate}%</strong> ·
+                    False Positive Rate <strong>{evidence.mutationReport.falsePositiveRate}%</strong> ·
+                    Surviving: {evidence.mutationReport.survivingCount} · Unexecuted: {evidence.mutationReport.unexecutedCount}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -411,13 +445,21 @@ export default function VerificationPlaygroundPage() {
         {activeBottomTab === 'evidence' && (
           <div style={{ fontSize: '0.82rem' }}>
             {!evidence ? (
-              <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>尚未執行模擬；每次執行皆會產出可稽核的 Run Evidence（runId, sourceHash, testbenchHash, simulator, exitCode, duration, verificationStatus）。</p>
+              <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>尚未執行模擬；每次執行皆會產出可稽核的 M3.1 Execution Evidence Manifest。</p>
             ) : (
               <pre style={{ margin: 0, padding: '12px', borderRadius: '8px', background: '#0b1120', color: '#cbd5e1', overflowX: 'auto', fontSize: '0.76rem' }}>
                 {JSON.stringify({
                   runId: evidence.runId,
-                  sourceHash: evidence.sourceHash,
-                  testbenchHash: evidence.testbenchHash,
+                  assessmentMode: evidence.assessmentMode,
+                  graderVersion: evidence.graderVersion,
+                  submittedRtlHash: evidence.submittedRtlHash,
+                  submittedTbHash: evidence.submittedTbHash,
+                  executedRtlHash: evidence.executedRtlHash,
+                  executedTbHash: evidence.executedTbHash,
+                  referenceGraderHash: evidence.referenceGraderHash,
+                  workspaceManifestHash: evidence.workspaceManifestHash,
+                  simulationSeed: evidence.simulationSeed,
+                  compileOptions: evidence.compileOptions,
                   simulator: evidence.simulator,
                   simulatorVersion: evidence.simulatorVersion,
                   timestamp: evidence.timestamp,
@@ -427,6 +469,7 @@ export default function VerificationPlaygroundPage() {
                   actualResult: evidence.actualResult,
                   verificationStatus: evidence.verificationStatus,
                   evidenceProvenance: evidence.evidenceProvenance,
+                  resourceUsage: evidence.resourceUsage,
                 }, null, 2)}
               </pre>
             )}

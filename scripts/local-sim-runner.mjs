@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// Isolated Local Simulation Execution Service (M3-04)
+// Isolated Local Simulation Execution Service (M3-04 + M3.1-03 + M3.1-05 + M3.1-07)
 // Strictly binds to 127.0.0.1 (loopback ONLY — never 0.0.0.0 or public internet).
 // Supports Icarus Verilog (iverilog/vvp) and Verilator (--binary --timing).
-// Enforces:
-//   - Isolated per-run temporary workspace + automatic cleanup
-//   - Strict filename allowlist & static source sanitizer (blocks path traversal & $system)
-//   - Zero shell execution (execFile / spawn with shell:false ONLY)
-//   - Execution timeout, stdout/stderr byte limit, VCD size limit
-//   - Integrated deterministic Auto Grader (M3-06) using independent reference TB
+// Dual-Direction Assessment Support:
+//   - demonstration / guided-lab: runs submitted RTL + TB (no independent project credit)
+//   - rtl-challenge: runs submitted RTL + Trusted Reference Grader TB (10 scenarios + scoreboard)
+//   - verification-challenge: runs submitted TB (NEVER replaced!) + Golden DUT + 12 Mutated DUTs
+//
+// Isolation Layers (Honest Classification — M3.1-07):
+//   - Application-Level Controls: filename allowlist, static sanitizer, size/concurrency/queue limits
+//   - Process-Level Controls: shell:false, per-run temp dir, timeout + process-tree cleanup, 127.0.0.1 bind
+//   - OS-Level Isolation: NOT_ENABLED_LOCAL_DEV (NOT Production Sandbox Ready; never expose publicly)
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,11 +18,19 @@ import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { normalizeTextToCanonicalLf } from './lib/sourceHash.mjs';
+import { normalizeTextToCanonicalLf, computeSnapshotDigest } from './lib/sourceHash.mjs';
 import { gradeSimulationResult } from './lib/autoGrader.mjs';
+import {
+  MUTATION_ENGINE_VERSION,
+  evaluateStudentTbOnGolden,
+  classifyMutantOutcome,
+  computeMutationMetrics,
+} from './lib/mutationEngine.mjs';
 import { FIFO_PLAYGROUND_PROJECT } from '../sv-uvm-app/src/data/fifoPlaygroundProject.js';
+import { FIFO_MUTANTS } from '../sv-uvm-app/src/data/fifoMutants.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const GRADER_VERSION = '2.0.0';
 
 export const RUNNER_LIMITS = Object.freeze({
   host: '127.0.0.1',
@@ -27,10 +38,31 @@ export const RUNNER_LIMITS = Object.freeze({
   maxFiles: 8,
   maxFileBytes: 64 * 1024,
   maxTotalBytes: 256 * 1024,
+  maxRequestBytes: 512 * 1024,
   compileTimeoutMs: 15000,
   simTimeoutMs: 10000,
   maxOutputBytes: 256 * 1024,
   maxVcdBytes: 2 * 1024 * 1024,
+  maxConcurrentJobs: 2,
+  maxQueuedJobs: 4,
+});
+
+export const ISOLATION_CAPABILITIES = Object.freeze({
+  applicationLevelControls: [
+    'Strict filename allowlist (/^[A-Za-z0-9_-]+\\.(sv|svh|v|vh)$/)',
+    'Static HDL sanitizer (blocks $system, path traversal in `include/$readmemh/$fopen)',
+    'Request size limit (512 KB), workspace limit (256 KB), file limit (64 KB), output cap (256 KB), VCD cap (2 MB)',
+    'Concurrent job limit (2) and bounded queue limit (4)',
+  ],
+  processLevelControls: [
+    'Zero shell execution (spawn with shell:false ONLY)',
+    'Isolated per-run temporary workspace with deterministic cleanup in finally',
+    'Hard compile/simulation timeouts with process-tree termination',
+    'Loopback-only HTTP bind (127.0.0.1) and localhost-only CORS',
+  ],
+  osLevelIsolation: 'NOT_ENABLED_LOCAL_DEV',
+  productionSandboxReady: false,
+  disclaimer: 'Local developer execution service only. Lacks container/seccomp/cgroup/network-namespace OS isolation; MUST NEVER be exposed to public internet or untrusted multi-tenant workloads.',
 });
 
 const ALLOWED_FILENAME_RE = /^[A-Za-z0-9_-]+\.(sv|svh|v|vh)$/;
@@ -89,11 +121,68 @@ export function getAvailableSimulators() {
   };
 }
 
-function hashText(text) {
+export function hashTextCanonical(text) {
   return createHash('sha256').update(normalizeTextToCanonicalLf(text || ''), 'utf8').digest('hex');
 }
 
+export function buildExecutionManifest(effectiveFiles) {
+  const manifest = {};
+  for (const [name, content] of Object.entries(effectiveFiles || {})) {
+    manifest[name] = hashTextCanonical(content);
+  }
+  return {
+    executionManifest: manifest,
+    workspaceManifestHash: computeSnapshotDigest(manifest),
+  };
+}
+
 const activeProcesses = new Map();
+let activeJobCount = 0;
+const jobQueue = [];
+
+export function getRunnerQueueState() {
+  return {
+    activeJobs: activeJobCount,
+    queuedJobs: jobQueue.length,
+    maxConcurrentJobs: RUNNER_LIMITS.maxConcurrentJobs,
+    maxQueuedJobs: RUNNER_LIMITS.maxQueuedJobs,
+  };
+}
+
+function acquireJobSlot() {
+  if (activeJobCount < RUNNER_LIMITS.maxConcurrentJobs) {
+    activeJobCount++;
+    return Promise.resolve({ acquired: true });
+  }
+  if (jobQueue.length >= RUNNER_LIMITS.maxQueuedJobs) {
+    return Promise.resolve({ acquired: false, reason: `Runner queue full (active=${activeJobCount}, queued=${jobQueue.length})` });
+  }
+  return new Promise(resolve => {
+    jobQueue.push(() => {
+      activeJobCount++;
+      resolve({ acquired: true });
+    });
+  });
+}
+
+function releaseJobSlot() {
+  activeJobCount = Math.max(0, activeJobCount - 1);
+  if (jobQueue.length > 0 && activeJobCount < RUNNER_LIMITS.maxConcurrentJobs) {
+    const next = jobQueue.shift();
+    if (next) next();
+  }
+}
+
+function killProcessTree(child) {
+  if (!child || !child.pid) return;
+  try {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', timeout: 3000 });
+    } else {
+      try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); }
+    }
+  } catch {}
+}
 
 function runSpawnBounded(runId, bin, args, cwd, timeoutMs) {
   return new Promise(resolve => {
@@ -103,13 +192,18 @@ function runSpawnBounded(runId, bin, args, cwd, timeoutMs) {
     let truncated = false;
     let timedOut = false;
 
-    const child = spawn(bin, args, { cwd, shell: false, stdio: 'pipe' });
+    const child = spawn(bin, args, {
+      cwd,
+      shell: false,
+      stdio: 'pipe',
+      detached: process.platform !== 'win32',
+    });
     child.stdin?.end();
     activeProcesses.set(runId, child);
 
     const timer = setTimeout(() => {
       timedOut = true;
-      try { child.kill('SIGKILL'); } catch {}
+      killProcessTree(child);
     }, timeoutMs);
 
     const append = (which, chunk) => {
@@ -128,29 +222,13 @@ function runSpawnBounded(runId, bin, args, cwd, timeoutMs) {
     child.on('error', err => {
       clearTimeout(timer);
       activeProcesses.delete(runId);
-      resolve({
-        exitCode: null,
-        error: err.message,
-        stdout,
-        stderr,
-        timedOut,
-        truncated,
-        durationMs: Date.now() - start,
-      });
+      resolve({ exitCode: null, error: err.message, stdout, stderr, timedOut, truncated, durationMs: Date.now() - start });
     });
 
     child.on('close', code => {
       clearTimeout(timer);
       activeProcesses.delete(runId);
-      resolve({
-        exitCode: code,
-        error: null,
-        stdout,
-        stderr,
-        timedOut,
-        truncated,
-        durationMs: Date.now() - start,
-      });
+      resolve({ exitCode: code, error: null, stdout, stderr, timedOut, truncated, durationMs: Date.now() - start });
     });
   });
 }
@@ -167,126 +245,280 @@ function cleanupDirSafe(dirPath) {
   } catch {}
 }
 
-/**
- * Execute an isolated compile or compile+simulate(+grade) job.
- */
-export async function executeIsolatedSimulation(payload = {}) {
-  const runId = payload.runId || randomUUID();
-  const simulator = payload.simulator === 'verilator' ? 'verilator' : 'icarus';
-  const mode = payload.mode === 'compile' ? 'compile' : 'run';
-  const gradeWithReference = Boolean(payload.gradeWithReference);
-  const topModule = String(payload.topModule || 'tb_sync_fifo').replace(/[^A-Za-z0-9_]/g, '');
-  const files = { ...(payload.files || {}) };
-
-  const validation = validateWorkspaceFiles(files);
-  if (!validation.valid) {
-    return {
-      runId,
-      verificationStatus: 'FAIL',
-      error: validation.error,
-      timestamp: new Date().toISOString(),
-    };
-  }
-
-  const sims = getAvailableSimulators();
-  const simVersion = simulator === 'verilator' ? sims.verilator : sims.icarus;
-  const sourceHash = hashText(files['sync_fifo.sv'] || Object.values(files)[0] || '');
-  const testbenchHash = hashText(files['tb_sync_fifo.sv'] || '');
-
-  if (!simVersion) {
-    return {
-      runId,
-      sourceHash,
-      testbenchHash,
-      simulator,
-      simulatorVersion: 'NOT_FOUND',
-      timestamp: new Date().toISOString(),
-      exitCode: null,
-      duration: 0,
-      compiled: false,
-      expectedResult: 'Simulator executable available on host',
-      actualResult: `${simulator} not found in PATH`,
-      verificationStatus: 'BLOCKED',
-      logs: `[BLOCKED] ${simulator} is not installed on this local host.`,
-      vcd: null,
-      grade: gradeSimulationResult({ executionMode: 'local-runner', toolAvailable: false }),
-    };
-  }
-
-  // If grading against independent reference testbench, inject the trusted reference TB
-  const effectiveFiles = { ...files };
-  let effectiveTop = topModule;
-  if (gradeWithReference) {
-    delete effectiveFiles['tb_sync_fifo.sv'];
-    effectiveFiles['tb_sync_fifo_grader.sv'] = FIFO_PLAYGROUND_PROJECT.referenceGraderTb;
-    effectiveTop = FIFO_PLAYGROUND_PROJECT.graderTopModule;
-  }
-
+async function runSingleCompileAndSim({ runId, simulator, mode, effectiveFiles, effectiveTop, captureVcd }) {
   const runBase = path.join(rootDir, '.tmp', 'sim-runs');
   fs.mkdirSync(runBase, { recursive: true });
   const workDir = fs.mkdtempSync(path.join(runBase, `run-${runId.slice(0, 8)}-`));
   const startAll = Date.now();
+  const cpuBefore = process.cpuUsage();
 
   try {
     const fileNames = [];
     for (const [name, content] of Object.entries(effectiveFiles)) {
-      const full = path.join(workDir, name);
-      fs.writeFileSync(full, normalizeTextToCanonicalLf(content), 'utf8');
+      fs.writeFileSync(path.join(workDir, name), normalizeTextToCanonicalLf(content), 'utf8');
       fileNames.push(name);
     }
 
+    let compileOptions = [];
     let compileRes;
     let simRes = null;
 
     if (simulator === 'icarus') {
-      compileRes = await runSpawnBounded(
-        runId,
-        'iverilog',
-        ['-g2012', '-s', effectiveTop, '-o', 'sim.vvp', ...fileNames],
-        workDir,
-        RUNNER_LIMITS.compileTimeoutMs
-      );
+      compileOptions = ['-g2012', '-s', effectiveTop, '-o', 'sim.vvp'];
+      compileRes = await runSpawnBounded(runId, 'iverilog', [...compileOptions, ...fileNames], workDir, RUNNER_LIMITS.compileTimeoutMs);
       if (mode === 'run' && compileRes.exitCode === 0 && !compileRes.timedOut) {
         simRes = await runSpawnBounded(runId, 'vvp', ['sim.vvp'], workDir, RUNNER_LIMITS.simTimeoutMs);
       }
     } else {
-      const objDir = path.join(workDir, 'obj_dir');
-      compileRes = await runSpawnBounded(
-        runId,
-        'verilator',
-        ['--binary', '--timing', '--sv', '-Wno-fatal', '--top-module', effectiveTop, '-Mdir', 'obj_dir', ...fileNames],
-        workDir,
-        RUNNER_LIMITS.compileTimeoutMs * 2
-      );
-      const binPath = path.join(objDir, `V${effectiveTop}`);
+      compileOptions = ['--binary', '--timing', '--sv', '-Wno-fatal', '--top-module', effectiveTop, '-Mdir', 'obj_dir'];
+      compileRes = await runSpawnBounded(runId, 'verilator', [...compileOptions, ...fileNames], workDir, RUNNER_LIMITS.compileTimeoutMs * 2);
+      const binPath = path.join(workDir, 'obj_dir', `V${effectiveTop}`);
       if (mode === 'run' && compileRes.exitCode === 0 && !compileRes.timedOut && fs.existsSync(binPath)) {
         simRes = await runSpawnBounded(runId, binPath, [], workDir, RUNNER_LIMITS.simTimeoutMs);
       }
     }
 
     const compiled = compileRes.exitCode === 0 && !compileRes.timedOut;
-    const logs = [
-      compileRes.stdout,
-      compileRes.stderr,
-      simRes ? simRes.stdout : '',
-      simRes ? simRes.stderr : '',
-    ].filter(Boolean).join('\n').trim();
+    const logs = [compileRes.stdout, compileRes.stderr, simRes?.stdout, simRes?.stderr].filter(Boolean).join('\n').trim();
 
     let vcd = null;
-    const vcdPath = path.join(workDir, 'sim.vcd');
-    if (fs.existsSync(vcdPath)) {
-      const stat = fs.statSync(vcdPath);
-      if (stat.size <= RUNNER_LIMITS.maxVcdBytes) {
-        vcd = fs.readFileSync(vcdPath, 'utf8');
+    let vcdBytes = 0;
+    if (captureVcd) {
+      const vcdPath = path.join(workDir, 'sim.vcd');
+      if (fs.existsSync(vcdPath)) {
+        const stat = fs.statSync(vcdPath);
+        vcdBytes = stat.size;
+        if (stat.size <= RUNNER_LIMITS.maxVcdBytes) {
+          vcd = fs.readFileSync(vcdPath, 'utf8');
+        }
       }
     }
 
+    const cpuDiff = process.cpuUsage(cpuBefore);
+    return {
+      compiled,
+      timedOut: Boolean(compileRes.timedOut || simRes?.timedOut),
+      exitCode: simRes ? simRes.exitCode : compileRes.exitCode,
+      stdout: simRes ? simRes.stdout : '',
+      stderr: `${compileRes.stderr || ''}\n${simRes ? simRes.stderr : ''}`,
+      logs,
+      vcd,
+      compileOptions,
+      duration: Date.now() - startAll,
+      resourceUsage: {
+        wallTimeMs: Date.now() - startAll,
+        cpuUserMs: Math.round(cpuDiff.user / 1000),
+        cpuSystemMs: Math.round(cpuDiff.system / 1000),
+        peakOutputBytes: Buffer.byteLength(logs, 'utf8'),
+        vcdBytes,
+        outputTruncated: Boolean(compileRes.truncated || simRes?.truncated),
+      },
+    };
+  } finally {
+    cleanupDirSafe(workDir);
+  }
+}
+
+/**
+ * Execute an isolated compile or compile+simulate(+grade) job with full M3.1-05 Execution Evidence Integrity.
+ */
+export async function executeIsolatedSimulation(payload = {}) {
+  const slot = await acquireJobSlot();
+  if (!slot.acquired) {
+    return {
+      runId: payload.runId || randomUUID(),
+      verificationStatus: 'BLOCKED',
+      error: slot.reason,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  try {
+    const runId = payload.runId || randomUUID();
+    const simulator = payload.simulator === 'verilator' ? 'verilator' : 'icarus';
+    const mode = payload.mode === 'compile' ? 'compile' : 'run';
+    const assessmentMode = payload.assessmentMode
+      || (payload.gradeWithReference ? 'rtl-challenge' : 'demonstration');
+    const gradeWithReference = assessmentMode === 'rtl-challenge' || Boolean(payload.gradeWithReference);
+    const isVerificationChallenge = assessmentMode === 'verification-challenge';
+    const simulationSeed = Number.isInteger(payload.simulationSeed) ? payload.simulationSeed : 2026;
+    const topModule = String(payload.topModule || 'tb_sync_fifo').replace(/[^A-Za-z0-9_]/g, '');
+    const files = { ...(payload.files || {}) };
+
+    const validation = validateWorkspaceFiles(files);
+    if (!validation.valid) {
+      return {
+        runId,
+        assessmentMode,
+        graderVersion: GRADER_VERSION,
+        verificationStatus: 'FAIL',
+        error: validation.error,
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    const sims = getAvailableSimulators();
+    const simVersion = simulator === 'verilator' ? sims.verilator : sims.icarus;
+    const submittedRtl = files['sync_fifo.sv'] || Object.values(files)[0] || '';
+    const submittedTb = files['tb_sync_fifo.sv'] || '';
+    const submittedRtlHash = hashTextCanonical(submittedRtl);
+    const submittedTbHash = hashTextCanonical(submittedTb);
+    const referenceGraderHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.referenceGraderTb);
+    const defaultGoldenRtlHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv']);
+    const defaultStarterTbHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['tb_sync_fifo.sv']);
+
+    if (!simVersion) {
+      const { executionManifest, workspaceManifestHash } = buildExecutionManifest(files);
+      return {
+        runId,
+        sourceHash: submittedRtlHash,
+        testbenchHash: submittedTbHash,
+        submittedRtlHash,
+        submittedTbHash,
+        executedRtlHash: null,
+        executedTbHash: null,
+        referenceGraderHash: gradeWithReference ? referenceGraderHash : null,
+        workspaceManifestHash,
+        executionManifest,
+        assessmentMode,
+        graderVersion: GRADER_VERSION,
+        simulationSeed,
+        compileOptions: [],
+        simulator,
+        simulatorVersion: 'NOT_FOUND',
+        timestamp: new Date().toISOString(),
+        exitCode: null,
+        duration: 0,
+        compiled: false,
+        expectedResult: 'Simulator executable available on host',
+        actualResult: `${simulator} not found in PATH`,
+        verificationStatus: 'BLOCKED',
+        logs: `[BLOCKED] ${simulator} is not installed on this local host.`,
+        vcd: null,
+        grade: gradeSimulationResult({ executionMode: 'local-runner', toolAvailable: false }),
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // Branch B (M3.1-03): Verification Challenge — Student TB (NEVER replaced!)
+    // Runs Student TB against Golden DUT + all 12 Mutated DUTs!
+    // -------------------------------------------------------------------------
+    if (isVerificationChallenge && mode === 'run') {
+      const startMut = Date.now();
+      const goldenFiles = {
+        'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'],
+        'tb_sync_fifo.sv': submittedTb,
+      };
+      const goldenRun = await runSingleCompileAndSim({
+        runId: `${runId}-golden`,
+        simulator,
+        mode: 'run',
+        effectiveFiles: goldenFiles,
+        effectiveTop: topModule,
+        captureVcd: true,
+      });
+      const goldenEval = evaluateStudentTbOnGolden(goldenRun);
+      const mutantOutcomes = [];
+      const targetMutants = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0
+        ? FIFO_MUTANTS.filter(m => payload.mutantIds.includes(m.mutationId))
+        : FIFO_MUTANTS;
+
+      for (const mut of targetMutants) {
+        const mutRun = await runSingleCompileAndSim({
+          runId: `${runId}-${mut.mutationId}`,
+          simulator,
+          mode: 'run',
+          effectiveFiles: { 'sync_fifo.sv': mut.code, 'tb_sync_fifo.sv': submittedTb },
+          effectiveTop: topModule,
+          captureVcd: false,
+        });
+        mutantOutcomes.push(classifyMutantOutcome(mut, mutRun));
+      }
+
+      const mutationReport = computeMutationMetrics(goldenEval, mutantOutcomes, {
+        coverageSupported: false, // Icarus Verilog lacks IEEE 1800 covergroup -> honestly 'Not Assessed'!
+        assertionsCount: (submittedTb.match(/assert|Assertion|FAIL:/gi) || []).length,
+        boundaryScenariosCovered: Math.min(4, (submittedTb.match(/overflow|underflow|full|empty|wrap|simul/gi) || []).length),
+        reproducible: true,
+      });
+
+      const { executionManifest, workspaceManifestHash } = buildExecutionManifest(goldenFiles);
+      return {
+        runId,
+        sourceHash: submittedRtlHash,
+        testbenchHash: submittedTbHash,
+        submittedRtlHash,
+        submittedTbHash,
+        executedRtlHash: defaultGoldenRtlHash,
+        executedTbHash: submittedTbHash,
+        referenceGraderHash: null, // Student TB was NEVER replaced!
+        workspaceManifestHash,
+        executionManifest,
+        assessmentMode,
+        graderVersion: `${GRADER_VERSION}+mut-${MUTATION_ENGINE_VERSION}`,
+        simulationSeed,
+        compileOptions: goldenRun.compileOptions,
+        simulator,
+        simulatorVersion: simVersion,
+        timestamp: new Date().toISOString(),
+        exitCode: goldenRun.exitCode,
+        duration: Date.now() - startMut,
+        compiled: goldenRun.compiled,
+        isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
+        isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
+        expectedResult: 'Student TB passes Golden DUT (0% FP) and catches >=75% of 12 FIFO mutants',
+        actualResult: `Golden=${goldenEval.status}, MutationScore=${mutationReport.mutationScore}% (${mutationReport.detectedCount}/${mutationReport.totalMutants})`,
+        verificationStatus: mutationReport.verificationStatus,
+        logs: goldenRun.logs,
+        vcd: goldenRun.vcd,
+        resourceUsage: goldenRun.resourceUsage,
+        mutationReport,
+        grade: {
+          verificationStatus: mutationReport.verificationStatus,
+          passed: mutationReport.passed,
+          score: mutationReport.normalizedScore,
+          reasons: mutationReport.passed ? [] : [mutationReport.reason],
+          passedScenarios: [],
+          missingScenarios: [],
+          scoreboardChecks: 0,
+          assertionsPassed: 0,
+          negativeMatches: goldenEval.passed ? [] : [goldenEval.reason],
+        },
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // Branch A: RTL Design Challenge / Demonstration / Guided Lab / Compile-Only
+    // -------------------------------------------------------------------------
+    const effectiveFiles = { ...files };
+    let effectiveTop = topModule;
+    let executedTbHash = submittedTbHash;
+    let usedRefGrader = false;
+
+    if (gradeWithReference && mode === 'run') {
+      delete effectiveFiles['tb_sync_fifo.sv'];
+      effectiveFiles['tb_sync_fifo_grader.sv'] = FIFO_PLAYGROUND_PROJECT.referenceGraderTb;
+      effectiveTop = FIFO_PLAYGROUND_PROJECT.graderTopModule;
+      executedTbHash = referenceGraderHash;
+      usedRefGrader = true;
+    }
+
+    const { executionManifest, workspaceManifestHash } = buildExecutionManifest(effectiveFiles);
+    const runRes = await runSingleCompileAndSim({
+      runId,
+      simulator,
+      mode,
+      effectiveFiles,
+      effectiveTop,
+      captureVcd: mode === 'run',
+    });
+
     const grade = mode === 'compile'
       ? {
-          verificationStatus: compiled ? 'NOT_RUN' : (compileRes.timedOut ? 'TIMEOUT' : 'COMPILE_ERROR'),
+          verificationStatus: runRes.compiled ? 'NOT_RUN' : (runRes.timedOut ? 'TIMEOUT' : 'COMPILE_ERROR'),
           passed: false,
           score: 0,
-          reasons: [compiled ? 'Compilation succeeded; simulation not yet executed.' : 'Compilation failed.'],
+          reasons: [runRes.compiled ? 'Compilation succeeded; simulation not yet executed.' : 'Compilation failed.'],
           passedScenarios: [],
           missingScenarios: [...FIFO_PLAYGROUND_PROJECT.requiredScenarios],
           scoreboardChecks: 0,
@@ -296,39 +528,52 @@ export async function executeIsolatedSimulation(payload = {}) {
       : gradeSimulationResult({
           executionMode: 'local-runner',
           toolAvailable: true,
-          compiled,
-          timedOut: Boolean(compileRes.timedOut || simRes?.timedOut),
-          exitCode: simRes ? simRes.exitCode : compileRes.exitCode,
-          stdout: simRes ? simRes.stdout : '',
-          stderr: `${compileRes.stderr || ''}\n${simRes ? simRes.stderr : ''}`,
-          requiredScenarios: gradeWithReference ? FIFO_PLAYGROUND_PROJECT.requiredScenarios : [],
-          usedIndependentGrader: gradeWithReference,
-          minScoreboardChecks: gradeWithReference ? 100 : 1,
-          minAssertionsPassed: gradeWithReference ? 300 : 1,
+          compiled: runRes.compiled,
+          timedOut: runRes.timedOut,
+          exitCode: runRes.exitCode,
+          stdout: runRes.stdout,
+          stderr: runRes.stderr,
+          requiredScenarios: usedRefGrader ? FIFO_PLAYGROUND_PROJECT.requiredScenarios : [],
+          usedIndependentGrader: usedRefGrader,
+          minScoreboardChecks: usedRefGrader ? 100 : 1,
+          minAssertionsPassed: usedRefGrader ? 300 : 1,
         });
 
-    const duration = Date.now() - startAll;
     return {
       runId,
-      sourceHash,
-      testbenchHash,
+      sourceHash: submittedRtlHash,
+      testbenchHash: submittedTbHash,
+      submittedRtlHash,
+      submittedTbHash,
+      executedRtlHash: hashTextCanonical(effectiveFiles['sync_fifo.sv'] || submittedRtl),
+      executedTbHash,
+      referenceGraderHash: usedRefGrader ? referenceGraderHash : null,
+      workspaceManifestHash,
+      executionManifest,
+      assessmentMode,
+      graderVersion: GRADER_VERSION,
+      simulationSeed,
+      compileOptions: runRes.compileOptions,
       simulator,
       simulatorVersion: simVersion,
       timestamp: new Date().toISOString(),
-      exitCode: simRes ? simRes.exitCode : compileRes.exitCode,
-      duration,
-      compiled,
-      expectedResult: gradeWithReference
+      exitCode: runRes.exitCode,
+      duration: runRes.duration,
+      compiled: runRes.compiled,
+      isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
+      isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
+      expectedResult: usedRefGrader
         ? '10/10 FIFO scenarios + reference scoreboard + assertions PASS'
         : 'Clean compile and simulation run (not auto-graded without reference grader)',
-      actualResult: (simRes?.stdout || compileRes.stderr || '').split(/\r?\n/).filter(Boolean).slice(-1)[0] || grade.verificationStatus,
+      actualResult: (runRes.stdout || runRes.stderr || '').split(/\r?\n/).filter(Boolean).slice(-1)[0] || grade.verificationStatus,
       verificationStatus: grade.verificationStatus,
-      logs,
-      vcd,
+      logs: runRes.logs,
+      vcd: runRes.vcd,
+      resourceUsage: runRes.resourceUsage,
       grade,
     };
   } finally {
-    cleanupDirSafe(workDir);
+    releaseJobSlot();
   }
 }
 
@@ -355,27 +600,34 @@ export function createLocalSimServer() {
       sendJson(200, {
         status: 'ok',
         bind: RUNNER_LIMITS.host,
+        graderVersion: GRADER_VERSION,
         simulators: getAvailableSimulators(),
         limits: RUNNER_LIMITS,
+        queue: getRunnerQueueState(),
+        isolation: ISOLATION_CAPABILITIES,
       });
       return;
     }
 
     if (req.method === 'POST' && (req.url === '/api/compile' || req.url === '/api/run' || req.url === '/api/stop')) {
       let body = '';
+      let tooLarge = false;
       req.on('data', chunk => {
         body += chunk;
-        if (body.length > RUNNER_LIMITS.maxTotalBytes * 2) {
+        if (Buffer.byteLength(body, 'utf8') > RUNNER_LIMITS.maxRequestBytes) {
+          tooLarge = true;
+          sendJson(413, { error: `Request exceeds ${RUNNER_LIMITS.maxRequestBytes} byte limit` });
           req.destroy();
         }
       });
       req.on('end', async () => {
+        if (tooLarge) return;
         try {
           const parsed = JSON.parse(body || '{}');
           if (req.url === '/api/stop') {
             const child = activeProcesses.get(parsed.runId);
             if (child) {
-              try { child.kill('SIGKILL'); } catch {}
+              killProcessTree(child);
               activeProcesses.delete(parsed.runId);
               sendJson(200, { stopped: true, runId: parsed.runId });
             } else {

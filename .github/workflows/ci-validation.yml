@@ -137,6 +137,7 @@ jobs:
           node tests/source_hash_governance.test.mjs
           node tests/cross_sim_negative_gates.test.mjs
           node tests/playground_suite.test.mjs
+          node tests/m3_1_assessment_suite.test.mjs
           node tests/code_blocks_audit.test.mjs
           node tests/ci_negative_gates.test.mjs
           node tests/foundation_chapters.test.mjs
@@ -166,6 +167,7 @@ jobs:
           node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence
           node scripts/verify-verilator-cross-sim.mjs --require-verilator --write-evidence
           node scripts/verify-fifo-project.mjs --write-evidence
+          node scripts/benchmark-vcd-parser.mjs --write-evidence
 
       # Step 12: Evidence Validation (live CI evidence + L4 cross-sim qualification check)
       - name: 12. Run Evidence Validation (CODE_BLOCKS_AUDIT + L4 check)
@@ -184,10 +186,12 @@ jobs:
           node scripts/verify-integrity.mjs sv-uvm-app/dist
           node scripts/verify-bundle-size.mjs sv-uvm-app/dist
 
-      # Step 15: Real-Browser E2E Regression (incl. /playground, offline PWA & 6 viewports)
-      - name: 15. Run Real-Browser E2E Suite
+      # Step 15: Real-Browser E2E Regression + Real Browser-to-Runner E2E (M3.1-06)
+      - name: 15. Run Real-Browser E2E & Real Runner E2E Suites
         working-directory: ./sv-uvm-app
-        run: node tests_e2e/run-e2e.mjs
+        run: |
+          node tests_e2e/run-e2e.mjs
+          node tests_e2e/run-real-runner-e2e.mjs
 
       # Step 15.5: Verify Required CI Artifact Manifest (M3-00A) before Upload
       - name: 15b. Verify Required CI Artifact Manifest (non-empty & valid JSON)
@@ -207,7 +211,9 @@ jobs:
             docs/evidence/apb-spi-evidence.json
             docs/evidence/verilator-cross-sim-evidence.json
             docs/evidence/fifo-project-evidence.json
+            docs/evidence/vcd-benchmark-evidence.json
             docs/evidence/e2e-report.json
+            docs/evidence/real-runner-e2e-report.json
             docs/evidence/artifact-manifest.json
             docs/evidence/m1_5-screenshots/
             CODE_BLOCKS_AUDIT.json
