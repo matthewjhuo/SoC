@@ -387,3 +387,138 @@ export const BOOTCAMP_24_WEEKS = Object.freeze([
     reviewRecommendation: '匯出學習進度 JSON 備份，並依 Dashboard 弱項技能清單進行考前精準複習。',
   },
 ]);
+
+// P1-02: Concrete, itemized Professional Track extensions (+181h across 24 weeks => 350h total).
+// Every item explicitly declares its work category and availability ('available' vs 'planned').
+// M2.1 rule: 'available' REQUIRES a `resource` (existing in-app route or chapter route) that ships today;
+// anything without a shipped backing asset is 'planned' and is rendered as Planned in the dashboard.
+export const PROFESSIONAL_WEEKLY_EXTENSIONS = Object.freeze({
+  1: [
+    { category: 'Coding Lab', title: '以 Icarus Verilog 獨立編寫 8-bit 有號／無號飽和算術模組與自檢 TB', hours: 4, availability: 'available', resource: '/foundation/fnd-ch3' },
+    { category: 'Debug Challenge', title: '分析混合有號無號比較與位寬截斷之波形除錯紀錄', hours: 3, availability: 'planned' },
+  ],
+  2: [
+    { category: 'Coding Lab', title: '實作 8-to-3 優先編碼器與可參數化移位暫存器（驗證零 Latch）', hours: 4, availability: 'available', resource: '/foundation/fnd-ch5' },
+    { category: 'Regression', title: '建立全輸入窮舉回歸與負向毛刺注入測試腳本', hours: 3, availability: 'planned' },
+  ],
+  3: [
+    { category: 'Coding Lab', title: '實作兩級 Reset Synchronizer 與 5 狀態封包 FSM（含非法態注入）', hours: 4, availability: 'available', resource: '/foundation/fnd-ch9' },
+    { category: 'Debug Challenge', title: '完成 Setup/Hold Slack 違規修復與 /dv-calculators Async FIFO 深度分析', hours: 3, availability: 'available', resource: '/dv-calculators' },
+  ],
+  4: [
+    { category: 'Coding Lab', title: '實作帶背壓 2-stage Skid Buffer 並整合 Golden Model + Watchdog', hours: 4, availability: 'planned' },
+    { category: 'Regression', title: '撰寫可重現 Makefile（含 pyslang lint + iverilog + 負向日誌檢查）', hours: 3, availability: 'available', resource: '/foundation/fnd-ch12' },
+  ],
+  5: [
+    { category: 'Coding Lab', title: '建立 SystemVerilog 封包結構（packed struct / union）與 4-state X 態傳播測試', hours: 4, availability: 'planned' },
+    { category: 'Debug Challenge', title: '於 /dv-studio 完成全 4 組 7-Region Event Queue 競態診斷', hours: 3, availability: 'available', resource: '/dv-studio' },
+  ],
+  6: [
+    { category: 'Coding Lab', title: '以 Queue + Associative Array 實作亂序交易比對 Scoreboard 模型', hours: 4, availability: 'planned' },
+    { category: 'Verification Plan', title: '建立資料結構邊界案例（空佇列、重複鍵值、極端深度）測試清單', hours: 3, availability: 'planned' },
+  ],
+  7: [
+    { category: 'Coding Lab', title: '實作可重入 automatic task 並發匯流排交易器與 Package 隔離專案', hours: 4, availability: 'planned' },
+    { category: 'Regression', title: '以 plusargs 驅動多組測試案例並自動產出通過率彙整表', hours: 3, availability: 'planned' },
+  ],
+  8: [
+    { category: 'Coding Lab', title: '設計含 Clocking Block 與 Modport 的 APB/SPI 驗證介面封裝', hours: 4, availability: 'planned' },
+    { category: 'Debug Challenge', title: '於 /waveform-lab 完成 APB/AHB/SPI/CDC 違規波形診斷與 Bug-Hunt', hours: 3, availability: 'available', resource: '/waveform-lab' },
+  ],
+  9: [
+    { category: 'Coding Lab', title: '撰寫完整 Transaction 類別階層（copy/compare/clone/$cast 多型實作）', hours: 4, availability: 'planned' },
+    { category: 'Debug Challenge', title: '除錯 5 題 OOP 靜態繫結、淺拷貝與空句柄缺陷案例', hours: 3, availability: 'planned' },
+  ],
+  10: [
+    { category: 'Coding Lab', title: '實作含權重分佈、solve-before 與 soft override 之 AXI/APB 隨機交易器', hours: 4, availability: 'planned' },
+    { category: 'Regression', title: '執行 50-seed 隨機回歸並統計約束分佈偏移與無解衝突診斷', hours: 3, availability: 'planned' },
+  ],
+  11: [
+    { category: 'Verification Plan', title: '於 /vplan-studio 撰寫完整功能驗證計畫（需求→測試→覆蓋點映射）', hours: 4, availability: 'available', resource: '/vplan-studio' },
+    { category: 'Coverage Closure', title: '實作 Covergroup/Cross Bins 並針對覆蓋缺口撰寫定向收斂測試', hours: 3, availability: 'planned' },
+  ],
+  12: [
+    { category: 'Coding Lab', title: '於 /vplan-studio 合成並整合 6 條協定 SVA 斷言與 anti-vacuous cover property', hours: 4, availability: 'available', resource: '/vplan-studio' },
+    { category: 'Debug Challenge', title: '演練並修復 5 題 SVA 空洞通過、disable iff 與多拍序列誤報缺陷', hours: 4, availability: 'planned' },
+  ],
+  13: [
+    { category: 'Coding Lab', title: '從零搭建最小可運行 UVM Test + Env + Agent 骨架（Full-SV 模擬環境）', hours: 5, availability: 'planned' },
+    { category: 'Debug Challenge', title: '於 /dv-studio 完成 UVM Phase 與 Objection 零時間退出／掛起除錯', hours: 3, availability: 'available', resource: '/dv-studio' },
+  ],
+  14: [
+    { category: 'Coding Lab', title: '實作 Factory Type/Instance Override 錯誤注入與 config_db 層級配置矩陣', hours: 5, availability: 'planned' },
+    { category: 'Verification Plan', title: '撰寫 UVM 元件重用與配置邊界檢查表', hours: 3, availability: 'planned' },
+  ],
+  15: [
+    { category: 'Coding Lab', title: '完成 Active/Passive Agent（Driver/Monitor/Sequencer）協定採樣與驅動', hours: 5, availability: 'planned' },
+    { category: 'Debug Challenge', title: '定位並修復 Phase 執行順序、Drain Time 遺失尾筆交易等 5 題實作除錯', hours: 3, availability: 'planned' },
+  ],
+  16: [
+    { category: 'Coding Lab', title: '實作雙通道 `uvm_analysis_imp_decl` Scoreboard 與參考模型比對器', hours: 5, availability: 'planned' },
+    { category: 'Regression', title: '建立自動化回歸失敗分類（Failure Bucketing）與決定性日誌解析器', hours: 3, availability: 'planned' },
+  ],
+  17: [
+    { category: 'Coding Lab', title: '實作多優先級 Sequence Library、仲裁模式切換與 Response 回傳路徑', hours: 5, availability: 'planned' },
+    { category: 'Coverage Closure', title: '針對 Sequence 組合與背壓邊界進行覆蓋率缺口分析與補測', hours: 3, availability: 'planned' },
+  ],
+  18: [
+    { category: 'Coding Lab', title: '實作跨介面 Virtual Sequence（APB 設定 + SPI 收發 + 中斷處理）與 Callback', hours: 5, availability: 'planned' },
+    { category: 'Regression', title: '執行 100-seed 並發壓力回歸與異常復原測試', hours: 3, availability: 'planned' },
+  ],
+  19: [
+    { category: 'Coding Lab', title: '於 /ral-lab 與 UVM 環境完成完整 RAL 暫存器模型、Adapter 與 Explicit Predictor', hours: 5, availability: 'available', resource: '/ral-lab' },
+    { category: 'Coverage Closure', title: '完成暫存器位元翻轉（Bit-Bash）、重置值與非法寫入覆蓋收斂', hours: 3, availability: 'planned' },
+  ],
+  20: [
+    { category: 'Coding Lab', title: '整合前後門混合測試與 SoC 記憶體映射（Boot Remap / Byte-Lane Mask）驗證', hours: 5, availability: 'planned' },
+    { category: 'Verification Plan', title: '建立 SoC 子系統暫存器與位址解碼驗證計畫（含錯誤回應策略）', hours: 3, availability: 'available', resource: '/vplan-studio' },
+  ],
+  21: [
+    { category: 'Coding Lab', title: '執行 Icarus + Verilator 雙模擬器交叉驗證（11 篇 SoC L3/L4 實驗）', hours: 5, availability: 'planned' },
+    { category: 'Debug Challenge', title: '於 /ip-protocols 與 /waveform-lab 完成 AMBA APB/AHB/AXI4 邊界除錯', hours: 3, availability: 'available', resource: '/ip-protocols' },
+  ],
+  22: [
+    { category: 'Final Project', title: 'Synchronous FIFO / DMA 仲裁子系統端到端驗證專案（實作＋斷言＋覆蓋率）', hours: 5, availability: 'planned' },
+    { category: 'Coverage Closure', title: '達成 100% 狀態轉移與滿／空／同時讀寫邊界覆蓋收斂', hours: 3, availability: 'planned' },
+  ],
+  23: [
+    { category: 'Final Project', title: 'APB-to-SPI 橋接專案完整簽核（AMB-SPI-01..03、WAIT_CYCLES 0/1/2/5/10、斷言與記分板）', hours: 5, availability: 'available', resource: '/soc-spi-project' },
+    { category: 'Verification Plan', title: '完成 /agentic-dv-lab ADV 3.0 四階段閉環與 Waiver 審查報告', hours: 3, availability: 'available', resource: '/agentic-dv-lab' },
+  ],
+  24: [
+    { category: 'Final Project', title: '端到端 SoC 驗證作品集總結報告（vPlan + Regression + Coverage + Traceability）', hours: 5, availability: 'planned' },
+    { category: 'Regression', title: '完成 /mock-exam 計時全真考與 6 領域白板系統架構答辯演練', hours: 3, availability: 'available', resource: '/mock-exam' },
+  ],
+});
+
+export function getProfessionalDeliverablesForWeek(weekNum) {
+  return PROFESSIONAL_WEEKLY_EXTENSIONS[weekNum] || [];
+}
+
+export function getBootcampWorkloadSummary() {
+  const standardHours = BOOTCAMP_24_WEEKS.reduce((sum, w) => sum + w.estimatedHours, 0);
+  let professionalExtraHours = 0;
+  let availableExtraHours = 0;
+  let plannedExtraHours = 0;
+  const byCategory = {};
+
+  for (const w of BOOTCAMP_24_WEEKS) {
+    for (const item of getProfessionalDeliverablesForWeek(w.week)) {
+      professionalExtraHours += item.hours;
+      if (item.availability === 'available') availableExtraHours += item.hours;
+      else plannedExtraHours += item.hours;
+      byCategory[item.category] = (byCategory[item.category] || 0) + item.hours;
+    }
+  }
+
+  return {
+    totalWeeks: BOOTCAMP_24_WEEKS.length,
+    standardTrackHours: standardHours,
+    professionalExtraHours,
+    professionalTrackHours: standardHours + professionalExtraHours,
+    availableExtraHours,
+    plannedExtraHours,
+    byCategory,
+  };
+}
+

@@ -15,11 +15,17 @@ assert.equal(live.summary.unverifiedCompanionC, 3, 'expected 3 DPI-C companion f
 assert.equal(live.summary.unverifiedSupplementary, 11, 'expected 11 supplementary SoC reference blocks');
 assert.equal(live.summary.projectRtlBlocks, 1, 'expected 1 standalone project RTL block (apb_spi)');
 
-// L0-L5 honest qualification assertions (never promote L1 syntax check to L2/L3 simulation)
-assert.equal(live.summary.byVerificationLevel.L3, 52, 'expected 52 L3-simulation-verified chapter labs');
+// L0-L5 honest qualification assertions (never promote L1 syntax check to L2/L3 simulation, or lint to L4)
+const l3PlusL4 = live.summary.byVerificationLevel.L3 + live.summary.byVerificationLevel.L4;
+assert.equal(l3PlusL4, 52, 'expected 52 simulated chapter labs (L3 + L4 combined)');
+if (live.summary.evidenceFreshness.verilatorCrossSim) {
+  assert.ok(live.summary.byVerificationLevel.L4 >= 11, 'when fresh Verilator cross-sim evidence is present, >=11 SoC labs must be L4');
+} else {
+  assert.equal(live.summary.byVerificationLevel.L4, 0, 'L4 requires verified fresh dual-simulator evidence');
+  assert.equal(live.summary.byVerificationLevel.L3, 52, 'expected 52 L3-simulation-verified chapter labs locally');
+}
 assert.equal(live.summary.byVerificationLevel.L1, 223, 'expected 223 L1-syntax-checked primary labs via pyslang');
 assert.equal(live.summary.byVerificationLevel.L0, 14, 'expected 14 L0 blocks (3 companion C + 11 supplementary)');
-assert.equal(live.summary.byVerificationLevel.L4, 0, 'L4 requires verified cross-simulator evidence');
 assert.equal(live.summary.byVerificationLevel.L5, 0, 'L5 requires explicit human engineering sign-off');
 assert.equal(live.summary.evidenceFreshness.pyslang, true, 'pyslang evidence must be hash-fresh');
 assert.equal(live.summary.evidenceFreshness.icarusLabs, true, 'icarus labs evidence must be hash-fresh');

@@ -1,4 +1,5 @@
-// Learning Intelligence Profile Storage, Schema Versioning (v2), Migration, Backup & Recovery (M2-09)
+// Learning Intelligence Profile Storage, Schema Versioning (v3), Migration, Backup & Recovery
+// M2-09 + M2.1 P1-01 (Strict separation of Student Lab Execution Evidence & Project Evidence)
 // Preserves 100% backward compatibility with soc_learning_progress_v1, sv_uvm_progress,
 // soc_entitlement_state_v1, bookmarks, wrong question bank, quiz results, and Privacy JSON export/import.
 
@@ -11,21 +12,27 @@ import {
 } from './learningProgress.js';
 import { DEFAULT_LEARNING_PATH_ID, LEARNING_PATHS } from '../data/learningPaths.js';
 
-export const PROFILE_SCHEMA_VERSION = 2;
+export const PROFILE_SCHEMA_VERSION = 3;
 export const PROFILE_KEY = 'soc_learning_profile_v2';
 export const BACKUP_KEY = 'soc_learning_backup_v2';
 export const PROFILE_EVENT = 'soc-learning-profile-changed';
 
 const VALID_PATH_IDS = new Set(LEARNING_PATHS.map(p => p.id));
+const VALID_BOOTCAMP_TRACKS = new Set(['standard', 'professional']);
 
 export function createDefaultProfile() {
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
     activeLearningPath: DEFAULT_LEARNING_PATH_ID,
+    bootcampTrack: 'standard',
     pathSwitchHistory: [],
     diagnosticResult: null,
     diagnosticHistory: [],
+    // P1-01: Explicit student hands-on evidence ONLY (NEVER auto-populated from reading or quizzes!)
+    labExecutions: {},
+    projectEvidence: {},
     migratedFromV1At: null,
+    migratedFromV2At: null,
     updatedAt: null,
   };
 }
@@ -56,12 +63,47 @@ function sanitizeDiagnosticSummary(raw) {
   };
 }
 
+function sanitizeLabExecutions(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [chId, rec] of Object.entries(raw)) {
+    if (!chId || !rec || typeof rec !== 'object') continue;
+    if (rec.status !== 'PASS') continue;
+    if (typeof rec.simulator !== 'string' || !rec.simulator.trim()) continue;
+    out[chId] = {
+      status: 'PASS',
+      simulator: rec.simulator.trim().slice(0, 60),
+      passLine: typeof rec.passLine === 'string' ? rec.passLine.slice(0, 200) : 'PASS',
+      evidenceType: typeof rec.evidenceType === 'string' ? rec.evidenceType.slice(0, 40) : 'local-sim-log',
+      executedAt: typeof rec.executedAt === 'string' ? rec.executedAt : null,
+    };
+  }
+  return out;
+}
+
+function sanitizeProjectEvidence(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [projId, rec] of Object.entries(raw)) {
+    if (!projId || !rec || typeof rec !== 'object') continue;
+    if (rec.status !== 'completed') continue;
+    out[projId] = {
+      status: 'completed',
+      title: typeof rec.title === 'string' ? rec.title.slice(0, 120) : projId,
+      evidenceNote: typeof rec.evidenceNote === 'string' ? rec.evidenceNote.slice(0, 300) : '',
+      completedAt: typeof rec.completedAt === 'string' ? rec.completedAt : null,
+    };
+  }
+  return out;
+}
+
 function sanitizeProfileObject(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  if (raw.schemaVersion !== PROFILE_SCHEMA_VERSION && raw.schemaVersion !== 1) return null;
+  if (![1, 2, 3].includes(raw.schemaVersion)) return null;
   const activeLearningPath = VALID_PATH_IDS.has(raw.activeLearningPath)
     ? raw.activeLearningPath
     : DEFAULT_LEARNING_PATH_ID;
+  const bootcampTrack = VALID_BOOTCAMP_TRACKS.has(raw.bootcampTrack) ? raw.bootcampTrack : 'standard';
   const pathSwitchHistory = Array.isArray(raw.pathSwitchHistory)
     ? raw.pathSwitchHistory
         .filter(e => e && VALID_PATH_IDS.has(e.to) && typeof e.switchedAt === 'string')
@@ -74,10 +116,14 @@ function sanitizeProfileObject(raw) {
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
     activeLearningPath,
+    bootcampTrack,
     pathSwitchHistory,
     diagnosticResult,
     diagnosticHistory,
+    labExecutions: sanitizeLabExecutions(raw.labExecutions),
+    projectEvidence: sanitizeProjectEvidence(raw.projectEvidence),
     migratedFromV1At: typeof raw.migratedFromV1At === 'string' ? raw.migratedFromV1At : null,
+    migratedFromV2At: typeof raw.migratedFromV2At === 'string' ? raw.migratedFromV2At : null,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
   };
 }
@@ -108,10 +154,6 @@ export function saveLearningProfile(storage, profile) {
   }
 }
 
-/**
- * Switch active learning path while strictly preserving 100% of existing progress,
- * quizzes, wrong question bank, bookmarks, and notes.
- */
 export function setActiveLearningPath(storage, pathId, now = new Date().toISOString()) {
   if (!VALID_PATH_IDS.has(pathId)) {
     return { saved: false, error: `Unknown learning path: ${pathId}`, profile: readLearningProfile(storage) };
@@ -128,9 +170,67 @@ export function setActiveLearningPath(storage, pathId, now = new Date().toISOStr
   return saveLearningProfile(storage, next);
 }
 
+export function setBootcampTrack(storage, trackId, now = new Date().toISOString()) {
+  if (!VALID_BOOTCAMP_TRACKS.has(trackId)) {
+    return { saved: false, error: `Unknown bootcamp track: ${trackId}`, profile: readLearningProfile(storage) };
+  }
+  const current = readLearningProfile(storage);
+  return saveLearningProfile(storage, { ...current, bootcampTrack: trackId, updatedAt: now });
+}
+
 /**
- * Persist diagnostic assessment result & history (optionally updating active path).
+ * Explicitly record verified student lab simulation execution evidence (P1-01).
+ * NEVER inferred automatically from chapter reading or quiz scores.
  */
+export function recordStudentLabExecution(storage, chapterId, meta = {}, now = new Date().toISOString()) {
+  if (typeof chapterId !== 'string' || !chapterId.trim()) {
+    return { saved: false, error: 'Invalid chapterId', profile: readLearningProfile(storage) };
+  }
+  if (meta.status !== 'PASS' || typeof meta.simulator !== 'string' || !meta.simulator.trim()) {
+    return { saved: false, error: 'Lab execution requires explicit PASS status and simulator name', profile: readLearningProfile(storage) };
+  }
+  const current = readLearningProfile(storage);
+  const next = {
+    ...current,
+    labExecutions: {
+      ...current.labExecutions,
+      [chapterId.trim()]: {
+        status: 'PASS',
+        simulator: meta.simulator.trim(),
+        passLine: typeof meta.passLine === 'string' ? meta.passLine : 'PASS',
+        evidenceType: meta.evidenceType || 'local-sim-log',
+        executedAt: now,
+      },
+    },
+    updatedAt: now,
+  };
+  return saveLearningProfile(storage, next);
+}
+
+/**
+ * Explicitly record student project completion evidence (P1-01).
+ */
+export function recordProjectEvidence(storage, projectId, meta = {}, now = new Date().toISOString()) {
+  if (typeof projectId !== 'string' || !projectId.trim()) {
+    return { saved: false, error: 'Invalid projectId', profile: readLearningProfile(storage) };
+  }
+  const current = readLearningProfile(storage);
+  const next = {
+    ...current,
+    projectEvidence: {
+      ...current.projectEvidence,
+      [projectId.trim()]: {
+        status: 'completed',
+        title: meta.title || projectId.trim(),
+        evidenceNote: meta.evidenceNote || '',
+        completedAt: now,
+      },
+    },
+    updatedAt: now,
+  };
+  return saveLearningProfile(storage, next);
+}
+
 export function saveDiagnosticAssessment(storage, evaluation, options = {}) {
   const now = options.now || new Date().toISOString();
   const summary = sanitizeDiagnosticSummary({ ...evaluation, completedAt: now });
@@ -148,9 +248,6 @@ export function saveDiagnosticAssessment(storage, evaluation, options = {}) {
   return saveLearningProfile(storage, next);
 }
 
-/**
- * Merge v1 progress + v2 profile into a single read-only view for recommendation/dashboard engines.
- */
 export function readCombinedLearningState(storage) {
   const progress = readLearningProgress(storage);
   const profile = readLearningProfile(storage);
@@ -158,16 +255,17 @@ export function readCombinedLearningState(storage) {
     ...progress,
     schemaVersion: PROFILE_SCHEMA_VERSION,
     activeLearningPath: profile.activeLearningPath,
+    bootcampTrack: profile.bootcampTrack,
     pathSwitchHistory: profile.pathSwitchHistory,
     diagnosticResult: profile.diagnosticResult,
     diagnosticHistory: profile.diagnosticHistory,
+    labExecutions: profile.labExecutions,
+    projectEvidence: profile.projectEvidence,
     migratedFromV1At: profile.migratedFromV1At,
+    migratedFromV2At: profile.migratedFromV2At,
   };
 }
 
-/**
- * Create an automatic/manual local backup snapshot containing BOTH v1 progress and v2 profile.
- */
 export function createLearningBackup(storage, reason = 'manual', now = new Date().toISOString()) {
   const target = storage ?? globalThis.localStorage;
   const snapshot = {
@@ -187,9 +285,6 @@ export function createLearningBackup(storage, reason = 'manual', now = new Date(
   }
 }
 
-/**
- * Read last stored backup snapshot (if any).
- */
 export function readLearningBackup(storage) {
   try {
     const target = storage ?? globalThis.localStorage;
@@ -203,9 +298,6 @@ export function readLearningBackup(storage) {
   }
 }
 
-/**
- * Restore both v1 progress and v2 profile cleanly from local backup snapshot (or provided snapshot object).
- */
 export function restoreLearningBackup(storage, explicitSnapshot = null) {
   const target = storage ?? globalThis.localStorage;
   const snapshot = explicitSnapshot || readLearningBackup(target);
@@ -229,31 +321,43 @@ export function restoreLearningBackup(storage, explicitSnapshot = null) {
 }
 
 /**
- * Idempotent v1 -> v2 migration with automatic pre-migration backup snapshot.
- * Never deletes or mutates existing v1 progress fields.
+ * Idempotent v1/v2 -> v3 migration with automatic pre-migration backup snapshot.
+ * Never fabricates labExecutions or projectEvidence from reading/quiz records!
  */
 export function migrateStorageV1ToV2(storage, now = new Date().toISOString()) {
   const target = storage ?? globalThis.localStorage;
   const existingProfileRaw = target?.getItem?.(PROFILE_KEY);
+  let parsedExisting = null;
   if (existingProfileRaw) {
-    const clean = sanitizeProfileObject(JSON.parse(existingProfileRaw));
-    if (clean && clean.schemaVersion === PROFILE_SCHEMA_VERSION) {
-      return { migrated: false, alreadyV2: true, profile: clean };
-    }
+    try { parsedExisting = JSON.parse(existingProfileRaw); } catch {}
   }
-  // Snapshot v1 state BEFORE creating v2 profile
-  const backup = createLearningBackup(target, 'pre-v2-migration', now);
+
+  if (parsedExisting && parsedExisting.schemaVersion === PROFILE_SCHEMA_VERSION) {
+    const clean = sanitizeProfileObject(parsedExisting);
+    if (clean) return { migrated: false, alreadyLatest: true, alreadyV2: true, profile: clean };
+  }
+
+  // Snapshot state BEFORE migrating
+  const backup = createLearningBackup(target, parsedExisting ? 'pre-v3-migration' : 'pre-v2-migration', now);
   const v1Progress = readLearningProgress(target);
   const hasExistingData = Object.keys(v1Progress.completed || {}).length > 0 ||
     Object.keys(v1Progress.quizzes || {}).length > 0;
+
+  const base = parsedExisting ? (sanitizeProfileObject(parsedExisting) || createDefaultProfile()) : createDefaultProfile();
   const nextProfile = {
-    ...createDefaultProfile(),
-    migratedFromV1At: hasExistingData ? now : null,
+    ...base,
+    schemaVersion: PROFILE_SCHEMA_VERSION,
+    // Strictly preserve existing labExecutions only (never auto-generate from completed/quizzes!)
+    labExecutions: sanitizeLabExecutions(parsedExisting?.labExecutions),
+    projectEvidence: sanitizeProjectEvidence(parsedExisting?.projectEvidence),
+    migratedFromV1At: base.migratedFromV1At || (hasExistingData && !parsedExisting ? now : null),
+    migratedFromV2At: parsedExisting && parsedExisting.schemaVersion === 2 ? now : base.migratedFromV2At,
     updatedAt: now,
   };
   const saved = saveLearningProfile(target, nextProfile);
   return {
     migrated: saved.saved,
+    alreadyLatest: false,
     alreadyV2: false,
     backupCreated: backup.ok,
     preservedCompletedCount: Object.keys(v1Progress.completed || {}).length,
@@ -262,10 +366,6 @@ export function migrateStorageV1ToV2(storage, now = new Date().toISOString()) {
   };
 }
 
-/**
- * Unified Privacy Export (v2): backward-compatible with v1 importers (top-level version: 1 + all v1 fields)
- * while embedding schemaVersion: 2 and learningProfile for full v2 round-trip fidelity!
- */
 export function exportUnifiedProgressJson(storage, exportedAt = new Date().toISOString()) {
   const progress = readLearningProgress(storage);
   const profile = readLearningProfile(storage);
@@ -278,10 +378,6 @@ export function exportUnifiedProgressJson(storage, exportedAt = new Date().toISO
   }, null, 2);
 }
 
-/**
- * Unified Privacy Import: accepts BOTH legacy v1 JSON exports AND v2 unified exports,
- * automatically saving a pre-import recovery backup first!
- */
 export function importUnifiedProgressJson(storage, rawJson, now = new Date().toISOString()) {
   let parsed;
   try {
@@ -292,7 +388,6 @@ export function importUnifiedProgressJson(storage, rawJson, now = new Date().toI
   if (!parsed || typeof parsed !== 'object') {
     return { imported: false, error: '無效的進度備份內容。' };
   }
-  // Auto-backup current state before overwriting
   createLearningBackup(storage, 'pre-import-backup', now);
 
   const v1Res = importLearningProgressJson(storage, JSON.stringify(parsed));
@@ -307,7 +402,7 @@ export function importUnifiedProgressJson(storage, rawJson, now = new Date().toI
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT));
   return {
     imported: true,
-    schemaVersion: parsed.schemaVersion === 2 ? 2 : 1,
+    schemaVersion: [2, 3].includes(parsed.schemaVersion) ? parsed.schemaVersion : 1,
     progress: v1Res.progress,
     profile,
   };

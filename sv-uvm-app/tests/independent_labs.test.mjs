@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { independentLabs } from '../data_sources/independentLabs.js';
+import { buildSourceHashBundle } from '../../scripts/lib/sourceHash.mjs';
+import { collectEvidenceProvenance } from '../../scripts/lib/evidenceProvenance.mjs';
 
 // Deterministic simulation log parser (M1 / P0-05):
 // Explicitly fails on UVM_ERROR, UVM_FATAL, ERROR:, FAIL:, FATAL:, timeout, or missing PASS:,
@@ -116,7 +117,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const outPath = path.join(rootDir, 'docs', 'evidence', 'icarus-labs-evidence.json');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     const nowIso = new Date().toISOString();
-    const gitMeta = getGitMeta(rootDir);
     const sourceFiles = [
       'sv-uvm-app/data_sources/independentLabs.js',
       'sv-uvm-app/data_sources/socIndependentLabs.js',
@@ -124,22 +124,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       'sv-uvm-app/public/uvmChapters.json',
       'sv-uvm-app/public/socChapters.json',
     ];
-    const sourceHashes = {};
-    for (const rel of sourceFiles) {
-      const full = path.join(rootDir, rel);
-      if (fs.existsSync(full)) sourceHashes[rel] = sha256File(full);
-    }
+    const hashBundle = buildSourceHashBundle(rootDir, sourceFiles);
+    const provenance = collectEvidenceProvenance(rootDir, sourceFiles);
     const evidence = {
+      ...hashBundle,
       toolName: 'Icarus Verilog',
       toolVersion: icarusVersion,
       command: 'node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence',
       verifiedAt: nowIso.slice(0, 10),
       timestamp: nowIso,
-      gitRevision: gitMeta.gitRevision,
-      gitBranch: gitMeta.gitBranch,
-      gitWorkingTreeDirty: gitMeta.gitWorkingTreeDirty,
-      ciWorkflowStatus: 'NOT_RUN',
-      sourceHashes,
+      ...provenance,
       languageStandard: 'IEEE 1800-2012 (-g2012 subset)',
       verificationLevelGranted: 'L3-simulation-verified',
       expectedResult: '52 Icarus-compatible primary labs compile & simulate with PASS: and 0 negative error patterns; 223 full-SV/UVM labs explicitly marked not simulated',
@@ -148,8 +142,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       evidencePath: 'docs/evidence/icarus-labs-evidence.json',
       knownLimitations: [
         'Icarus Verilog 12.0 does not support full IEEE 1800 classes, constraint solvers, covergroups, concurrent SVA, or IEEE 1800.2 UVM.',
-        'Cross-simulator L4 qualification requires a second independent simulator (e.g., Verilator in Linux CI) and is NOT claimed locally.',
-        'GitHub Actions Linux CI workflow has status NOT_RUN for this local branch commit.',
+        'Cross-simulator L4 qualification is decided separately by scripts/verify-verilator-cross-sim.mjs (Verilator binary simulation + Icarus comparison, Linux CI only); this file grants L3 only.',
+        'ciWorkflowStatus distinguishes CI_EXECUTED (GitHub Actions artifact) from LOCAL_EXECUTED_NOT_CI.',
       ],
       summary: { passed, skipped },
       results,

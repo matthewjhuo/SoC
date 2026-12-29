@@ -2,9 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { checkEvidenceFreshness, normalizeTextToCanonicalLf } from '../../scripts/lib/sourceHash.mjs';
 
-const sha256 = text => createHash('sha256').update(String(text || ''), 'utf8').digest('hex');
-const sha256File = filePath => createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+export { checkEvidenceFreshness };
+
+const sha256 = text => createHash('sha256').update(normalizeTextToCanonicalLf(text), 'utf8').digest('hex');
 
 function readJsonIfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
@@ -13,36 +15,6 @@ function readJsonIfExists(filePath) {
   } catch {
     return null;
   }
-}
-
-/**
- * Verifies that an evidence JSON's bound sourceHashes still match the live workspace files.
- * Returns { fresh: boolean, checkedFiles: number, staleFiles: Array<{file, expected, actual}> }.
- * Missing sourceHashes is treated as stale/unverified so unsigned evidence cannot silently pass.
- */
-export function checkEvidenceFreshness(rootDir, evidence) {
-  if (!evidence || typeof evidence !== 'object') {
-    return { fresh: false, checkedFiles: 0, staleFiles: [{ file: '<missing-evidence>', expected: 'object', actual: 'null' }] };
-  }
-  const hashes = evidence.sourceHashes;
-  if (!hashes || typeof hashes !== 'object' || Object.keys(hashes).length === 0) {
-    return { fresh: false, checkedFiles: 0, staleFiles: [{ file: '<missing-sourceHashes>', expected: 'sha256 map', actual: 'none' }] };
-  }
-  const staleFiles = [];
-  let checkedFiles = 0;
-  for (const [rel, expected] of Object.entries(hashes)) {
-    checkedFiles++;
-    const abs = path.join(rootDir, rel);
-    if (!fs.existsSync(abs)) {
-      staleFiles.push({ file: rel, expected, actual: '<missing>' });
-      continue;
-    }
-    const actual = sha256File(abs);
-    if (actual !== expected) {
-      staleFiles.push({ file: rel, expected, actual });
-    }
-  }
-  return { fresh: staleFiles.length === 0, checkedFiles, staleFiles };
 }
 
 function extractExpectedOutput(content) {
@@ -63,17 +35,23 @@ export function buildCodeBlocksAudit(rootDir, options = {}) {
   const rawApbSpi = options.apbSpiEvidence !== undefined
     ? options.apbSpiEvidence
     : readJsonIfExists(path.join(rootDir, 'docs', 'evidence', 'apb-spi-evidence.json'));
+  const rawVerilator = options.verilatorEvidence !== undefined
+    ? options.verilatorEvidence
+    : readJsonIfExists(path.join(rootDir, 'docs', 'evidence', 'verilator-cross-sim-evidence.json'));
 
   const pyslangFreshness = checkEvidenceFreshness(rootDir, rawPyslang);
   const icarusFreshness = checkEvidenceFreshness(rootDir, rawIcarus);
   const apbSpiFreshness = checkEvidenceFreshness(rootDir, rawApbSpi);
+  const verilatorFreshness = rawVerilator ? checkEvidenceFreshness(rootDir, rawVerilator) : { fresh: false };
 
-  // Stale evidence MUST NEVER grant L1 or L3 qualification!
+  // Stale evidence MUST NEVER grant L1, L3, or L4 qualification!
   const pyslangEvidence = pyslangFreshness.fresh ? rawPyslang : null;
   const icarusEvidence = icarusFreshness.fresh ? rawIcarus : null;
   const apbSpiEvidence = apbSpiFreshness.fresh ? rawApbSpi : null;
+  const verilatorEvidence = (verilatorFreshness.fresh && rawVerilator?.mode === 'binary-simulation') ? rawVerilator : null;
   const pyslangVer = pyslangEvidence?.toolVersion || null;
   const icarusVer = icarusEvidence?.toolVersion || null;
+  const verilatorVer = verilatorEvidence?.toolVersion || null;
 
   const blocks = [];
   for (const course of ['sv', 'uvm', 'soc']) {
@@ -90,10 +68,11 @@ export function buildCodeBlocksAudit(rootDir, options = {}) {
 
           const pyBlock = pyslangEvidence?.blocks?.[id];
           const icBlock = icarusEvidence?.results?.[chapter.id];
+          const verBlock = verilatorEvidence?.results?.[chapter.id];
           const isUvm = course === 'uvm';
 
           // Strict L0-L5 qualification backed strictly by real executed tool evidence.
-          // Never promote lint -> compile or compile -> simulation.
+          // Never promote lint -> compile, compile -> simulation, or lint -> L4.
           let verificationLevel = 'L0';
           let verificationLevelLabel = 'L0-unverified-reference';
           let toolName = 'None (reference snippet)';
@@ -102,7 +81,22 @@ export function buildCodeBlocksAudit(rootDir, options = {}) {
           let evidencePath = null;
           let knownLimitations = 'Supplementary teaching snippet; not independently compiled or simulated.';
 
-          if (isPrimary && verificationStatus === 'icarus-regression-verified' && icBlock?.simulated === true) {
+          if (
+            isPrimary &&
+            verificationStatus === 'icarus-regression-verified' &&
+            icBlock?.simulated === true &&
+            verBlock?.crossSimVerified === true &&
+            verBlock?.verilatorSimulated === true &&
+            verBlock?.icarusMatch === true
+          ) {
+            verificationLevel = 'L4';
+            verificationLevelLabel = 'L4-cross-simulator-verified';
+            toolName = pyBlock?.passed ? 'Icarus Verilog + Verilator + pyslang' : 'Icarus Verilog + Verilator';
+            toolVersion = `${icarusVer || '12.0'} | ${verilatorVer || 'Verilator'} | pyslang ${pyslangVer || '12.3.0'}`;
+            lastVerifiedAt = verilatorEvidence.verifiedAt || icarusEvidence.verifiedAt || null;
+            evidencePath = 'docs/evidence/verilator-cross-sim-evidence.json';
+            knownLimitations = 'Dual-simulator L4 verified (Icarus + Verilator binary simulation matched); L5 requires explicit human engineering sign-off.';
+          } else if (isPrimary && verificationStatus === 'icarus-regression-verified' && icBlock?.simulated === true) {
             verificationLevel = 'L3';
             verificationLevelLabel = 'L3-simulation-verified';
             toolName = pyBlock?.passed ? 'Icarus Verilog + pyslang' : 'Icarus Verilog';
@@ -214,7 +208,7 @@ export function buildCodeBlocksAudit(rootDir, options = {}) {
         lastVerifiedAt: apbVerified ? (apbSpiEvidence.verifiedAt || null) : null,
         expectedOutput: 'PASS: APB-to-SPI reset, setup, access, wait-state, back-to-back, collision, and invalid-address checks passed',
         knownLimitations: apbVerified
-          ? 'Verified via Icarus Verilog 12.0 + pyslang 12.3.0; Verilator cross-simulation is BLOCKED locally and NOT_RUN in Linux CI.'
+          ? 'Verified via Icarus Verilog 12.0 + pyslang 12.3.0 (L3); standalone APB-SPI Verilator cross-simulation is tracked separately.'
           : 'STALE EVIDENCE: re-run node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence.',
         evidencePath: apbVerified ? 'docs/evidence/apb-spi-evidence.json' : null,
         sourceProvenance: 'sv-uvm-app/src/pages/SocSpiProjectPage.jsx',
@@ -239,6 +233,7 @@ export function buildCodeBlocksAudit(rootDir, options = {}) {
       pyslang: pyslangFreshness.fresh,
       icarusLabs: icarusFreshness.fresh,
       apbSpi: apbSpiFreshness.fresh,
+      verilatorCrossSim: verilatorFreshness.fresh,
     },
   };
   return { summary, projectBlocks, blocks };

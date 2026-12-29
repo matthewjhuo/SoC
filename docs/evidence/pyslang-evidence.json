@@ -1,20 +1,41 @@
 {
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
   "toolName": "pyslang",
   "toolVersion": "12.3.0",
   "command": "python scripts/verify-sv-pyslang.py --write-evidence",
-  "verifiedAt": "2026-12-28",
-  "timestamp": "2026-12-28T14:48:29Z",
-  "gitRevision": "ca8a0456",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T13:52:54Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "e8fa50959bf31111096e660f6c4cae9699e3172f",
+  "gitRevisionShort": "e8fa5095",
   "gitBranch": "feature/v1.7-learning-intelligence",
   "gitWorkingTreeDirty": true,
-  "ciWorkflowStatus": "NOT_RUN",
+  "sourceFilesDirty": [
+    "v-uvm-app/src/pages/SocSpiProjectPage.jsx"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
   "sourceHashes": {
     "sv-uvm-app/public/svChapters.json": "3a246c9fea00856b6c1f5c555256765d5244984b7a0370883c8322d5cf285970",
     "sv-uvm-app/public/uvmChapters.json": "08d2fbf9bc15925127d6277d28acadd6d1cd9f85924ca4800569307050a1753e",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e",
     "sv-uvm-app/public/foundationChapters.json": "c05e64d86c1daf8e7dbf974141f4d2ea46bae50360e5da2c8b35c32bbf9381a7",
-    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "09b9ac6c098b7d411f2b8ba5a433500972eb96b309547f8e69fdc4c4b36801dd"
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
   },
+  "sourceModes": {
+    "sv-uvm-app/public/svChapters.json": "text-lf",
+    "sv-uvm-app/public/uvmChapters.json": "text-lf",
+    "sv-uvm-app/public/socChapters.json": "text-lf",
+    "sv-uvm-app/public/foundationChapters.json": "text-lf",
+    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
+  },
+  "sourceSnapshotSha256": "e67d1782fe760b28135b44262bc9f23dc3e764efd0bf29a65c48ab32e1d91931",
   "uvmHeadersAvailable": true,
   "languageStandards": [
     "IEEE 1800-2017",
@@ -28,7 +49,7 @@
   "knownLimitations": [
     "pyslang performs static IEEE 1800 syntax/semantic elaboration (L1) only; it does NOT compile or simulate HDL runtime behavior (never L2/L3).",
     "Supplementary non-standalone snippets and 3 DPI-C companion files remain L0.",
-    "GitHub Actions Linux CI workflow has status NOT_RUN for this local branch commit."
+    "ciWorkflowStatus distinguishes CI_EXECUTED (GitHub Actions artifact) from LOCAL_EXECUTED_NOT_CI."
   ],
   "summary": {
     "primaryTotal": 275,

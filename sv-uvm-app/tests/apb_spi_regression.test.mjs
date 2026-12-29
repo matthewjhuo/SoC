@@ -11,6 +11,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { buildSourceHashBundle, normalizeTextToCanonicalLf } from '../../scripts/lib/sourceHash.mjs';
+import { collectEvidenceProvenance } from '../../scripts/lib/evidenceProvenance.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const pagePath = path.join(rootDir, 'sv-uvm-app/src/pages/SocSpiProjectPage.jsx');
@@ -395,13 +397,6 @@ try {
   console.log(passLine);
 
   if (process.argv.includes('--write-evidence')) {
-    const getGit = args => {
-      try {
-        return execFileSync('git', args, { cwd: rootDir, encoding: 'utf8', timeout: 5000 }).trim();
-      } catch {
-        return 'unknown';
-      }
-    };
     let icarusVer = 'unknown';
     try {
       icarusVer = execFileSync('iverilog', ['-V'], { encoding: 'utf8', timeout: 5000 }).split(/\r?\n/)[0].trim();
@@ -409,27 +404,25 @@ try {
     const nowIso = new Date().toISOString();
     const outPath = path.join(rootDir, 'docs', 'evidence', 'apb-spi-evidence.json');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    const sourceFiles = ['sv-uvm-app/src/pages/SocSpiProjectPage.jsx'];
+    const hashBundle = buildSourceHashBundle(rootDir, sourceFiles);
+    const provenance = collectEvidenceProvenance(rootDir, sourceFiles);
     const evidence = {
+      ...hashBundle,
       toolName: 'Icarus Verilog',
       toolVersion: icarusVer,
       command: 'node sv-uvm-app/tests/apb_spi_regression.test.mjs --write-evidence',
       verifiedAt: nowIso.slice(0, 10),
       timestamp: nowIso,
-      gitRevision: getGit(['rev-parse', '--short', 'HEAD']),
-      gitBranch: getGit(['rev-parse', '--abbrev-ref', 'HEAD']),
-      gitWorkingTreeDirty: Boolean(getGit(['status', '--porcelain'])),
-      ciWorkflowStatus: 'NOT_RUN',
-      sourceHashes: {
-        'sv-uvm-app/src/pages/SocSpiProjectPage.jsx': createHash('sha256').update(fs.readFileSync(pagePath)).digest('hex'),
-      },
-      rtlSha256: createHash('sha256').update(apbSpiRtl, 'utf8').digest('hex'),
+      ...provenance,
+      rtlSha256: createHash('sha256').update(normalizeTextToCanonicalLf(apbSpiRtl), 'utf8').digest('hex'),
       verificationLevelGranted: 'L3-simulation-verified',
       expectedResult: 'All APB-to-SPI scenarios (WAIT_CYCLES=0,1,2,5,10; AMB-SPI-01..03; assertions; scoreboard; TT-01..TT-07) pass with PASS:',
       actualResult: passLine,
       exitCode: 0,
       evidencePath: 'docs/evidence/apb-spi-evidence.json',
       knownLimitations: [
-        'Single-simulator L3 verification in Icarus Verilog 12.0; Verilator cross-simulation is BLOCKED locally and NOT_RUN in GitHub Actions.',
+        'Single-simulator L3 verification in Icarus Verilog 12.0; Verilator cross-simulation is tracked separately.',
         'AMB-SPI-01..03 are Approved Teaching IP Design Decisions layered over AMBA APB + S12SPIV3 register map (NOT claimed as original NXP S12SPIV3 requirements).',
       ],
     };

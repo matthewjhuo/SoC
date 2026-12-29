@@ -16,6 +16,9 @@ import {
   PROFILE_SCHEMA_VERSION,
   readLearningProfile,
   setActiveLearningPath,
+  setBootcampTrack,
+  recordStudentLabExecution,
+  recordProjectEvidence,
   saveDiagnosticAssessment,
   readCombinedLearningState,
   createLearningBackup,
@@ -120,10 +123,35 @@ assert.equal(readLearningProgress(freshStorage).completed['uvm-ch1'], true);
 
 const impV2 = importUnifiedProgressJson(freshStorage, v2Export);
 assert.equal(impV2.imported, true);
-assert.equal(impV2.schemaVersion, 2);
+assert.equal(impV2.schemaVersion, PROFILE_SCHEMA_VERSION);
 assert.equal(readLearningProfile(freshStorage).activeLearningPath, 'dv-interview-preparation');
 assert.equal(readLearningProfile(freshStorage).diagnosticResult.overallAccuracy, 100);
 assert.ok(freshStorage.getItem(BACKUP_KEY), 'Pre-import backup must be written automatically');
+
+// 6. M2.1 P1-01 Schema v2 -> v3 migration MUST NOT fabricate student labExecutions from reading/quiz!
+{
+  const v2Storage = createMemoryStorage();
+  setChapterCompleted(v2Storage, 'fnd-ch1', true);
+  recordQuizAttempt(v2Storage, 'fnd-ch1', 5, 5);
+  v2Storage.setItem(PROFILE_KEY, JSON.stringify({
+    schemaVersion: 2,
+    activeLearningPath: 'digital-design-foundation',
+    pathSwitchHistory: [],
+    diagnosticResult: null,
+    diagnosticHistory: [],
+  }));
+  const migV3 = migrateStorageV1ToV2(v2Storage, '2026-12-28T15:00:00Z');
+  assert.equal(migV3.migrated, true);
+  assert.equal(migV3.profile.schemaVersion, 3);
+  assert.deepEqual(migV3.profile.labExecutions, {}, 'Migration must NEVER fabricate labExecutions from reading/quiz');
+  assert.deepEqual(migV3.profile.projectEvidence, {});
+  assert.equal(setBootcampTrack(v2Storage, 'professional').saved, true);
+  assert.equal(recordStudentLabExecution(v2Storage, 'fnd-ch1', { status: 'FAIL', simulator: 'iverilog' }).saved, false, 'Must reject non-PASS lab execution');
+  assert.equal(recordStudentLabExecution(v2Storage, 'fnd-ch1', { status: 'PASS', simulator: 'Icarus Verilog 12.0' }).saved, true);
+  assert.equal(recordProjectEvidence(v2Storage, 'apb-spi', { title: 'APB-to-SPI Bridge' }).saved, true);
+  assert.equal(readLearningProfile(v2Storage).labExecutions['fnd-ch1'].status, 'PASS');
+  assert.equal(readLearningProfile(v2Storage).projectEvidence['apb-spi'].status, 'completed');
+}
 
 // Negative: corrupt import rejected
 assert.equal(importUnifiedProgressJson(freshStorage, '{broken').imported, false);

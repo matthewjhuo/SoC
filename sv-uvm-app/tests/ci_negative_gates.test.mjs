@@ -60,8 +60,9 @@ try {
       'errs = [d for d in tree.diagnostics if eng.getSeverity(d.code, d.location) in (pyslang.DiagnosticSeverity.Error, pyslang.DiagnosticSeverity.Fatal)]',
       'sys.exit(1 if errs else 0)',
     ].join('\n'));
+    const pyBin = process.platform === 'win32' ? 'python' : 'python3';
     try {
-      execFileSync('python', [pyCheck], { cwd: rootDir, timeout: 10000, stdio: 'pipe' });
+      execFileSync(pyBin, [pyCheck], { cwd: rootDir, timeout: 10000, stdio: 'pipe' });
     } catch (err) {
       pyslangRejected = err.status === 1;
     }
@@ -191,6 +192,7 @@ try {
   // -------------------------------------------------------------------------
   {
     const stalePyslang = {
+      hashSchemaVersion: 2,
       toolName: 'pyslang',
       toolVersion: '12.3.0',
       verifiedAt: '2026-01-01',
@@ -200,6 +202,7 @@ try {
       blocks: { 'sv-ch1:sec0': { passed: true } },
     };
     const staleIcarus = {
+      hashSchemaVersion: 2,
       toolName: 'Icarus Verilog',
       toolVersion: '12.0',
       verifiedAt: '2026-01-01',
@@ -209,6 +212,7 @@ try {
       results: { 'sv-ch1': { simulated: true, passLine: 'PASS: stale' } },
     };
     const staleApb = {
+      hashSchemaVersion: 2,
       toolName: 'Icarus Verilog',
       toolVersion: '12.0',
       verifiedAt: '2026-01-01',

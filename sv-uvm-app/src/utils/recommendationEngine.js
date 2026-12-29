@@ -1,16 +1,18 @@
-// Deterministic Offline Learning Recommendation & Competency Engine (M2-06 + M2-07)
-// Strictly separates 4 evidence layers:
-//   1. Reading Progress        (chapters marked read)
-//   2. Quiz Performance        (attempted chapters & latest/best quiz accuracy)
-//   3. Practical Evidence      (simulated L3 labs, Bug-Hunt solved, Protocols mastered, Diagnostic)
-//   4. Engineering Competency  (conservative composite — NEVER advances on Reading Progress alone!)
-// All recommendations are 100% deterministic, offline, auditable, and cite explicit Rule IDs.
+// Deterministic Offline Learning Recommendation & 5-Dimension Evidence Engine
+// M2-06 + M2-07 + M2.1 P1-01 (Strict separation of Textbook Qualification vs. Student Evidence!)
+// Strictly separates 5 Student Evidence Dimensions:
+//   1. Reading Evidence         (chapters marked read)
+//   2. Knowledge Evidence       (chapter quizzes attempted/passed + diagnostic assessment)
+//   3. Lab Execution Evidence   (ONLY explicit student simulation execution records — NEVER inferred from reading/quiz!)
+//   4. Debug Evidence           (DV Studio Bug-Hunt solved & interactive debug completions)
+//   5. Project Evidence         (IP protocols mastered, explicit project completions, mock exams)
+// Plus conservative Engineering Competency composite (Reading = 0% direct competency weight!).
 
-import { BOOTCAMP_24_WEEKS } from '../data/bootcampPlan.js';
+import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
 import { getLearningPathById } from '../data/learningPaths.js';
 import { DIAGNOSTIC_DOMAINS } from '../data/diagnosticBank.js';
 
-export const RECOMMENDATION_ENGINE_VERSION = '1.0.0';
+export const RECOMMENDATION_ENGINE_VERSION = '2.0.0';
 
 function toChapterRoute(node) {
   if (!node) return '/';
@@ -19,8 +21,9 @@ function toChapterRoute(node) {
 }
 
 /**
- * Compute 4 strictly separated progress & competency layers.
- * Enforces M2-06 red line: Reading Progress alone CANNOT yield high Engineering Competency!
+ * Compute strictly separated 5-Dimension Student Evidence Model + Engineering Competency (M2.1 P1-01).
+ * Textbook L3 simulation qualification (`totalTextbookSimLabsInPath`) is curriculum metadata ONLY
+ * and is NEVER counted as student Lab Execution Evidence!
  */
 export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }, pathId = null) {
   const nodes = graph?.chapters || [];
@@ -29,12 +32,12 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
   const pathNodes = activePath.chapterIds.map(id => nodeById.get(id)).filter(Boolean);
   const scopeNodes = pathNodes.length > 0 ? pathNodes : nodes;
 
-  // 1. Reading Progress
+  // 1. Reading Evidence (passive reading tracker ONLY)
   const completedInPath = scopeNodes.filter(n => Boolean(progress.completed?.[n.id])).length;
   const readingPercent = scopeNodes.length > 0 ? Math.round((completedInPath / scopeNodes.length) * 100) : 0;
   const totalCompletedAll = nodes.filter(n => Boolean(progress.completed?.[n.id])).length;
 
-  // 2. Quiz Performance
+  // 2. Knowledge Evidence (chapter quizzes + diagnostic)
   const quizRecords = scopeNodes
     .map(n => ({ node: n, rec: progress.quizzes?.[n.id] }))
     .filter(x => x.rec?.latest?.total > 0);
@@ -43,51 +46,111 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
     ? Math.round(quizRecords.reduce((s, x) => s + (x.rec.latest.score / x.rec.latest.total) * 100, 0) / quizRecords.length)
     : 0;
   const quizPassedCount = quizRecords.filter(x => (x.rec.best.score / x.rec.best.total) * 100 >= (x.node.masteryCriteria?.minQuizAccuracy || 80)).length;
-  const quizPerformanceScore = scopeNodes.length > 0
+  const knowledgeScore = scopeNodes.length > 0
     ? Math.round(((quizPassedCount / scopeNodes.length) * 0.6 + (quizAverageAccuracy / 100) * 0.4) * (quizRecords.length > 0 ? 100 : 0))
     : 0;
 
-  // 3. Practical Evidence (L3-lab chapters with BOTH read + >=80% quiz, Bug-Hunt, Protocols, Diagnostic)
-  const simLabNodes = scopeNodes.filter(n => n.assessment?.hasSimulatedLab);
-  const verifiedLabChapters = simLabNodes.filter(n => {
-    const rec = progress.quizzes?.[n.id];
-    const acc = rec?.best?.total > 0 ? (rec.best.score / rec.best.total) * 100 : 0;
-    return Boolean(progress.completed?.[n.id]) && acc >= 80;
-  }).length;
+  // 3. Lab Execution Evidence (STRICT P1-01 RULE):
+  // ONLY actual student simulation executions recorded in `progress.labExecutions` with `status === 'PASS'`.
+  // Reading + Quiz >= 80% contributes ZERO (0) to Lab Execution Evidence!
+  const textbookSimLabNodes = scopeNodes.filter(n => n.assessment?.hasSimulatedLab);
+  const studentLabMap = (progress.labExecutions && typeof progress.labExecutions === 'object') ? progress.labExecutions : {};
+  const executedLabsInPath = textbookSimLabNodes.filter(n => studentLabMap[n.id]?.status === 'PASS').length;
+  const totalExecutedLabsAll = Object.values(studentLabMap).filter(rec => rec?.status === 'PASS').length;
+  const labExecutionScore = textbookSimLabNodes.length > 0
+    ? Math.round(Math.min(1, executedLabsInPath / textbookSimLabNodes.length) * 100)
+    : (totalExecutedLabsAll > 0 ? Math.min(100, totalExecutedLabsAll * 20) : 0);
+
+  // 4. Debug Evidence (hands-on Bug-Hunt / waveform debug completions)
   const bugHuntSolvedCount = Object.keys(progress.bugHuntSolved || {}).length;
+  const debugScore = Math.round(Math.min(1, bugHuntSolvedCount / 6) * 100);
+
+  // 5. Project Evidence (explicit project completions, protocols mastered, timed mock exams)
   const protocolsMasteredCount = Object.keys(progress.protocolsMastered || {}).length;
+  const explicitProjectCount = Object.values(progress.projectEvidence || {}).filter(p => p?.status === 'completed').length;
   const examCount = (progress.examHistory || []).length;
   const hasDiagnostic = Boolean(progress.diagnosticResult?.overallAccuracy !== undefined);
-
-  const labRatio = simLabNodes.length > 0 ? Math.min(1, verifiedLabChapters / simLabNodes.length) : 0;
-  const interactiveEvidenceRatio = Math.min(
-    1,
-    (Math.min(bugHuntSolvedCount, 6) / 6) * 0.4 +
-    (Math.min(protocolsMasteredCount, 5) / 5) * 0.35 +
-    (Math.min(examCount, 2) / 2) * 0.15 +
-    (hasDiagnostic ? 0.10 : 0)
+  const projectScore = Math.round(
+    Math.min(
+      1,
+      (Math.min(explicitProjectCount, 2) / 2) * 0.45 +
+      (Math.min(protocolsMasteredCount, 5) / 5) * 0.35 +
+      (Math.min(examCount, 2) / 2) * 0.20
+    ) * 100
   );
-  const practicalEvidenceScore = Math.round((labRatio * 0.6 + interactiveEvidenceRatio * 0.4) * 100);
 
-  // 4. Engineering Competency — STRICT GUARD:
-  // Reading Progress contributes at most 10% AND Engineering Competency is strictly capped at 0%
-  // whenever BOTH Quiz Performance and Practical Evidence are 0 (reading alone NEVER grants competency!).
+  // Aggregate Hands-on Practical Score (strictly derived from Lab Execution + Debug + Project; ZERO reading/quiz bleed!)
+  const practicalEvidenceScore = Math.round(labExecutionScore * 0.50 + debugScore * 0.25 + projectScore * 0.25);
+
+  // Engineering Competency (STRICT CONSERVATIVE GUARD):
+  // - Reading Evidence has 0% direct weight on Engineering Competency!
+  // - Composite: Knowledge 40% + Lab Execution 30% + Debug 15% + Project 15%
+  // - If Knowledge == 0 && Practical == 0 -> strictly 0% ('Unverified')
+  // - If Practical == 0 (i.e. Zero Lab Execution, Zero Debug, Zero Project) -> capped at 40% ('Theoretical-Only')
   let engineeringCompetencyScore = 0;
+  let tier = 'Unverified';
   let competencyGuardNote = '尚未累積測驗或實作證據；純閱讀章節不會提升工程能力評分。';
-  if (quizRecords.length > 0 || practicalEvidenceScore > 0) {
-    const raw = Math.round(quizPerformanceScore * 0.50 + practicalEvidenceScore * 0.40 + readingPercent * 0.10);
-    // Cap competency at 45 if practical evidence is still 0, or 55 if no quizzes attempted
-    const cap = practicalEvidenceScore === 0 ? 45 : (quizRecords.length === 0 ? 55 : 100);
-    engineeringCompetencyScore = Math.min(cap, raw);
-    competencyGuardNote = practicalEvidenceScore === 0
-      ? '尚未累積實作驗證證據，工程能力上限暫鎖定於 45%（需完成實作實驗或除錯練習解除上限）。'
-      : '工程能力綜合權重：測驗表現 50% + 實作證據 40% + 閱讀完整度 10%。';
+
+  if (knowledgeScore > 0 || practicalEvidenceScore > 0) {
+    const raw = Math.round(
+      knowledgeScore * 0.40 +
+      labExecutionScore * 0.30 +
+      debugScore * 0.15 +
+      projectScore * 0.15
+    );
+    if (practicalEvidenceScore === 0) {
+      engineeringCompetencyScore = Math.min(40, raw);
+      tier = 'Theoretical-Only';
+      competencyGuardNote = '尚無學員模擬實作（Lab Execution）、除錯（Debug）或專案（Project）證據；工程能力上限鎖定於 40%（僅具理論知識證據）。';
+    } else {
+      engineeringCompetencyScore = raw;
+      tier = engineeringCompetencyScore >= 80
+        ? 'Production-Ready'
+        : (engineeringCompetencyScore >= 55 ? 'Practitioner' : (engineeringCompetencyScore >= 25 ? 'Developing' : 'Unverified'));
+      competencyGuardNote = '工程能力權重：知識測驗 40% + 模擬實作 30% + 除錯證據 15% + 專案證據 15%（純閱讀權重 0%）。';
+    }
   }
 
   return {
     pathId: activePath.id,
     pathName: activePath.name,
     pathTotalChapters: scopeNodes.length,
+    // New explicit 5-dimension evidence model (P1-01)
+    fiveEvidenceModel: {
+      readingEvidence: {
+        completedInPath,
+        totalInPath: scopeNodes.length,
+        percent: readingPercent,
+        totalCompletedAll,
+        totalAllChapters: nodes.length,
+      },
+      knowledgeEvidence: {
+        attemptedInPath: quizRecords.length,
+        passedInPath: quizPassedCount,
+        coveragePercent: quizCoveragePercent,
+        averageAccuracy: quizAverageAccuracy,
+        hasDiagnostic,
+        score: knowledgeScore,
+      },
+      labExecutionEvidence: {
+        executedLabsInPath,
+        totalTextbookSimLabsInPath: textbookSimLabNodes.length,
+        totalExecutedLabsAll,
+        score: labExecutionScore,
+        separationNote: '教材本身之 L3 模擬驗證資格與學員實際執行紀錄完全分離；未提交模擬執行證據時本項恆為 0%。',
+      },
+      debugEvidence: {
+        bugHuntSolvedCount,
+        score: debugScore,
+      },
+      projectEvidence: {
+        explicitProjectCount,
+        protocolsMasteredCount,
+        examCount,
+        score: projectScore,
+      },
+    },
+    // Backward-compatible aliases consumed by existing UI/tests
     readingProgress: {
       completedInPath,
       totalInPath: scopeNodes.length,
@@ -100,38 +163,35 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
       passedInPath: quizPassedCount,
       coveragePercent: quizCoveragePercent,
       averageAccuracy: quizAverageAccuracy,
-      score: quizPerformanceScore,
+      score: knowledgeScore,
     },
     practicalEvidence: {
-      verifiedLabChapters,
-      totalLabChaptersInPath: simLabNodes.length,
+      verifiedLabChapters: executedLabsInPath,
+      totalLabChaptersInPath: textbookSimLabNodes.length,
       bugHuntSolvedCount,
       protocolsMasteredCount,
+      explicitProjectCount,
       examCount,
       hasDiagnostic,
       score: practicalEvidenceScore,
     },
     engineeringCompetency: {
       score: engineeringCompetencyScore,
-      tier: engineeringCompetencyScore >= 80
-        ? 'Production-Ready'
-        : (engineeringCompetencyScore >= 55 ? 'Practitioner' : (engineeringCompetencyScore >= 25 ? 'Developing' : 'Unverified')),
+      tier,
       guardNote: competencyGuardNote,
     },
   };
 }
 
-/**
- * Compute 10-domain skill radar, mastered skills, weak skills, 24-week progress,
- * review queue, estimated remaining hours, and explainable next-chapter recommendations.
- */
 export function buildLearningRecommendations(progress = {}, graph = { chapters: [] }, options = {}) {
   const nodes = graph?.chapters || [];
   const nodeById = new Map(nodes.map(n => [n.id, n]));
   const activePath = getLearningPathById(options.pathId || progress.activeLearningPath);
+  const bootcampTrack = options.bootcampTrack || progress.bootcampTrack || 'standard';
   const layers = computeFourLayerProgress(progress, graph, activePath.id);
+  const studentLabMap = (progress.labExecutions && typeof progress.labExecutions === 'object') ? progress.labExecutions : {};
 
-  // Skill Radar across all 10 diagnostic/engineering domains (combining diagnostic + quiz + lab evidence, NEVER reading alone)
+  // Skill Radar across all 10 diagnostic/engineering domains
   const diagBreakdown = new Map(
     (progress.diagnosticResult?.domainBreakdown || []).map(d => [d.id, d])
   );
@@ -161,9 +221,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
       score = diagScore;
       evidenceSource = 'diagnostic-only';
     }
-    // Wrong question penalty (capped) so unresolved wrong questions visibly show need for review
     const adjustedScore = Math.max(0, score - Math.min(20, wrongInDom * 3));
-
     const status = evidenceSource === 'unassessed'
       ? 'unassessed'
       : (adjustedScore >= 80 && wrongInDom === 0 ? 'mastered' : (adjustedScore < 60 || wrongInDom >= 3 ? 'weak' : 'developing'));
@@ -186,7 +244,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   const masteredSkills = skillRadar.filter(s => s.status === 'mastered');
   const weakSkills = skillRadar.filter(s => s.status === 'weak');
 
-  // Review Queue: chapters with unresolved wrong questions OR latest quiz < 80%
+  // Review Queue
   const reviewQueue = [];
   const seenReview = new Set();
 
@@ -228,7 +286,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   }
   reviewQueue.sort((a, b) => (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0) || b.wrongCount - a.wrongCount);
 
-  // 24-Week Bootcamp Progress
+  // 24-Week Bootcamp Progress (supports both Standard ~169h & Professional ~350h tracks)
   const weeklyProgress = BOOTCAMP_24_WEEKS.map(w => {
     const reqTotal = w.requiredChapters.length;
     const reqRead = w.requiredChapters.filter(id => Boolean(progress.completed?.[id])).length;
@@ -236,13 +294,19 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
       const r = progress.quizzes?.[id];
       return r?.best?.total > 0 && (r.best.score / r.best.total) * 100 >= (w.weeklyAssessment?.minAccuracy || 80);
     }).length;
+    const proTasks = getProfessionalDeliverablesForWeek(w.week);
+    const proExtraHours = proTasks.reduce((s, t) => s + t.hours, 0);
+    const trackHours = bootcampTrack === 'professional' ? (w.estimatedHours + proExtraHours) : w.estimatedHours;
     const completed = reqTotal > 0 && reqRead === reqTotal && reqQuizPassed === reqTotal;
     const percent = reqTotal > 0 ? Math.round(((reqRead + reqQuizPassed) / (reqTotal * 2)) * 100) : 0;
     return {
       week: w.week,
       phase: w.phase,
       title: w.title,
-      estimatedHours: w.estimatedHours,
+      standardHours: w.estimatedHours,
+      professionalHours: w.estimatedHours + proExtraHours,
+      estimatedHours: trackHours,
+      professionalTasks: proTasks,
       requiredTotal: reqTotal,
       requiredRead: reqRead,
       requiredQuizPassed: reqQuizPassed,
@@ -255,8 +319,9 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   });
   const completedWeeks = weeklyProgress.filter(w => w.completed).length;
   const currentWeek = weeklyProgress.find(w => !w.completed) || weeklyProgress[weeklyProgress.length - 1];
+  const bootcampWorkload = getBootcampWorkloadSummary();
 
-  // Estimated Remaining Hours along Active Path
+  // Estimated Remaining Hours
   let remainingMinutes = 0;
   for (const chId of activePath.chapterIds) {
     const node = nodeById.get(chId);
@@ -269,7 +334,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   }
   const estimatedRemainingHours = Math.round((remainingMinutes / 60) * 10) / 10;
 
-  // Explainable Deterministic Next-Chapter Recommendation (Priority Rules R-REC-01..05)
+  // Explainable Deterministic Next-Chapter Recommendation (R-REC-01..06)
   const recommendations = [];
   const addedIds = new Set();
   const isChapterMastered = id => {
@@ -297,13 +362,11 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
     });
   };
 
-  // Rule R-REC-01: High-priority unresolved wrong-question review (>=3 wrong items in a chapter)
   for (const item of reviewQueue.filter(r => r.priority === 'high').slice(0, 2)) {
     const node = nodeById.get(item.chapterId);
     pushRec(node, 'R-REC-01', `錯題修復優先：${item.reason}，建議先完成複習再推進新章節。`, 1);
   }
 
-  // Rule R-REC-02: Diagnostic weak-skill prerequisite remediation
   if (progress.diagnosticResult?.recommendedPrerequisites?.length) {
     for (const chId of progress.diagnosticResult.recommendedPrerequisites) {
       const node = nodeById.get(chId);
@@ -314,7 +377,6 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
     }
   }
 
-  // Rule R-REC-03: Next unmastered chapter in Active Learning Path whose prerequisites are satisfied
   for (const chId of activePath.chapterIds) {
     const node = nodeById.get(chId);
     if (!node || isChapterMastered(chId)) continue;
@@ -327,7 +389,6 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
       );
       break;
     } else {
-      // Rule R-REC-04: Unmet prerequisite blocker — recommend the earliest unmet prerequisite first!
       const missingPre = (node.prerequisites || []).find(p => !progress.completed?.[p]);
       const preNode = missingPre ? nodeById.get(missingPre) : null;
       if (preNode) {
@@ -342,22 +403,21 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
     }
   }
 
-  // Rule R-REC-05: Practical evidence gap nudge (if reading > 0 but lab chapters unverified)
-  if (layers.practicalEvidence.verifiedLabChapters < layers.practicalEvidence.totalLabChaptersInPath) {
+  // Rule R-REC-05: Missing Student Lab Execution Evidence (checks actual studentLabMap, NEVER reading/quiz!)
+  if (layers.fiveEvidenceModel.labExecutionEvidence.executedLabsInPath < layers.fiveEvidenceModel.labExecutionEvidence.totalTextbookSimLabsInPath) {
     const nextLabNode = activePath.chapterIds
       .map(id => nodeById.get(id))
-      .find(n => n && n.assessment?.hasSimulatedLab && !isChapterMastered(n.id));
+      .find(n => n && n.assessment?.hasSimulatedLab && studentLabMap[n.id]?.status !== 'PASS');
     if (nextLabNode) {
       pushRec(
         nextLabNode,
         'R-REC-05',
-        `實作證據補強：本章附有 Icarus L3 模擬驗證實驗，完成實作與測驗可提升「實作證據」與「工程能力」。`,
+        `模擬實作證據補強：本章附有可執行模擬範例，實際執行並記錄模擬結果可累積「Lab Execution Evidence」。`,
         4
       );
     }
   }
 
-  // Fallback if learner mastered entire path
   if (recommendations.length === 0 && nodes.length > 0) {
     const fallback = nodes.find(n => !isChapterMastered(n.id)) || nodes[0];
     pushRec(fallback, 'R-REC-06', '目前路線必修章節已全數精通，推薦延伸挑戰進階章節或切換下一路線。', 5);
@@ -368,6 +428,8 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   return {
     engineVersion: RECOMMENDATION_ENGINE_VERSION,
     activePath,
+    bootcampTrack,
+    bootcampWorkload,
     layers,
     skillRadar,
     masteredSkills,

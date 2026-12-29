@@ -1,20 +1,41 @@
 {
-  "toolName": "Icarus Verilog",
-  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
-  "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
-  "verifiedAt": "2026-12-28",
-  "timestamp": "2026-12-28T14:48:32.424Z",
-  "gitRevision": "ca8a0456",
-  "gitBranch": "feature/v1.7-learning-intelligence",
-  "gitWorkingTreeDirty": true,
-  "ciWorkflowStatus": "NOT_RUN",
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
   "sourceHashes": {
-    "sv-uvm-app/data_sources/independentLabs.js": "2d2c8844ef2ac3978554605b639a96347c2c23960b87d156556237117df1b1df",
+    "sv-uvm-app/data_sources/independentLabs.js": "935455db6215ef37ce138a660d9935bbf135c690b0fe84ed4d7c1e090d8dddaf",
     "sv-uvm-app/data_sources/socIndependentLabs.js": "4cacbba156e9ec52f45421e034343a44041dba7b079f7bfdcf1b3ddcbf56ea7d",
     "sv-uvm-app/public/svChapters.json": "3a246c9fea00856b6c1f5c555256765d5244984b7a0370883c8322d5cf285970",
     "sv-uvm-app/public/uvmChapters.json": "08d2fbf9bc15925127d6277d28acadd6d1cd9f85924ca4800569307050a1753e",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e"
   },
+  "sourceModes": {
+    "sv-uvm-app/data_sources/independentLabs.js": "text-lf",
+    "sv-uvm-app/data_sources/socIndependentLabs.js": "text-lf",
+    "sv-uvm-app/public/svChapters.json": "text-lf",
+    "sv-uvm-app/public/uvmChapters.json": "text-lf",
+    "sv-uvm-app/public/socChapters.json": "text-lf"
+  },
+  "sourceSnapshotSha256": "2777b8c80df59593b868c886ff8c4490dfe4348a7ce516c2588b2472ab1a7608",
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T13:52:20.438Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "e8fa50959bf31111096e660f6c4cae9699e3172f",
+  "gitRevisionShort": "e8fa5095",
+  "gitBranch": "feature/v1.7-learning-intelligence",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [
+    "v-uvm-app/data_sources/independentLabs.js"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
   "languageStandard": "IEEE 1800-2012 (-g2012 subset)",
   "verificationLevelGranted": "L3-simulation-verified",
   "expectedResult": "52 Icarus-compatible primary labs compile & simulate with PASS: and 0 negative error patterns; 223 full-SV/UVM labs explicitly marked not simulated",
@@ -23,8 +44,8 @@
   "evidencePath": "docs/evidence/icarus-labs-evidence.json",
   "knownLimitations": [
     "Icarus Verilog 12.0 does not support full IEEE 1800 classes, constraint solvers, covergroups, concurrent SVA, or IEEE 1800.2 UVM.",
-    "Cross-simulator L4 qualification requires a second independent simulator (e.g., Verilator in Linux CI) and is NOT claimed locally.",
-    "GitHub Actions Linux CI workflow has status NOT_RUN for this local branch commit."
+    "Cross-simulator L4 qualification is decided separately by scripts/verify-verilator-cross-sim.mjs (Verilator binary simulation + Icarus comparison, Linux CI only); this file grants L3 only.",
+    "ciWorkflowStatus distinguishes CI_EXECUTED (GitHub Actions artifact) from LOCAL_EXECUTED_NOT_CI."
   ],
   "summary": {
     "passed": 52,

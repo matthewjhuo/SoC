@@ -11,6 +11,7 @@ import {
   PROFILE_EVENT,
   readCombinedLearningState,
   setActiveLearningPath,
+  setBootcampTrack,
   createLearningBackup,
   readLearningBackup,
   restoreLearningBackup,
@@ -49,6 +50,14 @@ export default function LearningDashboardPage() {
     if (res.saved) {
       setState(readCombinedLearningState());
       setStatusMsg(`已切換至「${LEARNING_PATHS.find(p => p.id === pathId)?.name}」——所有章節完成紀錄、測驗分數、錯題本與書籤 100% 保留。`);
+    }
+  };
+
+  const handleSwitchBootcampTrack = (trackId) => {
+    const res = setBootcampTrack(undefined, trackId);
+    if (res.saved) {
+      setState(readCombinedLearningState());
+      setStatusMsg(`已切換 24 週訓練強度為「${trackId === 'professional' ? `Professional Track (${rec.bootcampWorkload.professionalTrackHours} hrs)` : `Standard Track (${rec.bootcampWorkload.standardTrackHours} hrs)`}」。`);
     }
   };
 
@@ -167,52 +176,66 @@ export default function LearningDashboardPage() {
         </div>
       </section>
 
-      {/* 2. STRICT 4-LAYER PROGRESS SEPARATION (M2-06 Red Line) */}
-      <section aria-label="四層學習與工程能力分離指標" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '20px' }}>
+      {/* 2. STRICT 5-DIMENSION EVIDENCE MODEL + ENGINEERING COMPETENCY (M2.1 P1-01) */}
+      <section aria-label="五維學習證據與工程能力分離矩陣" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px', marginBottom: '20px' }}>
         <div className="card stat-card">
-          <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-cyan)', fontWeight: 700, marginBottom: '4px' }}>LAYER 1 · READING PROGRESS</div>
-          <div className="stat-value gradient-cyan">{layers.readingProgress.percent}%</div>
-          <div className="stat-label">路線閱讀進度（{layers.readingProgress.completedInPath}/{layers.readingProgress.totalInPath} 章）</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-accent-cyan)', fontWeight: 700, marginBottom: '4px' }}>LAYER 1 · READING PROGRESS</div>
+          <div className="stat-value gradient-cyan">{layers.fiveEvidenceModel.readingEvidence.percent}%</div>
+          <div className="stat-label">Reading Evidence（{layers.fiveEvidenceModel.readingEvidence.completedInPath}/{layers.fiveEvidenceModel.readingEvidence.totalInPath} 章）</div>
           <div className="progress-bar" style={{ marginTop: '10px' }}>
-            <div className="progress-fill" style={{ width: `${layers.readingProgress.percent}%` }} />
+            <div className="progress-fill" style={{ width: `${layers.fiveEvidenceModel.readingEvidence.percent}%` }} />
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
-            全站總閱讀：{layers.readingProgress.totalCompletedAll} / {layers.readingProgress.totalAllChapters} 章
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
+            全站閱讀：{layers.fiveEvidenceModel.readingEvidence.totalCompletedAll}/{layers.fiveEvidenceModel.readingEvidence.totalAllChapters} 章（不計入能力分）
           </div>
         </div>
 
         <div className="card stat-card">
-          <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-purple)', fontWeight: 700, marginBottom: '4px' }}>LAYER 2 · QUIZ PERFORMANCE</div>
-          <div className="stat-value gradient-purple">{layers.quizPerformance.score}%</div>
-          <div className="stat-label">測驗表現（平均 {layers.quizPerformance.averageAccuracy}% · 通過 {layers.quizPerformance.passedInPath} 章）</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-accent-purple)', fontWeight: 700, marginBottom: '4px' }}>LAYER 2 · QUIZ PERFORMANCE</div>
+          <div className="stat-value gradient-purple">{layers.fiveEvidenceModel.knowledgeEvidence.score}%</div>
+          <div className="stat-label">Knowledge Evidence（平均 {layers.fiveEvidenceModel.knowledgeEvidence.averageAccuracy}% · 通過 {layers.fiveEvidenceModel.knowledgeEvidence.passedInPath} 章）</div>
           <div className="progress-bar" style={{ marginTop: '10px' }}>
-            <div className="progress-fill purple" style={{ width: `${layers.quizPerformance.score}%` }} />
+            <div className="progress-fill purple" style={{ width: `${layers.fiveEvidenceModel.knowledgeEvidence.score}%` }} />
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
-            已作答 {layers.quizPerformance.attemptedInPath} / {layers.pathTotalChapters} 章
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
+            已作答 {layers.fiveEvidenceModel.knowledgeEvidence.attemptedInPath}/{layers.pathTotalChapters} 章
           </div>
         </div>
 
         <div className="card stat-card">
-          <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-blue)', fontWeight: 700, marginBottom: '4px' }}>LAYER 3 · PRACTICAL EVIDENCE</div>
-          <div className="stat-value" style={{ color: 'var(--color-accent-blue)' }}>{layers.practicalEvidence.score}%</div>
-          <div className="stat-label">實作證據（L3 實驗 {layers.practicalEvidence.verifiedLabChapters}/{layers.practicalEvidence.totalLabChaptersInPath} · Bug-Hunt {layers.practicalEvidence.bugHuntSolvedCount}）</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-accent-blue)', fontWeight: 700, marginBottom: '4px' }}>LAYER 3 · PRACTICAL EVIDENCE</div>
+          <div className="stat-value" style={{ color: 'var(--color-accent-blue)' }}>{layers.fiveEvidenceModel.labExecutionEvidence.score}%</div>
+          <div className="stat-label">Lab Execution Evidence（學員實作 {layers.fiveEvidenceModel.labExecutionEvidence.executedLabsInPath}/{layers.fiveEvidenceModel.labExecutionEvidence.totalTextbookSimLabsInPath}）</div>
           <div className="progress-bar" style={{ marginTop: '10px' }}>
-            <div className="progress-fill blue" style={{ width: `${layers.practicalEvidence.score}%`, backgroundColor: 'var(--color-accent-blue)' }} />
+            <div className="progress-fill blue" style={{ width: `${layers.fiveEvidenceModel.labExecutionEvidence.score}%`, backgroundColor: 'var(--color-accent-blue)' }} />
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
-            協議精通 {layers.practicalEvidence.protocolsMasteredCount} · 模擬考 {layers.practicalEvidence.examCount} 次
+          <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '8px', lineHeight: 1.4 }}>
+            與教材 L3 驗證資格完全分離；純閱讀／測驗不會計入實作。
+          </div>
+        </div>
+
+        <div className="card stat-card">
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-accent-green)', fontWeight: 700, marginBottom: '4px' }}>DEBUG &amp; PROJECT EVIDENCE</div>
+          <div className="stat-value" style={{ color: 'var(--color-accent-green)' }}>
+            {layers.fiveEvidenceModel.debugEvidence.score}% / {layers.fiveEvidenceModel.projectEvidence.score}%
+          </div>
+          <div className="stat-label">Debug（Bug-Hunt {layers.fiveEvidenceModel.debugEvidence.bugHuntSolvedCount}）· Project（協議 {layers.fiveEvidenceModel.projectEvidence.protocolsMasteredCount} · 專案 {layers.fiveEvidenceModel.projectEvidence.explicitProjectCount}）</div>
+          <div className="progress-bar" style={{ marginTop: '10px' }}>
+            <div className="progress-fill" style={{ width: `${Math.round((layers.fiveEvidenceModel.debugEvidence.score + layers.fiveEvidenceModel.projectEvidence.score) / 2)}%`, background: 'var(--color-accent-green)' }} />
+          </div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginTop: '8px' }}>
+            模擬考 {layers.fiveEvidenceModel.projectEvidence.examCount} 次 · 診斷 {layers.fiveEvidenceModel.knowledgeEvidence.hasDiagnostic ? '已完成' : '未完成'}
           </div>
         </div>
 
         <div className="card stat-card card-glow-pink">
-          <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-yellow)', fontWeight: 700, marginBottom: '4px' }}>LAYER 4 · ENGINEERING COMPETENCY</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--color-accent-yellow)', fontWeight: 700, marginBottom: '4px' }}>LAYER 4 · ENGINEERING COMPETENCY</div>
           <div className="stat-value gradient-warm">{layers.engineeringCompetency.score}%</div>
           <div className="stat-label">工程能力評級：<strong>{layers.engineeringCompetency.tier}</strong></div>
           <div className="progress-bar" style={{ marginTop: '10px' }}>
             <div className="progress-fill warm" style={{ width: `${layers.engineeringCompetency.score}%` }} />
           </div>
-          <div style={{ fontSize: '0.73rem', color: 'var(--color-text-muted)', marginTop: '8px', lineHeight: 1.4 }}>
+          <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '8px', lineHeight: 1.4 }}>
             {layers.engineeringCompetency.guardNote}
           </div>
         </div>
@@ -326,7 +349,7 @@ export default function LearningDashboardPage() {
         </section>
       </div>
 
-      {/* 5. 24-Week Bootcamp Weekly Progress (M2-03) */}
+      {/* 5. 24-Week Bootcamp Weekly Progress — Standard (~169h) vs Professional (~350h) (M2-03 + M2.1 P1-02) */}
       <section className="card" style={{ padding: '20px', marginBottom: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
           <div>
@@ -334,12 +357,28 @@ export default function LearningDashboardPage() {
               <Layers size={17} color="var(--color-accent-purple)" /> 24 週驗證工程師 Bootcamp 進度（已完成 {rec.completedWeeks} / 24 週）
             </h2>
             <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', margin: 0 }}>
-              目前週次：<strong>Week {rec.currentWeek?.week} · {rec.currentWeek?.title}</strong>
+              目前強度：<strong>{rec.bootcampTrack === 'professional' ? `Professional Track（${rec.bootcampWorkload.professionalTrackHours} hrs）` : `Standard Track（${rec.bootcampWorkload.standardTrackHours} hrs）`}</strong> · 目前週次：<strong>Week {rec.currentWeek?.week}</strong>
             </p>
           </div>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowAllWeeks(v => !v)}>
-            {showAllWeeks ? <><ChevronUp size={15} /> 收合至近期 6 週</> : <><ChevronDown size={15} /> 展開完整 24 週計畫</>}
-          </button>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`btn ${rec.bootcampTrack === 'standard' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => handleSwitchBootcampTrack('standard')}
+            >
+              Standard ({rec.bootcampWorkload.standardTrackHours}h)
+            </button>
+            <button
+              type="button"
+              className={`btn ${rec.bootcampTrack === 'professional' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => handleSwitchBootcampTrack('professional')}
+            >
+              Professional ({rec.bootcampWorkload.professionalTrackHours}h)
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setShowAllWeeks(v => !v)}>
+              {showAllWeeks ? <><ChevronUp size={15} /> 收合至近期 6 週</> : <><ChevronDown size={15} /> 展開完整 24 週計畫</>}
+            </button>
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '12px' }}>
@@ -355,6 +394,19 @@ export default function LearningDashboardPage() {
               <div style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', marginBottom: '8px', lineHeight: 1.45 }}>
                 實作任務：{w.practicalAssignment}
               </div>
+              {rec.bootcampTrack === 'professional' && w.professionalTasks?.length > 0 && (
+                <div style={{ marginBottom: '8px', padding: '8px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.25)', fontSize: '0.73rem' }}>
+                  {w.professionalTasks.map((t, i) => (
+                    <div key={i} style={{ marginBottom: i === 0 ? '4px' : 0, lineHeight: 1.4 }}>
+                      <strong style={{ color: 'var(--color-accent-purple)' }}>[{t.category} +{t.hours}h]</strong>{' '}
+                      {t.title}{' '}
+                      <span style={{ color: t.availability === 'planned' ? 'var(--color-accent-yellow)' : 'var(--color-accent-green)', fontWeight: 700 }}>
+                        ({t.availability === 'planned' ? 'Planned' : 'Available'})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="progress-bar" style={{ height: '6px', marginBottom: '6px' }}>
                 <div className="progress-fill" style={{ width: `${w.percent}%` }} />
               </div>

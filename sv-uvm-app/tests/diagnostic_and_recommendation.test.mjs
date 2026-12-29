@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BOOTCAMP_24_WEEKS } from '../src/data/bootcampPlan.js';
+import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek, getBootcampWorkloadSummary } from '../src/data/bootcampPlan.js';
 import { LEARNING_PATHS, getLearningPathById } from '../src/data/learningPaths.js';
 import { DIAGNOSTIC_DOMAINS, DIAGNOSTIC_QUESTIONS } from '../src/data/diagnosticBank.js';
 import { evaluateDiagnostic } from '../src/utils/diagnosticEngine.js';
@@ -18,6 +18,8 @@ const uvm = JSON.parse(fs.readFileSync(path.join(publicDir, 'uvmChapters.json'),
 const soc = JSON.parse(fs.readFileSync(path.join(publicDir, 'socChapters.json'), 'utf8'));
 
 const validGraphIds = new Set(graph.chapters.map(n => n.id));
+const appSource = fs.readFileSync(path.join(rootDir, 'sv-uvm-app', 'src', 'App.jsx'), 'utf8');
+const appStaticRoutes = new Set([...appSource.matchAll(/path="([^"]+)"/g)].map(m => m[1]).filter(p => !p.includes(':')));
 
 // -------------------------------------------------------------------------
 // 1. M2-03: 24-Week Bootcamp Validation
@@ -36,7 +38,36 @@ BOOTCAMP_24_WEEKS.forEach((w, idx) => {
   for (const chId of [...w.requiredChapters, ...w.optionalChapters]) {
     assert.ok(validGraphIds.has(chId), `Week ${w.week} references unknown chapter ID: ${chId}`);
   }
+  const proItems = getProfessionalDeliverablesForWeek(w.week);
+  assert.ok(proItems.length >= 2, `Week ${w.week}: Professional Track must provide >= 2 concrete deliverables`);
+  for (const item of proItems) {
+    assert.ok(['Coding Lab', 'Debug Challenge', 'Verification Plan', 'Regression', 'Coverage Closure', 'Final Project'].includes(item.category), `Invalid category ${item.category}`);
+    assert.ok(['available', 'planned'].includes(item.availability), `Invalid availability ${item.availability}`);
+    assert.ok(Number.isInteger(item.hours) && item.hours > 0);
+    // M2.1 P1-02 honesty rule: 'available' must be backed by a shipped in-app resource; otherwise 'planned'.
+    if (item.availability === 'available') {
+      assert.ok(typeof item.resource === 'string' && item.resource.startsWith('/'), `Week ${w.week}: available item "${item.title}" lacks a shipped resource`);
+      const chapterMatch = item.resource.match(/^\/(foundation|sv|uvm|soc)\/([^/]+)$/);
+      if (chapterMatch) {
+        assert.ok(validGraphIds.has(chapterMatch[2]), `Week ${w.week}: resource chapter ${chapterMatch[2]} not in curriculum graph`);
+      } else {
+        assert.ok(appStaticRoutes.has(item.resource), `Week ${w.week}: resource route ${item.resource} is not registered in App.jsx`);
+      }
+    } else {
+      assert.equal(item.resource, undefined, `Week ${w.week}: planned item "${item.title}" must not claim a shipped resource`);
+    }
+  }
 });
+
+// P1-02: Verify Standard (~169h) and Professional (~350h) workload totals programmatically
+const workload = getBootcampWorkloadSummary();
+assert.equal(workload.standardTrackHours, 169, `Expected Standard Track = 169h, got ${workload.standardTrackHours}`);
+assert.equal(workload.professionalTrackHours, 350, `Expected Professional Track = 350h, got ${workload.professionalTrackHours}`);
+assert.ok(workload.availableExtraHours > 0 && workload.plannedExtraHours > 0, 'Must transparently distinguish available vs planned labs');
+assert.equal(workload.availableExtraHours + workload.plannedExtraHours, workload.professionalExtraHours, 'available + planned must equal total Professional extension hours');
+for (const cat of ['Coding Lab', 'Debug Challenge', 'Verification Plan', 'Regression', 'Coverage Closure', 'Final Project']) {
+  assert.ok((workload.byCategory[cat] || 0) > 0, `Professional Track missing workload category: ${cat}`);
+}
 
 // -------------------------------------------------------------------------
 // 2. M2-04: 4 Learning Paths Validation
@@ -141,16 +172,17 @@ assert.ok((diagUniqueLongest / 20) * 100 <= 35, `Diagnostic bank Unique Longest 
 }
 
 // -------------------------------------------------------------------------
-// 4. M2-06 & M2-07: Strict 4-Layer Competency Separation & Recommendation Rules
+// 4. M2-06 / M2-07 / M2.1 P1-01: Strict 5-Dimension Evidence Separation & Negative Tests
 // -------------------------------------------------------------------------
-// NEGATIVE TEST (M2-06 Red Line): Reading 100% of chapters with ZERO quizzes & ZERO practical evidence
-// MUST yield Reading Progress = 100% AND Engineering Competency = 0%!
+// NEGATIVE TEST A: 100% Reading + Zero Quizzes + Zero Lab Execution => Engineering Competency = 0%
 {
   const foundationPath = getLearningPathById('digital-design-foundation');
   const readOnlyProgress = {
     activeLearningPath: foundationPath.id,
     completed: Object.fromEntries(foundationPath.chapterIds.map(id => [id, true])),
     quizzes: {},
+    labExecutions: {},
+    projectEvidence: {},
     wrongQuestions: {},
     bugHuntSolved: {},
     protocolsMastered: {},
@@ -159,9 +191,60 @@ assert.ok((diagUniqueLongest / 20) * 100 <= 35, `Diagnostic bank Unique Longest 
   const layers = computeFourLayerProgress(readOnlyProgress, graph, foundationPath.id);
   assert.equal(layers.readingProgress.percent, 100, 'Reading progress should be 100%');
   assert.equal(layers.quizPerformance.score, 0, 'Quiz performance must be 0%');
-  assert.equal(layers.practicalEvidence.score, 0, 'Practical evidence must be 0%');
+  assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.score, 0, 'Lab Execution Evidence must be 0%');
   assert.equal(layers.engineeringCompetency.score, 0, 'RED LINE: Reading alone MUST NOT inflate Engineering Competency!');
   assert.equal(layers.engineeringCompetency.tier, 'Unverified');
+}
+
+// NEGATIVE TEST B (MANDATORY M2.1 P1-01):
+// 100% Reading + 100% Quiz + Zero Lab Execution => Lab Execution Evidence MUST BE EXACTLY 0!
+// Textbook L3 qualification must NEVER be counted as student lab completion!
+{
+  const foundationPath = getLearningPathById('digital-design-foundation');
+  const readAndQuizNoLab = {
+    activeLearningPath: foundationPath.id,
+    completed: Object.fromEntries(foundationPath.chapterIds.map(id => [id, true])),
+    quizzes: Object.fromEntries(foundationPath.chapterIds.map(id => [
+      id,
+      { first: { score: 5, total: 5 }, latest: { score: 5, total: 5 }, best: { score: 5, total: 5 }, attempts: 1 },
+    ])),
+    labExecutions: {},
+    projectEvidence: {},
+    wrongQuestions: {},
+    bugHuntSolved: {},
+    protocolsMastered: {},
+    examHistory: [],
+  };
+  const layers = computeFourLayerProgress(readAndQuizNoLab, graph, foundationPath.id);
+  assert.equal(layers.fiveEvidenceModel.readingEvidence.percent, 100);
+  assert.equal(layers.fiveEvidenceModel.knowledgeEvidence.score, 100);
+  assert.ok(layers.fiveEvidenceModel.labExecutionEvidence.totalTextbookSimLabsInPath >= 11, 'Textbook has simulated labs');
+  assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.executedLabsInPath, 0, 'P1-01 RED LINE: Zero student lab executions must yield executedLabsInPath=0');
+  assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.score, 0, 'P1-01 RED LINE: 100% Reading + 100% Quiz + Zero Lab Execution => Lab Execution Evidence = 0!');
+  assert.equal(layers.practicalEvidence.score, 0, 'Practical Evidence must stay 0 without hands-on evidence');
+  assert.ok(layers.engineeringCompetency.score <= 40, 'Without hands-on evidence, Engineering Competency must be capped <= 40%');
+  assert.equal(layers.engineeringCompetency.tier, 'Theoretical-Only');
+}
+
+// POSITIVE TEST C (P1-01): Explicit student Lab Execution Evidence increases Lab Execution score
+{
+  const foundationPath = getLearningPathById('digital-design-foundation');
+  const withLab = {
+    activeLearningPath: foundationPath.id,
+    completed: { 'fnd-ch1': true },
+    quizzes: { 'fnd-ch1': { first: { score: 5, total: 5 }, latest: { score: 5, total: 5 }, best: { score: 5, total: 5 }, attempts: 1 } },
+    labExecutions: {
+      'fnd-ch1': { status: 'PASS', simulator: 'Icarus Verilog 12.0', passLine: 'PASS: verified', executedAt: '2026-12-28T00:00:00Z' },
+    },
+    bugHuntSolved: { 'bug-1': true },
+    protocolsMastered: { 'spi': true },
+    projectEvidence: { 'apb-spi': { status: 'completed', title: 'APB-to-SPI' } },
+  };
+  const layers = computeFourLayerProgress(withLab, graph, foundationPath.id);
+  assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.executedLabsInPath, 1);
+  assert.ok(layers.fiveEvidenceModel.labExecutionEvidence.score > 0);
+  assert.ok(layers.fiveEvidenceModel.debugEvidence.score > 0);
+  assert.ok(layers.fiveEvidenceModel.projectEvidence.score > 0);
 }
 
 // Recommendation Rule R-REC-01: High-priority wrong questions (>=3) surface FIRST before advancing
