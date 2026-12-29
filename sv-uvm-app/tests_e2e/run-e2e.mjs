@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { launchHeadlessBrowser, startDistServer, startViteServer } from './cdp-driver.mjs';
+import { buildSourceHashBundle } from '../../scripts/lib/sourceHash.mjs';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rootDir = path.resolve(appDir, '..');
@@ -728,8 +730,27 @@ try {
 
     const passedCount = results.filter(r => r.passed).length;
     const failed = results.length - passedCount;
+    const gitRevision = (() => {
+        try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim(); }
+        catch { return 'unknown'; }
+    })();
+    const gitBranch = (() => {
+        try { return execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim(); }
+        catch { return 'unknown'; }
+    })();
+    const hashBundle = buildSourceHashBundle(rootDir, [
+        'sv-uvm-app/tests_e2e/run-e2e.mjs',
+        'sv-uvm-app/src/App.jsx',
+        'sv-uvm-app/public/svChapters.json',
+        'sv-uvm-app/public/uvmChapters.json',
+        'sv-uvm-app/public/socChapters.json',
+        'sv-uvm-app/package.json',
+    ]);
     const report = {
         checkedAt: new Date().toISOString(),
+        gitRevision,
+        gitBranch,
+        ...hashBundle,
         browser: browser.browserVersion,
         total: results.length,
         passedCount,

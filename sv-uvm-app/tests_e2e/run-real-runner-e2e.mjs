@@ -4,8 +4,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { launchHeadlessBrowser, startDistServer } from './cdp-driver.mjs';
+import { buildSourceHashBundle } from '../../scripts/lib/sourceHash.mjs';
 import {
   createLocalSimServer,
   RUNNER_LIMITS,
@@ -503,8 +505,27 @@ try {
 
   const passedCount = results.filter(r => r.passed).length;
   const failed = results.length - passedCount;
+  const gitRevision = (() => {
+    try { return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim(); }
+    catch { return 'unknown'; }
+  })();
+  const gitBranch = (() => {
+    try { return execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: rootDir, encoding: 'utf8' }).trim(); }
+    catch { return 'unknown'; }
+  })();
+  const hashBundle = buildSourceHashBundle(rootDir, [
+    'sv-uvm-app/tests_e2e/run-real-runner-e2e.mjs',
+    'scripts/local-sim-runner.mjs',
+    'scripts/lib/mutationEngine.mjs',
+    'sv-uvm-app/src/utils/dvCompetencyRubric.js',
+    'sv-uvm-app/src/data/fifoPlaygroundProject.js',
+    'sv-uvm-app/src/data/fifoAssessmentFixtures.js',
+  ]);
   const report = {
     checkedAt: new Date().toISOString(),
+    gitRevision,
+    gitBranch,
+    ...hashBundle,
     browser: browser.browserVersion,
     runnerBind: runnerUrl,
     total: results.length,
