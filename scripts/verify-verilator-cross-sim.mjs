@@ -47,6 +47,105 @@ function getGitMeta() {
   };
 }
 
+export const MANDATORY_SOC_LAB_COUNT = 11;
+export const MANDATORY_FOUNDATION_LAB_COUNT = 11;
+export const MANDATORY_CROSS_SIM_TOTAL = MANDATORY_SOC_LAB_COUNT + MANDATORY_FOUNDATION_LAB_COUNT;
+
+/**
+ * Deterministically validates a pair of Icarus and Verilator simulation outputs for a single lab.
+ * Throws on any assertion/error/fatal pattern, missing PASS: marker, or output mismatch.
+ */
+export function compareDualSimOutputs(id, icarusOutput, verilatorOutput) {
+  assertDeterministicSimPass(`${id}[icarus]`, icarusOutput);
+  assertDeterministicSimPass(`${id}[verilator]`, verilatorOutput);
+  const icarusPassLine = String(icarusOutput).split(/\r?\n/).find(l => l.includes('PASS:'))?.trim() || null;
+  const verilatorPassLine = String(verilatorOutput).split(/\r?\n/).find(l => l.includes('PASS:'))?.trim() || null;
+  if (!icarusPassLine || !verilatorPassLine) {
+    throw new Error(`${id}: missing explicit PASS: line in simulator output`);
+  }
+  if (verilatorPassLine !== icarusPassLine) {
+    throw new Error(`Cross-sim output mismatch: verilator="${verilatorPassLine}" vs icarus="${icarusPassLine}"`);
+  }
+  return { icarusPassLine, verilatorPassLine, icarusMatch: true, crossSimVerified: true };
+}
+
+/**
+ * Mandatory Regression Gate (M3-00B):
+ * BOTH Phase 1 (11 SoC labs) AND Phase 2 (11 Foundation SV labs) = 22 labs MUST pass
+ * both Icarus Verilog and Verilator binary simulation with matching PASS lines.
+ */
+export function evaluateCrossSimGate(results, options = {}) {
+  const expectedSoc = options.expectedSoc ?? MANDATORY_SOC_LAB_COUNT;
+  const expectedFoundation = options.expectedFoundation ?? MANDATORY_FOUNDATION_LAB_COUNT;
+  const entries = Object.entries(results || {});
+
+  let phase1Total = 0;
+  let phase1Passed = 0;
+  let phase2Total = 0;
+  let phase2Passed = 0;
+  const failures = [];
+
+  for (const [id, rec] of entries) {
+    if (!rec || typeof rec !== 'object') {
+      failures.push({ id, phase: 'unknown', error: 'Invalid result record' });
+      continue;
+    }
+    const isSoc = rec.phase === 'phase1-soc';
+    const isFnd = rec.phase === 'phase2-foundation';
+    if (isSoc) phase1Total++;
+    else if (isFnd) phase2Total++;
+
+    const validPass = rec.status === 'PASS'
+      && rec.verilatorSimulated === true
+      && rec.icarusSimulated === true
+      && rec.icarusMatch === true
+      && rec.crossSimVerified === true
+      && typeof rec.verilatorPassLine === 'string' && rec.verilatorPassLine.includes('PASS:')
+      && typeof rec.icarusPassLine === 'string' && rec.icarusPassLine.includes('PASS:')
+      && rec.verilatorPassLine === rec.icarusPassLine;
+
+    if (validPass) {
+      if (isSoc) phase1Passed++;
+      else if (isFnd) phase2Passed++;
+    } else {
+      failures.push({ id, phase: rec.phase || 'unknown', error: rec.error || 'Did not meet mandatory L4 dual-simulator PASS criteria' });
+    }
+  }
+
+  if (phase1Total < expectedSoc) {
+    failures.push({ id: '<missing-soc-lab>', phase: 'phase1-soc', error: `Expected >= ${expectedSoc} SoC labs, found ${phase1Total}` });
+  }
+  if (phase2Total < expectedFoundation) {
+    failures.push({ id: '<missing-foundation-lab>', phase: 'phase2-foundation', error: `Expected >= ${expectedFoundation} Foundation labs, found ${phase2Total}` });
+  }
+
+  const phase1Failures = failures.filter(f => f.phase === 'phase1-soc').length;
+  const phase2Failures = failures.filter(f => f.phase === 'phase2-foundation').length;
+  const passed = phase1Total >= expectedSoc
+    && phase2Total >= expectedFoundation
+    && phase1Passed === phase1Total
+    && phase2Passed === phase2Total
+    && failures.length === 0;
+
+  return {
+    passed,
+    exitCode: passed ? 0 : 1,
+    summary: {
+      phase1SocPassed: phase1Passed,
+      phase1SocTotal: phase1Total,
+      phase2FoundationPassed: phase2Passed,
+      phase2FoundationTotal: phase2Total,
+      totalPassed: phase1Passed + phase2Passed,
+      totalTargets: phase1Total + phase2Total,
+      failures: failures.length,
+      phase1Failures,
+      phase2Failures,
+    },
+    failures,
+  };
+}
+
+function runCrossSimCli() {
 const verilatorVer = getToolVersion('verilator', ['--version']);
 const icarusVer = getToolVersion('iverilog', ['-V']);
 
@@ -165,12 +264,11 @@ try {
       rec.verilatorPassLine = verOut.split(/\r?\n/).find(l => l.includes('PASS:'))?.trim() || 'PASS';
 
       // 4. Compare Verilator PASS result against Icarus PASS result
-      rec.icarusMatch = rec.verilatorPassLine === rec.icarusPassLine;
-      if (!rec.icarusMatch) {
-        throw new Error(`Cross-sim output mismatch: verilator="${rec.verilatorPassLine}" vs icarus="${rec.icarusPassLine}"`);
-      }
-
-      rec.crossSimVerified = true;
+      const cmp = compareDualSimOutputs(t.id, icOut, verOut);
+      rec.icarusPassLine = cmp.icarusPassLine;
+      rec.verilatorPassLine = cmp.verilatorPassLine;
+      rec.icarusMatch = cmp.icarusMatch;
+      rec.crossSimVerified = cmp.crossSimVerified;
       rec.status = 'PASS';
       if (t.phase === 'phase1-soc') phase1Passed++;
       else phase2Passed++;
@@ -185,12 +283,10 @@ try {
     results[t.id] = rec;
   }
 
-  // Gating policy (M2.1 P0-03):
-  //   Phase 1 (11 SoC primary labs) is a BLOCKING gate: every lab must pass both simulators.
-  //   Phase 2 (Foundation SV labs) is EVALUATION-ONLY: results are recorded honestly per lab,
-  //   failures do not fail CI, and only labs that individually pass both simulators are marked crossSimVerified.
-  const phase1Failures = failures.filter(f => f.phase === 'phase1-soc');
-  const exitCode = (phase1Total >= 11 && phase1Passed === phase1Total && phase1Failures.length === 0) ? 0 : 1;
+  // Mandatory Regression Policy (M3-00B):
+  // BOTH Phase 1 (11 SoC labs) AND Phase 2 (11 Foundation SV labs) = 22 labs are BLOCKING gates.
+  const gate = evaluateCrossSimGate(results);
+  const exitCode = gate.exitCode;
   const nowIso = new Date().toISOString();
   const sourceFiles = [
     'sv-uvm-app/public/socChapters.json',
@@ -213,23 +309,13 @@ try {
     timestamp: nowIso,
     ...provenance,
     verificationLevelGranted: 'L4-cross-simulator-verified',
-    gatingPolicy: 'Phase 1 SoC labs = blocking gate; Phase 2 Foundation labs = evaluation-only (per-lab crossSimVerified recorded, non-blocking)',
-    expectedResult: `Phase 1 (${phase1Total} SoC labs) pass BOTH Verilator binary simulation AND Icarus Verilog with matching PASS lines; Phase 2 (${phase2Total} Foundation labs) evaluated`,
-    actualResult: `Phase 1 SoC: ${phase1Passed}/${phase1Total} PASS; Phase 2 Foundation: ${phase2Passed}/${phase2Total} PASS`,
+    gatingPolicy: 'MANDATORY: Phase 1 (11 SoC labs) + Phase 2 (11 Foundation labs) = 22 labs MUST all pass both simulators',
+    expectedResult: `All 22 mandatory labs (11 SoC + 11 Foundation) pass BOTH Verilator binary simulation AND Icarus Verilog with matching PASS lines`,
+    actualResult: `Phase 1 SoC: ${gate.summary.phase1SocPassed}/${gate.summary.phase1SocTotal} PASS; Phase 2 Foundation: ${gate.summary.phase2FoundationPassed}/${gate.summary.phase2FoundationTotal} PASS`,
     exitCode,
     evidencePath: 'docs/evidence/verilator-cross-sim-evidence.json',
-    summary: {
-      phase1SocPassed: phase1Passed,
-      phase1SocTotal: phase1Total,
-      phase2FoundationPassed: phase2Passed,
-      phase2FoundationTotal: phase2Total,
-      totalPassed: phase1Passed + phase2Passed,
-      totalTargets: targets.length,
-      failures: failures.length,
-      phase1Failures: phase1Failures.length,
-      phase2Failures: failures.length - phase1Failures.length,
-    },
-    failures,
+    summary: gate.summary,
+    failures: gate.failures,
     results,
   };
 
@@ -245,4 +331,9 @@ try {
   try {
     fs.rmSync(runDir, { recursive: true, force: true });
   } catch {}
+}
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runCrossSimCli();
 }

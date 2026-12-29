@@ -689,6 +689,37 @@ try {
         return 'All 6 viewports (375/390/430/768/1024/1440px) x 3 M2 routes passed with 0 horizontal overflow';
     });
 
+    await runCase('E2E-17', 'M3 Verification Playground (/playground): CodeMirror 6 lazy load, Read-Only Demo NOT_RUN & Mobile 375px', async () => {
+        await page.setViewport(1440, 900, 1, false);
+        await page.goto(`${server.baseUrl}/playground`);
+        await page.waitFor(() => Boolean(document.querySelector('h1')?.textContent?.includes('Verification Playground')), 12000);
+        await page.waitFor(() => Boolean(document.querySelector('.cm-editor')), 10000);
+
+        // Switch to Read-Only Demo Mode and click Run & Grade -> MUST return NOT_RUN (never fake PASS!)
+        await page.evaluate(() => {
+            const sel = document.querySelector('select[aria-label="Execution Adapter Mode"]');
+            if (!sel) throw new Error('Adapter Mode select not found');
+            sel.value = 'read-only-demo';
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        await page.waitFor(() => document.body.textContent.includes('Read-Only Demo Mode (NOT_RUN)'), 5000);
+        await page.evaluate(() => {
+            const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('Run & Grade'));
+            if (!btn) throw new Error('Run & Grade button not found');
+            btn.click();
+        });
+        await page.waitFor(() => document.body.textContent.includes('Status: NOT_RUN'), 8000);
+        await captureShot('e2e-m3-playground-desktop');
+
+        // Mobile 375px check: 0 horizontal overflow
+        await page.setViewport(375, 812, 2, true);
+        await page.waitFor(() => Boolean(document.querySelector('.cm-editor')), 5000);
+        const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(mobileOverflow <= 2, `Mobile 375px /playground overflow: ${mobileOverflow}px`);
+        await page.setViewport(1440, 900, 1, false);
+        return 'CodeMirror 6 rendered, Read-Only Demo returned NOT_RUN (no fake PASS), Mobile 375px 0 overflow';
+    });
+
     await runCase('E2E-16', 'Zero uncaught page errors or console errors across entire E2E run', async () => {
         assert.deepEqual(page.pageErrors, [], `Uncaught page errors: ${page.pageErrors.join('; ')}`);
         assert.deepEqual(page.consoleErrors, [], `Console errors: ${page.consoleErrors.join('; ')}`);
@@ -708,6 +739,10 @@ try {
         cases: results,
     };
     fs.writeFileSync(path.join(tmpDir, 'e2e-report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    // M3-00A: Also emit to non-hidden docs/evidence/e2e-report.json so CI artifact upload never skips hidden .tmp/
+    const evidenceDir = path.join(rootDir, 'docs', 'evidence');
+    fs.mkdirSync(evidenceDir, { recursive: true });
+    fs.writeFileSync(path.join(evidenceDir, 'e2e-report.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     console.log(`\n=== E2E Summary: ${passedCount}/${results.length} passed, ${failed} failed (${browser.browserVersion}) ===\n`);
     if (failed > 0) process.exitCode = 1;
 } finally {

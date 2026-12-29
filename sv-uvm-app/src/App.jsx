@@ -21,6 +21,7 @@ const AgenticDvLabPage = lazy(() => import('./pages/AgenticDvLabPage'));
 const ProUpgradePage = lazy(() => import('./pages/ProUpgradePage'));
 const DiagnosticPage = lazy(() => import('./pages/DiagnosticPage'));
 const LearningDashboardPage = lazy(() => import('./pages/LearningDashboardPage'));
+const VerificationPlaygroundPage = lazy(() => import('./pages/VerificationPlaygroundPage'));
 import PwaControls from './components/PwaControls';
 import MobileTabBar from './components/MobileTabBar';
 import CommandPalette from './components/CommandPalette';
@@ -53,6 +54,7 @@ export default function App({ missing = [] }) {
                     <Route path="/soc/:chapterId" element={<ChapterPage type="soc" />} />
                     <Route path="/diagnostic" element={<DiagnosticPage />} />
                     <Route path="/dashboard" element={<LearningDashboardPage />} />
+                    <Route path="/playground" element={<VerificationPlaygroundPage />} />
                     {/* Extended-course data is not published to the browser yet. */}
                     <Route path="/course/:courseId/:chapterId" element={<Navigate to="/" replace />} />
                     <Route path="/career" element={<Navigate to="/" replace />} />

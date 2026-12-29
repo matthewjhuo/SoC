@@ -142,7 +142,7 @@ assert.ok(freshStorage.getItem(BACKUP_KEY), 'Pre-import backup must be written a
   }));
   const migV3 = migrateStorageV1ToV2(v2Storage, '2026-12-28T15:00:00Z');
   assert.equal(migV3.migrated, true);
-  assert.equal(migV3.profile.schemaVersion, 3);
+  assert.equal(migV3.profile.schemaVersion, PROFILE_SCHEMA_VERSION);
   assert.deepEqual(migV3.profile.labExecutions, {}, 'Migration must NEVER fabricate labExecutions from reading/quiz');
   assert.deepEqual(migV3.profile.projectEvidence, {});
   assert.equal(setBootcampTrack(v2Storage, 'professional').saved, true);

@@ -217,6 +217,9 @@ export default function Sidebar() {
                         <NavLink to="/diagnostic" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
                             <Award size={17} className="sidebar-link-icon" /> 20 題入學程度診斷
                         </NavLink>
+                        <NavLink to="/playground" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+                            <Cpu size={17} className="sidebar-link-icon" /> Verification Playground
+                        </NavLink>
                     </div>
 
                     {/* Chapter 0 Foundation */}

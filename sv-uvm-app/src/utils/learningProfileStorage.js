@@ -12,10 +12,18 @@ import {
 } from './learningProgress.js';
 import { DEFAULT_LEARNING_PATH_ID, LEARNING_PATHS } from '../data/learningPaths.js';
 
-export const PROFILE_SCHEMA_VERSION = 3;
+export const PROFILE_SCHEMA_VERSION = 4;
 export const PROFILE_KEY = 'soc_learning_profile_v2';
 export const BACKUP_KEY = 'soc_learning_backup_v2';
 export const PROFILE_EVENT = 'soc-learning-profile-changed';
+
+export const EVIDENCE_PROVENANCE_LEVELS = Object.freeze([
+  'Self-Reported',
+  'Local Simulation Verified',
+  'Remote Simulation Verified',
+  'Instructor Reviewed',
+]);
+const VALID_PROVENANCE_SET = new Set(EVIDENCE_PROVENANCE_LEVELS);
 
 const VALID_PATH_IDS = new Set(LEARNING_PATHS.map(p => p.id));
 const VALID_BOOTCAMP_TRACKS = new Set(['standard', 'professional']);
@@ -28,11 +36,13 @@ export function createDefaultProfile() {
     pathSwitchHistory: [],
     diagnosticResult: null,
     diagnosticHistory: [],
-    // P1-01: Explicit student hands-on evidence ONLY (NEVER auto-populated from reading or quizzes!)
+    // P1-01 / M3-07: Explicit student hands-on evidence ONLY (NEVER auto-populated from reading or quizzes!)
     labExecutions: {},
     projectEvidence: {},
+    playgroundRuns: [],
     migratedFromV1At: null,
     migratedFromV2At: null,
+    migratedFromV3At: null,
     updatedAt: null,
   };
 }
@@ -75,6 +85,9 @@ function sanitizeLabExecutions(raw) {
       simulator: rec.simulator.trim().slice(0, 60),
       passLine: typeof rec.passLine === 'string' ? rec.passLine.slice(0, 200) : 'PASS',
       evidenceType: typeof rec.evidenceType === 'string' ? rec.evidenceType.slice(0, 40) : 'local-sim-log',
+      provenance: VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported',
+      runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
+      sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
       executedAt: typeof rec.executedAt === 'string' ? rec.executedAt : null,
     };
   }
@@ -91,6 +104,10 @@ function sanitizeProjectEvidence(raw) {
       status: 'completed',
       title: typeof rec.title === 'string' ? rec.title.slice(0, 120) : projId,
       evidenceNote: typeof rec.evidenceNote === 'string' ? rec.evidenceNote.slice(0, 300) : '',
+      provenance: VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported',
+      runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
+      sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
+      simulator: typeof rec.simulator === 'string' ? rec.simulator.slice(0, 60) : null,
       completedAt: typeof rec.completedAt === 'string' ? rec.completedAt : null,
     };
   }
@@ -99,7 +116,7 @@ function sanitizeProjectEvidence(raw) {
 
 function sanitizeProfileObject(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  if (![1, 2, 3].includes(raw.schemaVersion)) return null;
+  if (![1, 2, 3, 4].includes(raw.schemaVersion)) return null;
   const activeLearningPath = VALID_PATH_IDS.has(raw.activeLearningPath)
     ? raw.activeLearningPath
     : DEFAULT_LEARNING_PATH_ID;
@@ -122,8 +139,10 @@ function sanitizeProfileObject(raw) {
     diagnosticHistory,
     labExecutions: sanitizeLabExecutions(raw.labExecutions),
     projectEvidence: sanitizeProjectEvidence(raw.projectEvidence),
+    playgroundRuns: Array.isArray(raw.playgroundRuns) ? raw.playgroundRuns.filter(r => r && typeof r.runId === 'string').slice(0, 30) : [],
     migratedFromV1At: typeof raw.migratedFromV1At === 'string' ? raw.migratedFromV1At : null,
     migratedFromV2At: typeof raw.migratedFromV2At === 'string' ? raw.migratedFromV2At : null,
+    migratedFromV3At: typeof raw.migratedFromV3At === 'string' ? raw.migratedFromV3At : (raw.schemaVersion === 3 ? new Date().toISOString() : null),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
   };
 }
@@ -199,6 +218,9 @@ export function recordStudentLabExecution(storage, chapterId, meta = {}, now = n
         simulator: meta.simulator.trim(),
         passLine: typeof meta.passLine === 'string' ? meta.passLine : 'PASS',
         evidenceType: meta.evidenceType || 'local-sim-log',
+        provenance: VALID_PROVENANCE_SET.has(meta.provenance) ? meta.provenance : 'Local Simulation Verified',
+        runId: meta.runId || null,
+        sourceHash: meta.sourceHash || null,
         executedAt: now,
       },
     },
@@ -223,12 +245,85 @@ export function recordProjectEvidence(storage, projectId, meta = {}, now = new D
         status: 'completed',
         title: meta.title || projectId.trim(),
         evidenceNote: meta.evidenceNote || '',
+        provenance: VALID_PROVENANCE_SET.has(meta.provenance) ? meta.provenance : 'Self-Reported',
+        runId: meta.runId || null,
+        sourceHash: meta.sourceHash || null,
+        simulator: meta.simulator || null,
         completedAt: now,
       },
     },
     updatedAt: now,
   };
   return saveLearningProfile(storage, next);
+}
+
+/**
+ * M3-07: Record a real Playground simulation/grading run into Schema v4 student evidence.
+ * STRICT RULE: ONLY runs with verificationStatus === 'PASS' AND verified provenance
+ * ('Local Simulation Verified' | 'Remote Simulation Verified' | 'Instructor Reviewed')
+ * may update labExecutions & projectEvidence! Read-only demo / BLOCKED / FAIL runs NEVER grant PASS.
+ */
+export function recordPlaygroundVerification(storage, projectId, runEvidence, options = {}) {
+  const now = options.now || new Date().toISOString();
+  const current = readLearningProfile(storage);
+  if (!runEvidence || typeof runEvidence !== 'object' || !runEvidence.runId) {
+    return { saved: false, promoted: false, error: 'Missing runEvidence.runId', profile: current };
+  }
+  const provenance = runEvidence.evidenceProvenance || null;
+  const isVerifiedTier = provenance === 'Local Simulation Verified'
+    || provenance === 'Remote Simulation Verified'
+    || provenance === 'Instructor Reviewed';
+  const isPass = runEvidence.verificationStatus === 'PASS' && isVerifiedTier;
+
+  const runSummary = {
+    runId: runEvidence.runId,
+    projectId,
+    simulator: runEvidence.simulator || 'unknown',
+    simulatorVersion: runEvidence.simulatorVersion || 'unknown',
+    sourceHash: runEvidence.sourceHash || null,
+    testbenchHash: runEvidence.testbenchHash || null,
+    verificationStatus: runEvidence.verificationStatus || 'NOT_RUN',
+    provenance: provenance || 'Unverified',
+    timestamp: runEvidence.timestamp || now,
+  };
+
+  const next = {
+    ...current,
+    playgroundRuns: [runSummary, ...(current.playgroundRuns || [])].slice(0, 30),
+    updatedAt: now,
+  };
+
+  if (isPass) {
+    next.labExecutions = {
+      ...current.labExecutions,
+      [projectId]: {
+        status: 'PASS',
+        simulator: `${runEvidence.simulator} (${runEvidence.simulatorVersion || 'verified'})`,
+        passLine: runEvidence.actualResult || 'PASS',
+        evidenceType: 'playground-auto-grader',
+        provenance,
+        runId: runEvidence.runId,
+        sourceHash: runEvidence.sourceHash || null,
+        executedAt: runEvidence.timestamp || now,
+      },
+    };
+    next.projectEvidence = {
+      ...current.projectEvidence,
+      [projectId]: {
+        status: 'completed',
+        title: options.title || projectId,
+        evidenceNote: `Auto-graded PASS (${runEvidence.simulator}, runId=${runEvidence.runId.slice(0, 8)})`,
+        provenance,
+        runId: runEvidence.runId,
+        sourceHash: runEvidence.sourceHash || null,
+        simulator: runEvidence.simulator,
+        completedAt: runEvidence.timestamp || now,
+      },
+    };
+  }
+
+  const saved = saveLearningProfile(storage, next);
+  return { ...saved, promoted: isPass };
 }
 
 export function saveDiagnosticAssessment(storage, evaluation, options = {}) {
@@ -402,7 +497,7 @@ export function importUnifiedProgressJson(storage, rawJson, now = new Date().toI
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(PROGRESS_EVENT));
   return {
     imported: true,
-    schemaVersion: [2, 3].includes(parsed.schemaVersion) ? parsed.schemaVersion : 1,
+    schemaVersion: [2, 3, 4].includes(parsed.schemaVersion) ? parsed.schemaVersion : 1,
     progress: v1Res.progress,
     profile,
   };

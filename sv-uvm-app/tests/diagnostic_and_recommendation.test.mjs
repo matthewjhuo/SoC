@@ -226,6 +226,41 @@ assert.ok((diagUniqueLongest / 20) * 100 <= 35, `Diagnostic bank Unique Longest 
   assert.equal(layers.engineeringCompetency.tier, 'Theoretical-Only');
 }
 
+// NEGATIVE TEST B2 (MANDATORY M3-00C):
+// Knowledge = 100% + Mock Exam = Completed + Protocol Mastery = 100% + Zero Lab/Debug/Project
+// Expected: Project Evidence = 0, Engineering Competency <= 40%, Tier = Theoretical-Only
+{
+  const foundationPath = getLearningPathById('digital-design-foundation');
+  const theoryExamProtocolOnly = {
+    activeLearningPath: foundationPath.id,
+    completed: Object.fromEntries(foundationPath.chapterIds.map(id => [id, true])),
+    quizzes: Object.fromEntries(foundationPath.chapterIds.map(id => [
+      id,
+      { first: { score: 5, total: 5 }, latest: { score: 5, total: 5 }, best: { score: 5, total: 5 }, attempts: 1 },
+    ])),
+    protocolsMastered: { apb: true, ahb: true, axi4: true, spi: true, i2c: true },
+    examHistory: [
+      { id: 'exam-1', score: 95, total: 100, date: '2026-12-28' },
+      { id: 'exam-2', score: 92, total: 100, date: '2026-12-29' },
+    ],
+    diagnosticResult: { overallAccuracy: 100, domainBreakdown: [] },
+    labExecutions: {},
+    bugHuntSolved: {},
+    projectEvidence: {},
+    wrongQuestions: {},
+  };
+  const layers = computeFourLayerProgress(theoryExamProtocolOnly, graph, foundationPath.id);
+  assert.equal(layers.fiveEvidenceModel.knowledgeEvidence.score, 100, 'Knowledge Evidence should be 100%');
+  assert.equal(layers.fiveEvidenceModel.knowledgeEvidence.protocolsMasteredCount, 5);
+  assert.equal(layers.fiveEvidenceModel.knowledgeEvidence.examCount, 2);
+  assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.score, 0, 'Lab Execution must be 0');
+  assert.equal(layers.fiveEvidenceModel.debugEvidence.score, 0, 'Debug Evidence must be 0');
+  assert.equal(layers.fiveEvidenceModel.projectEvidence.score, 0, 'M3-00C RED LINE: Mock Exam + Protocol Mastery MUST NOT inflate Project Evidence!');
+  assert.equal(layers.practicalEvidence.score, 0, 'Practical Evidence must be 0 without real hands-on labs/debug/projects');
+  assert.ok(layers.engineeringCompetency.score <= 40, `Engineering Competency must be <= 40%, got ${layers.engineeringCompetency.score}`);
+  assert.equal(layers.engineeringCompetency.tier, 'Theoretical-Only', 'Tier must stay Theoretical-Only');
+}
+
 // POSITIVE TEST C (P1-01): Explicit student Lab Execution Evidence increases Lab Execution score
 {
   const foundationPath = getLearningPathById('digital-design-foundation');

@@ -27,6 +27,10 @@
     "android:open": "npx cap open android"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "lucide-react": "^0.511.0",
     "mermaid": "^13.0.0",
     "prismjs": "^1.30.0",

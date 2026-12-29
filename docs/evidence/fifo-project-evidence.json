@@ -1,0 +1,100 @@
+{
+  "hashSchemaVersion": 2,
+  "hashAlgorithm": "sha256",
+  "textNormalization": "lf-no-bom",
+  "sourceHashes": {
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "2afcc7545936ae27fe834f27a222d317b06a16357b4a160be004614386d3660d",
+    "scripts/lib/autoGrader.mjs": "e77c1dbfe52e4466dbee1c87dec39eeb5cbd4f04e69beeb3224bcf9a9e469758"
+  },
+  "sourceModes": {
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js": "text-lf",
+    "scripts/lib/autoGrader.mjs": "text-lf"
+  },
+  "sourceSnapshotSha256": "a1be9b6f8cf13e0fefbb5f5d1029db593f1af9a33c88594ac7bb387f1d02b770",
+  "toolName": "Icarus Verilog",
+  "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
+  "verifiedAt": "2026-12-29",
+  "timestamp": "2026-12-29T14:21:06.416Z",
+  "evidenceProvenanceVersion": 1,
+  "gitRevision": "65587dc79b1c84e4f6e38176a9fb7b5737ca608e",
+  "gitRevisionShort": "65587dc7",
+  "gitBranch": "feature/v1.8-verification-playground",
+  "gitWorkingTreeDirty": true,
+  "sourceFilesDirty": [
+    "scripts/lib/autoGrader.mjs",
+    "sv-uvm-app/src/data/fifoPlaygroundProject.js"
+  ],
+  "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
+  "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
+  "ciWorkflow": null,
+  "ciRunId": null,
+  "ciRunUrl": null,
+  "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
+  "projectId": "sync-fifo-v1",
+  "goldenIcarus": {
+    "status": "PASS",
+    "scenariosPassed": 10,
+    "scoreboardChecks": 205,
+    "assertionsPassed": 621,
+    "vcdBytes": 35412
+  },
+  "goldenVerilator": {
+    "status": "BLOCKED",
+    "passed": false
+  },
+  "mutantsCaught": 3,
+  "mutantsTotal": 3,
+  "mutants": [
+    {
+      "id": "bug_overflow_corrupt",
+      "caught": true,
+      "status": "FAIL",
+      "missingScenarios": [
+        "T04_DRAIN_TO_EMPTY",
+        "T05_OVERFLOW",
+        "T06_UNDERFLOW"
+      ],
+      "negativeMatches": [
+        "ERROR:",
+        "FAIL:",
+        "Assertion failed"
+      ]
+    },
+    {
+      "id": "bug_simul_rw_count",
+      "caught": true,
+      "status": "FAIL",
+      "missingScenarios": [
+        "T07_SIMUL_RW",
+        "T08_WRAP_AROUND",
+        "T09_RESET_DURING_TRAFFIC",
+        "T10_RANDOM_STRESS"
+      ],
+      "negativeMatches": [
+        "ERROR:",
+        "FAIL:",
+        "Assertion failed"
+      ]
+    },
+    {
+      "id": "bug_wrap_full_flag",
+      "caught": true,
+      "status": "FAIL",
+      "missingScenarios": [
+        "T03_FILL_TO_FULL",
+        "T04_DRAIN_TO_EMPTY",
+        "T05_OVERFLOW",
+        "T06_UNDERFLOW",
+        "T07_SIMUL_RW",
+        "T08_WRAP_AROUND",
+        "T09_RESET_DURING_TRAFFIC"
+      ],
+      "negativeMatches": [
+        "ERROR:",
+        "FAIL:",
+        "Assertion failed"
+      ]
+    }
+  ],
+  "exitCode": 0
+}

@@ -37,7 +37,8 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
   const readingPercent = scopeNodes.length > 0 ? Math.round((completedInPath / scopeNodes.length) * 100) : 0;
   const totalCompletedAll = nodes.filter(n => Boolean(progress.completed?.[n.id])).length;
 
-  // 2. Knowledge Evidence (chapter quizzes + diagnostic)
+  // 2. Knowledge Evidence (M3-00C: chapter quizzes + diagnostic + protocol mastery + mock exams)
+  // All theoretical / knowledge assessments live strictly here and NEVER inflate Project Evidence!
   const quizRecords = scopeNodes
     .map(n => ({ node: n, rec: progress.quizzes?.[n.id] }))
     .filter(x => x.rec?.latest?.total > 0);
@@ -46,11 +47,22 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
     ? Math.round(quizRecords.reduce((s, x) => s + (x.rec.latest.score / x.rec.latest.total) * 100, 0) / quizRecords.length)
     : 0;
   const quizPassedCount = quizRecords.filter(x => (x.rec.best.score / x.rec.best.total) * 100 >= (x.node.masteryCriteria?.minQuizAccuracy || 80)).length;
-  const knowledgeScore = scopeNodes.length > 0
-    ? Math.round(((quizPassedCount / scopeNodes.length) * 0.6 + (quizAverageAccuracy / 100) * 0.4) * (quizRecords.length > 0 ? 100 : 0))
-    : 0;
+  const protocolsMasteredCount = Object.keys(progress.protocolsMastered || {}).length;
+  const examCount = (progress.examHistory || []).length;
+  const hasDiagnostic = Boolean(progress.diagnosticResult?.overallAccuracy !== undefined);
 
-  // 3. Lab Execution Evidence (STRICT P1-01 RULE):
+  const baseQuizKnowledge = scopeNodes.length > 0 && quizRecords.length > 0
+    ? ((quizPassedCount / scopeNodes.length) * 0.6 + (quizAverageAccuracy / 100) * 0.4) * 100
+    : 0;
+  const protocolBonus = Math.min(1, protocolsMasteredCount / 5) * 10;
+  const examBonus = Math.min(1, examCount / 2) * 10;
+  const knowledgeScore = Math.min(100, Math.round(
+    quizRecords.length > 0
+      ? Math.max(baseQuizKnowledge, baseQuizKnowledge * 0.85 + protocolBonus + examBonus)
+      : (protocolBonus + examBonus)
+  ));
+
+  // 3. Lab Execution Evidence (STRICT P1-01 / M3-07 RULE):
   // ONLY actual student simulation executions recorded in `progress.labExecutions` with `status === 'PASS'`.
   // Reading + Quiz >= 80% contributes ZERO (0) to Lab Execution Evidence!
   const textbookSimLabNodes = scopeNodes.filter(n => n.assessment?.hasSimulatedLab);
@@ -65,19 +77,12 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
   const bugHuntSolvedCount = Object.keys(progress.bugHuntSolved || {}).length;
   const debugScore = Math.round(Math.min(1, bugHuntSolvedCount / 6) * 100);
 
-  // 5. Project Evidence (explicit project completions, protocols mastered, timed mock exams)
-  const protocolsMasteredCount = Object.keys(progress.protocolsMastered || {}).length;
+  // 5. Project Evidence (STRICT M3-00C RULE):
+  // ONLY genuinely completed Project Deliverables & verification results in `progress.projectEvidence`.
+  // Mock exams (`examHistory`) and Protocol Mastery (`protocolsMastered`) are Knowledge Evidence ONLY
+  // and contribute ZERO (0) to Project Evidence!
   const explicitProjectCount = Object.values(progress.projectEvidence || {}).filter(p => p?.status === 'completed').length;
-  const examCount = (progress.examHistory || []).length;
-  const hasDiagnostic = Boolean(progress.diagnosticResult?.overallAccuracy !== undefined);
-  const projectScore = Math.round(
-    Math.min(
-      1,
-      (Math.min(explicitProjectCount, 2) / 2) * 0.45 +
-      (Math.min(protocolsMasteredCount, 5) / 5) * 0.35 +
-      (Math.min(examCount, 2) / 2) * 0.20
-    ) * 100
-  );
+  const projectScore = Math.round(Math.min(1, explicitProjectCount / 2) * 100);
 
   // Aggregate Hands-on Practical Score (strictly derived from Lab Execution + Debug + Project; ZERO reading/quiz bleed!)
   const practicalEvidenceScore = Math.round(labExecutionScore * 0.50 + debugScore * 0.25 + projectScore * 0.25);
@@ -129,6 +134,8 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
         passedInPath: quizPassedCount,
         coveragePercent: quizCoveragePercent,
         averageAccuracy: quizAverageAccuracy,
+        protocolsMasteredCount,
+        examCount,
         hasDiagnostic,
         score: knowledgeScore,
       },
@@ -137,7 +144,7 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
         totalTextbookSimLabsInPath: textbookSimLabNodes.length,
         totalExecutedLabsAll,
         score: labExecutionScore,
-        separationNote: '教材本身之 L3 模擬驗證資格與學員實際執行紀錄完全分離；未提交模擬執行證據時本項恆為 0%。',
+        separationNote: '教材本身之 L3/L4 模擬驗證資格與學員實際執行紀錄完全分離；未提交模擬執行證據時本項恆為 0%。',
       },
       debugEvidence: {
         bugHuntSolvedCount,
@@ -145,9 +152,8 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
       },
       projectEvidence: {
         explicitProjectCount,
-        protocolsMasteredCount,
-        examCount,
         score: projectScore,
+        separationNote: '僅計算真正完成的專案交付與驗收紀錄；模擬考與協定知識歸屬於 Knowledge Evidence。',
       },
     },
     // Backward-compatible aliases consumed by existing UI/tests
