@@ -1,6 +1,9 @@
-// Four Switchable Structured Learning Paths (M2-04)
+// Four Switchable Structured Learning Paths (M2-04 + M4-01D dynamic hours)
 // Switching paths updates active path preference ONLY — 100% of historical chapter progress,
 // quiz scores, wrong questions, bookmarks, and practical evidence are preserved.
+import { getBootcampWorkloadSummary } from './bootcampPlan.js';
+
+const BOOTCAMP_WORKLOAD = getBootcampWorkloadSummary();
 
 export const LEARNING_PATHS = Object.freeze([
   {
@@ -25,7 +28,8 @@ export const LEARNING_PATHS = Object.freeze([
     titleZh: 'IC 驗證工程師 24 週完整培訓路線',
     badge: '核心主線 · 24 週',
     audience: '目標成為一線 IC / SoC DV 驗證工程師之完整系統化學習者',
-    estimatedHours: 168,
+    estimatedHours: BOOTCAMP_WORKLOAD.standardTrackHours,
+    professionalEstimatedHours: BOOTCAMP_WORKLOAD.professionalTrackHours,
     targetSkills: ['digital-logic', 'verilog-rtl', 'systemverilog', 'oop', 'randomization', 'sva', 'uvm', 'amba', 'soc', 'debugging'],
     chapterIds: [
       'fnd-ch1', 'fnd-ch2', 'fnd-ch3', 'fnd-ch4', 'fnd-ch5', 'fnd-ch6',

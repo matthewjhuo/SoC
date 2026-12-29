@@ -390,7 +390,7 @@ export default function LearningDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
           <div>
             <h2 style={{ fontSize: '1.15rem', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Layers size={17} color="var(--color-accent-purple)" /> 24 週驗證工程師 Bootcamp 進度（已完成 {rec.completedWeeks} / 24 週）
+              <Layers size={17} color="var(--color-accent-purple)" /> 24 週驗證工程師 Bootcamp 進度（正式達標 {rec.completedWeeks} / 24 週 · 閱讀測驗完成 {rec.courseworkCompletedWeeks ?? 0} / 24 週）
             </h2>
             <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', margin: 0 }}>
               目前強度：<strong>{rec.bootcampTrack === 'professional' ? `Professional Track（${rec.bootcampWorkload.professionalTrackHours} hrs）` : `Standard Track（${rec.bootcampWorkload.standardTrackHours} hrs）`}</strong> · 目前週次：<strong>Week {rec.currentWeek?.week}</strong>

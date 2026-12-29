@@ -109,6 +109,41 @@ export default function DiagnosticPage() {
               </div>
             )}
 
+            {/* Knowledge vs Practical Readiness Separation (M4-01C) */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', marginTop: '16px' }}>
+              <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(0, 212, 255, 0.06)', border: '1px solid rgba(0, 212, 255, 0.25)' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-cyan)', fontWeight: 700, marginBottom: '4px' }}>
+                  Knowledge Readiness（理論知識準備度）
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem', marginBottom: '4px' }}>
+                  {result.knowledgeReadiness?.score ?? result.overallAccuracy}% · {result.knowledgeReadiness?.status || 'ASSESSED'}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                  {result.knowledgeReadiness?.summary}
+                </div>
+              </div>
+              <div style={{ padding: '12px', borderRadius: '10px', background: 'rgba(255, 214, 10, 0.06)', border: '1px solid rgba(255, 214, 10, 0.3)' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--color-accent-yellow)', fontWeight: 700, marginBottom: '4px' }}>
+                  Practical Readiness（工程實作準備度）
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '0.96rem', marginBottom: '4px' }}>
+                  {result.practicalReadiness?.status || 'NOT_ASSESSED'}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                  {result.practicalReadiness?.summary || '選擇題無法評量實作能力，請透過獨立驗證專案取得實作證據。'}
+                </div>
+              </div>
+            </div>
+
+            {Array.isArray(result.assessmentLimitations) && result.assessmentLimitations.length > 0 && (
+              <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--color-border)', fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                <strong>評量邊界說明：</strong>
+                <ul style={{ margin: '4px 0 0 0', paddingLeft: '18px', lineHeight: 1.5 }}>
+                  {result.assessmentLimitations.map((lim, i) => <li key={i}>{lim}</li>)}
+                </ul>
+              </div>
+            )}
+
             {/* Placement Recommendation */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginTop: '20px' }}>
               <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--color-border)' }}>
