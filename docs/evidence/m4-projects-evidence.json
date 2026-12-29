@@ -1,0 +1,325 @@
+{
+  "generatedAt": "2026-12-29T16:38:06.699Z",
+  "projectsVerified": 5,
+  "allGoldenIcarusPass": true,
+  "totalMutants": 25,
+  "totalMutantsDetected": 25,
+  "verilatorMode": "OPTIONAL",
+  "projects": [
+    {
+      "projectId": "apb-regbank-v1",
+      "name": "APB Register Bank",
+      "goldenIcarusSeeds": [
+        {
+          "seed": 101,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 202,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 303,
+          "passed": true,
+          "compiled": true
+        }
+      ],
+      "goldenIcarusPass": true,
+      "goldenVerilator": "NOT_INSTALLED",
+      "mutantsTotal": 5,
+      "mutantsDetected": 5,
+      "mutationScore": 100,
+      "mutants": [
+        {
+          "id": "APB-M01",
+          "desc": "Wrong reset value on CTRL register",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "APB-M02",
+          "desc": "RO ID register returns wrong value",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "APB-M03",
+          "desc": "PSTRB byte enable ignored on byte 0",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "APB-M04",
+          "desc": "W1C fails to clear written 1-bits",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "APB-M05",
+          "desc": "PSLVERR suppressed on invalid address",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        }
+      ]
+    },
+    {
+      "projectId": "uart-ctrl-v1",
+      "name": "UART Controller",
+      "goldenIcarusSeeds": [
+        {
+          "seed": 101,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 202,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 303,
+          "passed": true,
+          "compiled": true
+        }
+      ],
+      "goldenIcarusPass": true,
+      "goldenVerilator": "NOT_INSTALLED",
+      "mutantsTotal": 5,
+      "mutantsDetected": 5,
+      "mutationScore": 100,
+      "mutants": [
+        {
+          "id": "UART-M01",
+          "desc": "Parity bit inverted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "UART-M02",
+          "desc": "RX overflow flag never asserted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "UART-M03",
+          "desc": "Framing error check inverted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "UART-M04",
+          "desc": "TX data bit 0 corrupted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "UART-M05",
+          "desc": "RX parity error suppressed",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        }
+      ]
+    },
+    {
+      "projectId": "spi-ctrl-v1",
+      "name": "SPI Controller",
+      "goldenIcarusSeeds": [
+        {
+          "seed": 101,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 202,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 303,
+          "passed": true,
+          "compiled": true
+        }
+      ],
+      "goldenIcarusPass": true,
+      "goldenVerilator": "NOT_INSTALLED",
+      "mutantsTotal": 5,
+      "mutantsDetected": 5,
+      "mutationScore": 100,
+      "mutants": [
+        {
+          "id": "SPI-M01",
+          "desc": "LSB-first mode ignored (always MSB)",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SPI-M02",
+          "desc": "CS_N not deasserted on transfer completion",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SPI-M03",
+          "desc": "CPHA=0 RX shift bit order corrupted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SPI-M04",
+          "desc": "CPHA=1 RX capture corrupted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SPI-M05",
+          "desc": "Reset fails to clear busy flag",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        }
+      ]
+    },
+    {
+      "projectId": "axi4lite-slave-v1",
+      "name": "AXI4-Lite Slave",
+      "goldenIcarusSeeds": [
+        {
+          "seed": 101,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 202,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 303,
+          "passed": true,
+          "compiled": true
+        }
+      ],
+      "goldenIcarusPass": true,
+      "goldenVerilator": "NOT_INSTALLED",
+      "mutantsTotal": 5,
+      "mutantsDetected": 5,
+      "mutationScore": 100,
+      "mutants": [
+        {
+          "id": "AXI-M01",
+          "desc": "Invalid write address returns OKAY instead of SLVERR",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "AXI-M02",
+          "desc": "Invalid read address returns OKAY instead of SLVERR",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "AXI-M03",
+          "desc": "WSTRB byte 0 ignored",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "AXI-M04",
+          "desc": "W-before-AW data latch lost",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "AXI-M05",
+          "desc": "BVALID cleared without waiting for BREADY",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        }
+      ]
+    },
+    {
+      "projectId": "mini-soc-v1",
+      "name": "Mini SoC Integration",
+      "goldenIcarusSeeds": [
+        {
+          "seed": 101,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 202,
+          "passed": true,
+          "compiled": true
+        },
+        {
+          "seed": 303,
+          "passed": true,
+          "compiled": true
+        }
+      ],
+      "goldenIcarusPass": true,
+      "goldenVerilator": "NOT_INSTALLED",
+      "mutantsTotal": 5,
+      "mutantsDetected": 5,
+      "mutationScore": 100,
+      "mutants": [
+        {
+          "id": "SOC-M01",
+          "desc": "Boot ID register corrupted",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SOC-M02",
+          "desc": "IRQ output ignores mask",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SOC-M03",
+          "desc": "W1C fails to clear IRQ pending",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SOC-M04",
+          "desc": "Unmapped address error suppressed",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        },
+        {
+          "id": "SOC-M05",
+          "desc": "Reset fails to clear sys_ctrl",
+          "compiled": true,
+          "detected": true,
+          "status": "DETECTED"
+        }
+      ]
+    }
+  ]
+}
