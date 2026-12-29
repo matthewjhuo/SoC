@@ -112,11 +112,12 @@ try {
 
   // 4. Strengthened RR-04: Genuine Independent Student RTL (5-bit MSB-extended pointer architecture, NOT comment-only!)
   await runCase('RR-04', 'Golden FIFO Simulation (Independent Student RTL Fixture in RTL Challenge -> PASS & Credit)', async () => {
-    await page.evaluate(rtlCode => {
+    await page.evaluate(`(() => {
       const ws = JSON.parse(localStorage.getItem('sv_uvm_playground_workspace_v1') || '{}');
-      ws.files['sync_fifo.sv'] = rtlCode;
+      ws.files = ws.files || {};
+      ws.files['sync_fifo.sv'] = ${JSON.stringify(INDEPENDENT_STUDENT_RTL_FIXTURE)};
       localStorage.setItem('sv_uvm_playground_workspace_v1', JSON.stringify(ws));
-    }, INDEPENDENT_STUDENT_RTL_FIXTURE);
+    })()`);
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
     await page.evaluate(() => {
@@ -180,11 +181,12 @@ try {
 
   // 6. Strengthened RR-06: Genuine Independent Student Testbench (NOT renamed Reference Grader!)
   await runCase('RR-06', 'Student TB Assessment (Independent Student TB Fixture -> Golden + 12/12 Mutants PASS)', async () => {
-    await page.evaluate(tbCode => {
+    await page.evaluate(`(() => {
       const ws = JSON.parse(localStorage.getItem('sv_uvm_playground_workspace_v1') || '{}');
-      ws.files['tb_sync_fifo.sv'] = tbCode;
+      ws.files = ws.files || {};
+      ws.files['tb_sync_fifo.sv'] = ${JSON.stringify(INDEPENDENT_STUDENT_TB_FIXTURE)};
       localStorage.setItem('sv_uvm_playground_workspace_v1', JSON.stringify(ws));
-    }, INDEPENDENT_STUDENT_TB_FIXTURE);
+    })()`);
     await page.goto(`${distServer.baseUrl}/playground`);
     await page.waitFor(() => document.body.textContent.includes('Local Runner: Connected'), 10000);
     await page.evaluate(() => {
@@ -395,7 +397,25 @@ try {
     return 'False-positive TB rejected (Golden=0%, FP=100%, status=FAIL)';
   });
 
-  await runCase('RR-21', 'Student Testbench Surviving Mutants (Starter TB misses wrap/simul/underflow -> FAIL with surviving list)', async () => {
+  await runCase('RR-21', 'Student Testbench Surviving Mutants (Weak TB misses overflow/underflow/wrap/simul -> FAIL with surviving list)', async () => {
+    const weakTb = [
+      '`timescale 1ns/1ps',
+      'module tb_sync_fifo;',
+      '  logic clk = 0, rst_n = 0, wr_en = 0, rd_en = 0;',
+      '  logic [7:0] wr_data = 8\'h00, rd_data;',
+      '  logic full, empty, overflow_flag, underflow_flag;',
+      '  logic [4:0] count;',
+      '  always #5 clk = ~clk;',
+      '  sync_fifo dut(.clk(clk),.rst_n(rst_n),.wr_en(wr_en),.rd_en(rd_en),.wr_data(wr_data),.rd_data(rd_data),.full(full),.empty(empty),.count(count),.overflow_flag(overflow_flag),.underflow_flag(underflow_flag));',
+      '  initial begin',
+      '    #12; rst_n = 1; @(negedge clk); wr_en = 1; wr_data = 8\'h55; @(posedge clk); #1;',
+      '    @(negedge clk); wr_en = 0; rd_en = 1; @(posedge clk); #1;',
+      '    if (rd_data !== 8\'h55) $display("CHECKER_FAIL: single read mismatch");',
+      '    else $display("PASS: weak TB basic check");',
+      '    $finish;',
+      '  end',
+      'endmodule',
+    ].join('\n');
     const res = await fetch(`${runnerUrl}/api/run`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -403,12 +423,12 @@ try {
         simulator: 'icarus',
         assessmentMode: 'verification-challenge',
         topModule: 'tb_sync_fifo',
-        files: FIFO_PLAYGROUND_PROJECT.defaultFiles,
+        files: { 'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'], 'tb_sync_fifo.sv': weakTb },
       }),
     }).then(r => r.json());
     assert.equal(res.verificationStatus, 'FAIL');
-    assert.ok(res.mutationReport.survivingCount > 0, 'Starter TB must have surviving mutants');
-    return `Starter TB caught ${res.mutationReport.detectedCount}/12, surviving=${res.mutationReport.survivingCount} -> FAIL`;
+    assert.ok(res.mutationReport.survivingCount >= 6, `Weak TB must leave >= 6 surviving mutants, got ${res.mutationReport.survivingCount}`);
+    return `Weak TB caught ${res.mutationReport.detectedCount}/12, surviving=${res.mutationReport.survivingCount} -> FAIL`;
   });
 
   await runCase('RR-22', 'Active Mutation Regression Cancellation (cancel 12-mutant run mid-flight -> stops remaining subprocesses)', async () => {
