@@ -90,7 +90,7 @@ export default function HomePage() {
                     &amp; <span className="gradient-text-accent">UVM</span> 晶片驗證實戰
                 </h1>
                 <p className="hero-desc">
-                    275 章系統化課程、1,470 題唯一測驗與離線互動實驗室，從語法、協議波型、UVM RAL 到 ADV 3.0 閉環驗證一次打通。
+                    287 章系統化課程（含 12 章零基礎入門 + 275 章 SV/UVM/SoC 主課程）、1,530 題章節測驗與離線互動實驗室，從數位邏輯、語法、協議波型、UVM RAL 到 ADV 3.0 閉環驗證一次打通。
                 </p>
                 <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
                     {lastVisited ? (
@@ -348,7 +348,7 @@ export default function HomePage() {
                             <h3 style={{ fontSize: '1.05rem', margin: 0 }}>DV 全真模擬考場</h3>
                         </div>
                         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.83rem', marginBottom: '14px', lineHeight: 1.6 }}>
-                            從全站 1,470 題即時抽題計時，提供領域能力診斷與弱點章節導航，錯題自動同步至錯題本。
+                            從全站 1,530 題章節測驗（主課程 1,470 題 + 入門 60 題）即時抽題計時，提供領域能力診斷與弱點章節導航，錯題自動同步至錯題本。
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-accent-yellow)', fontSize: '0.83rem', fontWeight: 600 }}>
                             開始模擬考 <ArrowRight size={15} />

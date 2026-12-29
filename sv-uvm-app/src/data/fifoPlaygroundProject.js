@@ -551,7 +551,7 @@ export const FIFO_COVERAGE_PLAN = Object.freeze([
 export const FIFO_PLAYGROUND_PROJECT = Object.freeze({
   id: FIFO_PROJECT_ID,
   title: 'Synchronous FIFO Verification Project',
-  titleZh: '同步 FIFO 完整驗證專案（M3-08）',
+  titleZh: '同步 FIFO 完整驗證專案',
   topModule: 'tb_sync_fifo',
   graderTopModule: 'tb_sync_fifo_grader',
   parameters: { DATA_WIDTH: 8, DEPTH: 16, ADDR_WIDTH: 4 },

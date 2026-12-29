@@ -5,6 +5,7 @@ import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
 import PaywallBanner from '../components/PaywallBanner';
+import BeginnerZeroInstallLab from '../components/BeginnerZeroInstallLab';
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
@@ -232,6 +233,7 @@ export default function ChapterPage({ type }) {
                     )}
 
                     <div className="chapter-content">
+                        {isFoundation && chapter.id === 'fnd-ch1' && <BeginnerZeroInstallLab />}
                         {visibleSections.map((sec, idx) => <ChapterSection key={`${chapter.id}-${idx}`} sec={sec} courseType={type} anchorId={`chapter-sec-${idx}`} />)}
                         {collapseReferences && <details className="reference-examples">
                             <summary>補充語法片段與參考輸出（{supplementary.length} 則）<span>點擊展開</span></summary>
@@ -260,7 +262,7 @@ export default function ChapterPage({ type }) {
                     </section>
                     <PaywallBanner
                         title={`解鎖完整章節：${chapter.title}`}
-                        description="免費版已完整開放 SystemVerilog 前 12 章、UVM 前 10 章與 SoC 前 4 章。升級 Pro 即可離線閱讀全部 275 章完整範例、互動圖解與 1,470 題測驗。"
+                        description="免費版已完整開放零基礎入門 12 章、SystemVerilog 前 12 章、UVM 前 10 章與 SoC 前 4 章。升級 Pro 即可離線閱讀全部 287 章完整範例、互動圖解與 1,530 題測驗。"
                         highlights={[
                             `本章包含 ${chapter.sections.length} 個核心單元與 ${chapter.quiz?.length || 0} 道實戰測驗`,
                             '解鎖後同步開放 12 組協議波型 Bug 注入、UVM RAL 模擬器、IP 協議學院與 ADV 3.0 Agentic DV 實驗室',

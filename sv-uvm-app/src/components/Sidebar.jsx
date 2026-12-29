@@ -146,7 +146,7 @@ export default function Sidebar() {
                             type="search"
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
-                            placeholder="搜尋 275 章關鍵字..."
+                            placeholder="搜尋 287 章關鍵字..."
                             aria-label="搜尋全站章節"
                             style={{ flex: 1, background: 'transparent', border: 'none', color: 'var(--color-text-primary)', fontSize: '0.8rem', outline: 'none', minWidth: 0 }}
                         />

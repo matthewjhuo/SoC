@@ -103,7 +103,7 @@ export default function LearningDashboardPage() {
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '22px' }}>
         <div>
           <div className="chapter-tag sv" style={{ marginBottom: '8px' }}>
-            M2-06 / M2-07 · 個人學習儀表板（100% 離線規則推薦引擎 v{rec.engineVersion}）
+            個人學習儀表板（100% 離線規則推薦引擎 v{rec.engineVersion}）
           </div>
           <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.15rem)', marginBottom: '6px' }}>
             個人學習儀表板與工程能力矩陣
@@ -134,12 +134,15 @@ export default function LearningDashboardPage() {
           <div>
             <h2 style={{ fontSize: '1.15rem', marginBottom: '4px' }}>目前學習路線（4 條結構化路線自由切換・完整保留歷史進度）</h2>
             <p style={{ fontSize: '0.84rem', color: 'var(--color-text-secondary)', margin: 0 }}>
-              目前啟用：<strong>{rec.activePath.name}</strong>（{rec.activePath.titleZh}） · 預估剩餘時數：<strong>{rec.estimatedRemainingHours} 小時</strong>
+              目前啟用：<strong>{rec.activePath.name}</strong>（{rec.activePath.titleZh}） · 章節閱讀與測驗預估剩餘：<strong>{rec.estimatedRemainingHours} 小時</strong>
+            </p>
+            <p style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)', margin: '4px 0 0 0' }}>
+              時數差異說明：此處為「核心章節閱讀＋隨堂測驗」預估時數；若納入動手 Lab、除錯與實戰專案，下方 24 週 Bootcamp 完整訓練約 {rec.bootcampWorkload.standardTrackHours} 小時（Standard）或 {rec.bootcampWorkload.professionalTrackHours} 小時（Professional）。
             </p>
           </div>
           <span style={{ fontSize: '0.78rem', padding: '4px 10px', borderRadius: '999px', background: 'rgba(0, 212, 255, 0.12)', color: 'var(--color-accent-cyan)', fontWeight: 700 }}>
             <Clock size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-            預估剩餘 {rec.estimatedRemainingHours} hrs
+            章節閱讀剩餘 {rec.estimatedRemainingHours} hrs
           </span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -391,6 +394,9 @@ export default function LearningDashboardPage() {
             </h2>
             <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', margin: 0 }}>
               目前強度：<strong>{rec.bootcampTrack === 'professional' ? `Professional Track（${rec.bootcampWorkload.professionalTrackHours} hrs）` : `Standard Track（${rec.bootcampWorkload.standardTrackHours} hrs）`}</strong> · 目前週次：<strong>Week {rec.currentWeek?.week}</strong>
+            </p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', margin: '4px 0 0 0' }}>
+              Bootcamp 總時數包含章節閱讀、動手 Lab、除錯演練、驗證計畫與實戰專案（不同於上方僅計算章節閱讀與測驗的剩餘時數）。
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

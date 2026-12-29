@@ -5,7 +5,7 @@ import { getBillingMode, purchasePlan, restorePurchases } from '../utils/entitle
 
 export default function PaywallBanner({
     title = '此內容屬於 SoC DV Pro 方案',
-    description = '升級 Pro 即可解鎖全部 275 章課程、1,470 題唯一測驗、8 組協議波型與 SVA Bug 注入、UVM RAL 實驗室及 ADV 3.0 Agentic DV 閉環實戰。',
+    description = '升級 Pro 即可解鎖全部 287 章課程（含 12 章入門 + 275 章主課程）、1,530 題唯一測驗、12 組協議波型與 SVA Bug 注入、UVM RAL 實驗室及 ADV 3.0 Agentic DV 閉環實戰。',
     highlights = [],
     onUnlocked,
 }) {

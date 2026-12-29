@@ -52,6 +52,9 @@ export default function VerificationPlaygroundPage() {
   const [evidence, setEvidence] = useState(null);
   const [activeBottomTab, setActiveBottomTab] = useState('console');
   const [showSpec, setShowSpec] = useState(true);
+  const [showSetupWizard, setShowSetupWizard] = useState(false);
+  const [setupOs, setSetupOs] = useState('windows');
+  const [copiedCmd, setCopiedCmd] = useState('');
   const [jumpLine, setJumpLine] = useState(null);
   const [statusBanner, setStatusBanner] = useState('');
 
@@ -70,6 +73,19 @@ export default function VerificationPlaygroundPage() {
   }, [workspace]);
 
   // Probe local runner health on mount or mode switch (fails gracefully to offline banner, NEVER fakes PASS)
+  const recheckRunnerHealth = async () => {
+    if (adapterMode === 'local-runner' && typeof adapter.checkHealth === 'function') {
+      const h = await adapter.checkHealth();
+      setRunnerHealth({ checked: true, ...h });
+      if (h.connected) {
+        setShowSetupWizard(false);
+        setStatusBanner('✓ 已連線至本機模擬服務（127.0.0.1），現在可以點擊 Compile 或 Run & Grade 進行真實 HDL 模擬！');
+      } else {
+        setStatusBanner('尚未偵測到本機模擬服務（127.0.0.1:4179）。請依下方安裝精靈啟動 node scripts/local-sim-runner.mjs 後再試一次。');
+      }
+    }
+  };
+
   useEffect(() => {
     let alive = true;
     if (adapterMode === 'local-runner' && typeof adapter.checkHealth === 'function') {
@@ -258,8 +274,114 @@ export default function VerificationPlaygroundPage() {
           <button type="button" className="btn btn-secondary" onClick={handleStop} disabled={status !== 'RUNNING'}>Stop</button>
           <button type="button" className="btn btn-secondary" onClick={handleResetWorkspace}>Reset Workspace</button>
           <button type="button" className="btn btn-secondary" onClick={() => setShowSpec(s => !s)}>{showSpec ? '隱藏規格' : '顯示規格'}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => setShowSetupWizard(s => !s)}>
+            {showSetupWizard ? '收合安裝精靈' : '新手安裝精靈'}
+          </button>
         </div>
       </div>
+
+      {/* Beginner Local Runner Setup Wizard (auto-guided when Local Runner is offline, or manually toggled) */}
+      {((adapterMode === 'local-runner' && runnerHealth.checked && !runnerHealth.connected) || showSetupWizard) && (
+        <section
+          className="card"
+          aria-label="新手環境安裝精靈與快速上手"
+          style={{
+            padding: '14px 16px',
+            marginBottom: '14px',
+            borderColor: 'rgba(255, 214, 10, 0.45)',
+            background: 'rgba(255, 214, 10, 0.05)',
+            fontSize: '0.83rem',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+            <strong style={{ color: 'var(--color-accent-yellow)', fontSize: '0.92rem' }}>
+              🛠️ 新手環境安裝精靈：3 步驟啟用本機真實 HDL 模擬器（Icarus Verilog / Verilator）
+            </strong>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-primary" style={{ fontSize: '0.76rem', padding: '4px 10px' }} onClick={recheckRunnerHealth}>
+                重新偵測連線
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+                onClick={() => {
+                  setAdapterMode('read-only-demo');
+                  setShowSetupWizard(false);
+                }}
+              >
+                暫不安裝，先切換至 Read-Only Demo 瀏覽
+              </button>
+            </div>
+          </div>
+
+          <p style={{ margin: '0 0 10px 0', color: 'var(--color-text-secondary)', lineHeight: 1.55 }}>
+            基於瀏覽器安全限制與零伺服器費用設計，真實 RTL 模擬透過本機 <code>127.0.0.1:4179</code> 服務執行（不會上傳您的程式碼）。
+            若尚未安裝工具，請選擇您的作業系統並依序執行：
+          </p>
+
+          <div style={{ display: 'flex', gap: '6px', marginBottom: '10px', flexWrap: 'wrap' }}>
+            {[
+              ['windows', 'Windows'],
+              ['macos', 'macOS'],
+              ['linux', 'Linux (Ubuntu/Debian)'],
+            ].map(([osKey, label]) => (
+              <button
+                key={osKey}
+                type="button"
+                className={setupOs === osKey ? 'btn btn-primary' : 'btn btn-secondary'}
+                style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+                onClick={() => setSetupOs(osKey)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {(() => {
+            const installCmd = setupOs === 'windows'
+              ? 'winget install --id=bleyer.iverilog -e'
+              : setupOs === 'macos'
+                ? 'brew install icarus-verilog verilator'
+                : 'sudo apt-get update && sudo apt-get install -y iverilog verilator build-essential';
+            const runnerCmd = 'git clone https://github.com/matthewjhuo/SoC.git && cd SoC && node scripts/local-sim-runner.mjs';
+            const copyText = (key, text) => {
+              navigator.clipboard?.writeText(text).then(() => {
+                setCopiedCmd(key);
+                setTimeout(() => setCopiedCmd(''), 2000);
+              }).catch(() => {});
+            };
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
+                <div style={{ padding: '10px', borderRadius: '8px', background: '#0b1120', color: '#e2e8f0', border: '1px solid var(--color-border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '0.74rem', color: '#94a3b8' }}>
+                    <span>步驟 1：安裝模擬器（Node.js 22+ 亦須安裝）</span>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.7rem', padding: '2px 7px' }} onClick={() => copyText('install', installCmd)}>
+                      {copiedCmd === 'install' ? '已複製' : '複製'}
+                    </button>
+                  </div>
+                  <code style={{ fontSize: '0.76rem', color: '#38bdf8', wordBreak: 'break-all' }}>{installCmd}</code>
+                </div>
+                <div style={{ padding: '10px', borderRadius: '8px', background: '#0b1120', color: '#e2e8f0', border: '1px solid var(--color-border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '0.74rem', color: '#94a3b8' }}>
+                    <span>步驟 2：啟動本機 Runner 服務</span>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.7rem', padding: '2px 7px' }} onClick={() => copyText('runner', runnerCmd)}>
+                      {copiedCmd === 'runner' ? '已複製' : '複製'}
+                    </button>
+                  </div>
+                  <code style={{ fontSize: '0.76rem', color: '#34d399', wordBreak: 'break-all' }}>{runnerCmd}</code>
+                </div>
+                <div style={{ padding: '10px', borderRadius: '8px', background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)' }}>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--color-text-muted)', marginBottom: '4px', fontWeight: 700 }}>步驟 3：回到此頁開始驗證</div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                    點擊上方「<strong>重新偵測連線</strong>」確認顯示綠燈 <code>Connected (127.0.0.1)</code>，即可執行 Compile、Run &amp; Grade 與查看 VCD 波形。
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+      )}
 
       {statusBanner && (
         <div role="status" style={{ padding: '10px 14px', marginBottom: '14px', borderRadius: '8px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.35)', fontSize: '0.84rem' }}>
@@ -447,7 +569,7 @@ export default function VerificationPlaygroundPage() {
         {activeBottomTab === 'evidence' && (
           <div style={{ fontSize: '0.82rem' }}>
             {!evidence ? (
-              <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>尚未執行模擬；每次執行皆會產出可稽核的 M3.1 Execution Evidence Manifest。</p>
+              <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>尚未執行模擬；每次執行皆會產出可稽核的 Execution Evidence Manifest。</p>
             ) : (
               <pre style={{ margin: 0, padding: '12px', borderRadius: '8px', background: '#0b1120', color: '#cbd5e1', overflowX: 'auto', fontSize: '0.76rem' }}>
                 {JSON.stringify({

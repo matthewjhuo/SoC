@@ -202,7 +202,7 @@ export default function CommandPalette() {
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                         onKeyDown={handleInputKeyDown}
-                        placeholder="搜尋 275 章教材、互動實驗室、面試題或輸入關鍵字（如 SVA / RAL / CDC / APB）..."
+                        placeholder="搜尋 287 章教材、互動實驗室、面試題或輸入關鍵字（如 SVA / RAL / CDC / APB）..."
                         aria-label="輸入搜尋關鍵字"
                         className="cmd-palette-input"
                     />

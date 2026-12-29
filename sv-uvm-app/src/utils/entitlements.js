@@ -57,7 +57,7 @@ export const IAP_PLANS = Object.freeze([
         priceUsd: 'US$49.99',
         badge: '一次買斷',
         savings: '永久擁有離線教材與工具',
-        description: '一次付費永久解鎖所有章節、1,470 題測驗、錯題本與 DV Pro 實驗室。',
+        description: '一次付費永久解鎖全部 287 章課程、1,530 題測驗、錯題本與 DV Pro 實驗室。',
     },
 ]);
 

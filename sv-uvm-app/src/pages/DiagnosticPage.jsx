@@ -66,7 +66,7 @@ export default function DiagnosticPage() {
       <header style={{ marginBottom: '24px' }}>
         <div className="chapter-tag sv" style={{ marginBottom: '10px' }}>
           <Compass size={14} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
-          M2-05 · 原創 20 題入學程度診斷（10 大領域 · 100% 離線可解釋引擎）
+          原創 20 題入學程度診斷（10 大領域 · 100% 離線可解釋引擎）
         </div>
         <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.1rem)', marginBottom: '8px' }}>
           SoC / SV / UVM 入學程度診斷評量

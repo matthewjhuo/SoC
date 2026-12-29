@@ -127,7 +127,7 @@ export default function MockExamPage() {
                 </div>
                 <h1 style={{ marginBottom: '10px' }}>DV 實戰模擬考與能力診斷</h1>
                 <p style={{ color: 'var(--color-text-secondary)', marginBottom: '28px', lineHeight: 1.7 }}>
-                    從全站 1,470 題唯一題庫跨章節動態組卷。交卷後立即產生各領域強弱項診斷，並自動將答錯題目同步匯入「個人錯題本」供針對性補強。
+                    從全站主課程 1,470 題（全站共 1,530 題含入門課）唯一題庫跨章節動態組卷。交卷後立即產生各領域強弱項診斷，並自動將答錯題目同步匯入「個人錯題本」供針對性補強。
                 </p>
 
                 <div className="grid-2" style={{ marginBottom: '32px' }}>
