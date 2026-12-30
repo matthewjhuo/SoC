@@ -314,11 +314,11 @@ export default function PortfolioPage() {
           </label>
           <label style={{ fontSize: '0.78rem' }}>
             SystemVerilog Testbench 原始碼編輯器（`tb_credit_arbiter.sv`）：
-            <textarea rows={5} value={tbSource} onChange={e => setTbSource(e.target.value)} style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', fontFamily: 'monospace', fontSize: '0.74rem', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
+            <textarea data-testid="final-assessment-tb-editor" rows={5} value={tbSource} onChange={e => setTbSource(e.target.value)} style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', fontFamily: 'monospace', fontSize: '0.74rem', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
           </label>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-          <button type="button" className="btn btn-primary" disabled={faRunning} style={{ fontSize: '0.78rem' }} onClick={handleRunFinalAssessmentSim}>
+          <button data-testid="final-assessment-run-btn" type="button" className="btn btn-primary" disabled={faRunning} style={{ fontSize: '0.78rem' }} onClick={handleRunFinalAssessmentSim}>
             <Play size={13} /> {faRunning ? '執行模擬與 Mutation Testing 中...' : '編譯並執行 Final Assessment 模擬 + Mutation Testing'}
           </button>
           <button type="button" className="btn btn-secondary" style={{ fontSize: '0.78rem' }} onClick={handleSaveDraftDeliverables}>
