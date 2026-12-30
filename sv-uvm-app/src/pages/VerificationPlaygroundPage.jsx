@@ -499,7 +499,7 @@ export default function VerificationPlaygroundPage() {
                 </select>
               </div>
               <div style={{ marginTop: '8px', padding: '8px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.28)', fontSize: '0.75rem' }}>
-                <div><strong>{currentAssessment.label}</strong> ({currentAssessment.gradingMode})</div>
+                <div><strong>{currentAssessment.label}</strong> · Grading: <strong>{currentAssessment.gradingMode}</strong></div>
                 <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>{currentAssessment.description}</div>
                 {assessmentMode === 'guided-lab' && (
                   <ol style={{ margin: '6px 0 0 0', paddingLeft: '16px' }}>
