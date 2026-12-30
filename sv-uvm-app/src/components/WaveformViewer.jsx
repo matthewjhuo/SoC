@@ -24,6 +24,14 @@ export default function WaveformViewer({ vcdText, logs = '' }) {
   const [radix, setRadix] = useState('hex');
   const [zoom, setZoom] = useState(1);
   const [cursorTime, setCursorTime] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = e => { if (e.key === 'Escape') setExpanded(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
 
   useEffect(() => {
     if (!vcdText) {
@@ -146,7 +154,25 @@ export default function WaveformViewer({ vcdText, logs = '' }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+    <div
+      className={`waveform-viewer-root ${expanded ? 'is-expanded' : ''}`}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        ...(expanded ? {
+          position: 'fixed',
+          inset: '16px',
+          zIndex: 1200,
+          background: '#090e1c',
+          padding: '16px',
+          borderRadius: '14px',
+          border: '1px solid rgba(76, 201, 240, 0.5)',
+          boxShadow: '0 24px 80px rgba(0,0,0,0.88)',
+          overflow: 'auto',
+        } : {}),
+      }}
+    >
       {/* Toolbar */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
@@ -175,6 +201,14 @@ export default function WaveformViewer({ vcdText, logs = '' }) {
             Cursor: <strong>{cursorTime}</strong> ({parsed.timescale}) · Span: {parsed.startTime}–{parsed.endTime}
           </span>
           <button type="button" className="btn-secondary" onClick={handleExportVcd}>Export VCD</button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setExpanded(v => !v)}
+            data-testid="waveform-fullscreen-btn"
+          >
+            {expanded ? '退出全螢幕 (Esc)' : '⛶ 全螢幕波型'}
+          </button>
         </div>
       </div>
 
@@ -202,7 +236,15 @@ export default function WaveformViewer({ vcdText, logs = '' }) {
         </div>
 
         {/* Interactive SVG Canvas */}
-        <div style={{ overflowX: 'auto', border: '1px solid var(--color-border)', borderRadius: '8px', background: '#0b1120' }}>
+        <div
+          style={{ overflowX: 'auto', border: '1px solid var(--color-border)', borderRadius: '8px', background: '#0b1120' }}
+          onWheel={e => {
+            if (expanded || e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              setZoom(z => e.deltaY < 0 ? Math.min(8, +(z * 1.25).toFixed(2)) : Math.max(1, +(z / 1.25).toFixed(2)));
+            }
+          }}
+        >
           <svg
             width={svgWidth}
             height={svgHeight}

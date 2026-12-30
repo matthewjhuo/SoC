@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
@@ -31,17 +31,38 @@ import MobileTabBar from './components/MobileTabBar';
 import CommandPalette from './components/CommandPalette';
 import { applyTheme, readTheme } from './utils/theme';
 import { attachForegroundEntitlementSync, initializeNativeBilling } from './utils/nativeBillingAdapter';
+import { readReadingPrefs, READING_PREFS_EVENT, updateReadingPrefs } from './utils/readingPreferences';
 
 export default function App({ missing = [] }) {
+    const [focusMode, setFocusMode] = useState(() => readReadingPrefs().focusMode);
+
     useEffect(() => {
         applyTheme(readTheme());
         initializeNativeBilling();
-        return attachForegroundEntitlementSync();
+        const onPrefs = e => setFocusMode(Boolean(e?.detail?.focusMode ?? readReadingPrefs().focusMode));
+        window.addEventListener(READING_PREFS_EVENT, onPrefs);
+        const detachBilling = attachForegroundEntitlementSync();
+        return () => {
+            window.removeEventListener(READING_PREFS_EVENT, onPrefs);
+            detachBilling?.();
+        };
     }, []);
 
     return (
-        <div className="app-layout">
+        <div className={`app-layout ${focusMode ? 'focus-mode' : ''}`}>
             <a href="#main-content" className="skip-to-content">跳至主要內容</a>
+            {focusMode && (
+                <button
+                    type="button"
+                    className="focus-exit-fab"
+                    onClick={() => updateReadingPrefs({ focusMode: false })}
+                    aria-label="顯示側邊導覽列"
+                    title="退出專注模式並顯示側邊欄"
+                    data-testid="exit-focus-mode-btn"
+                >
+                    ☰ 顯示導覽列
+                </button>
+            )}
             <Sidebar />
             <main id="main-content" className="main-content">
                 <PwaControls />

@@ -67,8 +67,12 @@ export default function VerificationPlaygroundPage() {
   const [vcdText, setVcdText] = useState(null);
   const [evidence, setEvidence] = useState(null);
   const [activeBottomTab, setActiveBottomTab] = useState('console');
-  const [showSpec, setShowSpec] = useState(true);
+  const [showLeftPane, setShowLeftPane] = useState(true);
+  const [showRightPane, setShowRightPane] = useState(true);
   const [showSetupWizard, setShowSetupWizard] = useState(false);
+  const [wizardDismissed, setWizardDismissed] = useState(() => {
+    try { return window.localStorage?.getItem('soc-dv-playground-wizard-dismissed') === '1'; } catch { return false; }
+  });
   const [setupOs, setSetupOs] = useState('windows');
   const [copiedCmd, setCopiedCmd] = useState('');
   const [jumpLine, setJumpLine] = useState(null);
@@ -263,76 +267,61 @@ export default function VerificationPlaygroundPage() {
         </div>
       </div>
 
-      {/* Controls Toolbar */}
-      <div className="card" style={{ padding: '12px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <select value={selectedProjectId} onChange={e => handleSelectProject(e.target.value)} aria-label="Verification Project" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-accent-cyan)', fontSize: '0.82rem', fontWeight: 700 }}>
-            {PLAYGROUND_PROJECT_REGISTRY.map(p => (
-              <option key={p.id} value={p.id}>{p.titleZh} ({p.id})</option>
-            ))}
-          </select>
-          <select value={assessmentMode} onChange={e => setAssessmentMode(e.target.value)} aria-label="Assessment Mode" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem', fontWeight: 600 }}>
-            {ASSESSMENT_MODES.map(m => (
-              <option key={m.id} value={m.id}>{m.labelZh}</option>
-            ))}
-          </select>
-          <select value={adapterMode} onChange={e => setAdapterMode(e.target.value)} aria-label="Execution Adapter Mode" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem' }}>
-            <option value="local-runner">Local Simulation Runner (127.0.0.1)</option>
-            <option value="read-only-demo">Read-Only Demo Mode (Offline)</option>
-            <option value="remote-runner">Remote Runner (Future / Blocked)</option>
-          </select>
-          <select value={simulator} onChange={e => setSimulator(e.target.value)} aria-label="HDL Simulator" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem' }}>
+      {/* M5-04 Slim IDE Top Command Bar */}
+      <div className="card ide-topbar" data-testid="playground-ide-topbar">
+        <div className="ide-topbar-group">
+          <select value={simulator} onChange={e => setSimulator(e.target.value)} aria-label="HDL Simulator" className="ide-select">
             <option value="icarus">Icarus Verilog (-g2012)</option>
             <option value="verilator">Verilator (--binary --timing)</option>
           </select>
-          <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>
-            Grading: <strong>{currentAssessment.gradingMode}</strong>
-          </span>
+          <button type="button" className="btn btn-secondary ide-btn" onClick={() => runAction('compile')} disabled={status === 'RUNNING'}>Compile</button>
+          <button type="button" className="btn btn-primary ide-btn" onClick={() => runAction('run')} disabled={status === 'RUNNING'}>Run &amp; Grade</button>
+          <button type="button" className="btn btn-secondary ide-btn" onClick={handleStop} disabled={status !== 'RUNNING'}>Stop</button>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          <button type="button" className="btn btn-secondary" onClick={() => runAction('compile')} disabled={status === 'RUNNING'}>Compile</button>
-          <button type="button" className="btn btn-primary" onClick={() => runAction('run')} disabled={status === 'RUNNING'}>Run &amp; Grade</button>
-          <button type="button" className="btn btn-secondary" onClick={handleStop} disabled={status !== 'RUNNING'}>Stop</button>
-          <button type="button" className="btn btn-secondary" onClick={handleResetWorkspace}>Reset Workspace</button>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowSpec(s => !s)}>{showSpec ? '隱藏規格' : '顯示規格'}</button>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowSetupWizard(s => !s)}>
-            {showSetupWizard ? '收合安裝精靈' : '新手安裝精靈'}
+        <div className="ide-topbar-group">
+          <button type="button" className="btn btn-secondary ide-btn" onClick={() => setShowLeftPane(s => !s)}>{showLeftPane ? '隱藏左欄' : '顯示左欄'}</button>
+          <button type="button" className="btn btn-secondary ide-btn" onClick={() => setShowRightPane(s => !s)}>{showRightPane ? '隱藏評量欄' : '顯示評量欄'}</button>
+          <button type="button" className="btn btn-secondary ide-btn" onClick={handleResetWorkspace}>Reset Workspace</button>
+          <button type="button" className="btn btn-secondary ide-btn" onClick={() => setShowSetupWizard(s => !s)}>
+            {showSetupWizard ? '收合安裝精靈' : '安裝精靈'}
           </button>
         </div>
       </div>
 
-      {/* Beginner Local Runner Setup Wizard (auto-guided when Local Runner is offline, or manually toggled) */}
-      {((adapterMode === 'local-runner' && runnerHealth.checked && !runnerHealth.connected) || showSetupWizard) && (
+      {/* Collapsible Beginner Local Runner Setup Wizard (auto-collapses once connected or dismissed) */}
+      {((adapterMode === 'local-runner' && runnerHealth.checked && !runnerHealth.connected && !wizardDismissed) || showSetupWizard) && (
         <section
           className="card"
           aria-label="新手環境安裝精靈與快速上手"
           style={{
-            padding: '14px 16px',
-            marginBottom: '14px',
+            padding: '12px 14px',
+            marginBottom: '12px',
             borderColor: 'rgba(255, 214, 10, 0.45)',
             background: 'rgba(255, 214, 10, 0.05)',
-            fontSize: '0.83rem',
+            fontSize: '0.82rem',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--color-accent-yellow)', fontSize: '0.92rem' }}>
-              🛠️ 新手環境安裝精靈：3 步驟啟用本機真實 HDL 模擬器（Icarus Verilog / Verilator）
+            <strong style={{ color: 'var(--color-accent-yellow)', fontSize: '0.9rem' }}>
+              🛠️ 新手環境安裝精靈：3 步驟啟用本機真實 HDL 模擬器（連線成功後自動收合）
             </strong>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-primary" style={{ fontSize: '0.76rem', padding: '4px 10px' }} onClick={recheckRunnerHealth}>
+              <button type="button" className="btn btn-primary" style={{ fontSize: '0.75rem', padding: '4px 10px' }} onClick={recheckRunnerHealth}>
                 重新偵測連線
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
-                style={{ fontSize: '0.76rem', padding: '4px 10px' }}
+                style={{ fontSize: '0.75rem', padding: '4px 10px' }}
                 onClick={() => {
                   setAdapterMode('read-only-demo');
                   setShowSetupWizard(false);
+                  setWizardDismissed(true);
+                  try { window.localStorage?.setItem('soc-dv-playground-wizard-dismissed', '1'); } catch { /* ignore */ }
                 }}
               >
-                暫不安裝，先切換至 Read-Only Demo 瀏覽
+                暫不安裝，收合並瀏覽程式碼
               </button>
             </div>
           </div>
@@ -411,51 +400,52 @@ export default function VerificationPlaygroundPage() {
         </div>
       )}
 
-      {/* Main Split: Specification Panel + Multi-File Editor */}
-      <div style={{ display: 'grid', gridTemplateColumns: showSpec ? 'repeat(auto-fit, minmax(300px, 1fr))' : '1fr', gap: '14px', marginBottom: '14px' }}>
-        {showSpec && (
-          <section className="card" aria-label="Specification Panel" style={{ padding: '14px', maxHeight: '610px', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: '1.05rem', marginTop: 0, marginBottom: '8px' }}>Specification Panel — {project.title}</h2>
-            <ul style={{ paddingLeft: '18px', margin: '0 0 12px 0', fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--color-text-secondary)' }}>
-              {project.specSummary.map((line, i) => <li key={i} style={{ marginBottom: '4px' }}>{line}</li>)}
-            </ul>
-
-            <div style={{ padding: '8px', marginBottom: '10px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.28)', fontSize: '0.78rem' }}>
-              <strong>{currentAssessment.label}</strong>：{currentAssessment.description}
-              {assessmentMode === 'guided-lab' && (
-                <ol style={{ margin: '6px 0 0 0', paddingLeft: '18px' }}>
-                  {GUIDED_LAB_STEPS.map(s => <li key={s.step}>{s.title} (<code>{s.target}</code>)</li>)}
-                </ol>
-              )}
+      {/* M5-04 VS Code / EDA Playground 3-Pane IDE Workspace */}
+      <div
+        className={`ide-workspace-grid ${showLeftPane ? 'has-left' : ''} ${showRightPane ? 'has-right' : ''}`}
+        data-testid="playground-ide-grid"
+      >
+        {/* LEFT PANE: Project Selector, Files Tree & Specification */}
+        {showLeftPane && (
+          <aside className="card ide-pane ide-left-pane" aria-label="Specification Panel">
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">PROJECT</div>
+              <select value={selectedProjectId} onChange={e => handleSelectProject(e.target.value)} aria-label="Verification Project" className="ide-select" style={{ width: '100%', borderColor: 'var(--color-accent-cyan)', fontWeight: 700 }}>
+                {PLAYGROUND_PROJECT_REGISTRY.map(p => (
+                  <option key={p.id} value={p.id}>{p.titleZh} ({p.id})</option>
+                ))}
+              </select>
             </div>
 
-            <h3 style={{ fontSize: '0.9rem', margin: '12px 0 6px 0' }}>RTL Mutants（{projectMutants.length} 組缺陷注入變體）</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
-              {projectMutants.map(v => (
-                <div key={v.mutationId} style={{ padding: '8px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', fontSize: '0.76rem' }}>
-                  <div style={{ fontWeight: 700 }}>{v.title} <span style={{ color: 'var(--color-accent-yellow)' }}>[{v.severity}]</span></div>
-                  <div style={{ color: 'var(--color-text-muted)', margin: '2px 0 6px 0' }}>{v.description}</div>
-                  <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '3px 8px' }} onClick={() => { setReferenceSolutionLoaded(false); handleLoadBuggyVariant(v); }}>
-                    載入 {v.mutationId}
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">FILES</div>
+              <div className="ide-file-tree">
+                {fileNames.map(name => (
+                  <button
+                    key={`tree-${name}`}
+                    type="button"
+                    className={`ide-file-tree-item ${workspace.activeFile === name ? 'active' : ''}`}
+                    onClick={() => setWorkspace(prev => ({ ...prev, activeFile: name }))}
+                  >
+                    <span>{name.endsWith('.sv') ? '📄' : '📝'}</span>
+                    <span>{name}</span>
                   </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
 
-            <h3 style={{ fontSize: '0.9rem', margin: '10px 0 6px 0' }}>Coverage Plan（10 必測驗證情境）</h3>
-            <div style={{ fontSize: '0.76rem', color: 'var(--color-text-secondary)' }}>
-              {project.coveragePlan.map(c => (
-                <div key={c.id} style={{ padding: '3px 0', borderBottom: '1px solid var(--color-border)' }}>
-                  <strong>{c.scenario}</strong>: {c.target}
-                </div>
-              ))}
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">SPECIFICATION — {project.title}</div>
+              <ul style={{ paddingLeft: '16px', margin: 0, fontSize: '0.78rem', lineHeight: 1.55, color: 'var(--color-text-secondary)' }}>
+                {project.specSummary.map((line, i) => <li key={i} style={{ marginBottom: '4px' }}>{line}</li>)}
+              </ul>
             </div>
-          </section>
+          </aside>
         )}
 
-        {/* File Explorer + CodeMirror 6 Editor */}
-        <section className="card" aria-label="Code Editor Panel" style={{ padding: '14px', minWidth: 0 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+        {/* CENTER PANE: RTL / Testbench CodeMirror 6 Editor */}
+        <section className="card ide-pane ide-center-pane" aria-label="Code Editor Panel">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <div role="tablist" aria-label="File Explorer" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
               {fileNames.map(name => (
                 <button
@@ -464,7 +454,7 @@ export default function VerificationPlaygroundPage() {
                   role="tab"
                   aria-selected={workspace.activeFile === name}
                   className={workspace.activeFile === name ? 'btn btn-primary' : 'btn btn-secondary'}
-                  style={{ fontSize: '0.8rem', padding: '5px 10px' }}
+                  style={{ fontSize: '0.78rem', padding: '4px 10px' }}
                   onClick={() => setWorkspace(prev => ({ ...prev, activeFile: name }))}
                 >
                   {name}
@@ -472,8 +462,8 @@ export default function VerificationPlaygroundPage() {
               ))}
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.76rem', padding: '4px 8px' }} onClick={handleExportWorkspace}>Export JSON</button>
-              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.76rem', padding: '4px 8px' }} onClick={() => importInputRef.current?.click()}>Import JSON</button>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 8px' }} onClick={handleExportWorkspace}>Export JSON</button>
+              <button type="button" className="btn btn-secondary" style={{ fontSize: '0.74rem', padding: '4px 8px' }} onClick={() => importInputRef.current?.click()}>Import JSON</button>
               <input ref={importInputRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleImportWorkspace} />
             </div>
           </div>
@@ -485,11 +475,67 @@ export default function VerificationPlaygroundPage() {
             ariaLabel={`Editor for ${workspace.activeFile}`}
           />
 
-          <div style={{ marginTop: '6px', fontSize: '0.74rem', color: 'var(--color-text-muted)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-            <span>CodeMirror 6 · SystemVerilog Highlighting · Auto-Saved</span>
+          <div style={{ marginTop: '6px', fontSize: '0.73rem', color: 'var(--color-text-muted)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+            <span>CodeMirror 6 · SystemVerilog · Auto-Saved</span>
             <span>Active: <code>{workspace.activeFile}</code> ({activeCode.split('\n').length} lines)</span>
           </div>
         </section>
+
+        {/* RIGHT PANE: Assessment Mode, Mutants & Verification Plan */}
+        {showRightPane && (
+          <aside className="card ide-pane ide-right-pane" aria-label="Verification Plan and Assessment Panel">
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">ASSESSMENT &amp; RUNNER</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <select value={assessmentMode} onChange={e => setAssessmentMode(e.target.value)} aria-label="Assessment Mode" className="ide-select" style={{ width: '100%', fontWeight: 600 }}>
+                  {ASSESSMENT_MODES.map(m => (
+                    <option key={m.id} value={m.id}>{m.labelZh}</option>
+                  ))}
+                </select>
+                <select value={adapterMode} onChange={e => setAdapterMode(e.target.value)} aria-label="Execution Adapter Mode" className="ide-select" style={{ width: '100%' }}>
+                  <option value="local-runner">Local Simulation Runner (127.0.0.1)</option>
+                  <option value="read-only-demo">Read-Only Demo Mode (Offline)</option>
+                  <option value="remote-runner">Remote Runner (Future / Blocked)</option>
+                </select>
+              </div>
+              <div style={{ marginTop: '8px', padding: '8px', borderRadius: '6px', background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.28)', fontSize: '0.75rem' }}>
+                <div><strong>{currentAssessment.label}</strong> ({currentAssessment.gradingMode})</div>
+                <div style={{ color: 'var(--color-text-secondary)', marginTop: '2px' }}>{currentAssessment.description}</div>
+                {assessmentMode === 'guided-lab' && (
+                  <ol style={{ margin: '6px 0 0 0', paddingLeft: '16px' }}>
+                    {GUIDED_LAB_STEPS.map(s => <li key={s.step}>{s.title} (<code>{s.target}</code>)</li>)}
+                  </ol>
+                )}
+              </div>
+            </div>
+
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">VERIFICATION PLAN ({project.coveragePlan.length} SCENARIOS)</div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--color-text-secondary)' }}>
+                {project.coveragePlan.map(c => (
+                  <div key={c.id} style={{ padding: '3px 0', borderBottom: '1px solid var(--color-border)' }}>
+                    <strong>{c.scenario}</strong>: {c.target}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ide-pane-section">
+              <div className="ide-pane-heading">RTL MUTANTS ({projectMutants.length})</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {projectMutants.map(v => (
+                  <div key={v.mutationId} style={{ padding: '7px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', fontSize: '0.74rem' }}>
+                    <div style={{ fontWeight: 700 }}>{v.title} <span style={{ color: 'var(--color-accent-yellow)' }}>[{v.severity}]</span></div>
+                    <div style={{ color: 'var(--color-text-muted)', margin: '2px 0 5px 0' }}>{v.description}</div>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.72rem', padding: '2px 8px' }} onClick={() => { setReferenceSolutionLoaded(false); handleLoadBuggyVariant(v); }}>
+                      載入 {v.mutationId}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        )}
       </div>
 
       {/* Bottom Inspection Tabs: Console | Test Results | Waveform Viewer | Evidence Summary */}

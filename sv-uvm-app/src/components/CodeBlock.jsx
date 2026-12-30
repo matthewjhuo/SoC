@@ -1,10 +1,18 @@
-import { useState } from 'react';
-import { Copy, Check, Play, Activity, TerminalSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Copy, Check, Play, Activity, TerminalSquare, Maximize2, Minimize2 } from 'lucide-react';
 import { highlightCode } from '../utils/highlightCode';
 
 export default function CodeBlock({ code, lang = 'verilog', title, simulator, verificationMeta }) {
     const [copied, setCopied] = useState(false);
     const [copyError, setCopyError] = useState('');
+    const [fullscreen, setFullscreen] = useState(false);
+
+    useEffect(() => {
+        if (!fullscreen) return;
+        const onKey = e => { if (e.key === 'Escape') setFullscreen(false); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [fullscreen]);
 
     const handleCopy = async () => {
         try {
@@ -63,13 +71,15 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator, ve
     };
 
     return (
-        <div className="code-block-wrapper">
+        <>
+        {fullscreen && <div className="code-fullscreen-backdrop" onClick={() => setFullscreen(false)} />}
+        <div className={`code-block-wrapper ${fullscreen ? 'is-fullscreen' : ''}`}>
             <div className="code-block-header">
                 <span className="lang-label">
                     <span className="lang-dot"></span>
                     {title || lang}
                 </span>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                     {lang === 'verilog' && import.meta.env.DEV && simulator !== 'full-systemverilog' && (
                         <>
                             <button className="copy-btn" onClick={handleRun} disabled={isRunning} style={{ background: 'var(--color-accent-cyan)', color: '#000', borderColor: 'transparent' }}>
@@ -80,6 +90,16 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator, ve
                             </button>
                         </>
                     )}
+                    <button
+                        type="button"
+                        className="copy-btn"
+                        onClick={() => setFullscreen(v => !v)}
+                        title={fullscreen ? '退出程式碼全螢幕 (Esc)' : '全螢幕閱讀程式碼'}
+                        aria-label={fullscreen ? '退出程式碼全螢幕' : '全螢幕閱讀程式碼'}
+                        data-testid="code-fullscreen-btn"
+                    >
+                        {fullscreen ? <><Minimize2 size={12} /> 退出全螢幕</> : <><Maximize2 size={12} /> 全螢幕</>}
+                    </button>
                     <button className={`copy-btn ${copied ? 'copied' : ''}`} onClick={handleCopy}>
                         {copied ? <><Check size={12} /> 已複製</> : <><Copy size={12} /> 複製</>}
                     </button>
@@ -111,5 +131,6 @@ export default function CodeBlock({ code, lang = 'verilog', title, simulator, ve
                 </div>
             )}
         </div>
+        </>
     );
 }

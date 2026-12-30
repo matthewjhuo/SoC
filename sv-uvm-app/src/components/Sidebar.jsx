@@ -9,6 +9,31 @@ import { getBookmarkCount, getWrongQuestionCount, PROGRESS_EVENT, readLearningPr
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
 import { readTheme, setThemePreference, THEME_EVENT } from '../utils/theme';
 import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
+import { formatSidebarChapterTitle } from '../utils/chapterTitleFormat';
+
+function SidebarChapterItem({ ch, to, badgeText, progress, accentColor }) {
+    const { primary, subtitle, full } = formatSidebarChapterTitle(ch.title);
+    const done = Boolean(progress.completed?.[ch.id]);
+    const qRec = progress.quizzes?.[ch.id];
+    const quizPassed = Boolean(qRec?.best && qRec.best.total > 0 && (qRec.best.score / qRec.best.total) >= 0.8);
+    return (
+        <NavLink
+            to={to}
+            title={full}
+            className={({ isActive }) => `sidebar-link sidebar-chapter-link ${isActive ? 'active' : ''}`}
+        >
+            <span className="chapter-num">{badgeText}</span>
+            <span className="sidebar-chapter-text">
+                <span className="sidebar-chapter-primary">{primary}</span>
+                {subtitle && <span className="sidebar-chapter-sub">{subtitle}</span>}
+            </span>
+            <span className="sidebar-chapter-badges">
+                {quizPassed && <span className="sidebar-status-dot quiz" title="測驗達標 ≥80%">Q</span>}
+                {done && <span className="sidebar-status-dot done" style={{ color: accentColor }} title="已完成閱讀">✓</span>}
+            </span>
+        </NavLink>
+    );
+}
 
 // Helper to get matching icon component
 const getIcon = (iconName) => {
@@ -192,11 +217,14 @@ export default function Sidebar() {
                                 </p>
                             ) : (
                                 filteredChapters.slice(0, 25).map(ch => (
-                                    <NavLink key={`${ch.course}-${ch.id}`} to={`/${ch.course}/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '14px', fontSize: '0.75rem' }}>
-                                        <span className="chapter-num" style={{ minWidth: '30px' }}>{ch.badge}</span>
-                                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                        {progress.bookmarks?.[ch.id] && <Star size={11} color="var(--color-accent-yellow)" fill="var(--color-accent-yellow)" />}
-                                    </NavLink>
+                                    <SidebarChapterItem
+                                        key={`${ch.course}-${ch.id}`}
+                                        ch={ch}
+                                        to={`/${ch.course}/${ch.id}`}
+                                        badgeText={ch.badge}
+                                        progress={progress}
+                                        accentColor="var(--color-accent-cyan)"
+                                    />
                                 ))
                             )}
                             {filteredChapters.length > 25 && (
@@ -233,11 +261,14 @@ export default function Sidebar() {
                                 <div className="sidebar-progress-bar"><div className="sidebar-progress-fill blue" style={{ width: `${(fndDone / foundationChapters.length) * 100}%`, backgroundColor: 'var(--color-accent-green)' }} /></div>
                                 <div style={{ marginLeft: '4px' }}>
                                     {foundationChapters.map(ch => (
-                                        <NavLink key={ch.id} to={`/foundation/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '18px', fontSize: '0.75rem' }}>
-                                            <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
-                                            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                            {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-green)', fontSize: '10px' }}>✓</span>}
-                                        </NavLink>
+                                        <SidebarChapterItem
+                                            key={ch.id}
+                                            ch={ch}
+                                            to={`/foundation/${ch.id}`}
+                                            badgeText={String(ch.num).padStart(2, '0')}
+                                            progress={progress}
+                                            accentColor="var(--color-accent-green)"
+                                        />
                                     ))}
                                 </div>
                             </>
@@ -268,11 +299,14 @@ export default function Sidebar() {
                                         {activeSvGroup === groupName && (
                                             <div style={{ marginLeft: '8px', borderLeft: '1px solid var(--color-border)' }}>
                                                 {chapters.map(ch => (
-                                                    <NavLink key={ch.id} to={`/sv/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
-                                                        <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
-                                                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
-                                                    </NavLink>
+                                                    <SidebarChapterItem
+                                                        key={ch.id}
+                                                        ch={ch}
+                                                        to={`/sv/${ch.id}`}
+                                                        badgeText={String(ch.num).padStart(2, '0')}
+                                                        progress={progress}
+                                                        accentColor="var(--color-accent-cyan)"
+                                                    />
                                                 ))}
                                             </div>
                                         )}
@@ -306,11 +340,14 @@ export default function Sidebar() {
                                         {activeUvmGroup === groupName && (
                                             <div style={{ marginLeft: '8px', borderLeft: '1px solid var(--color-border)' }}>
                                                 {chapters.map(ch => (
-                                                    <NavLink key={ch.id} to={`/uvm/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
-                                                        <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
-                                                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-purple)', fontSize: '10px' }}>✓</span>}
-                                                    </NavLink>
+                                                    <SidebarChapterItem
+                                                        key={ch.id}
+                                                        ch={ch}
+                                                        to={`/uvm/${ch.id}`}
+                                                        badgeText={String(ch.num).padStart(2, '0')}
+                                                        progress={progress}
+                                                        accentColor="var(--color-accent-purple)"
+                                                    />
                                                 ))}
                                             </div>
                                         )}
@@ -344,11 +381,14 @@ export default function Sidebar() {
                                         {activeSocGroup === groupName && (
                                             <div style={{ marginLeft: '8px', borderLeft: '1px solid var(--color-border)' }}>
                                                 {chapters.map(ch => (
-                                                    <NavLink key={ch.id} to={`/soc/${ch.id}`} className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ paddingLeft: '24px', fontSize: '0.75rem' }}>
-                                                        <span className="chapter-num">{String(ch.num).padStart(2, '0')}</span>
-                                                        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ch.title}</span>
-                                                        {progress.completed[ch.id] && <span style={{ color: 'var(--color-accent-cyan)', fontSize: '10px' }}>✓</span>}
-                                                    </NavLink>
+                                                    <SidebarChapterItem
+                                                        key={ch.id}
+                                                        ch={ch}
+                                                        to={`/soc/${ch.id}`}
+                                                        badgeText={String(ch.num).padStart(2, '0')}
+                                                        progress={progress}
+                                                        accentColor="var(--color-accent-cyan)"
+                                                    />
                                                 ))}
                                             </div>
                                         )}
