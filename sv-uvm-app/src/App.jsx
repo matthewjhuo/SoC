@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import HomePage from './pages/HomePage';
-import ChapterPage from './pages/ChapterPage';
+const ChapterPage = lazy(() => import('./pages/ChapterPage'));
 const InterviewPage = lazy(() => import('./pages/InterviewPage'));
 const SocSpiProjectPage = lazy(() => import('./pages/SocSpiProjectPage'));
 const WrongQuestionBankPage = lazy(() => import('./pages/WrongQuestionBankPage'));
