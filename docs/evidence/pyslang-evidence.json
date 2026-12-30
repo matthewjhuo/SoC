@@ -6,10 +6,10 @@
   "toolVersion": "12.3.0",
   "command": "python scripts/verify-sv-pyslang.py --write-evidence",
   "verifiedAt": "2026-12-30",
-  "timestamp": "2026-12-30T12:37:53Z",
+  "timestamp": "2026-12-30T13:04:38Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "340c6813e26607ccf81b919f8d979c44afda4f8a",
-  "gitRevisionShort": "340c6813",
+  "gitRevision": "c4cf897789a2c84c92ebb23076c07a0c7092c198",
+  "gitRevisionShort": "c4cf8977",
   "gitBranch": "feature/m4-learning-quality",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
@@ -23,8 +23,8 @@
   "ciRunUrl": null,
   "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
   "sourceHashes": {
-    "sv-uvm-app/public/svChapters.json": "56835d30a35df40b27d417bf477a5f06b707e075bdf8e5347c902a29d04bcee5",
-    "sv-uvm-app/public/uvmChapters.json": "b5859e35c3df3e5d975f1c0a9ed583540f3ad6c3a35af49606882a9bf3c06ace",
+    "sv-uvm-app/public/svChapters.json": "e4346915816354dca5e366dcf22ba0cc2296ef262c303b1fd5553ebc8ba81fba",
+    "sv-uvm-app/public/uvmChapters.json": "2ad39d263abe0dec8328e57817c813c54e5d459fddfb70cf80b2d20bb4ccc601",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e",
     "sv-uvm-app/public/foundationChapters.json": "c05e64d86c1daf8e7dbf974141f4d2ea46bae50360e5da2c8b35c32bbf9381a7",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
@@ -36,7 +36,7 @@
     "sv-uvm-app/public/foundationChapters.json": "text-lf",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
   },
-  "sourceSnapshotSha256": "6a70125e14261bf9206ea869ac4d2fba42f49ab00eeb8fd612121631ba0ddee1",
+  "sourceSnapshotSha256": "8c227e8bd0c1b3faa7f5c939e02c616a9e477064b60db4edc68552f2c00c55de",
   "uvmHeadersAvailable": true,
   "languageStandards": [
     "IEEE 1800-2017",

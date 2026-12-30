@@ -3,8 +3,13 @@
 // Verified Projects, and User-Initiated Local Export (Markdown, JSON, Offline HTML, PDF Print).
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Printer, ShieldCheck, Award, Play } from 'lucide-react';
-import { readCombinedLearningState, saveFinalAssessmentRecord } from '../utils/learningProfileStorage.js';
+import { Download, Printer, ShieldCheck, Award, Play, Upload } from 'lucide-react';
+import {
+  readCombinedLearningState,
+  saveFinalAssessmentRecord,
+  exportUnifiedProgressJson,
+  importUnifiedProgressJson,
+} from '../utils/learningProfileStorage.js';
 import { computeFourteenDimensionCompetency } from '../utils/competencyMatrix14.js';
 import { FINAL_ASSESSMENT_DUT, evaluateFinalAssessmentRubric } from '../data/finalAssessment.js';
 import { buildPortfolioPayload, exportPortfolioMarkdown, exportPortfolioHtml } from '../utils/portfolioExporter.js';
@@ -12,20 +17,28 @@ import { evaluateCreditEligibility } from '../utils/dvCompetencyRubric.js';
 import { LocalSimulationAdapter, getLocalRunnerBaseUrl } from '../utils/simulationAdapter.js';
 
 /**
- * M4.3 P0-06: Derive each Final Assessment automated rubric dimension from its OWN
- * independent, traceable dynamic evidence. Missing evidence strictly stays null (Not Assessed).
+ * M4.4 P1-01: Derive each Final Assessment automated rubric dimension from its OWN
+ * independent, traceable evidence.
+ * RED LINE: NEVER use Mutation Score as Debugging Competency Score!
+ * Debugging requires explicit Failure Reproduction, Waveform Analysis, Root Cause Identification,
+ * Fix Evidence, and Regression Confirmation; when absent, stays null (Not Assessed).
  */
 export function deriveIndependentFinalRubricEvidence(result = {}, simQualified = false) {
   const dyn = result.dynamicEvidence || {};
-  const mut = result.mutationReport || {};
+  const dbg = result.debuggingEvidence || null;
   const scenariosCount = Array.isArray(dyn.scenariosPassed) ? dyn.scenariosPassed.length : 0;
   const sbChecks = Number.isFinite(dyn.scoreboardChecksExecuted) ? dyn.scoreboardChecksExecuted : 0;
   const assertChecks = Number.isFinite(dyn.assertionChecksExecuted) ? dyn.assertionChecksExecuted : 0;
-  const hasCompleteMutation =
-    mut.executionCompleteness === 100 &&
-    mut.goldenDutPassRate === 100 &&
-    typeof mut.mutationScore === 'number' &&
-    Number.isFinite(mut.mutationScore);
+
+  // Debugging requires all 5 independent debugging evidence pillars (NEVER Mutation Score!)
+  const dbgPillars = dbg ? [
+    Boolean(dbg.failureReproduced),
+    Boolean(dbg.waveformAnalyzed),
+    Boolean(dbg.rootCauseIdentified),
+    Boolean(dbg.fixVerified),
+    Boolean(dbg.regressionConfirmed),
+  ] : [];
+  const dbgCompleted = dbgPillars.filter(Boolean).length;
 
   return {
     'stimulus-quality': (simQualified && scenariosCount > 0)
@@ -37,9 +50,9 @@ export function deriveIndependentFinalRubricEvidence(result = {}, simQualified =
     'assertion-checker': (simQualified && assertChecks > 0)
       ? { score: Math.min(100, Math.round(Math.min(1, assertChecks / 5) * 100)), evidenceSource: `Dynamic assertion checks (${assertChecks})` }
       : { score: null, evidenceSource: 'None' },
-    'debugging': (simQualified && hasCompleteMutation)
-      ? { score: Math.round(mut.mutationScore), evidenceSource: `Mutation detection (${mut.detectedCount}/${mut.requiredMutantCount})` }
-      : { score: null, evidenceSource: 'None' },
+    'debugging': (dbg && dbgCompleted > 0)
+      ? { score: Math.round((dbgCompleted / 5) * 100), evidenceSource: `Debugging evidence (${dbgCompleted}/5 pillars)` }
+      : { score: null, evidenceSource: 'None (requires Failure Reproduction, Waveform Analysis, Root Cause, Fix & Regression evidence)' },
     'coverage-analysis': { toolSupported: false },
   };
 }
@@ -76,6 +89,7 @@ export default function PortfolioPage() {
   const [tbSource, setTbSource] = useState(() => state.finalAssessment?.tbSource || FINAL_ASSESSMENT_STARTER_TB);
   const [faRunning, setFaRunning] = useState(false);
   const [faMessage, setFaMessage] = useState('');
+  const [importStatus, setImportStatus] = useState('');
 
   const projectEntries = Object.entries(state.projectEvidence || {});
   const [selectedIds, setSelectedIds] = useState(() => projectEntries.map(([id]) => id));
@@ -207,6 +221,31 @@ export default function PortfolioPage() {
     URL.revokeObjectURL(url);
   };
 
+  // M4.4 P0-04: Official Unified Learning Profile Export & Import (with schema sanitization)
+  const handleExportLearningProfile = () => {
+    const json = exportUnifiedProgressJson(undefined);
+    if (typeof window !== 'undefined') window.__SOC_LAST_EXPORTED_PROFILE_JSON__ = json;
+    downloadFile(json, 'soc-learning-profile-backup.json', 'application/json');
+    setImportStatus('✓ 已匯出完整學習紀錄與實作證據 JSON。');
+  };
+
+  const handleImportLearningProfile = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importUnifiedProgressJson(undefined, text);
+      if (res.imported) {
+        setState(readCombinedLearningState());
+        setImportStatus('✓ 已成功匯入學習紀錄備份 JSON（所有證據皆經嚴格驗證）。');
+      } else {
+        setImportStatus(`⚠ 匯入失敗：${res.error || '無效 JSON'}`);
+      }
+    } catch {
+      setImportStatus('⚠ 無法讀取匯入檔案。');
+    }
+  };
+
   return (
     <div className="content-container animate-in" style={{ maxWidth: '1080px', paddingBottom: '48px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
@@ -227,6 +266,13 @@ export default function PortfolioPage() {
           <button type="button" className="btn btn-secondary" onClick={() => downloadFile(JSON.stringify(payload, null, 2), 'dv-portfolio.json', 'application/json')}>
             <Download size={14} /> 匯出 JSON
           </button>
+          <button data-testid="portfolio-export-profile-btn" type="button" className="btn btn-secondary" onClick={handleExportLearningProfile}>
+            <Download size={14} /> 匯出學習檔案備份
+          </button>
+          <label className="btn btn-secondary" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <Upload size={14} /> 匯入學習檔案備份
+            <input data-testid="portfolio-import-profile-input" type="file" accept="application/json,.json" onChange={handleImportLearningProfile} style={{ display: 'none' }} />
+          </label>
           <button type="button" className="btn btn-secondary" onClick={() => downloadFile(exportPortfolioHtml(payload), 'dv-portfolio.html', 'text/html;charset=utf-8')}>
             <Download size={14} /> 匯出 Offline HTML
           </button>
@@ -239,6 +285,7 @@ export default function PortfolioPage() {
       <div className="card" style={{ padding: '12px 16px', marginBottom: '18px', borderColor: 'rgba(255, 214, 10, 0.35)', background: 'rgba(255, 214, 10, 0.05)', fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
         <ShieldCheck size={15} style={{ verticalAlign: 'middle', marginRight: '6px', color: 'var(--color-accent-yellow)' }} />
         {competency.levelDisclaimer} 所有資料預設僅儲存於本機，絕不自動上傳私人程式碼。
+        {importStatus && <div data-testid="portfolio-import-status" style={{ marginTop: '6px', color: 'var(--color-accent-green)', fontWeight: 600 }}>{importStatus}</div>}
       </div>
 
       {/* Export & Privacy Controls */}

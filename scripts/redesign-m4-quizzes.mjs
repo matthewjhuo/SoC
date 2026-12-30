@@ -100,12 +100,12 @@ const HANDCRAFTED_REVISIONS = {
   'sv-cv-127': {
     0: {
       options: [
-        '在單一模擬事件佇列上採**協作式多工 (Cooperative Multitasking)**：目前執行緒執行至阻塞點（`#`、`@`、`wait`、`get()`）或結束時才交出控制權',
-        '嚴格依照各分支程式碼字元長度由短到長依序排程，短分支必定先執行完畢',
-        '每一條 `fork` 執行緒都會綁定獨立作業系統核心 Thread 進行真正的硬體搶佔式平行運算',
-        '模擬器每執行完 1 行 SystemVerilog 敘述就會強制中斷並輪流切換至下一條分支',
+        '依 IEEE 1800 排程語意，同一事件區內各並行執行緒順序具不確定性；主流模擬器實作於單一事件佇列採**協作式多工 (Cooperative Multitasking)**，執行至阻塞點（`#`、`@`、`wait`、`get()`）或結束才交出控制權',
+        'IEEE 1800 強制規定所有模擬器必須依照程式碼字元長度由短到長依序排程各條 `fork` 分支',
+        '每一條 `fork` 執行緒皆必須綁定獨立作業系統核心 Thread 進行硬體搶佔式平行執行',
+        'IEEE 1800 規定模擬器每執行完 1 行 SystemVerilog 敘述就必須強制中斷並輪流切換分支',
       ],
-      reason: '修正 M4.2 遺漏協作式多工之語意偏差，確保正解與詳解完全一致',
+      reason: 'M4.4 P1-03：精確區分 IEEE 1800 排程語意（同事件區順序不確定性）與主流模擬器協作式多工實作細節',
     },
   },
   'uvm-cv-80': {
@@ -122,12 +122,12 @@ const HANDCRAFTED_REVISIONS = {
   'uvm-cv-104': {
     0: {
       options: [
-        '`user_priority_arbitration()` 完全不會被呼叫，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO` 仲裁模式',
+        '`user_priority_arbitration()` 完全不會被呼叫；未另外設定 arbitration mode 時，Sequencer 會維持預設的 `UVM_SEQ_ARB_FIFO` 仲裁行為',
         '編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`',
-        'UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將仲裁模式切換為 `UVM_SEQ_ARB_USER`',
-        '在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示仲裁模式與自訂方法不相容',
+        'UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將預設仲裁模式切換為 `UVM_SEQ_ARB_USER`',
+        '在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示預設仲裁模式與自訂方法不相容',
       ],
-      reason: '修正 M4.2 僅列舉仲裁模式名稱之語意不符，恢復忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER)` 之真實後果',
+      reason: 'M4.4 P1-03：明確說明未另外設定 arbitration mode 時的預設 `UVM_SEQ_ARB_FIFO` 行為與 `user_priority_arbitration()` 不被呼叫的結果',
     },
   },
 };
@@ -269,6 +269,7 @@ const csvRows = revisions.map(r => [
   r.originalOptions[r.correctAnswer], 'pending-human-signoff',
 ].map(csvEsc).join(','));
 fs.writeFileSync(path.join(rootDir, 'M43_QUIZ_REVIEW.csv'), '\uFEFF' + [csvHeader, ...csvRows].join('\n') + '\n', 'utf8');
+fs.writeFileSync(path.join(rootDir, 'M44_QUIZ_REVIEW.csv'), '\uFEFF' + [csvHeader, ...csvRows].join('\n') + '\n', 'utf8');
 
 // Generate offline CONTENT_REVIEW_DASHBOARD.html
 const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

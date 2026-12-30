@@ -566,18 +566,47 @@ try {
     assert.equal(persistedBefore.finalAssessment?.deliverables?.testbench, true);
     assert.equal(persistedBefore.finalAssessment?.reviewStatus, 'PENDING_REVIEW');
     assert.equal(persistedBefore.finalAssessment?.simulationEvidence?.mutationReport?.mutationScore, 100);
+    assert.equal(persistedBefore.finalAssessment?.rubricEvidence?.debugging?.score, null, 'P1-01: Debugging must stay null (Not Assessed) without debugging evidence');
 
-    // Reload /portfolio and verify persistence + Export/Import round-trip
-    await page.goto(`${distServer.baseUrl}/portfolio`);
-    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：VERIFIED'), 10000);
+    // M4.4 P0-04: Official Export JSON -> Clean Browser Profile -> Official Import JSON -> Reload -> Field-by-field verification!
     await page.evaluate(() => {
-      const raw = localStorage.getItem('soc_learning_profile_v2');
-      localStorage.removeItem('soc_learning_profile_v2');
-      localStorage.setItem('soc_learning_profile_v2', raw);
+      document.querySelector('[data-testid="portfolio-export-profile-btn"]').click();
+    });
+    await page.waitFor(() => Boolean(window.__SOC_LAST_EXPORTED_PROFILE_JSON__), 5000);
+    const exportedJson = await page.evaluate(() => window.__SOC_LAST_EXPORTED_PROFILE_JSON__);
+    const exportedParsed = JSON.parse(exportedJson);
+    assert.equal(exportedParsed.learningProfile?.finalAssessment?.dutId, 'final-credit-arbiter-v1');
+
+    // Wipe to completely clean browser profile & reload fresh
+    await page.evaluate(() => {
+      localStorage.clear();
+      delete window.__SOC_LAST_EXPORTED_PROFILE_JSON__;
     });
     await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：NOT_VERIFIED'), 10000);
+
+    // Trigger real product file input import on clean browser profile
+    await page.evaluate(new Function(`
+      const input = document.querySelector('[data-testid="portfolio-import-profile-input"]');
+      const dt = new DataTransfer();
+      const file = new File([${JSON.stringify(exportedJson)}], 'soc-learning-profile-backup.json', { type: 'application/json' });
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    `));
+    await page.waitFor(() => document.body.textContent.includes('已成功匯入學習紀錄備份 JSON'), 10000);
+
+    // Reload /portfolio after official import and verify exact field consistency
+    await page.goto(`${distServer.baseUrl}/portfolio`);
     await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：VERIFIED'), 10000);
-    return 'Portfolio UI executed real Final Assessment Golden+4 Mutants via SimulationAdapter (port 4179), persisted across reload & export/import with PENDING_REVIEW intact';
+    const persistedAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    assert.equal(persistedAfter.finalAssessment?.dutId, persistedBefore.finalAssessment?.dutId);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.runId, persistedBefore.finalAssessment?.simulationEvidence?.runId);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.submittedTbHash, persistedBefore.finalAssessment?.simulationEvidence?.submittedTbHash);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.mutationReport?.mutationScore, 100);
+    assert.equal(persistedAfter.finalAssessment?.creditGranted, true);
+    assert.equal(persistedAfter.finalAssessment?.reviewStatus, 'PENDING_REVIEW');
+    return 'Portfolio UI executed real Final Assessment Golden+4 Mutants -> Official Export JSON -> Clean Profile -> Official Import JSON -> Reload verified with exact runId/DUT/hash/mutationReport/PENDING_REVIEW';
   });
 
   const passedCount = results.filter(r => r.passed).length;

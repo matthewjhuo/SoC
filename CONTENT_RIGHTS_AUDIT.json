@@ -1028,7 +1028,7 @@
     {
       "id": "sv-cv-127",
       "title": "巢狀執行緒等待所有工作收尾",
-      "contentSha256": "89cf7256f1eb626d80e374fc2f41080870e24b0fbcbab92a668438e2d8b86985",
+      "contentSha256": "56e45c5c56fb641af13880aa3ee0ecfa80aed017f0952e3eb39ba4d935a71578",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2040,7 +2040,7 @@
     {
       "id": "uvm-cv-104",
       "title": "Sequencer 仲裁模式切換",
-      "contentSha256": "6704c3c5f8c0a177cb2d3e377aae11b5adf2d69b3d9470da278a42a0e82e8d43",
+      "contentSha256": "9a98bab65645c74a50350ce95efcb97075668171a454199955681cd5fb81c49c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2540,5 +2540,5 @@
       "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     }
   ],
-  "m4_2_quiz_governance_updated_at": "2026-12-30T12:33:18.126Z"
+  "m4_2_quiz_governance_updated_at": "2026-12-30T13:03:27.850Z"
 }

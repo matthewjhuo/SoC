@@ -113,7 +113,7 @@ const extraSpecs = [
     mutants: [
       { mutationId: 'SOC-M01', title: 'Boot ID Corrupted', severity: 'HIGH', description: 'Boot ID returns 0', find: "else if (paddr == 12'h104) prdata = 32'h534F_4306;", replace: "else if (paddr == 12'h104) prdata = 32'h0000_0000;" },
       { mutationId: 'SOC-M02', title: 'IRQ Output Masked Out', severity: 'CRITICAL', description: 'irq_out stuck at 0', find: 'assign irq_out = |(irq_mask & irq_pend);', replace: "assign irq_out = 1'b0;" },
-      { mutationId: 'SOC-M03', title: 'IRQ W1C Broken', severity: 'HIGH', description: 'Writing 1 to pending ORs instead of clearing', find: 'irq_pend <= (irq_pend & ~w1c_clr) | hw_set;', replace: 'irq_pend <= irq_pend | w1c_clr | hw_set;' },
+      { mutationId: 'SOC-M03', title: 'IRQ Wrong Priority (W1C drops HW set)', severity: 'CRITICAL', description: 'SW W1C wrongly masks simultaneous HW IRQ set', find: 'irq_pend <= (irq_pend & ~w1c_clr) | hw_set;', replace: 'irq_pend <= (irq_pend | hw_set) & ~w1c_clr;' },
       { mutationId: 'SOC-M04', title: 'Unmapped PSLVERR Suppressed', severity: 'HIGH', description: 'pslverr stuck at 0', find: 'assign pslverr = pready && !is_apb_valid;', replace: "assign pslverr = 1'b0;" },
       { mutationId: 'SOC-M05', title: 'APB Skips SETUP Phase', severity: 'CRITICAL', description: 'APB bridge jumps IDLE->ACCESS skipping SETUP', find: 'st     <= APB_SETUP;', replace: 'st     <= APB_ACCESS;' },
     ],

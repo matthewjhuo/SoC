@@ -1,6 +1,6 @@
 # M4.2 P0-04 Quiz Semantic Revision Diff Report (Zero Truncation, Zero Templates)
 
-- **Generated**: 2026-12-30T12:33:18.128Z
+- **Generated**: 2026-12-30T13:03:27.851Z
 - **Policy**: Zero automatic comma/parenthesis/length truncation; zero fixed distractor suffix templates. Technical precision always supersedes length heuristics.
 - **Before (c7d27231 clean baseline)**: Unique Longest = 53.59%, Expected Guess = 55.81%, 100%-Longest Chapters = 117
 - **After (M4.2 P0-04)**: Unique Longest = 53.59%, Expected Guess = 55.81%, 100%-Longest Chapters = 117
@@ -42,9 +42,9 @@
 - **Question**: 在 SystemVerilog 模擬器中，透過 `fork` 派生出的多條並行執行緒，底層實際上是怎麼排程執行的？
 - **Correct Index**: 2
 - **Original Options**: ["嚴格依照語句字元數由短到長執行","每一條 `fork` 執行緒都對應一個獨立作業系統核心 Thread 真正搶佔式執行","在單一模擬事件佇列上採**協作式多工 (Cooperative Multitasking)**：目前執行緒一直跑到遇見阻塞點（`#`、`@`、`wait`、`get()`）或結束，才把控制權交給下一條就緒執行緒","每執行 1 行程式碼就被強制中斷切換"]
-- **Revised Options**: ["每一條 `fork` 執行緒都會綁定獨立作業系統核心 Thread 進行真正的硬體搶佔式平行運算","嚴格依照各分支程式碼字元長度由短到長依序排程，短分支必定先執行完畢","在單一模擬事件佇列上採**協作式多工 (Cooperative Multitasking)**：目前執行緒執行至阻塞點（`#`、`@`、`wait`、`get()`）或結束時才交出控制權","模擬器每執行完 1 行 SystemVerilog 敘述就會強制中斷並輪流切換至下一條分支"]
+- **Revised Options**: ["每一條 `fork` 執行緒皆必須綁定獨立作業系統核心 Thread 進行硬體搶佔式平行執行","IEEE 1800 強制規定所有模擬器必須依照程式碼字元長度由短到長依序排程各條 `fork` 分支","依 IEEE 1800 排程語意，同一事件區內各並行執行緒順序具不確定性；主流模擬器實作於單一事件佇列採**協作式多工 (Cooperative Multitasking)**，執行至阻塞點（`#`、`@`、`wait`、`get()`）或結束才交出控制權","IEEE 1800 規定模擬器每執行完 1 行 SystemVerilog 敘述就必須強制中斷並輪流切換分支"]
 - **Explanation**: 這就是為什麼「不含任何阻塞語句的 `forever` 迴圈會瞬間卡死整個模擬器」的根本原因——協作式排程下它永遠不交出控制權！
-- **Revision Reason**: 修正 M4.2 遺漏協作式多工之語意偏差，確保正解與詳解完全一致
+- **Revision Reason**: M4.4 P1-03：精確區分 IEEE 1800 排程語意（同事件區順序不確定性）與主流模擬器協作式多工實作細節
 - **Review Status**: `pending-human-signoff` (AI-Assisted Review)
 
 ### sv-cv-124 — Q1 (SV)
@@ -60,9 +60,9 @@
 - **Question**: 在自訂 `rr_custom_sequencer` 覆寫 `user_priority_arbitration(integer avail_sequences[$])` 時，若忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER);`，會發生什麼事？
 - **Correct Index**: 2
 - **Original Options**: ["編譯階段會報錯","UVM 會自動偵測你有覆寫函式並切換成 `USER` 模式","`user_priority_arbitration()` **完全不會被呼叫**，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO`！","執行期會觸發 `UVM_FATAL`"]
-- **Revised Options**: ["UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將仲裁模式切換為 `UVM_SEQ_ARB_USER`","編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`","`user_priority_arbitration()` 完全不會被呼叫，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO` 仲裁模式","在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示仲裁模式與自訂方法不相容"]
+- **Revised Options**: ["UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將預設仲裁模式切換為 `UVM_SEQ_ARB_USER`","編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`","`user_priority_arbitration()` 完全不會被呼叫；未另外設定 arbitration mode 時，Sequencer 會維持預設的 `UVM_SEQ_ARB_FIFO` 仲裁行為","在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示預設仲裁模式與自訂方法不相容"]
 - **Explanation**: 必須顯式設定 `set_arbitration(UVM_SEQ_ARB_USER)`，Sequencer 內的仲裁狀態機才會分派到 `user_priority_arbitration()`！
-- **Revision Reason**: 修正 M4.2 僅列舉仲裁模式名稱之語意不符，恢復忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER)` 之真實後果
+- **Revision Reason**: M4.4 P1-03：明確說明未另外設定 arbitration mode 時的預設 `UVM_SEQ_ARB_FIFO` 行為與 `user_priority_arbitration()` 不被呼叫的結果
 - **Review Status**: `pending-human-signoff` (AI-Assisted Review)
 
 ### uvm-cv-80 — Q1 (UVM)

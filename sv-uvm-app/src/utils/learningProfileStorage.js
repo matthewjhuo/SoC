@@ -380,12 +380,25 @@ export function recordStudentLabExecution(storage, chapterId, meta = {}, now = n
 export function saveFinalAssessmentRecord(storage, record = {}, now = new Date().toISOString()) {
   const current = readLearningProfile(storage);
   const prev = current.finalAssessment || {};
+  // M4.4 P0-03: Re-submitting code or running a new simulation MUST invalidate any prior human approval!
+  const codeOrRunChanged =
+    (record.tbSource !== undefined && prev.tbSource !== undefined && record.tbSource !== prev.tbSource) ||
+    (record.simulationEvidence?.runId && prev.simulationEvidence?.runId && record.simulationEvidence.runId !== prev.simulationEvidence.runId) ||
+    (record.simulationEvidence?.submittedTbHash && prev.simulationEvidence?.submittedTbHash && record.simulationEvidence.submittedTbHash !== prev.simulationEvidence.submittedTbHash);
+
+  const allowApproval = !codeOrRunChanged && record.humanReviewCompleted === true;
   const nextRecord = {
     ...prev,
     ...record,
-    // P0-07 RED LINE: Human-review items stay PENDING_REVIEW unless explicitly reviewed by human!
-    humanReviewCompleted: record.humanReviewCompleted === true,
-    reviewStatus: record.humanReviewCompleted === true ? (record.reviewStatus || 'APPROVED') : 'PENDING_REVIEW',
+    humanReviewCompleted: allowApproval,
+    reviewStatus: allowApproval ? (record.reviewStatus || 'APPROVED') : 'PENDING_REVIEW',
+    ...(allowApproval ? {} : {
+      reviewer: null,
+      reviewId: null,
+      reviewedAt: null,
+      reviewedRunId: null,
+      reviewedTbHash: null,
+    }),
     updatedAt: now,
   };
   return saveLearningProfile(storage, { ...current, finalAssessment: nextRecord, updatedAt: now });

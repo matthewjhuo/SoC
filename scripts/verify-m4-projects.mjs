@@ -73,7 +73,7 @@ const PROJECTS = [
     mutants: [
       { id: 'SOC-M01', desc: 'Boot ID register corrupted', find: "else if (paddr == 12'h104) prdata = 32'h534F_4306;", replace: "else if (paddr == 12'h104) prdata = 32'h0000_0000;" },
       { id: 'SOC-M02', desc: 'IRQ output ignores mask', find: 'assign irq_out = |(irq_mask & irq_pend);', replace: "assign irq_out = 1'b0;" },
-      { id: 'SOC-M03', desc: 'W1C fails to clear IRQ pending', find: 'irq_pend <= (irq_pend & ~w1c_clr) | hw_set;', replace: 'irq_pend <= irq_pend | w1c_clr | hw_set;' },
+      { id: 'SOC-M03', desc: 'IRQ HW-vs-SW W1C wrong priority (SW W1C drops simultaneous HW IRQ)', find: 'irq_pend <= (irq_pend & ~w1c_clr) | hw_set;', replace: 'irq_pend <= (irq_pend | hw_set) & ~w1c_clr;' },
       { id: 'SOC-M04', desc: 'Unmapped address PSLVERR suppressed', find: 'assign pslverr = pready && !is_apb_valid;', replace: "assign pslverr = 1'b0;" },
       { id: 'SOC-M05', desc: 'APB bridge skips SETUP phase directly to ACCESS', find: 'st     <= APB_SETUP;', replace: 'st     <= APB_ACCESS;' },
     ],

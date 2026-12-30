@@ -149,6 +149,7 @@ jobs:
           node tests/m4_1_closure_regression.test.mjs
           node tests/m4_2_closure_regression.test.mjs
           node tests/m4_3_independent_review.test.mjs
+          node tests/m4_4_closure_regression.test.mjs
           node tests/code_blocks_audit.test.mjs
           node tests/ci_negative_gates.test.mjs
           node tests/foundation_chapters.test.mjs

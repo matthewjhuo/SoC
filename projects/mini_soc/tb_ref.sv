@@ -80,6 +80,7 @@ module tb_mini_soc;
   logic       prev_bfm_cs_n = 1'b1;
   logic       bfm_first_edge = 1'b0;
   logic       is_leading;
+  int         spi_edge_cnt = 0;
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -89,6 +90,7 @@ module tb_mini_soc;
       prev_bfm_sclk   <= 1'b0;
       prev_bfm_cs_n   <= 1'b1;
       bfm_first_edge  <= 1'b0;
+      spi_edge_cnt    <= 0;
     end else begin
       prev_bfm_sclk <= spi_sclk;
       prev_bfm_cs_n <= spi_cs_n;
@@ -101,8 +103,10 @@ module tb_mini_soc;
           bfm_tx_sh       <= bfm_tx_byte;
           bfm_rx_captured <= 8'h00;
           bfm_first_edge  <= 1'b1;
+          spi_edge_cnt    <= 0;
           ext_spi_miso    <= bfm_lsb ? bfm_tx_byte[0] : bfm_tx_byte[7];
         end else if (spi_sclk !== prev_bfm_sclk) begin
+          spi_edge_cnt <= spi_edge_cnt + 1;
           is_leading = (spi_sclk !== bfm_cpol);
           if ((!bfm_cpha && is_leading) || (bfm_cpha && !is_leading)) begin
             // Sample MOSI
@@ -227,33 +231,103 @@ module tb_mini_soc;
       if (e || rd !== sram_exp[i]) begin $display("CHECKER_FAIL: sram mismatch idx=%0d", i); $fatal(1); end
     end
 
-    // 3. SPI Modes 0, 1, 2, 3 + MSB/LSB-First with External SPI Slave BFM (Non-Loopback!)
+    // 3. M4.4 P1-02: Complete 8/8 SPI Cross Matrix (CPOL x CPHA x MSB/LSB) with External Slave BFM!
     host_xfer(1'b1, 12'h300, 32'h07, rd, e); // Unmask TMR + UART + SPI IRQs
-    for (m = 0; m < 4; m = m + 1) begin
-      logic [7:0] tx_val, slv_val;
-      logic       lsb_mode;
-      bfm_cpol = m[1];
-      bfm_cpha = m[0];
-      lsb_mode = m[0]; // Exercise both MSB-first (modes 0,2) and LSB-first (modes 1,3)
-      bfm_lsb  = lsb_mode;
-      tx_val   = 8'hA1 + m[7:0] * 8'h11;
-      slv_val  = 8'h3C + m[7:0] * 8'h07;
-      bfm_tx_byte = slv_val;
-      // loopback=0 (external slave BFM!), clk_div=1, lsb_first, cpha, cpol
-      host_xfer(1'b1, 12'h50C, {25'd0, 1'b0, 3'd1, lsb_mode, bfm_cpha, bfm_cpol}, rd, e);
-      @(posedge clk);
-      host_xfer(1'b1, 12'h500, {24'd0, tx_val}, rd, e);
-      poll = 0;
-      while (!irq_out && poll < 120) begin @(posedge clk); poll = poll + 1; end
-      if (!irq_out) begin $display("CHECKER_FAIL: SPI Mode %0d IRQ timeout", m); $fatal(1); end
-      host_xfer(1'b0, 12'h504, 32'h0, rd, e);
-      if (rd[7:0] !== slv_val) begin
-        $display("CHECKER_FAIL: SPI Mode %0d (lsb=%b) RX expected %h got %h", m, lsb_mode, slv_val, rd[7:0]); $fatal(1);
+    begin
+      int spi_cases_passed;
+      int bo;
+      spi_cases_passed = 0;
+      for (m = 0; m < 4; m = m + 1) begin
+        for (bo = 0; bo < 2; bo = bo + 1) begin
+          logic [7:0] tx_val, slv_val;
+          bfm_cpol    = m[1];
+          bfm_cpha    = m[0];
+          bfm_lsb     = bo[0];
+          tx_val      = 8'hA1 + m[7:0] * 8'h11 + bo[7:0] * 8'h05;
+          slv_val     = 8'h3C + m[7:0] * 8'h07 + bo[7:0] * 8'h09;
+          bfm_tx_byte = slv_val;
+          // loopback=0 (external slave BFM!), clk_div=1, lsb_first=bo[0], cpha=m[0], cpol=m[1]
+          host_xfer(1'b1, 12'h50C, {25'd0, 1'b0, 3'd1, bo[0], bfm_cpha, bfm_cpol}, rd, e);
+          repeat (2) @(posedge clk);
+          // Check Clock Idle Level matches CPOL & CS_N idle high before transfer
+          if (spi_sclk !== bfm_cpol || spi_cs_n !== 1'b1) begin
+            $display("CHECKER_FAIL: SPI Mode %0d (lsb=%0d) idle sclk=%b exp=%b cs_n=%b", m, bo, spi_sclk, bfm_cpol, spi_cs_n); $fatal(1);
+          end
+          host_xfer(1'b1, 12'h500, {24'd0, tx_val}, rd, e);
+          poll = 0;
+          while (!irq_out && poll < 120) begin @(posedge clk); poll = poll + 1; end
+          if (!irq_out || spi_cs_n !== 1'b1) begin
+            $display("CHECKER_FAIL: SPI Mode %0d (lsb=%0d) IRQ/CS_N failure", m, bo); $fatal(1);
+          end
+          if (spi_edge_cnt !== 16) begin
+            $display("CHECKER_FAIL: SPI Mode %0d (lsb=%0d) expected 16 sclk edges got %0d", m, bo, spi_edge_cnt); $fatal(1);
+          end
+          host_xfer(1'b0, 12'h504, 32'h0, rd, e);
+          if (rd[7:0] !== slv_val) begin
+            $display("CHECKER_FAIL: SPI Mode %0d (lsb=%0d) MISO RX expected %h got %h", m, bo, slv_val, rd[7:0]); $fatal(1);
+          end
+          if (bfm_rx_captured !== tx_val) begin
+            $display("CHECKER_FAIL: SPI Mode %0d (lsb=%0d) MOSI Slave BFM expected %h got %h", m, bo, tx_val, bfm_rx_captured); $fatal(1);
+          end
+          host_xfer(1'b1, 12'h304, 32'h04, rd, e); // W1C SPI IRQ
+          spi_cases_passed = spi_cases_passed + 1;
+        end
       end
-      if (bfm_rx_captured !== tx_val) begin
-        $display("CHECKER_FAIL: SPI Mode %0d Slave BFM MOSI expected %h got %h", m, tx_val, bfm_rx_captured); $fatal(1);
+      if (spi_cases_passed !== 8) begin
+        $display("CHECKER_FAIL: Expected 8/8 SPI cross matrix cases, got %0d", spi_cases_passed); $fatal(1);
       end
-      host_xfer(1'b1, 12'h304, 32'h04, rd, e); // W1C SPI IRQ
+    end
+
+    // 3b. M4.4 P1-02: Complete 8/8 IRQ HW-Set vs SW-W1C Same-Clock-Edge Collision Truth Table!
+    // Spec: next_pend = (prev_pend & ~w1c) | hw_set (HW set wins over simultaneous SW W1C!)
+    begin
+      int row;
+      int irq_rows_passed;
+      irq_rows_passed = 0;
+      host_xfer(1'b1, 12'h204, 32'd0, rd, e); // TMR_RELOAD=0 -> pulses tmr_irq_pulse every cycle when TMR_EN=1
+      for (row = 0; row < 8; row = row + 1) begin
+        logic prev_p, hw_s, sw_w1c, exp_p;
+        prev_p = row[2];
+        hw_s   = row[1];
+        sw_w1c = row[0];
+        exp_p  = (prev_p & ~sw_w1c) | hw_s;
+
+        // Establish deterministic initial prev_pend[0]
+        host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer
+        host_xfer(1'b1, 12'h304, 32'hFF, rd, e); // Clear all pending
+        if (prev_p) begin
+          host_xfer(1'b1, 12'h200, 32'd1, rd, e); // Pulse timer to set irq_pend[0]=1
+          @(posedge clk);
+          host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer while irq_pend[0] stays 1
+        end
+
+        // Enable hw_s if this truth-table row tests hw_set=1 on the exact W1C APB transfer completion cycle
+        if (hw_s) begin
+          host_xfer(1'b1, 12'h200, 32'd1, rd, e);
+        end
+        // Execute W1C write (bit 0 = sw_w1c)
+        host_xfer(1'b1, 12'h304, {31'd0, sw_w1c}, rd, e);
+        // Immediately stop timer and sample irq_pend[0]
+        if (hw_s) begin
+          // Capture irq_pend[0] on the cycle right after APB W1C transfer completion!
+          if (dut.irq_pend[0] !== exp_p) begin
+            $display("CHECKER_FAIL: IRQ truth table row (prev=%b,hw=%b,w1c=%b) expected %b got %b", prev_p, hw_s, sw_w1c, exp_p, dut.irq_pend[0]);
+            $fatal(1);
+          end
+          host_xfer(1'b1, 12'h200, 32'd0, rd, e);
+        end else begin
+          host_xfer(1'b0, 12'h304, 32'h0, rd, e);
+          if (rd[0] !== exp_p) begin
+            $display("CHECKER_FAIL: IRQ truth table row (prev=%b,hw=%b,w1c=%b) expected %b got %b", prev_p, hw_s, sw_w1c, exp_p, rd[0]);
+            $fatal(1);
+          end
+        end
+        irq_rows_passed = irq_rows_passed + 1;
+      end
+      host_xfer(1'b1, 12'h304, 32'hFF, rd, e);
+      if (irq_rows_passed !== 8) begin
+        $display("CHECKER_FAIL: Expected 8/8 IRQ collision truth table rows, got %0d", irq_rows_passed); $fatal(1);
+      end
     end
 
     // 4. UART Loopback + External Fault Injection (Parity Error & Framing Error!)
@@ -322,7 +396,7 @@ module tb_mini_soc;
       $display("CHECKER_FAIL: Reset during active APB/UART/SPI failed sys_ctrl=%h irq=%b", rd, irq_out); $fatal(1);
     end
 
-    $display("PASS: Mini SoC M4.3 P0-07 closure (APB4 FSM+wait+PSLVERR, External SPI Slave BFM Modes 0..3 MSB/LSB, UART Parity+Framing Err injection, concurrent IRQs & mid-xfer reset) verified (seed=%0d).", seed);
+    $display("PASS: Mini SoC M4.4 P1-02 closure (8/8 SPI Modes 0..3 x MSB/LSB External Slave BFM, 8/8 IRQ HW/SW W1C collision truth table, APB4 FSM+wait+PSLVERR, UART Parity+Framing Err injection, mid-xfer reset) verified (seed=%0d).", seed);
     $finish;
   end
 endmodule

@@ -7,6 +7,7 @@
 //   - Functional Coverage stays Not Assessed unless genuine coverage evidence is present.
 import { computeDvCompetencyBreakdown } from './dvCompetencyRubric.js';
 import { VERIFICATION_PROJECTS } from '../data/verificationProjects.js';
+import { TRUSTED_MUTATION_MANIFEST, FINAL_ASSESSMENT_DUT_ID } from '../data/trustedMutationManifest.js';
 
 export const VERIFIED_INDEPENDENT_PROVENANCE = Object.freeze(new Set([
   'Local Simulation Verified',
@@ -50,20 +51,67 @@ const SHA256_RE = /^[0-9a-f]{64}$/i;
 export const STORAGE_INTEGRITY_DISCLAIMER =
   'Browser LocalStorage 僅供本機學習紀錄保存，不構成防竄改或第三方認證之正式工程證據。';
 
-function isValidMutationReport(mut, expectedScore = null) {
+const INVALID_MUTANT_STATUSES = new Set([
+  'INFRA_ERROR',
+  'TIMEOUT',
+  'COMPILE_ERROR',
+  'SIMULATION_ERROR',
+  'RESOURCE_ERROR',
+  'INVALID_TESTBENCH',
+  'UNEXECUTED',
+]);
+
+/**
+ * M4.4 P0-02: Validate mutationReport against the TRUSTED project manifest (never trust submitted requiredMutantCount!).
+ * Enforces exact required count (FIFO=12, 5 projects=5, Final Assessment=4), zero errors/missing/duplicates,
+ * per-mutant ID set validation when outcomes are present, and canonical score consistency.
+ */
+export function isValidMutationReport(projectId, mut, expectedScore = null) {
+  const manifest = TRUSTED_MUTATION_MANIFEST[projectId];
+  if (!manifest) return false;
   if (!mut || typeof mut !== 'object') return false;
+
   const req = mut.requiredMutantCount;
   const exe = mut.executedMutantCount;
   const det = mut.detectedCount;
-  if (!Number.isInteger(req) || req < 1) return false;
-  if (!Number.isInteger(exe) || exe !== req) return false;
-  if (!Number.isInteger(det) || det < 0 || det > req) return false;
+  // Strictly enforce trusted manifest count (rejects 1/1 masquerading as 5/5 or 4/4!)
+  if (!Number.isInteger(req) || req !== manifest.requiredCount) return false;
+  if (!Number.isInteger(exe) || exe !== manifest.requiredCount) return false;
+  if (!Number.isInteger(det) || det < 0 || det > manifest.requiredCount) return false;
   if (mut.executionCompleteness !== 100) return false;
   if (mut.goldenDutPassRate !== 100) return false;
+  if ('goldenPassed' in mut && mut.goldenPassed !== true) return false;
   if (mut.passed !== true) return false;
+
+  // Reject any missing, duplicate, unexpected, or infrastructure errors
+  if (Array.isArray(mut.missingMutants) && mut.missingMutants.length > 0) return false;
+  if (Array.isArray(mut.duplicateMutants) && mut.duplicateMutants.length > 0) return false;
+  if (Array.isArray(mut.unexpectedMutants) && mut.unexpectedMutants.length > 0) return false;
+  if (Array.isArray(mut.infrastructureErrors) && mut.infrastructureErrors.length > 0) return false;
+
+  // Validate per-mutant ID set and statuses when detailed outcomes are provided
+  const outcomes = mut.outcomes || mut.mutants || mut.results;
+  if (Array.isArray(outcomes)) {
+    if (outcomes.length !== manifest.requiredCount) return false;
+    const expectedSet = new Set(manifest.requiredIds);
+    const seen = new Set();
+    let countedDetected = 0;
+    for (const item of outcomes) {
+      if (!item || typeof item !== 'object') return false;
+      const mid = item.mutationId || item.id;
+      if (typeof mid !== 'string' || !expectedSet.has(mid) || seen.has(mid)) return false;
+      seen.add(mid);
+      const st = String(item.status || '').toUpperCase();
+      if (INVALID_MUTANT_STATUSES.has(st)) return false;
+      if (st === 'DETECTED' || (!st && item.detected === true)) countedDetected++;
+    }
+    if (seen.size !== manifest.requiredCount) return false;
+    if (countedDetected !== det) return false;
+  }
+
   if (typeof mut.mutationScore !== 'number' || !Number.isFinite(mut.mutationScore)) return false;
-  const computed = (det / req) * 100;
-  if (Math.abs(computed - mut.mutationScore) > 1.0) return false;
+  const computed = Math.round((det / manifest.requiredCount) * 10000) / 100;
+  if (Math.abs(computed - mut.mutationScore) > 0.5) return false;
   if (expectedScore !== null && Math.abs(mut.mutationScore - expectedScore) > 0.5) return false;
   return true;
 }
@@ -139,7 +187,9 @@ export function isVerifiedCreditedProject(projectId, record, options = {}) {
     if (typeof record.mutationScore !== 'number' || !Number.isFinite(record.mutationScore) || record.mutationScore < 75 || record.mutationScore > 100) {
       return false;
     }
-    if (!isValidMutationReport(record.mutationReport, record.mutationScore)) {
+    // M4.4 P0-02: Project score MUST match canonical mutationScore (rejects mutationScore=80 with score=100!)
+    if (Math.abs(record.score - record.mutationScore) > 0.5) return false;
+    if (!isValidMutationReport(projectId, record.mutationReport, record.mutationScore)) {
       return false;
     }
   }
@@ -147,13 +197,15 @@ export function isVerifiedCreditedProject(projectId, record, options = {}) {
 }
 
 /**
- * Strict fail-closed validator for Independent Final Assessment (M4.3 P0-05).
- * Rejects boolean-only payloads; requires complete simulationEvidence, hashes, mutationReport,
- * AND human reviewer metadata (reviewer, reviewId, valid non-future reviewedAt).
+ * Strict fail-closed validator for Independent Final Assessment (M4.4 P0-03).
+ * Strictly binds to final-credit-arbiter-v1, validates trusted 4-mutant manifest,
+ * forbids execution timestamp later than human review timestamp, and verifies
+ * reviewedRunId / reviewedTbHash binding when present.
  */
 export function isVerifiedFinalAssessment(fa, options = {}) {
   if (!fa || typeof fa !== 'object') return false;
-  if (typeof fa.dutId !== 'string' || !fa.dutId.trim()) return false;
+  // M4.4 P0-03: Strictly bind Final Assessment to final-credit-arbiter-v1 (reject wrong DUT ID!)
+  if (fa.dutId !== FINAL_ASSESSMENT_DUT_ID) return false;
   if (fa.qualified !== true || fa.creditGranted !== true) return false;
   if (fa.revoked === true || fa.stale === true) return false;
   if (!VERIFIED_INDEPENDENT_PROVENANCE.has(fa.provenance || fa.evidenceProvenance)) return false;
@@ -183,6 +235,8 @@ export function isVerifiedFinalAssessment(fa, options = {}) {
   const simMs = Date.parse(sim.timestamp || '');
   if (!Number.isFinite(simMs) || simMs > nowMs + FUTURE_SKEW_MS) return false;
   if ((nowMs - simMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false;
+  // M4.4 P0-03: Execution timestamp MUST NOT be later than human review timestamp!
+  if (simMs > revMs + 1000) return false;
 
   const subTb = String(sim.submittedTbHash || '');
   const exeRtl = String(sim.executedRtlHash || '');
@@ -190,7 +244,11 @@ export function isVerifiedFinalAssessment(fa, options = {}) {
   if (!SHA256_RE.test(subTb) || !SHA256_RE.test(exeRtl) || !SHA256_RE.test(exeTb)) return false;
   if (subTb.toLowerCase() !== exeTb.toLowerCase()) return false;
 
-  if (!isValidMutationReport(sim.mutationReport)) return false;
+  // M4.4 P0-03: Human approval binding check (stale approval from previous run/submission rejected!)
+  if (fa.reviewedRunId !== undefined && fa.reviewedRunId !== sim.runId) return false;
+  if (fa.reviewedTbHash !== undefined && String(fa.reviewedTbHash).toLowerCase() !== subTb.toLowerCase()) return false;
+
+  if (!isValidMutationReport(FINAL_ASSESSMENT_DUT_ID, sim.mutationReport)) return false;
   if (sim.mutationReport.mutationScore < 75) return false;
   return true;
 }
