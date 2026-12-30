@@ -359,8 +359,10 @@ export function computeMutationMetrics(goldenEval, mutantOutcomes = [], options 
 
   return {
     engineVersion: MUTATION_ENGINE_VERSION,
+    outcomeSchemaVersion: 'canonical-classification-v1',
     verificationStatus,
     passed: officialQualificationPassed,
+    goldenPassed: hasGoldenEvidence && goldenEval.passed === true,
     practiceMode,
     normalizedScore,
     goldenDutPassRate,

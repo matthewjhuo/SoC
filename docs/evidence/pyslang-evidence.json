@@ -5,17 +5,16 @@
   "toolName": "pyslang",
   "toolVersion": "12.3.0",
   "command": "python scripts/verify-sv-pyslang.py --write-evidence",
-  "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T15:37:59Z",
+  "verifiedAt": "2026-12-30",
+  "timestamp": "2026-12-30T13:39:06Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "5926ab918881a12482c50664209d800e14b11bc3",
-  "gitRevisionShort": "5926ab91",
-  "gitBranch": "feature/v1.8.2-assessment-closure",
+  "gitRevision": "816c169841a4467775d81726d6ebf2f5cc197481",
+  "gitRevisionShort": "816c1698",
+  "gitBranch": "feature/m4-learning-quality",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
     "v-uvm-app/public/svChapters.json",
-    "sv-uvm-app/public/uvmChapters.json",
-    "sv-uvm-app/src/pages/SocSpiProjectPage.jsx"
+    "sv-uvm-app/public/uvmChapters.json"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
   "ciWorkflowStatus": "LOCAL_EXECUTED_NOT_CI",
@@ -24,8 +23,8 @@
   "ciRunUrl": null,
   "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
   "sourceHashes": {
-    "sv-uvm-app/public/svChapters.json": "22bbb4c05ad05fadc4afb03337f5e70923e742ae09b32c218f24c52096ef130b",
-    "sv-uvm-app/public/uvmChapters.json": "d8d94882410bfc668b6d52aacd992c064492513f8a2a35a18a228251da463dbc",
+    "sv-uvm-app/public/svChapters.json": "49de38a54b19802803d061efc701eb35663c3864ec87a5197d1ea8295496c2db",
+    "sv-uvm-app/public/uvmChapters.json": "de78bed18a21cc0f7f179679574b6bda5a70651aff715b135d3183c15c1c02b0",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e",
     "sv-uvm-app/public/foundationChapters.json": "c05e64d86c1daf8e7dbf974141f4d2ea46bae50360e5da2c8b35c32bbf9381a7",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
@@ -37,7 +36,7 @@
     "sv-uvm-app/public/foundationChapters.json": "text-lf",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
   },
-  "sourceSnapshotSha256": "485fbaa6461b70222559c178503ed81889ec87f0b775cc15f0d5e0c9fc83f94c",
+  "sourceSnapshotSha256": "6336581106616b86e1136e0bb3d7bdcbe8e8ab80aa83f6831b9b6dda609ddb41",
   "uvmHeadersAvailable": true,
   "languageStandards": [
     "IEEE 1800-2017",

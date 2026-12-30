@@ -290,7 +290,7 @@
     {
       "id": "sv-cv-71",
       "title": "Do-While 輪詢與 While 排空 Queue",
-      "contentSha256": "0eb11d4901383e9f7d7e0d62f8fdf97cbb788da98e9a3d6115139550ece8c9ab",
+      "contentSha256": "064a2a3703e36eebbb500ee31544cdaa5cc9310ec45f87e0c1b4573578e714d1",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -299,8 +299,20 @@
       "editorialReview": "approved",
       "rightsReview": "approved",
       "reviewedBy": "Matthew Jhuo",
-      "reviewedAt": "2026-12-29",
-      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-29",
+        "contentSha256": "0eb11d4901383e9f7d7e0d62f8fdf97cbb788da98e9a3d6115139550ece8c9ab",
+        "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "sv-cv-72",
@@ -785,7 +797,7 @@
     {
       "id": "sv-cv-98",
       "title": "Countones 限制四位元旗標",
-      "contentSha256": "28a40e6a5d7c74a2a9bf17b36793ebfe2b2b37c35d6483df6cec1841a1ac7f4e",
+      "contentSha256": "e4968f7461cdeaa9dccc838924d08732de2761f747fb044607440ccbf45e6aa4",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -794,8 +806,20 @@
       "editorialReview": "approved",
       "rightsReview": "approved",
       "reviewedBy": "Matthew Jhuo",
-      "reviewedAt": "2026-12-29",
-      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-29",
+        "contentSha256": "28a40e6a5d7c74a2a9bf17b36793ebfe2b2b37c35d6483df6cec1841a1ac7f4e",
+        "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "sv-cv-99",
@@ -890,7 +914,7 @@
     {
       "id": "sv-cv-105",
       "title": "Foreach 建構對角線為零的矩陣",
-      "contentSha256": "b4aee530e912d4b9dd76cb93869b2942f3028462c952809f12410614a0094d01",
+      "contentSha256": "a76b87e963eabb38f090881d00d735a691abd90af85f5b2f7b404f4e8db8b544",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -899,8 +923,20 @@
       "editorialReview": "approved",
       "rightsReview": "approved",
       "reviewedBy": "Matthew Jhuo",
-      "reviewedAt": "2026-12-29",
-      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-29",
+        "contentSha256": "b4aee530e912d4b9dd76cb93869b2942f3028462c952809f12410614a0094d01",
+        "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "sv-cv-106",
@@ -995,7 +1031,7 @@
     {
       "id": "sv-cv-127",
       "title": "巢狀執行緒等待所有工作收尾",
-      "contentSha256": "3871e8a2ac37db2c4cbf490614dfd9d2624f3159c52190648e21f721e8c21e28",
+      "contentSha256": "56e45c5c56fb641af13880aa3ee0ecfa80aed017f0952e3eb39ba4d935a71578",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1003,9 +1039,21 @@
       "simulation": "icarus-regression",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-02",
+        "contentSha256": "3871e8a2ac37db2c4cbf490614dfd9d2624f3159c52190648e21f721e8c21e28",
+        "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800-2023; 0 overlap against historical baseline"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "sv-cv-128",
@@ -1205,7 +1253,7 @@
     {
       "id": "sv-cv-124",
       "title": "Default Clocking 等待兩個週期",
-      "contentSha256": "940db3e3c05ab35557b3be1c787840025d8a66ca2079a120d2964f376f741fa0",
+      "contentSha256": "befd53f7a534ab92ffbf6261b0c9f455bf39107a4ddaf3c3111eb21e5cbcb9c0",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1214,8 +1262,20 @@
       "editorialReview": "approved",
       "rightsReview": "approved",
       "reviewedBy": "Matthew Jhuo",
-      "reviewedAt": "2026-12-29",
-      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-29",
+        "contentSha256": "940db3e3c05ab35557b3be1c787840025d8a66ca2079a120d2964f376f741fa0",
+        "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "sv-cv-125",
@@ -1985,7 +2045,7 @@
     {
       "id": "uvm-cv-104",
       "title": "Sequencer 仲裁模式切換",
-      "contentSha256": "b75368d195ac9f57ec05f36b1dc03a5dce6c5a862b8d8430b564bebedab3584f",
+      "contentSha256": "9a98bab65645c74a50350ce95efcb97075668171a454199955681cd5fb81c49c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1994,8 +2054,20 @@
       "editorialReview": "approved",
       "rightsReview": "approved",
       "reviewedBy": "Matthew Jhuo",
-      "reviewedAt": "2026-12-29",
-      "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-29",
+        "contentSha256": "b75368d195ac9f57ec05f36b1dc03a5dce6c5a862b8d8430b564bebedab3584f",
+        "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "uvm-cv-114",
@@ -2060,7 +2132,7 @@
     {
       "id": "uvm-cv-80",
       "title": "自訂函式 Phase",
-      "contentSha256": "30eab8b1ccc840eb35fc102fef74166b15123c69debc055c894af7b3968e0fb4",
+      "contentSha256": "28835ef672a06e87440964ae779529531b0f6c7b61c01d7ff037067bec820f9c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2068,9 +2140,21 @@
       "simulation": "not-verified-full-systemverilog",
       "editorialReview": "approved",
       "rightsReview": "approved",
-      "reviewedBy": "matthewjhuo",
-      "reviewedAt": "2026-12-02",
-      "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      "reviewedBy": "Matthew Jhuo",
+      "reviewedAt": "2026-12-30",
+      "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698.",
+      "previousHumanApproval": {
+        "status": "approved",
+        "editorialReview": "approved",
+        "rightsReview": "approved",
+        "reviewedAt": "2026-12-02",
+        "contentSha256": "30eab8b1ccc840eb35fc102fef74166b15123c69debc055c894af7b3968e0fb4",
+        "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+      },
+      "status": "pending-human-signoff",
+      "reviewer": null,
+      "aiAssistedReviewNote": "M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.",
+      "reviewNotes": "M4 Web Release Closure authorized human sign-off"
     },
     {
       "id": "uvm-cv-81",
@@ -2462,5 +2546,6 @@
       "reviewedAt": "2026-12-29",
       "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     }
-  ]
+  ],
+  "m4_2_quiz_governance_updated_at": "2026-12-30T13:03:27.850Z"
 }

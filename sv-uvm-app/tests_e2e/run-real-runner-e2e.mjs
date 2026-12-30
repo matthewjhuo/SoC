@@ -503,6 +503,112 @@ try {
     return 'Real Guided Lab PASS recorded lab progress with ZERO RTL Design leakage before & after reload';
   });
 
+  // M4.3 P0-03 Real Portfolio UI Browser-to-Runner Final Assessment E2E (UI -> Golden + 4 Mutants -> Reload -> Export/Import)
+  await runCase('RR-24', 'Portfolio UI Final Assessment E2E (Unified SimulationAdapter -> Golden DUT + 4 Mutants -> Reload -> Export/Import)', async () => {
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => Boolean(document.querySelector('[data-testid="final-assessment-tb-editor"]')), 10000);
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('soc_local_runner_url', 'http://127.0.0.1:4179');
+    });
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => Boolean(document.querySelector('[data-testid="final-assessment-tb-editor"]')), 10000);
+
+    await page.evaluate(() => {
+      const tb = [
+        '`timescale 1ns/1ps',
+        'module tb_credit_arbiter;',
+        '  logic c = 0, r = 0;',
+        '  logic [1:0] rq = 0, rf = 0, gr;',
+        '  logic [3:0] cr0, cr1;',
+        '  int errs = 0;',
+        '  always #5 c = ~c;',
+        '  credit_arbiter u_arb (.clk(c), .rst_n(r), .req(rq), .refill(rf), .gnt(gr), .credit0(cr0), .credit1(cr1));',
+        '  task automatic expect_eq(input logic [7:0] got, input logic [7:0] exp, input string tag);',
+        '    if (got !== exp) begin $display("CHECKER_FAIL: %s got=%0d exp=%0d", tag, got, exp); errs = errs + 1; end',
+        '  endtask',
+        '  initial begin',
+        '    r = 0; repeat (3) @(posedge c); #1;',
+        '    expect_eq({4\'d0, cr0}, 8\'d4, "rst_c0"); expect_eq({4\'d0, cr1}, 8\'d4, "rst_c1");',
+        '    r = 1;',
+        '    @(negedge c); rq = 2\'b00; rf = 2\'b11; @(posedge c); #1;',
+        '    expect_eq({4\'d0, cr0}, 8\'d4, "sat_c0");',
+        '    @(negedge c); rq = 2\'b11; rf = 2\'b00; #1; expect_eq({6\'d0, gr}, 8\'d1, "rr0");',
+        '    @(posedge c); #1; expect_eq({6\'d0, gr}, 8\'d2, "rr1");',
+        '    @(posedge c); #1;',
+        '    @(negedge c); rq = 2\'b01; rf = 2\'b01; @(posedge c); #1;',
+        '    expect_eq({4\'d0, cr0}, 8\'d3, "sim_gr_rf");',
+        '    @(negedge c); rq = 2\'b01; rf = 2\'b00; repeat (3) @(posedge c); #1;',
+        '    expect_eq({4\'d0, cr0}, 8\'d0, "exh_c0"); expect_eq({6\'d0, gr}, 8\'d0, "exh_gnt");',
+        '    if (errs > 0) $fatal(1);',
+        '    $display("PASS: Independent student Final Assessment TB passed.");',
+        '    $finish;',
+        '  end',
+        'endmodule',
+      ].join('\n');
+      const tbArea = document.querySelector('[data-testid="final-assessment-tb-editor"]');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(tbArea, tb);
+      tbArea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    await page.waitFor(() => {
+      const el = document.querySelector('[data-testid="final-assessment-tb-editor"]');
+      return Boolean(el && el.value.includes('u_arb'));
+    }, 5000);
+
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="final-assessment-run-btn"]').click();
+    });
+
+    await page.waitFor(() => document.body.textContent.includes('Mutation Score=100%'), 20000);
+    const persistedBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    assert.equal(persistedBefore.finalAssessment?.deliverables?.testbench, true);
+    assert.equal(persistedBefore.finalAssessment?.reviewStatus, 'PENDING_REVIEW');
+    assert.equal(persistedBefore.finalAssessment?.simulationEvidence?.mutationReport?.mutationScore, 100);
+    assert.equal(persistedBefore.finalAssessment?.rubricEvidence?.debugging?.score, null, 'P1-01: Debugging must stay null (Not Assessed) without debugging evidence');
+
+    // M4.4 P0-04: Official Export JSON -> Clean Browser Profile -> Official Import JSON -> Reload -> Field-by-field verification!
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="portfolio-export-profile-btn"]').click();
+    });
+    await page.waitFor(() => Boolean(window.__SOC_LAST_EXPORTED_PROFILE_JSON__), 5000);
+    const exportedJson = await page.evaluate(() => window.__SOC_LAST_EXPORTED_PROFILE_JSON__);
+    const exportedParsed = JSON.parse(exportedJson);
+    assert.equal(exportedParsed.learningProfile?.finalAssessment?.dutId, 'final-credit-arbiter-v1');
+
+    // Wipe to completely clean browser profile & reload fresh
+    await page.evaluate(() => {
+      localStorage.clear();
+      delete window.__SOC_LAST_EXPORTED_PROFILE_JSON__;
+    });
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：NOT_VERIFIED'), 10000);
+
+    // Trigger real product file input import on clean browser profile
+    await page.evaluate(new Function(`
+      const input = document.querySelector('[data-testid="portfolio-import-profile-input"]');
+      const dt = new DataTransfer();
+      const file = new File([${JSON.stringify(exportedJson)}], 'soc-learning-profile-backup.json', { type: 'application/json' });
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    `));
+    await page.waitFor(() => document.body.textContent.includes('已成功匯入學習紀錄備份 JSON'), 10000);
+
+    // Reload /portfolio after official import and verify exact field consistency
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：VERIFIED'), 10000);
+    const persistedAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    assert.equal(persistedAfter.finalAssessment?.dutId, persistedBefore.finalAssessment?.dutId);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.runId, persistedBefore.finalAssessment?.simulationEvidence?.runId);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.submittedTbHash, persistedBefore.finalAssessment?.simulationEvidence?.submittedTbHash);
+    assert.equal(persistedAfter.finalAssessment?.simulationEvidence?.mutationReport?.mutationScore, 100);
+    assert.equal(persistedAfter.finalAssessment?.creditGranted, true);
+    assert.equal(persistedAfter.finalAssessment?.reviewStatus, 'PENDING_REVIEW');
+    return 'Portfolio UI executed real Final Assessment Golden+4 Mutants -> Official Export JSON -> Clean Profile -> Official Import JSON -> Reload verified with exact runId/DUT/hash/mutationReport/PENDING_REVIEW';
+  });
+
   const passedCount = results.filter(r => r.passed).length;
   const failed = results.length - passedCount;
   const gitRevision = (() => {

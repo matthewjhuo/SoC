@@ -4985,10 +4985,10 @@
       {
         "question": "在自訂 `rr_custom_sequencer` 覆寫 `user_priority_arbitration(integer avail_sequences[$])` 時，若忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER);`，會發生什麼事？",
         "options": [
-          "編譯階段會報錯",
-          "UVM 會自動偵測你有覆寫函式並切換成 `USER` 模式",
-          "`user_priority_arbitration()` **完全不會被呼叫**，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO`！",
-          "執行期會觸發 `UVM_FATAL`"
+          "UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將預設仲裁模式切換為 `UVM_SEQ_ARB_USER`",
+          "編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`",
+          "`user_priority_arbitration()` 完全不會被呼叫；未另外設定 arbitration mode 時，Sequencer 會維持預設的 `UVM_SEQ_ARB_FIFO` 仲裁行為",
+          "在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示預設仲裁模式與自訂方法不相容"
         ],
         "answer": 2,
         "explanation": "必須顯式設定 `set_arbitration(UVM_SEQ_ARB_USER)`，Sequencer 內的仲裁狀態機才會分派到 `user_priority_arbitration()`！"
@@ -5040,8 +5040,8 @@
     ],
     "editorialStatus": "approved",
     "reviewedBy": "Matthew Jhuo",
-    "reviewedAt": "2026-12-29",
-    "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
+    "reviewedAt": "2026-12-30",
+    "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698."
   },
   {
     "id": "uvm-cv-114",
@@ -5859,9 +5859,9 @@
       {
         "question": "撰寫一個「零耗時函式型」的自訂 Phase 時，應該繼承哪兩個標準基底類別之一，並且覆寫哪個分派方法？",
         "options": [
-          "繼承 `uvm_task_phase` 並覆寫 `exec_task()`",
-          "繼承 `uvm_component` 並覆寫 `body()`",
-          "繼承 `uvm_object` 並覆寫 `do_execute()`",
+          "繼承 `uvm_object` 並覆寫 `do_execute()` 方法以註冊至全域 `uvm_domain` 排程器",
+          "繼承 `uvm_task_phase`（耗時型 Phase 基底）並覆寫 `exec_task(uvm_component comp, uvm_phase phase)`",
+          "繼承 `uvm_component` 並覆寫 `body()` 方法以逐層觸發所有子元件的函式回呼",
           "繼承 `uvm_topdown_phase` 或 `uvm_bottomup_phase`，並覆寫 `exec_func(uvm_component comp, uvm_phase phase)`"
         ],
         "answer": 3,
@@ -5913,9 +5913,9 @@
       }
     ],
     "editorialStatus": "approved",
-    "reviewedBy": "matthewjhuo",
-    "reviewedAt": "2026-12-02",
-    "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
+    "reviewedBy": "Matthew Jhuo",
+    "reviewedAt": "2026-12-30",
+    "rightsBasis": "Human reviewer Matthew Jhuo reviewed and approved the M4.4.1 quiz revision at commit 816c1698."
   },
   {
     "id": "uvm-ch38",

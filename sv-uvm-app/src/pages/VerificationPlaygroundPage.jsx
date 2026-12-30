@@ -9,8 +9,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SvCodeEditor from '../components/SvCodeEditor.jsx';
 import WaveformViewer from '../components/WaveformViewer.jsx';
-import { FIFO_PLAYGROUND_PROJECT, ASSESSMENT_MODES, GUIDED_LAB_STEPS } from '../data/fifoPlaygroundProject.js';
-import { FIFO_MUTANTS } from '../data/fifoMutants.js';
+import { ASSESSMENT_MODES, GUIDED_LAB_STEPS } from '../data/fifoPlaygroundProject.js';
+import { PLAYGROUND_PROJECT_REGISTRY, getPlaygroundProjectById } from '../data/playgroundProjectRegistry.js';
 import { createSimulationAdapter } from '../utils/simulationAdapter.js';
 import {
   createDefaultWorkspace,
@@ -35,8 +35,24 @@ const STATUS_COLORS = {
 };
 
 export default function VerificationPlaygroundPage() {
-  const project = FIFO_PLAYGROUND_PROJECT;
+  const [selectedProjectId, setSelectedProjectId] = useState('sync-fifo-v1');
+  const project = useMemo(() => getPlaygroundProjectById(selectedProjectId), [selectedProjectId]);
+  const projectMutants = project.mutants || [];
+  const rtlKey = project.rtlFilename || Object.keys(project.defaultFiles)[0];
+  const tbKey = project.tbFilename || Object.keys(project.defaultFiles)[1] || rtlKey;
   const [workspace, setWorkspace] = useState(() => loadPlaygroundWorkspace(project));
+
+  const handleSelectProject = nextId => {
+    const nextProj = getPlaygroundProjectById(nextId);
+    setSelectedProjectId(nextProj.id);
+    setWorkspace(createDefaultWorkspace(nextProj));
+    setStatus('IDLE');
+    setLogs('');
+    setVcdText(null);
+    setEvidence(null);
+    setReferenceSolutionLoaded(false);
+    setStatusBanner(`已切換至驗證專案：${nextProj.titleZh}（${nextProj.id}）`);
+  };
   const [assessmentMode, setAssessmentMode] = useState('demonstration');
   const [adapterMode, setAdapterMode] = useState('local-runner');
   const [simulator, setSimulator] = useState('icarus');
@@ -122,10 +138,10 @@ export default function VerificationPlaygroundPage() {
   const handleLoadBuggyVariant = variant => {
     setWorkspace(prev => ({
       ...prev,
-      activeFile: 'sync_fifo.sv',
-      files: { ...prev.files, 'sync_fifo.sv': variant.code },
+      activeFile: rtlKey,
+      files: { ...prev.files, [rtlKey]: variant.code },
     }));
-    setStatusBanner(`已載入缺陷版本「${variant.title}」至 sync_fifo.sv，請執行 Run 驗證測試台與自動評分器是否能捕捉缺陷。`);
+    setStatusBanner(`已載入缺陷版本「${variant.title}」至 ${rtlKey}，請執行 Run 驗證測試台與自動評分器是否能捕捉缺陷。`);
   };
 
   const handleExportWorkspace = () => {
@@ -161,6 +177,7 @@ export default function VerificationPlaygroundPage() {
     setStatusBanner('');
     setJumpLine(null);
     const req = {
+      projectId: project.id,
       simulator,
       assessmentMode,
       topModule: project.topModule,
@@ -178,8 +195,8 @@ export default function VerificationPlaygroundPage() {
         title: project.title,
         assessmentMode,
         referenceSolutionLoaded,
-        rtlCode: workspace.files['sync_fifo.sv'],
-        tbCode: workspace.files['tb_sync_fifo.sv'],
+        rtlCode: workspace.files[rtlKey],
+        tbCode: workspace.files[tbKey],
       });
       if (sync.promoted) {
         setStatusBanner(`✓ 獨立驗收通過！已更新 Student Evidence（${res.evidenceProvenance} · ${sync.eligibility?.classification} · runId=${res.runId.slice(0, 8)}）。`);
@@ -249,6 +266,11 @@ export default function VerificationPlaygroundPage() {
       {/* Controls Toolbar */}
       <div className="card" style={{ padding: '12px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <select value={selectedProjectId} onChange={e => handleSelectProject(e.target.value)} aria-label="Verification Project" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-accent-cyan)', fontSize: '0.82rem', fontWeight: 700 }}>
+            {PLAYGROUND_PROJECT_REGISTRY.map(p => (
+              <option key={p.id} value={p.id}>{p.titleZh} ({p.id})</option>
+            ))}
+          </select>
           <select value={assessmentMode} onChange={e => setAssessmentMode(e.target.value)} aria-label="Assessment Mode" style={{ padding: '6px 10px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)', fontSize: '0.82rem', fontWeight: 600 }}>
             {ASSESSMENT_MODES.map(m => (
               <option key={m.id} value={m.id}>{m.labelZh}</option>
@@ -407,9 +429,9 @@ export default function VerificationPlaygroundPage() {
               )}
             </div>
 
-            <h3 style={{ fontSize: '0.9rem', margin: '12px 0 6px 0' }}>FIFO Mutants（{FIFO_MUTANTS.length} 組缺陷注入變體）</h3>
+            <h3 style={{ fontSize: '0.9rem', margin: '12px 0 6px 0' }}>RTL Mutants（{projectMutants.length} 組缺陷注入變體）</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
-              {FIFO_MUTANTS.map(v => (
+              {projectMutants.map(v => (
                 <div key={v.mutationId} style={{ padding: '8px', borderRadius: '6px', border: '1px solid var(--color-border)', background: 'var(--color-bg-tertiary)', fontSize: '0.76rem' }}>
                   <div style={{ fontWeight: 700 }}>{v.title} <span style={{ color: 'var(--color-accent-yellow)' }}>[{v.severity}]</span></div>
                   <div style={{ color: 'var(--color-text-muted)', margin: '2px 0 6px 0' }}>{v.description}</div>

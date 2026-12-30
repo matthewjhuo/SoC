@@ -25,6 +25,65 @@ export const EVIDENCE_PROVENANCE_LEVELS = Object.freeze([
   'Instructor Reviewed',
 ]);
 const VALID_PROVENANCE_SET = new Set(EVIDENCE_PROVENANCE_LEVELS);
+const VERIFIED_PROVENANCE_SET = new Set([
+  'Local Simulation Verified',
+  'Remote Simulation Verified',
+  'Instructor Reviewed',
+]);
+const VALID_ASSESSMENT_MODES = new Set([
+  'demonstration',
+  'guided-lab',
+  'rtl-challenge',
+  'verification-challenge',
+  'instructor-assessment',
+]);
+const INDEPENDENT_CREDIT_MODES = new Set([
+  'rtl-challenge',
+  'verification-challenge',
+  'instructor-assessment',
+]);
+
+/**
+ * Single authoritative score extractor for Playground/Runner results (M4.2 P0-01).
+ * NEVER falls back to 100 when mutationScore or normalizedScore is missing!
+ */
+export function extractCanonicalRunScores(runEvidence = {}, assessmentMode = null) {
+  const mode = assessmentMode || runEvidence.assessmentMode || null;
+  const rawMutScore = runEvidence.mutationReport?.mutationScore;
+  const mutationScore = (typeof rawMutScore === 'number' && Number.isFinite(rawMutScore) && rawMutScore >= 0 && rawMutScore <= 100)
+    ? Math.round(rawMutScore * 100) / 100
+    : null;
+  const rawNormScore = runEvidence.normalizedScore;
+  const explicitNormScore = (typeof rawNormScore === 'number' && Number.isFinite(rawNormScore) && rawNormScore >= 0 && rawNormScore <= 100)
+    ? Math.round(rawNormScore * 100) / 100
+    : null;
+
+  if (mode === 'verification-challenge') {
+    // Verification Challenge score MUST come from mutationReport.mutationScore; missing => null (Not Assessed)
+    return {
+      score: mutationScore,
+      mutationScore,
+      normalizedScore: explicitNormScore ?? mutationScore,
+    };
+  }
+  if (mode === 'rtl-challenge') {
+    if (explicitNormScore !== null) {
+      return { score: explicitNormScore, mutationScore, normalizedScore: explicitNormScore };
+    }
+    if (typeof runEvidence.score === 'number' && Number.isFinite(runEvidence.score) && runEvidence.score >= 0 && runEvidence.score <= 100) {
+      const s = Math.round(runEvidence.score * 100) / 100;
+      return { score: s, mutationScore, normalizedScore: s };
+    }
+    const passedSc = runEvidence.passedScenarios ?? runEvidence.dynamicEvidence?.passedScenarios;
+    const totalSc = runEvidence.totalScenarios ?? runEvidence.dynamicEvidence?.totalScenarios;
+    if (typeof passedSc === 'number' && typeof totalSc === 'number' && totalSc > 0) {
+      const s = Math.round((Math.min(passedSc, totalSc) / totalSc) * 10000) / 100;
+      return { score: s, mutationScore, normalizedScore: s };
+    }
+    return { score: null, mutationScore, normalizedScore: null };
+  }
+  return { score: null, mutationScore, normalizedScore: explicitNormScore };
+}
 
 const VALID_PATH_IDS = new Set(LEARNING_PATHS.map(p => p.id));
 const VALID_BOOTCAMP_TRACKS = new Set(['standard', 'professional']);
@@ -40,6 +99,8 @@ export function createDefaultProfile() {
     // P1-01 / M3-07: Explicit student hands-on evidence ONLY (NEVER auto-populated from reading or quizzes!)
     labExecutions: {},
     projectEvidence: {},
+    finalAssessment: null,
+    agenticDvQualified: false,
     playgroundRuns: [],
     migratedFromV1At: null,
     migratedFromV2At: null,
@@ -82,17 +143,28 @@ function sanitizeLabExecutions(raw) {
     if (!chId || !rec || typeof rec !== 'object') continue;
     if (rec.status !== 'PASS') continue;
     if (typeof rec.simulator !== 'string' || !rec.simulator.trim()) continue;
+    const provenance = VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported';
+    const assessmentMode = VALID_ASSESSMENT_MODES.has(rec.assessmentMode) ? rec.assessmentMode : null;
+    const runId = typeof rec.runId === 'string' && rec.runId.trim() ? rec.runId.trim().slice(0, 80) : null;
+    const sourceHash = typeof rec.sourceHash === 'string' && rec.sourceHash.trim() ? rec.sourceHash.trim().slice(0, 64) : null;
+    // M4.2 P0-03 Fail-Closed: independent credit requires verified provenance + independent mode + runId + sourceHash
+    const canHoldCredit =
+      rec.creditGranted === true &&
+      VERIFIED_PROVENANCE_SET.has(provenance) &&
+      INDEPENDENT_CREDIT_MODES.has(assessmentMode) &&
+      Boolean(runId) &&
+      Boolean(sourceHash);
     out[chId] = {
       status: 'PASS',
       simulator: rec.simulator.trim().slice(0, 60),
       passLine: typeof rec.passLine === 'string' ? rec.passLine.slice(0, 200) : 'PASS',
       evidenceType: typeof rec.evidenceType === 'string' ? rec.evidenceType.slice(0, 40) : 'local-sim-log',
-      assessmentMode: typeof rec.assessmentMode === 'string' ? rec.assessmentMode.slice(0, 40) : null,
-      creditGranted: typeof rec.creditGranted === 'boolean' ? rec.creditGranted : null,
-      competencyVerified: typeof rec.competencyVerified === 'boolean' ? rec.competencyVerified : null,
-      provenance: VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported',
-      runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
-      sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
+      assessmentMode,
+      creditGranted: canHoldCredit,
+      competencyVerified: canHoldCredit && rec.competencyVerified === true,
+      provenance,
+      runId,
+      sourceHash,
       executedAt: typeof rec.executedAt === 'string' ? rec.executedAt : null,
     };
   }
@@ -105,15 +177,67 @@ function sanitizeProjectEvidence(raw) {
   for (const [projId, rec] of Object.entries(raw)) {
     if (!projId || !rec || typeof rec !== 'object') continue;
     if (rec.status !== 'completed') continue;
+    const provenance = VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported';
+    const assessmentMode = VALID_ASSESSMENT_MODES.has(rec.assessmentMode) ? rec.assessmentMode : null;
+    const score = (typeof rec.score === 'number' && Number.isFinite(rec.score) && rec.score >= 0 && rec.score <= 100)
+      ? rec.score
+      : null;
+    const mutationScore = (typeof rec.mutationScore === 'number' && Number.isFinite(rec.mutationScore) && rec.mutationScore >= 0 && rec.mutationScore <= 100)
+      ? rec.mutationScore
+      : null;
+    const normalizedScore = (typeof rec.normalizedScore === 'number' && Number.isFinite(rec.normalizedScore) && rec.normalizedScore >= 0 && rec.normalizedScore <= 100)
+      ? rec.normalizedScore
+      : null;
     out[projId] = {
+      projectId: projId,
       status: 'completed',
       title: typeof rec.title === 'string' ? rec.title.slice(0, 120) : projId,
       evidenceNote: typeof rec.evidenceNote === 'string' ? rec.evidenceNote.slice(0, 300) : '',
-      provenance: VALID_PROVENANCE_SET.has(rec.provenance) ? rec.provenance : 'Self-Reported',
-      runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
+      provenance,
+      runId: typeof rec.runId === 'string' && rec.runId.trim() ? rec.runId.trim().slice(0, 80) : null,
       sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
+      submittedRtlHash: typeof rec.submittedRtlHash === 'string' ? rec.submittedRtlHash.slice(0, 64) : null,
+      submittedTbHash: typeof rec.submittedTbHash === 'string' ? rec.submittedTbHash.slice(0, 64) : null,
+      executedRtlHash: typeof rec.executedRtlHash === 'string' ? rec.executedRtlHash.slice(0, 64) : null,
+      executedTbHash: typeof rec.executedTbHash === 'string' ? rec.executedTbHash.slice(0, 64) : null,
+      graderVersion: typeof rec.graderVersion === 'string' ? rec.graderVersion.slice(0, 40) : null,
       simulator: typeof rec.simulator === 'string' ? rec.simulator.slice(0, 60) : null,
+      simulatorVersion: typeof rec.simulatorVersion === 'string' ? rec.simulatorVersion.slice(0, 80) : null,
+      verificationStatus: typeof rec.verificationStatus === 'string' ? rec.verificationStatus.slice(0, 30) : null,
+      assessmentMode,
+      creditGranted: rec.creditGranted === true && VERIFIED_PROVENANCE_SET.has(provenance),
+      competencyVerified: rec.competencyVerified === true && rec.creditGranted === true && VERIFIED_PROVENANCE_SET.has(provenance),
+      score,
+      mutationScore,
+      normalizedScore,
+      mutationReport: (rec.mutationReport && typeof rec.mutationReport === 'object' && !Array.isArray(rec.mutationReport))
+        ? {
+            requiredMutantCount: rec.mutationReport.requiredMutantCount ?? null,
+            executedMutantCount: rec.mutationReport.executedMutantCount ?? null,
+            detectedCount: rec.mutationReport.detectedCount ?? null,
+            executionCompleteness: rec.mutationReport.executionCompleteness ?? null,
+            goldenDutPassRate: rec.mutationReport.goldenDutPassRate ?? null,
+            goldenPassed: typeof rec.mutationReport.goldenPassed === 'boolean' ? rec.mutationReport.goldenPassed : undefined,
+            mutationScore: rec.mutationReport.mutationScore ?? null,
+            passed: Boolean(rec.mutationReport.passed),
+            outcomes: Array.isArray(rec.mutationReport.outcomes)
+              ? rec.mutationReport.outcomes.map(o => ({
+                  mutationId: o.mutationId || o.id || null,
+                  classification: o.classification ?? null,
+                  status: o.status ?? null,
+                  detected: typeof o.detected === 'boolean' ? o.detected : undefined,
+                }))
+              : undefined,
+          }
+        : null,
+      executionTimestamp: typeof rec.executionTimestamp === 'string' ? rec.executionTimestamp : (typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null),
+      verifiedAt: typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null,
+      revoked: Boolean(rec.revoked),
+      stale: Boolean(rec.stale),
       completedAt: typeof rec.completedAt === 'string' ? rec.completedAt : null,
+      reviewId: typeof rec.reviewId === 'string' ? rec.reviewId.slice(0, 80) : null,
+      reviewer: typeof rec.reviewer === 'string' ? rec.reviewer.slice(0, 80) : null,
+      reviewedAt: typeof rec.reviewedAt === 'string' ? rec.reviewedAt : null,
     };
   }
   return out;
@@ -144,6 +268,10 @@ function sanitizeProfileObject(raw) {
     diagnosticHistory,
     labExecutions: sanitizeLabExecutions(raw.labExecutions),
     projectEvidence: sanitizeProjectEvidence(raw.projectEvidence),
+    finalAssessment: (raw.finalAssessment && typeof raw.finalAssessment === 'object' && !Array.isArray(raw.finalAssessment))
+      ? raw.finalAssessment
+      : null,
+    agenticDvQualified: Boolean(raw.agenticDvQualified),
     playgroundRuns: Array.isArray(raw.playgroundRuns) ? raw.playgroundRuns.filter(r => r && typeof r.runId === 'string').slice(0, 30) : [],
     migratedFromV1At: typeof raw.migratedFromV1At === 'string' ? raw.migratedFromV1At : null,
     migratedFromV2At: typeof raw.migratedFromV2At === 'string' ? raw.migratedFromV2At : null,
@@ -214,25 +342,75 @@ export function recordStudentLabExecution(storage, chapterId, meta = {}, now = n
   if (meta.status !== 'PASS' || typeof meta.simulator !== 'string' || !meta.simulator.trim()) {
     return { saved: false, error: 'Lab execution requires explicit PASS status and simulator name', profile: readLearningProfile(storage) };
   }
+  // M4.2 P0-03 Fail-Closed: NEVER default provenance to 'Local Simulation Verified',
+  // NEVER default assessmentMode to 'rtl-challenge', and NEVER default creditGranted to true!
+  const provenance = VALID_PROVENANCE_SET.has(meta.provenance) ? meta.provenance : 'Self-Reported';
+  const assessmentMode = VALID_ASSESSMENT_MODES.has(meta.assessmentMode) ? meta.assessmentMode : null;
+  const runId = typeof meta.runId === 'string' && meta.runId.trim() ? meta.runId.trim() : null;
+  const sourceHash = typeof meta.sourceHash === 'string' && meta.sourceHash.trim() ? meta.sourceHash.trim() : null;
+  const creditGranted =
+    meta.creditGranted === true &&
+    VERIFIED_PROVENANCE_SET.has(provenance) &&
+    INDEPENDENT_CREDIT_MODES.has(assessmentMode) &&
+    Boolean(runId) &&
+    Boolean(sourceHash);
+  const competencyVerified = creditGranted && meta.competencyVerified === true;
+
   const current = readLearningProfile(storage);
   const next = {
     ...current,
     labExecutions: {
       ...current.labExecutions,
       [chapterId.trim()]: {
+        chapterId: chapterId.trim(),
+        projectId: meta.projectId || null,
+        skillIds: Array.isArray(meta.skillIds) ? meta.skillIds : [],
+        applicablePathIds: Array.isArray(meta.applicablePathIds) ? meta.applicablePathIds : [],
+        assessmentMode,
         status: 'PASS',
+        verificationStatus: meta.verificationStatus || 'PASS',
+        creditGranted,
+        competencyVerified,
         simulator: meta.simulator.trim(),
         passLine: typeof meta.passLine === 'string' ? meta.passLine : 'PASS',
-        evidenceType: meta.evidenceType || 'local-sim-log',
-        provenance: VALID_PROVENANCE_SET.has(meta.provenance) ? meta.provenance : 'Local Simulation Verified',
-        runId: meta.runId || null,
-        sourceHash: meta.sourceHash || null,
+        evidenceType: meta.evidenceType || 'self-reported-log',
+        provenance,
+        runId,
+        sourceHash,
+        timestamp: now,
         executedAt: now,
       },
     },
     updatedAt: now,
   };
   return saveLearningProfile(storage, next);
+}
+
+export function saveFinalAssessmentRecord(storage, record = {}, now = new Date().toISOString()) {
+  const current = readLearningProfile(storage);
+  const prev = current.finalAssessment || {};
+  // M4.4 P0-03: Re-submitting code or running a new simulation MUST invalidate any prior human approval!
+  const codeOrRunChanged =
+    (record.tbSource !== undefined && prev.tbSource !== undefined && record.tbSource !== prev.tbSource) ||
+    (record.simulationEvidence?.runId && prev.simulationEvidence?.runId && record.simulationEvidence.runId !== prev.simulationEvidence.runId) ||
+    (record.simulationEvidence?.submittedTbHash && prev.simulationEvidence?.submittedTbHash && record.simulationEvidence.submittedTbHash !== prev.simulationEvidence.submittedTbHash);
+
+  const allowApproval = !codeOrRunChanged && record.humanReviewCompleted === true;
+  const nextRecord = {
+    ...prev,
+    ...record,
+    humanReviewCompleted: allowApproval,
+    reviewStatus: allowApproval ? (record.reviewStatus || 'APPROVED') : 'PENDING_REVIEW',
+    ...(allowApproval ? {} : {
+      reviewer: null,
+      reviewId: null,
+      reviewedAt: null,
+      reviewedRunId: null,
+      reviewedTbHash: null,
+    }),
+    updatedAt: now,
+  };
+  return saveLearningProfile(storage, { ...current, finalAssessment: nextRecord, updatedAt: now });
 }
 
 /**
@@ -337,18 +515,56 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
     };
   }
 
+  const scores = extractCanonicalRunScores(runEvidence, runSummary.assessmentMode);
+  runSummary.mutationScore = scores.mutationScore;
+  runSummary.normalizedScore = scores.normalizedScore;
+  runSummary.score = scores.score;
+
   if (eligibility.creditGranted) {
     next.projectEvidence = {
       ...current.projectEvidence,
       [projectId]: {
+        projectId,
         status: 'completed',
         title: options.title || projectId,
         evidenceNote: `Verified ${runSummary.assessmentMode} PASS (${runEvidence.simulator}, runId=${runEvidence.runId.slice(0, 8)})`,
         provenance,
+        assessmentMode: runSummary.assessmentMode,
+        creditGranted: true,
+        competencyVerified: eligibility.competencyVerified,
+        verificationStatus: runEvidence.verificationStatus,
+        score: scores.score,
+        mutationScore: scores.mutationScore,
+        normalizedScore: scores.normalizedScore,
+        mutationReport: runEvidence.mutationReport ? {
+          requiredMutantCount: runEvidence.mutationReport.requiredMutantCount,
+          executedMutantCount: runEvidence.mutationReport.executedMutantCount,
+          detectedCount: runEvidence.mutationReport.detectedCount,
+          executionCompleteness: runEvidence.mutationReport.executionCompleteness,
+          goldenDutPassRate: runEvidence.mutationReport.goldenDutPassRate,
+          goldenPassed: runEvidence.mutationReport.goldenPassed,
+          mutationScore: runEvidence.mutationReport.mutationScore,
+          passed: Boolean(runEvidence.mutationReport.passed),
+          outcomes: Array.isArray(runEvidence.mutationReport.outcomes)
+            ? runEvidence.mutationReport.outcomes.map(o => ({
+                mutationId: o.mutationId || o.id || null,
+                classification: o.classification ?? null,
+                detected: typeof o.detected === 'boolean' ? o.detected : undefined,
+              }))
+            : undefined,
+        } : null,
         runId: runEvidence.runId,
         sourceHash: runSummary.submittedRtlHash,
+        submittedRtlHash: runSummary.submittedRtlHash,
+        submittedTbHash: runSummary.submittedTbHash,
+        executedRtlHash: runSummary.executedRtlHash,
+        executedTbHash: runSummary.executedTbHash,
+        graderVersion: runSummary.graderVersion,
         simulator: runEvidence.simulator,
+        simulatorVersion: runSummary.simulatorVersion,
+        executionTimestamp: runEvidence.timestamp || now,
         completedAt: runEvidence.timestamp || now,
+        verifiedAt: runEvidence.timestamp || now,
       },
     };
   }
@@ -388,6 +604,8 @@ export function readCombinedLearningState(storage) {
     labExecutions: profile.labExecutions,
     projectEvidence: profile.projectEvidence,
     playgroundRuns: profile.playgroundRuns || [],
+    finalAssessment: profile.finalAssessment || null,
+    agenticDvQualified: profile.agenticDvQualified === true,
     migratedFromV1At: profile.migratedFromV1At,
     migratedFromV2At: profile.migratedFromV2At,
     migratedFromV3At: profile.migratedFromV3At,

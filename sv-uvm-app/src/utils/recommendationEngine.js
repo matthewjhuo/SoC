@@ -8,12 +8,39 @@
 //   5. Project Evidence         (IP protocols mastered, explicit project completions, mock exams)
 // Plus conservative Engineering Competency composite (Reading = 0% direct competency weight!).
 
-import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
+import { BOOTCAMP_24_WEEKS, getBootcampWorkloadSummary } from '../data/bootcampPlan.js';
 import { getLearningPathById } from '../data/learningPaths.js';
 import { DIAGNOSTIC_DOMAINS } from '../data/diagnosticBank.js';
 import { computeDvCompetencyBreakdown } from './dvCompetencyRubric.js';
+import { evaluateWeeklyQualification } from './weeklyQualificationEngine.js';
 
-export const RECOMMENDATION_ENGINE_VERSION = '2.0.0';
+export const RECOMMENDATION_ENGINE_VERSION = '2.1.0';
+
+const VALID_LAB_PROVENANCE = new Set([
+  'local-simulation-verified',
+  'remote-simulation-verified',
+  'instructor-reviewed',
+  'Local Simulation Verified',
+  'Remote Simulation Verified',
+  'Instructor Reviewed',
+]);
+
+const DISALLOWED_COMPETENCY_MODES = new Set(['demonstration', 'guided-lab']);
+
+function isQualifyingLabRecord(rec, nodeId, activePathId) {
+  if (!rec || typeof rec !== 'object') return false;
+  if (rec.status !== 'PASS') return false;
+  if (rec.revoked === true || rec.stale === true) return false;
+  if (rec.creditGranted === false || rec.competencyVerified === false) return false;
+  const provenance = rec.evidenceProvenance || rec.provenance || null;
+  if (!provenance || !VALID_LAB_PROVENANCE.has(provenance)) return false;
+  if (rec.assessmentMode && DISALLOWED_COMPETENCY_MODES.has(rec.assessmentMode)) return false;
+  if (Array.isArray(rec.applicablePathIds) && rec.applicablePathIds.length > 0 && !rec.applicablePathIds.includes(activePathId)) {
+    return false;
+  }
+  if (rec.chapterId && rec.chapterId !== nodeId) return false;
+  return true;
+}
 
 function toChapterRoute(node) {
   if (!node) return '/';
@@ -63,16 +90,22 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
       : (protocolBonus + examBonus)
   ));
 
-  // 3. Lab Execution Evidence (STRICT P1-01 / M3-07 RULE):
-  // ONLY actual student simulation executions recorded in `progress.labExecutions` with `status === 'PASS'`.
-  // Reading + Quiz >= 80% contributes ZERO (0) to Lab Execution Evidence!
+  // 3. Lab Execution Evidence (STRICT M4-01B CROSS-PATH ISOLATION + P1-01 RULE):
+  // ONLY actual student simulation executions recorded in `progress.labExecutions` that belong
+  // to the active path's applicable lab nodes (or explicitly map `applicablePathIds` to this path),
+  // with valid provenance and non-demo/non-guided assessmentMode.
+  // NEVER fall back to unrelated cross-path PASS counts (`totalExecutedLabsAll * 20` REMOVED)!
   const textbookSimLabNodes = scopeNodes.filter(n => n.assessment?.hasSimulatedLab);
   const studentLabMap = (progress.labExecutions && typeof progress.labExecutions === 'object') ? progress.labExecutions : {};
-  const executedLabsInPath = textbookSimLabNodes.filter(n => studentLabMap[n.id]?.status === 'PASS').length;
+  const executedLabsInPath = textbookSimLabNodes.filter(n => isQualifyingLabRecord(studentLabMap[n.id], n.id, activePath.id)).length;
   const totalExecutedLabsAll = Object.values(studentLabMap).filter(rec => rec?.status === 'PASS').length;
-  const labExecutionScore = textbookSimLabNodes.length > 0
+  const hasApplicableLabs = textbookSimLabNodes.length > 0;
+  const labAssessmentStatus = hasApplicableLabs
+    ? (executedLabsInPath > 0 ? 'ASSESSED' : 'NOT_EXECUTED')
+    : 'NOT_ASSESSED';
+  const labExecutionScore = hasApplicableLabs
     ? Math.round(Math.min(1, executedLabsInPath / textbookSimLabNodes.length) * 100)
-    : (totalExecutedLabsAll > 0 ? Math.min(100, totalExecutedLabsAll * 20) : 0);
+    : 0;
 
   // 4. Debug Evidence (hands-on Bug-Hunt / waveform debug completions)
   const bugHuntSolvedCount = Object.keys(progress.bugHuntSolved || {}).length;
@@ -145,7 +178,11 @@ export function computeFourLayerProgress(progress = {}, graph = { chapters: [] }
         totalTextbookSimLabsInPath: textbookSimLabNodes.length,
         totalExecutedLabsAll,
         score: labExecutionScore,
-        separationNote: '教材本身之 L3/L4 模擬驗證資格與學員實際執行紀錄完全分離；未提交模擬執行證據時本項恆為 0%。',
+        assessmentStatus: labAssessmentStatus,
+        displayScore: hasApplicableLabs ? `${labExecutionScore}%` : 'Not Assessed',
+        separationNote: hasApplicableLabs
+          ? '教材本身之 L3/L4 模擬驗證資格與學員實際執行紀錄完全分離；未提交本路線適用之獨立模擬執行證據時本項恆為 0%。'
+          : '本路線目前無對應之自動化模擬實驗，狀態維持 Not Assessed（保留全站歷史，不借用其他路線分數）。',
       },
       debugEvidence: {
         bugHuntSolvedCount,
@@ -293,39 +330,12 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
   }
   reviewQueue.sort((a, b) => (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0) || b.wrongCount - a.wrongCount);
 
-  // 24-Week Bootcamp Progress (supports both Standard ~169h & Professional ~350h tracks)
-  const weeklyProgress = BOOTCAMP_24_WEEKS.map(w => {
-    const reqTotal = w.requiredChapters.length;
-    const reqRead = w.requiredChapters.filter(id => Boolean(progress.completed?.[id])).length;
-    const reqQuizPassed = w.requiredChapters.filter(id => {
-      const r = progress.quizzes?.[id];
-      return r?.best?.total > 0 && (r.best.score / r.best.total) * 100 >= (w.weeklyAssessment?.minAccuracy || 80);
-    }).length;
-    const proTasks = getProfessionalDeliverablesForWeek(w.week);
-    const proExtraHours = proTasks.reduce((s, t) => s + t.hours, 0);
-    const trackHours = bootcampTrack === 'professional' ? (w.estimatedHours + proExtraHours) : w.estimatedHours;
-    const completed = reqTotal > 0 && reqRead === reqTotal && reqQuizPassed === reqTotal;
-    const percent = reqTotal > 0 ? Math.round(((reqRead + reqQuizPassed) / (reqTotal * 2)) * 100) : 0;
-    return {
-      week: w.week,
-      phase: w.phase,
-      title: w.title,
-      standardHours: w.estimatedHours,
-      professionalHours: w.estimatedHours + proExtraHours,
-      estimatedHours: trackHours,
-      professionalTasks: proTasks,
-      requiredTotal: reqTotal,
-      requiredRead: reqRead,
-      requiredQuizPassed: reqQuizPassed,
-      percent,
-      completed,
-      requiredChapters: w.requiredChapters,
-      practicalAssignment: w.practicalAssignment,
-      completionCriteria: w.completionCriteria,
-    };
-  });
-  const completedWeeks = weeklyProgress.filter(w => w.completed).length;
-  const currentWeek = weeklyProgress.find(w => !w.completed) || weeklyProgress[weeklyProgress.length - 1];
+  // 24-Week Bootcamp Progress (delegated to unified M4-02 Weekly Qualification Engine)
+  const weeklyEval = evaluateWeeklyQualification(progress, graph, { bootcampTrack, pathId: activePath.id });
+  const weeklyProgress = weeklyEval.weeks;
+  const completedWeeks = weeklyEval.qualifiedWeeks;
+  const courseworkCompletedWeeks = weeklyEval.courseworkCompletedWeeks;
+  const currentWeek = weeklyEval.currentWeek;
   const bootcampWorkload = getBootcampWorkloadSummary();
 
   // Estimated Remaining Hours
@@ -445,6 +455,7 @@ export function buildLearningRecommendations(progress = {}, graph = { chapters: 
     reviewQueue,
     weeklyProgress,
     completedWeeks,
+    courseworkCompletedWeeks,
     totalWeeks: BOOTCAMP_24_WEEKS.length,
     currentWeek,
     estimatedRemainingHours,

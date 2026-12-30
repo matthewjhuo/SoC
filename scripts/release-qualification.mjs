@@ -127,17 +127,16 @@ export function buildQualificationMatrix(rootDir, options = {}) {
     ? validateArchivedEvidence(rootDir, verilatorEvidence, { name: 'verilator-cross-sim-evidence.json', currentSha: sha, requireCommitMatch: false })
     : null;
 
-  const tier1EvidenceFresh = Boolean(
-    pyslangCheck.valid &&
-    icarusCheck.valid &&
-    fifoCheck.valid &&
-    approvedChapters === totalAuditedChapters &&
-    totalAuditedChapters > 0
-  );
+  const rightsCleared = approvedChapters === totalAuditedChapters && totalAuditedChapters > 0;
+  const archivedEvidenceFresh = Boolean(pyslangCheck.valid && icarusCheck.valid && fifoCheck.valid);
+  const tier1EvidenceFresh = archivedEvidenceFresh && rightsCleared;
   const tier1Passed = options.tier1Passed === true && tier1EvidenceFresh;
-  const tier1Status = options.tier1Passed !== true
-    ? 'NOT_VERIFIED_IN_THIS_RUN'
-    : (tier1EvidenceFresh ? 'PASSED' : 'STALE_EVIDENCE');
+  let tier1Status = 'NOT_VERIFIED_IN_THIS_RUN';
+  if (options.tier1Passed === true) {
+    if (!archivedEvidenceFresh) tier1Status = 'STALE_EVIDENCE';
+    else if (!rightsCleared) tier1Status = 'PENDING_HUMAN_SIGNOFF';
+    else tier1Status = 'PASSED';
+  }
 
   // Validate Tier 2 Core E2E + Real Runner E2E freshness & pass status (fail-closed)
   const coreE2eCheck = validateArchivedEvidence(rootDir, coreE2eEvidence, { name: 'e2e-report.json', currentSha: sha, requireCommitMatch });
@@ -196,8 +195,10 @@ export function buildQualificationMatrix(rootDir, options = {}) {
     tier2Parts.push(`Store screenshots: ${screenshotEvidence.screenshots?.length || 0} PNGs with SHA-256`);
   }
 
+  const verilatorPassed = verilatorEvidence?.summary?.totalPassed ?? verilatorEvidence?.summary?.l4Qualified ?? 0;
+  const verilatorTargets = verilatorEvidence?.summary?.totalTargets ?? verilatorEvidence?.summary?.total ?? 0;
   const verilatorSummary = verilatorEvidence?.summary
-    ? `; Verilator Cross-Sim: ${verilatorEvidence.summary.l4Qualified ?? 0}/${verilatorEvidence.summary.total ?? 0} L4 (${verilatorCheck?.valid ? 'fresh' : verilatorCheck?.reason})`
+    ? `; Verilator Cross-Sim: ${verilatorPassed}/${verilatorTargets} L4 (${verilatorCheck?.valid ? 'fresh' : verilatorCheck?.reason})`
     : '';
   const fifoSummary = fifoEvidence?.mutationSummary
     ? `; FIFO Mutants: ${fifoEvidence.mutationSummary.detected}/${fifoEvidence.mutationSummary.total} detected`

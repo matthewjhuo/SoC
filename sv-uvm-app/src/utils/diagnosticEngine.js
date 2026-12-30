@@ -3,7 +3,7 @@
 // auditable placement recommendations (starting chapter, prerequisites, weak skills, learning path).
 import { DIAGNOSTIC_DOMAINS, DIAGNOSTIC_QUESTIONS } from '../data/diagnosticBank.js';
 
-export const DIAGNOSTIC_ENGINE_VERSION = '1.0.0';
+export const DIAGNOSTIC_ENGINE_VERSION = '2.0.0';
 
 /**
  * Evaluate answers object: { [questionId]: selectedOptionIndex (0..3) }
@@ -127,13 +127,13 @@ export function evaluateDiagnostic(answers = {}) {
       `[R-DIAG-04] 基礎 (${foundationScore}%)、SV (${svCoreScore}%) 與進階 (${advancedScore}%) 均達 75% 以上，總分 ${overallAccuracy}%，推薦「DV Interview Preparation」針對殘留弱項（${recommendedStartChapter}）與白板面試衝刺。`
     );
   } else {
-    level = 'advanced';
-    levelLabel = '高階 SoC 驗證工程師水準';
+    level = 'advanced-knowledge';
+    levelLabel = '進階理論知識測驗達標（待獨立驗證專案確認工程實作能力）';
     recommendedPathId = 'dv-interview-preparation';
     recommendedStartChapter = 'soc-ch8';
     ruleApplied = 'R-DIAG-05';
     decisionTrace.push(
-      `[R-DIAG-05] 全 10 領域綜合得分 ${overallAccuracy}% (>= 90%)，已具備一線 DV 能力；推薦直接進行高階 SoC 專案、ADV 3.0 閉環與跨領域白板面試演練。`
+      `[R-DIAG-05] 全 10 領域理論知識診斷得分 ${overallAccuracy}% (>= 90%)，進階理論知識測驗達標，建議進行獨立驗證專案以確認工程實作能力（本測驗不直接等同職場資深工程師資格）。`
     );
   }
 
@@ -157,6 +157,33 @@ export function evaluateDiagnostic(answers = {}) {
     decisionTrace.push('[R-DIAG-FULL] 全部 10 項診斷領域皆達 100%，無阻斷性先修缺口。');
   }
 
+  const knowledgeReadiness = {
+    status: overallAccuracy >= 90 ? 'ADVANCED_KNOWLEDGE_PASSED' : (overallAccuracy >= 75 ? 'INTERMEDIATE_KNOWLEDGE' : (overallAccuracy >= 50 ? 'DEVELOPING_KNOWLEDGE' : 'FOUNDATION_NEEDED')),
+    score: overallAccuracy,
+    summary: overallAccuracy >= 90
+      ? '進階理論知識測驗達標，建議進行獨立驗證專案以確認工程實作能力。'
+      : `目前理論知識診斷正確率為 ${overallAccuracy}%，請依推薦路線補強待強化領域。`,
+  };
+
+  const practicalReadiness = {
+    status: 'NOT_ASSESSED',
+    score: null,
+    summary: '20 題選擇題無法評量 RTL 撰寫、Testbench 架構、Waveform Debug、Assertion 與 Regression 實作能力；需完成獨立驗證專案始可取得實作評量。',
+  };
+
+  const engineeringEvidence = {
+    verifiedLabs: 0,
+    verifiedProjects: 0,
+    status: 'NOT_ASSESSED',
+    note: '入學診斷僅產出 Knowledge Evidence，不產生任何 Lab Execution 或 Project Evidence。',
+  };
+
+  const assessmentLimitations = [
+    '本評量為 20 題選擇題理論知識快篩，僅反映觀念理解程度，不代表實際 HDL 編寫與除錯能力。',
+    '即使 20/20 全對，也不等同 Senior DV Engineer、Production Ready 或一線 IC 設計廠錄取資格。',
+    '工程實作能力須透過 Verification Playground 獨立挑戰模式（含 Golden DUT + Mutation Testing）另行驗收。',
+  ];
+
   return {
     engineVersion: DIAGNOSTIC_ENGINE_VERSION,
     totalQuestions,
@@ -172,8 +199,14 @@ export function evaluateDiagnostic(answers = {}) {
     levelLabel,
     ruleApplied,
     recommendedPathId,
+    recommendedLearningPath: recommendedPathId,
     recommendedStartChapter,
     recommendedPrerequisites,
+    missingPrerequisites: recommendedPrerequisites,
+    knowledgeReadiness,
+    practicalReadiness,
+    engineeringEvidence,
+    assessmentLimitations,
     weakSkills: weakDomains.map(d => ({ id: d.id, label: d.label, labelZh: d.labelZh, accuracy: d.accuracy })),
     developingSkills: developingDomains.map(d => ({ id: d.id, label: d.label, labelZh: d.labelZh, accuracy: d.accuracy })),
     masteredSkills: masteredDomains.map(d => ({ id: d.id, label: d.label, labelZh: d.labelZh, accuracy: d.accuracy })),

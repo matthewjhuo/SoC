@@ -29,6 +29,7 @@ import {
 } from './lib/mutationEngine.mjs';
 import { FIFO_PLAYGROUND_PROJECT } from '../sv-uvm-app/src/data/fifoPlaygroundProject.js';
 import { FIFO_MUTANTS } from '../sv-uvm-app/src/data/fifoMutants.js';
+import { getPlaygroundProjectById } from '../sv-uvm-app/src/data/playgroundProjectRegistry.js';
 import { qualifySubmission } from '../sv-uvm-app/src/utils/submissionQualification.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -378,20 +379,35 @@ export async function executeIsolatedSimulation(payload = {}) {
       };
     }
 
+    const proj = getPlaygroundProjectById(payload.projectId || 'sync-fifo-v1');
+    const isFifo = proj.id === 'sync-fifo-v1';
+    const rtlKey = proj.rtlFilename || 'sync_fifo.sv';
+    const tbKey = proj.tbFilename || 'tb_sync_fifo.sv';
+    const projMutants = Array.isArray(proj.mutants) && proj.mutants.length > 0 ? proj.mutants : FIFO_MUTANTS;
+
     const sims = getAvailableSimulators();
     const simVersion = simulator === 'verilator' ? sims.verilator : sims.icarus;
-    const submittedRtl = files['sync_fifo.sv'] || Object.values(files)[0] || '';
-    const submittedTb = files['tb_sync_fifo.sv'] || '';
+    const submittedRtl = files[rtlKey] || Object.values(files)[0] || '';
+    const submittedTb = files[tbKey] || '';
     const submittedRtlHash = hashTextCanonical(submittedRtl);
     const submittedTbHash = hashTextCanonical(submittedTb);
-    const referenceGraderHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.referenceGraderTb);
-    const defaultGoldenRtlHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv']);
-    const defaultStarterTbHash = hashTextCanonical(FIFO_PLAYGROUND_PROJECT.defaultFiles['tb_sync_fifo.sv']);
+    const referenceGraderHash = hashTextCanonical(proj.referenceGraderTb);
+    const defaultGoldenRtlHash = hashTextCanonical(proj.defaultFiles[rtlKey]);
+    const defaultStarterTbHash = hashTextCanonical(proj.defaultFiles[tbKey]);
     const submissionQualification = qualifySubmission({
+      projectId: proj.id,
       assessmentMode,
       rtlCode: submittedRtl,
       tbCode: submittedTb,
       referenceSolutionLoaded: Boolean(payload.referenceSolutionLoaded),
+      ...(isFifo ? {} : {
+        goldenRtl: proj.defaultFiles[rtlKey],
+        starterRtl: proj.starterRtl || `// starter ${proj.id}`,
+        starterTb: proj.starterTb || proj.defaultFiles[tbKey],
+        refGraderTb: proj.referenceGraderTb,
+        dutModuleName: proj.rtlFile ? proj.rtlFile.replace(/\.sv$/, '') : null,
+        tbModuleName: proj.topModule || null,
+      }),
     });
 
     if (!simVersion) {
@@ -433,24 +449,24 @@ export async function executeIsolatedSimulation(payload = {}) {
     if (isVerificationChallenge && mode === 'run') {
       const startMut = Date.now();
       const goldenFiles = {
-        'sync_fifo.sv': FIFO_PLAYGROUND_PROJECT.defaultFiles['sync_fifo.sv'],
-        'tb_sync_fifo.sv': submittedTb,
+        [rtlKey]: proj.defaultFiles[rtlKey],
+        [tbKey]: submittedTb,
       };
       const goldenRun = await runSingleCompileAndSim({
         runId: `${runId}-golden`,
         simulator,
         mode: 'run',
         effectiveFiles: goldenFiles,
-        effectiveTop: topModule,
+        effectiveTop: topModule || proj.topModule,
         captureVcd: true,
       });
       const goldenEval = evaluateStudentTbOnGolden(goldenRun);
       const mutantOutcomes = [];
-      const hasSubset = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0 && payload.mutantIds.length < FIFO_MUTANTS.length;
+      const hasSubset = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0 && payload.mutantIds.length < projMutants.length;
       const practiceMode = Boolean(payload.practiceMode || hasSubset);
       const targetMutants = Array.isArray(payload.mutantIds) && payload.mutantIds.length > 0
-        ? FIFO_MUTANTS.filter(m => payload.mutantIds.includes(m.mutationId))
-        : FIFO_MUTANTS;
+        ? projMutants.filter(m => payload.mutantIds.includes(m.mutationId))
+        : projMutants;
 
       let cancelled = cancelledRunIds.has(runId);
       for (const mut of targetMutants) {
@@ -462,8 +478,8 @@ export async function executeIsolatedSimulation(payload = {}) {
           runId: `${runId}-${mut.mutationId}`,
           simulator,
           mode: 'run',
-          effectiveFiles: { 'sync_fifo.sv': mut.code, 'tb_sync_fifo.sv': submittedTb },
-          effectiveTop: topModule,
+          effectiveFiles: { [rtlKey]: mut.code, [tbKey]: submittedTb },
+          effectiveTop: topModule || proj.topModule,
           captureVcd: false,
         });
         if (cancelledRunIds.has(runId)) {
@@ -478,6 +494,7 @@ export async function executeIsolatedSimulation(payload = {}) {
       const dynamicEvidence = extractDynamicExecutionEvidence(goldenRun.logs);
       const mutationReport = computeMutationMetrics(goldenEval, mutantOutcomes, {
         practiceMode,
+        requiredMutationIds: projMutants.map(m => m.mutationId),
         dynamicEvidence,
         reexecutionVerified: false,
       });
@@ -520,6 +537,8 @@ export async function executeIsolatedSimulation(payload = {}) {
         vcd: goldenRun.vcd,
         resourceUsage: goldenRun.resourceUsage,
         mutationReport,
+        score: cancelled ? null : (Number.isFinite(mutationReport.mutationScore) ? mutationReport.mutationScore : null),
+        normalizedScore: cancelled ? null : (Number.isFinite(mutationReport.normalizedScore) ? mutationReport.normalizedScore : null),
         grade: {
           verificationStatus: finalStatus,
           passed: !cancelled && mutationReport.passed,
@@ -543,9 +562,9 @@ export async function executeIsolatedSimulation(payload = {}) {
     let usedRefGrader = false;
 
     if (gradeWithReference && mode === 'run') {
-      delete effectiveFiles['tb_sync_fifo.sv'];
-      effectiveFiles['tb_sync_fifo_grader.sv'] = FIFO_PLAYGROUND_PROJECT.referenceGraderTb;
-      effectiveTop = FIFO_PLAYGROUND_PROJECT.graderTopModule;
+      delete effectiveFiles[tbKey];
+      effectiveFiles[`${tbKey.replace(/\.sv$/, '')}_grader.sv`] = proj.referenceGraderTb;
+      effectiveTop = proj.graderTopModule || proj.topModule;
       executedTbHash = referenceGraderHash;
       usedRefGrader = true;
     }
@@ -556,7 +575,7 @@ export async function executeIsolatedSimulation(payload = {}) {
       simulator,
       mode,
       effectiveFiles,
-      effectiveTop,
+      effectiveTop: effectiveTop || proj.topModule,
       captureVcd: mode === 'run',
     });
 
@@ -567,24 +586,42 @@ export async function executeIsolatedSimulation(payload = {}) {
           score: 0,
           reasons: [runRes.compiled ? 'Compilation succeeded; simulation not yet executed.' : 'Compilation failed.'],
           passedScenarios: [],
-          missingScenarios: [...FIFO_PLAYGROUND_PROJECT.requiredScenarios],
+          missingScenarios: [...(proj.requiredScenarios || [])],
           scoreboardChecks: 0,
           assertionsPassed: 0,
           negativeMatches: [],
         }
-      : gradeSimulationResult({
-          executionMode: 'local-runner',
-          toolAvailable: true,
-          compiled: runRes.compiled,
-          timedOut: runRes.timedOut,
-          exitCode: runRes.exitCode,
-          stdout: runRes.stdout,
-          stderr: runRes.stderr,
-          requiredScenarios: usedRefGrader ? FIFO_PLAYGROUND_PROJECT.requiredScenarios : [],
-          usedIndependentGrader: usedRefGrader,
-          minScoreboardChecks: usedRefGrader ? 100 : 1,
-          minAssertionsPassed: usedRefGrader ? 300 : 1,
-        });
+      : (isFifo
+        ? gradeSimulationResult({
+            executionMode: 'local-runner',
+            toolAvailable: true,
+            compiled: runRes.compiled,
+            timedOut: runRes.timedOut,
+            exitCode: runRes.exitCode,
+            stdout: runRes.stdout,
+            stderr: runRes.stderr,
+            requiredScenarios: usedRefGrader ? FIFO_PLAYGROUND_PROJECT.requiredScenarios : [],
+            usedIndependentGrader: usedRefGrader,
+            minScoreboardChecks: usedRefGrader ? 100 : 1,
+            minAssertionsPassed: usedRefGrader ? 300 : 1,
+          })
+        : (() => {
+            const combined = `${runRes.stdout || ''}\n${runRes.stderr || ''}`;
+            const hasFail = /CHECKER_FAIL|FAIL:/i.test(combined);
+            const hasPass = /PASS:/i.test(combined);
+            const ok = runRes.compiled && !runRes.timedOut && runRes.exitCode === 0 && hasPass && !hasFail;
+            return {
+              verificationStatus: !runRes.compiled ? 'COMPILE_ERROR' : (runRes.timedOut ? 'TIMEOUT' : (ok ? 'PASS' : 'FAIL')),
+              passed: ok,
+              score: ok ? 100 : 0,
+              reasons: ok ? [] : [hasFail ? 'Checker/scoreboard mismatch detected.' : 'Simulation failed or missing PASS marker.'],
+              passedScenarios: ok ? [...(proj.requiredScenarios || [])] : [],
+              missingScenarios: ok ? [] : [...(proj.requiredScenarios || [])],
+              scoreboardChecks: ok ? (proj.requiredScenarios?.length || 1) : 0,
+              assertionsPassed: ok ? (proj.requiredScenarios?.length || 1) : 0,
+              negativeMatches: hasFail ? ['CHECKER_FAIL'] : [],
+            };
+          })());
 
     const dynamicEvidence = extractDynamicExecutionEvidence(runRes.logs);
     const cancelled = cancelledRunIds.has(runId);
@@ -597,7 +634,7 @@ export async function executeIsolatedSimulation(payload = {}) {
       testbenchHash: submittedTbHash,
       submittedRtlHash,
       submittedTbHash,
-      executedRtlHash: hashTextCanonical(effectiveFiles['sync_fifo.sv'] || submittedRtl),
+      executedRtlHash: hashTextCanonical(effectiveFiles[rtlKey] || submittedRtl),
       executedTbHash,
       referenceGraderHash: usedRefGrader ? referenceGraderHash : null,
       workspaceManifestHash,
@@ -615,6 +652,8 @@ export async function executeIsolatedSimulation(payload = {}) {
       cancelled,
       submissionQualification,
       dynamicEvidence,
+      score: (!cancelled && mode === 'run' && Number.isFinite(grade.score)) ? grade.score : null,
+      normalizedScore: (!cancelled && mode === 'run' && Number.isFinite(grade.score)) ? grade.score : null,
       isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
       isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
       expectedResult: usedRefGrader
