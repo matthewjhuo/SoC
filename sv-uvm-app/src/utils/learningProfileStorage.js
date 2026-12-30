@@ -217,8 +217,17 @@ function sanitizeProjectEvidence(raw) {
             detectedCount: rec.mutationReport.detectedCount ?? null,
             executionCompleteness: rec.mutationReport.executionCompleteness ?? null,
             goldenDutPassRate: rec.mutationReport.goldenDutPassRate ?? null,
+            goldenPassed: typeof rec.mutationReport.goldenPassed === 'boolean' ? rec.mutationReport.goldenPassed : undefined,
             mutationScore: rec.mutationReport.mutationScore ?? null,
             passed: Boolean(rec.mutationReport.passed),
+            outcomes: Array.isArray(rec.mutationReport.outcomes)
+              ? rec.mutationReport.outcomes.map(o => ({
+                  mutationId: o.mutationId || o.id || null,
+                  classification: o.classification ?? null,
+                  status: o.status ?? null,
+                  detected: typeof o.detected === 'boolean' ? o.detected : undefined,
+                }))
+              : undefined,
           }
         : null,
       executionTimestamp: typeof rec.executionTimestamp === 'string' ? rec.executionTimestamp : (typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null),
@@ -533,8 +542,16 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
           detectedCount: runEvidence.mutationReport.detectedCount,
           executionCompleteness: runEvidence.mutationReport.executionCompleteness,
           goldenDutPassRate: runEvidence.mutationReport.goldenDutPassRate,
+          goldenPassed: runEvidence.mutationReport.goldenPassed,
           mutationScore: runEvidence.mutationReport.mutationScore,
           passed: Boolean(runEvidence.mutationReport.passed),
+          outcomes: Array.isArray(runEvidence.mutationReport.outcomes)
+            ? runEvidence.mutationReport.outcomes.map(o => ({
+                mutationId: o.mutationId || o.id || null,
+                classification: o.classification ?? null,
+                detected: typeof o.detected === 'boolean' ? o.detected : undefined,
+              }))
+            : undefined,
         } : null,
         runId: runEvidence.runId,
         sourceHash: runSummary.submittedRtlHash,

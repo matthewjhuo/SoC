@@ -180,7 +180,7 @@ function makeStorage() {
 {
   const socTb = fs.readFileSync(path.join(rootDir, 'projects', 'mini_soc', 'tb_ref.sv'), 'utf8');
   assert.ok(socTb.includes('spi_cases_passed !== 8'), 'Mini SoC TB must verify 8/8 SPI cross matrix');
-  assert.ok(socTb.includes('irq_rows_passed !== 8'), 'Mini SoC TB must verify 8/8 IRQ collision truth table');
+  assert.ok(socTb.includes("irq_cov_bitmap !== 8'hFF"), 'Mini SoC TB must verify actual 8-bit IRQ collision coverage bitmap == 8\'hFF');
 
   const sv = JSON.parse(fs.readFileSync(path.join(rootDir, 'sv-uvm-app', 'public', 'svChapters.json'), 'utf8'));
   const uvm = JSON.parse(fs.readFileSync(path.join(rootDir, 'sv-uvm-app', 'public', 'uvmChapters.json'), 'utf8'));

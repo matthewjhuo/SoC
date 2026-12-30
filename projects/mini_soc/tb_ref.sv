@@ -198,6 +198,35 @@ module tb_mini_soc;
   logic [31:0] sram_exp [0:15];
   int          i, poll, m;
 
+  // =========================================================================
+  // 5. M4.4.1 P1-01: Actual DUT-Sampled 8-Bit IRQ Collision Coverage Monitor
+  //    index = {prev_pending, hw_set, w1c_clr} sampled directly from DUT signals!
+  // =========================================================================
+  logic       irq_cov_en = 1'b0;
+  logic [7:0] irq_cov_bitmap = 8'h00;
+  logic       chk_armed = 1'b0;
+  logic       chk_prev = 1'b0, chk_hw = 1'b0, chk_w1c = 1'b0, chk_exp = 1'b0;
+
+  always @(posedge clk) begin
+    if (!rst_n || !irq_cov_en) begin
+      chk_armed <= 1'b0;
+    end else begin
+      if (chk_armed) begin
+        if (dut.irq_pend[0] !== chk_exp) begin
+          $display("CHECKER_FAIL: Actual DUT IRQ collision (prev=%b,hw=%b,w1c=%b) expected next=%b got=%b",
+            chk_prev, chk_hw, chk_w1c, chk_exp, dut.irq_pend[0]);
+          $fatal(1);
+        end
+        irq_cov_bitmap[{chk_prev, chk_hw, chk_w1c}] <= 1'b1;
+      end
+      chk_prev  <= dut.irq_pend[0];
+      chk_hw    <= dut.hw_set[0];
+      chk_w1c   <= dut.w1c_clr[0];
+      chk_exp   <= (dut.irq_pend[0] & ~dut.w1c_clr[0]) | dut.hw_set[0];
+      chk_armed <= 1'b1;
+    end
+  end
+
   initial begin
     if ($value$plusargs("SEED=%d", seed)) begin end
     $dumpfile("mini_soc_wave.vcd");
@@ -278,55 +307,59 @@ module tb_mini_soc;
       end
     end
 
-    // 3b. M4.4 P1-02: Complete 8/8 IRQ HW-Set vs SW-W1C Same-Clock-Edge Collision Truth Table!
-    // Spec: next_pend = (prev_pend & ~w1c) | hw_set (HW set wins over simultaneous SW W1C!)
+    // 3b. M4.4.1 P1-01: Actual DUT-Sampled 8-Bit IRQ HW-Set vs SW-W1C Cross Coverage!
+    // Coverage bitmap is populated EXCLUSIVELY from real DUT signals {dut.irq_pend[0], dut.hw_set[0], dut.w1c_clr[0]}
+    // checked cycle-by-cycle against next_pending = (prev_pending & ~w1c_clr) | hw_set!
     begin
-      int row;
-      int irq_rows_passed;
-      irq_rows_passed = 0;
-      host_xfer(1'b1, 12'h204, 32'd0, rd, e); // TMR_RELOAD=0 -> pulses tmr_irq_pulse every cycle when TMR_EN=1
-      for (row = 0; row < 8; row = row + 1) begin
-        logic prev_p, hw_s, sw_w1c, exp_p;
-        prev_p = row[2];
-        hw_s   = row[1];
-        sw_w1c = row[0];
-        exp_p  = (prev_p & ~sw_w1c) | hw_s;
+      int delay_c;
+      irq_cov_bitmap = 8'h00;
+      irq_cov_en     = 1'b1;
 
-        // Establish deterministic initial prev_pend[0]
-        host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer
-        host_xfer(1'b1, 12'h304, 32'hFF, rd, e); // Clear all pending
-        if (prev_p) begin
-          host_xfer(1'b1, 12'h200, 32'd1, rd, e); // Pulse timer to set irq_pend[0]=1
-          @(posedge clk);
-          host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer while irq_pend[0] stays 1
-        end
+      // Hit {0,0,0}, {0,0,1}, {1,0,0}, {1,0,1} with Timer disabled (hw_set[0]=0)
+      host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer
+      host_xfer(1'b1, 12'h304, 32'hFF, rd, e); // Clear pending -> {0,0,0}
+      host_xfer(1'b1, 12'h304, 32'h01, rd, e); // W1C while prev=0 -> {0,0,1}
 
-        // Enable hw_s if this truth-table row tests hw_set=1 on the exact W1C APB transfer completion cycle
-        if (hw_s) begin
-          host_xfer(1'b1, 12'h200, 32'd1, rd, e);
-        end
-        // Execute W1C write (bit 0 = sw_w1c)
-        host_xfer(1'b1, 12'h304, {31'd0, sw_w1c}, rd, e);
-        // Immediately stop timer and sample irq_pend[0]
-        if (hw_s) begin
-          // Capture irq_pend[0] on the cycle right after APB W1C transfer completion!
-          if (dut.irq_pend[0] !== exp_p) begin
-            $display("CHECKER_FAIL: IRQ truth table row (prev=%b,hw=%b,w1c=%b) expected %b got %b", prev_p, hw_s, sw_w1c, exp_p, dut.irq_pend[0]);
-            $fatal(1);
-          end
-          host_xfer(1'b1, 12'h200, 32'd0, rd, e);
-        end else begin
-          host_xfer(1'b0, 12'h304, 32'h0, rd, e);
-          if (rd[0] !== exp_p) begin
-            $display("CHECKER_FAIL: IRQ truth table row (prev=%b,hw=%b,w1c=%b) expected %b got %b", prev_p, hw_s, sw_w1c, exp_p, rd[0]);
-            $fatal(1);
-          end
-        end
-        irq_rows_passed = irq_rows_passed + 1;
-      end
+      // Hit {0,1,0} and {1,1,0} with Timer pulse (w1c_clr[0]=0)
+      host_xfer(1'b1, 12'h204, 32'd1, rd, e); // Reload=1
+      host_xfer(1'b1, 12'h200, 32'd1, rd, e); // Enable timer -> pulses {0,1,0} then {1,1,0}
+      repeat (6) @(posedge clk);
+      host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer while irq_pend[0]=1 -> {1,0,0}
+      repeat (2) @(posedge clk);
+      host_xfer(1'b1, 12'h304, 32'h01, rd, e); // Clear while prev=1, hw=0 -> {1,0,1}
+
+      // Hit {1,1,1}: prev=1, hw_set=1 (TMR_RELOAD=0 pulses every cycle), w1c_clr=1
+      host_xfer(1'b1, 12'h204, 32'd0, rd, e);
+      host_xfer(1'b1, 12'h200, 32'd1, rd, e);
+      repeat (2) @(posedge clk); // irq_pend[0] is now 1, hw_set[0] is 1 every cycle
+      host_xfer(1'b1, 12'h304, 32'h01, rd, e); // Simultaneous {1,1,1}!
+      host_xfer(1'b1, 12'h200, 32'd0, rd, e);
       host_xfer(1'b1, 12'h304, 32'hFF, rd, e);
-      if (irq_rows_passed !== 8) begin
-        $display("CHECKER_FAIL: Expected 8/8 IRQ collision truth table rows, got %0d", irq_rows_passed); $fatal(1);
+
+      // Hit {0,1,1}: prev=0, hw_set=1, w1c_clr=1 on the EXACT same clock edge!
+      // Use TMR_RELOAD=6 so timer does NOT fire prematurely before APB ACCESS completes!
+      for (delay_c = 0; delay_c < 7 && !irq_cov_bitmap[3'b011]; delay_c = delay_c + 1) begin
+        host_xfer(1'b1, 12'h200, 32'd0, rd, e);
+        host_xfer(1'b1, 12'h204, 32'd6, rd, e);
+        // Reset timer counter cleanly via single-cycle pulse with reload=0, then clear pending
+        host_xfer(1'b1, 12'h204, 32'd0, rd, e);
+        host_xfer(1'b1, 12'h200, 32'd1, rd, e);
+        @(posedge clk);
+        host_xfer(1'b1, 12'h200, 32'd0, rd, e); // tmr_cnt is now 0
+        host_xfer(1'b1, 12'h204, 32'd6, rd, e); // reload=6
+        host_xfer(1'b1, 12'h304, 32'hFF, rd, e); // irq_pend[0]=0
+        host_xfer(1'b1, 12'h200, 32'd1, rd, e); // start counting from 0 toward 6
+        repeat (delay_c) @(posedge clk);
+        host_xfer(1'b1, 12'h304, 32'h01, rd, e); // W1C lands while prev_pending=0 & hw_set=1!
+      end
+      host_xfer(1'b1, 12'h200, 32'd0, rd, e);
+      @(posedge clk);
+      irq_cov_en = 1'b0;
+      host_xfer(1'b1, 12'h304, 32'hFF, rd, e);
+
+      if (irq_cov_bitmap !== 8'hFF) begin
+        $display("CHECKER_FAIL: Actual DUT IRQ cross-coverage incomplete: bitmap=8'b%08b (expected 8'hFF)", irq_cov_bitmap);
+        $fatal(1);
       end
     end
 
@@ -396,7 +429,7 @@ module tb_mini_soc;
       $display("CHECKER_FAIL: Reset during active APB/UART/SPI failed sys_ctrl=%h irq=%b", rd, irq_out); $fatal(1);
     end
 
-    $display("PASS: Mini SoC M4.4 P1-02 closure (8/8 SPI Modes 0..3 x MSB/LSB External Slave BFM, 8/8 IRQ HW/SW W1C collision truth table, APB4 FSM+wait+PSLVERR, UART Parity+Framing Err injection, mid-xfer reset) verified (seed=%0d).", seed);
+    $display("PASS: Mini SoC M4.4.1 P1-01 closure (8/8 SPI External Slave BFM, actual DUT-sampled IRQ coverage_bitmap=8'h%02h, APB4 FSM+wait+PSLVERR, UART Parity+Framing Err, mid-xfer reset) verified (seed=%0d).", irq_cov_bitmap, seed);
     $finish;
   end
 endmodule

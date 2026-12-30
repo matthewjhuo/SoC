@@ -135,6 +135,8 @@ check('M43-04', 'isVerifiedFinalAssessment rejects boolean-only payload without 
     reviewer: 'Senior DV Reviewer',
     reviewedAt: NOW,
     reviewId: 'FA-REV-2026-01',
+    reviewedRunId: 'run-fa-01',
+    reviewedTbHash: H2,
     deliverables: { verificationPlan: true, testbench: true, verificationReport: true },
     simulationEvidence: {
       runId: 'run-fa-01',
