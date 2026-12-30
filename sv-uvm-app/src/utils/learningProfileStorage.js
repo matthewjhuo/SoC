@@ -40,6 +40,8 @@ export function createDefaultProfile() {
     // P1-01 / M3-07: Explicit student hands-on evidence ONLY (NEVER auto-populated from reading or quizzes!)
     labExecutions: {},
     projectEvidence: {},
+    finalAssessment: null,
+    agenticDvQualified: false,
     playgroundRuns: [],
     migratedFromV1At: null,
     migratedFromV2At: null,
@@ -113,6 +115,13 @@ function sanitizeProjectEvidence(raw) {
       runId: typeof rec.runId === 'string' ? rec.runId.slice(0, 80) : null,
       sourceHash: typeof rec.sourceHash === 'string' ? rec.sourceHash.slice(0, 64) : null,
       simulator: typeof rec.simulator === 'string' ? rec.simulator.slice(0, 60) : null,
+      assessmentMode: typeof rec.assessmentMode === 'string' ? rec.assessmentMode.slice(0, 40) : null,
+      creditGranted: typeof rec.creditGranted === 'boolean' ? rec.creditGranted : false,
+      competencyVerified: typeof rec.competencyVerified === 'boolean' ? rec.competencyVerified : false,
+      score: (typeof rec.score === 'number' && Number.isFinite(rec.score)) ? rec.score : null,
+      verifiedAt: typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null,
+      revoked: Boolean(rec.revoked),
+      stale: Boolean(rec.stale),
       completedAt: typeof rec.completedAt === 'string' ? rec.completedAt : null,
     };
   }
@@ -144,6 +153,10 @@ function sanitizeProfileObject(raw) {
     diagnosticHistory,
     labExecutions: sanitizeLabExecutions(raw.labExecutions),
     projectEvidence: sanitizeProjectEvidence(raw.projectEvidence),
+    finalAssessment: (raw.finalAssessment && typeof raw.finalAssessment === 'object' && !Array.isArray(raw.finalAssessment))
+      ? raw.finalAssessment
+      : null,
+    agenticDvQualified: Boolean(raw.agenticDvQualified),
     playgroundRuns: Array.isArray(raw.playgroundRuns) ? raw.playgroundRuns.filter(r => r && typeof r.runId === 'string').slice(0, 30) : [],
     migratedFromV1At: typeof raw.migratedFromV1At === 'string' ? raw.migratedFromV1At : null,
     migratedFromV2At: typeof raw.migratedFromV2At === 'string' ? raw.migratedFromV2At : null,
@@ -241,6 +254,20 @@ export function recordStudentLabExecution(storage, chapterId, meta = {}, now = n
     updatedAt: now,
   };
   return saveLearningProfile(storage, next);
+}
+
+export function saveFinalAssessmentRecord(storage, record = {}, now = new Date().toISOString()) {
+  const current = readLearningProfile(storage);
+  const prev = current.finalAssessment || {};
+  const nextRecord = {
+    ...prev,
+    ...record,
+    // P0-07 RED LINE: Human-review items stay PENDING_REVIEW unless explicitly reviewed by human!
+    humanReviewCompleted: record.humanReviewCompleted === true,
+    reviewStatus: record.humanReviewCompleted === true ? (record.reviewStatus || 'APPROVED') : 'PENDING_REVIEW',
+    updatedAt: now,
+  };
+  return saveLearningProfile(storage, { ...current, finalAssessment: nextRecord, updatedAt: now });
 }
 
 /**
@@ -346,6 +373,10 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
   }
 
   if (eligibility.creditGranted) {
+    const derivedScore =
+      runSummary.assessmentMode === 'verification-challenge' && Number.isFinite(runEvidence.mutationMetrics?.mutationScore)
+        ? Math.round(runEvidence.mutationMetrics.mutationScore)
+        : 100;
     next.projectEvidence = {
       ...current.projectEvidence,
       [projectId]: {
@@ -353,10 +384,15 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
         title: options.title || projectId,
         evidenceNote: `Verified ${runSummary.assessmentMode} PASS (${runEvidence.simulator}, runId=${runEvidence.runId.slice(0, 8)})`,
         provenance,
+        assessmentMode: runSummary.assessmentMode,
+        creditGranted: true,
+        competencyVerified: eligibility.competencyVerified,
+        score: derivedScore,
         runId: runEvidence.runId,
         sourceHash: runSummary.submittedRtlHash,
         simulator: runEvidence.simulator,
         completedAt: runEvidence.timestamp || now,
+        verifiedAt: runEvidence.timestamp || now,
       },
     };
   }
@@ -396,6 +432,8 @@ export function readCombinedLearningState(storage) {
     labExecutions: profile.labExecutions,
     projectEvidence: profile.projectEvidence,
     playgroundRuns: profile.playgroundRuns || [],
+    finalAssessment: profile.finalAssessment || null,
+    agenticDvQualified: profile.agenticDvQualified === true,
     migratedFromV1At: profile.migratedFromV1At,
     migratedFromV2At: profile.migratedFromV2At,
     migratedFromV3At: profile.migratedFromV3At,

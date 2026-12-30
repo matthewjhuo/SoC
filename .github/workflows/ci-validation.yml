@@ -146,6 +146,7 @@ jobs:
           node tests/m4_5_curriculum_adaptive.test.mjs
           node tests/m4_6_projects.test.mjs
           node tests/m4_7_competency_portfolio.test.mjs
+          node tests/m4_1_closure_regression.test.mjs
           node tests/code_blocks_audit.test.mjs
           node tests/ci_negative_gates.test.mjs
           node tests/foundation_chapters.test.mjs

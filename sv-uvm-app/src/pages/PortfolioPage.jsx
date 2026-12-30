@@ -4,22 +4,53 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Printer, ShieldCheck, Award } from 'lucide-react';
-import { readCombinedLearningState } from '../utils/learningProfileStorage.js';
+import { readCombinedLearningState, saveFinalAssessmentRecord } from '../utils/learningProfileStorage.js';
 import { computeFourteenDimensionCompetency } from '../utils/competencyMatrix14.js';
 import { FINAL_ASSESSMENT_DUT, evaluateFinalAssessmentRubric } from '../data/finalAssessment.js';
 import { buildPortfolioPayload, exportPortfolioMarkdown, exportPortfolioHtml } from '../utils/portfolioExporter.js';
 
 export default function PortfolioPage() {
-  const [state] = useState(() => readCombinedLearningState());
+  const [state, setState] = useState(() => readCombinedLearningState());
   const [displayName, setDisplayName] = useState('');
   const [reflection, setReflection] = useState('');
   const [anonymize, setAnonymize] = useState(false);
+  const [vplanDraft, setVplanDraft] = useState(() => state.finalAssessment?.vplanText || '');
+  const [tbDraft, setTbDraft] = useState(() => state.finalAssessment?.tbNotes || '');
+  const [faMessage, setFaMessage] = useState('');
 
   const projectEntries = Object.entries(state.projectEvidence || {});
   const [selectedIds, setSelectedIds] = useState(() => projectEntries.map(([id]) => id));
 
   const competency = useMemo(() => computeFourteenDimensionCompetency(state), [state]);
-  const finalRubric = useMemo(() => evaluateFinalAssessmentRubric({}), []);
+  const finalRubric = useMemo(
+    () => evaluateFinalAssessmentRubric(state.finalAssessment?.rubricEvidence || {}),
+    [state.finalAssessment]
+  );
+
+  const handleSubmitFinalDeliverables = () => {
+    const res = saveFinalAssessmentRecord(undefined, {
+      dutId: FINAL_ASSESSMENT_DUT.id,
+      startedAt: state.finalAssessment?.startedAt || new Date().toISOString(),
+      submittedAt: new Date().toISOString(),
+      vplanText: vplanDraft,
+      tbNotes: tbDraft,
+      deliverables: {
+        verificationPlan: vplanDraft.trim().length >= 20,
+        testbench: tbDraft.trim().length >= 20,
+        verificationReport: Boolean(reflection.trim().length >= 10),
+      },
+      rubricEvidence: {
+        ...(state.finalAssessment?.rubricEvidence || {}),
+        'coverage-analysis': { toolSupported: false },
+      },
+      humanReviewCompleted: false,
+      reviewStatus: 'PENDING_REVIEW',
+    });
+    if (res.saved) {
+      setState(readCombinedLearningState());
+      setFaMessage('✓ 已提交最終評量交付物至本機檔案（人工評分項目維持 PENDING_REVIEW，絕不自動給滿分）。');
+    }
+  };
 
   const payload = useMemo(() => buildPortfolioPayload(state, {
     displayName,
@@ -129,12 +160,34 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      {/* Independent Final Assessment Rubric */}
+      {/* Independent Final Assessment Workflow & Persisted Rubric (M4.1 P0-07) */}
       <section className="card" style={{ padding: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
           <h2 style={{ fontSize: '1.05rem', margin: 0 }}>{FINAL_ASSESSMENT_DUT.titleZh}</h2>
-          <Link to="/playground" className="btn btn-primary" style={{ fontSize: '0.78rem' }}>前往 Playground 挑戰</Link>
+          <Link to="/playground" className="btn btn-primary" style={{ fontSize: '0.78rem' }}>前往 Playground 執行模擬</Link>
         </div>
+        <ul style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)', paddingLeft: '18px', margin: '0 0 10px 0', lineHeight: 1.5 }}>
+          {FINAL_ASSESSMENT_DUT.specification.map((s, i) => <li key={i}>{s}</li>)}
+        </ul>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px', marginBottom: '10px' }}>
+          <label style={{ fontSize: '0.78rem' }}>
+            Verification Plan 提交內容：
+            <textarea rows={2} value={vplanDraft} onChange={e => setVplanDraft(e.target.value)} placeholder="列出功能點、邊界條件、Assertion 與 Regression 策略..." style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
+          </label>
+          <label style={{ fontSize: '0.78rem' }}>
+            Testbench &amp; Scoreboard 架構說明：
+            <textarea rows={2} value={tbDraft} onChange={e => setTbDraft(e.target.value)} placeholder="說明參考模型、仲裁信用額度檢查器與錯誤注入結果..." style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
+          </label>
+        </div>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+          <button type="button" className="btn btn-primary" style={{ fontSize: '0.78rem' }} onClick={handleSubmitFinalDeliverables}>
+            提交最終評量交付物（進入 PENDING_REVIEW）
+          </button>
+          <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>
+            審查狀態：<strong>{state.finalAssessment?.reviewStatus || 'NOT_STARTED'}</strong>
+          </span>
+        </div>
+        {faMessage && <div style={{ fontSize: '0.8rem', color: 'var(--color-accent-green)', marginBottom: '8px' }}>{faMessage}</div>}
         <p style={{ fontSize: '0.82rem', color: 'var(--color-text-secondary)', margin: '0 0 10px 0' }}>
           權重合計 {finalRubric.totalWeight}%｜已自動評分：{finalRubric.scoredPoints}/{finalRubric.scoredMaxWeight}% · 待人工審核（PENDING_REVIEW）：{finalRubric.pendingReviewWeight}% · 未評量（NOT_ASSESSED）：{finalRubric.notAssessedWeight}%
         </p>

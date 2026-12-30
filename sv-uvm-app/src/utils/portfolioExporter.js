@@ -1,6 +1,7 @@
 // M4-07D Client-Side Engineering Portfolio Exporter (Markdown, JSON, Offline HTML)
 // Stored locally, user-initiated export ONLY, supports project selection & privacy scrubbing.
 import { computeFourteenDimensionCompetency } from './competencyMatrix14.js';
+import { evaluateFinalAssessmentRubric } from '../data/finalAssessment.js';
 
 export function buildPortfolioPayload(progress = {}, options = {}) {
   const anonymize = Boolean(options.anonymizePersonalInfo);
@@ -35,6 +36,11 @@ export function buildPortfolioPayload(progress = {}, options = {}) {
     },
     projects: includedProjects,
     competencyMatrix: competency.dimensions,
+    finalAssessment: {
+      submitted: Boolean(progress.finalAssessment?.submittedAt),
+      reviewStatus: progress.finalAssessment?.reviewStatus || 'NOT_STARTED',
+      rubric: evaluateFinalAssessmentRubric(progress.finalAssessment?.rubricEvidence || {}),
+    },
     technicalReflection: anonymize ? '[Omitted under Privacy Scrub mode]' : (options.reflection || ''),
   };
 }

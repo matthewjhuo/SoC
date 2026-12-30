@@ -5,8 +5,8 @@
   "sourceHashes": {
     "sv-uvm-app/data_sources/independentLabs.js": "935455db6215ef37ce138a660d9935bbf135c690b0fe84ed4d7c1e090d8dddaf",
     "sv-uvm-app/data_sources/socIndependentLabs.js": "4cacbba156e9ec52f45421e034343a44041dba7b079f7bfdcf1b3ddcbf56ea7d",
-    "sv-uvm-app/public/svChapters.json": "ec0c4ba83cd08c109cf899aa1a18fd987f2f48ee29e1bdbe53446cb66a03a475",
-    "sv-uvm-app/public/uvmChapters.json": "c7f7911ad112c492538003f2989a57ddd090abcb286586f98ed9d93712b110cc",
+    "sv-uvm-app/public/svChapters.json": "e002fc2cbc4183df54153d3d3c68f3e1bfac2fe4ffd0f4d497fd72190404ff60",
+    "sv-uvm-app/public/uvmChapters.json": "201cf001f134de7b3c73238e20d5abfcb4a52b882d71819bc38270c787f592b8",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e"
   },
   "sourceModes": {
@@ -16,19 +16,19 @@
     "sv-uvm-app/public/uvmChapters.json": "text-lf",
     "sv-uvm-app/public/socChapters.json": "text-lf"
   },
-  "sourceSnapshotSha256": "521680fef186df4e21ccf26508d42eaf75abc069442650981577f9bc990f78c3",
+  "sourceSnapshotSha256": "d5ed0386c3dcfdbaa47baf066d7ff678b6a0c05abb424573d78b125bf2cbc68a",
   "toolName": "Icarus Verilog",
   "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
   "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
-  "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T16:30:24.379Z",
+  "verifiedAt": "2026-12-30",
+  "timestamp": "2026-12-30T00:44:06.875Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "c7d272313b3d95f1a815d5730f75a2f44ece833f",
-  "gitRevisionShort": "c7d27231",
+  "gitRevision": "f08fe18d23b218134ee420ba341de9a620827686",
+  "gitRevisionShort": "f08fe18d",
   "gitBranch": "feature/m4-learning-quality",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
-    "v-uvm-app/public/svChapters.json",
+    "sv-uvm-app/public/svChapters.json",
     "sv-uvm-app/public/uvmChapters.json"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",

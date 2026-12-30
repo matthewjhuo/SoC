@@ -71,11 +71,11 @@ const PROJECTS = [
     dir: 'projects/mini_soc',
     top: 'tb_mini_soc',
     mutants: [
-      { id: 'SOC-M01', desc: 'Boot ID register corrupted', find: "else if (addr == 12'h104) rdata <= 32'h534F_4306;", replace: "else if (addr == 12'h104) rdata <= 32'h0000_0000;" },
+      { id: 'SOC-M01', desc: 'Boot ID register corrupted', find: "else if (paddr == 12'h104) rdata <= 32'h534F_4306;", replace: "else if (paddr == 12'h104) rdata <= 32'h0000_0000;" },
       { id: 'SOC-M02', desc: 'IRQ output ignores mask', find: 'assign irq_out = |(irq_mask & irq_pend);', replace: "assign irq_out = 1'b0;" },
-      { id: 'SOC-M03', desc: 'W1C fails to clear IRQ pending', find: 'else if (addr == 12\'h304) irq_pend    <= irq_pend & ~wdata[7:0];', replace: 'else if (addr == 12\'h304) irq_pend    <= irq_pend | wdata[7:0];' },
+      { id: 'SOC-M03', desc: 'W1C fails to clear IRQ pending', find: "else if (paddr == 12'h304) irq_pend        <= irq_pend & ~wdata[7:0];", replace: "else if (paddr == 12'h304) irq_pend        <= irq_pend | wdata[7:0];" },
       { id: 'SOC-M04', desc: 'Unmapped address error suppressed', find: 'err <= req && !is_valid;', replace: "err <= 1'b0;" },
-      { id: 'SOC-M05', desc: 'Reset fails to clear sys_ctrl', find: "sys_ctrl   <= 32'h0;", replace: "sys_ctrl   <= 32'hDEAD_BEEF;" },
+      { id: 'SOC-M05', desc: 'Reset fails to clear sys_ctrl', find: "sys_ctrl      <= 32'h0;", replace: "sys_ctrl      <= 32'hDEAD_BEEF;" },
     ],
   },
 ];

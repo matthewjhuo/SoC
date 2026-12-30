@@ -129,6 +129,34 @@ export function computeM4QuizMetrics(items, chapters) {
   };
 }
 
+export function detectTemplateLeakage(items) {
+  const suffixStats = new Map();
+  for (const q of items) {
+    (q.options || []).forEach((opt, idx) => {
+      const isAns = idx === q.ans;
+      const parts = String(opt).split(/[，；]/);
+      if (parts.length >= 2) {
+        const tail = parts[parts.length - 1].trim();
+        if (tail.length >= 12) {
+          const st = suffixStats.get(tail) || { wrong: 0, right: 0 };
+          if (isAns) st.right++;
+          else st.wrong++;
+          suffixStats.set(tail, st);
+        }
+      }
+    });
+  }
+  const suspicious = [];
+  for (const [suffix, st] of suffixStats.entries()) {
+    const total = st.wrong + st.right;
+    if (total >= 5 && (st.wrong / total) > 0.8) {
+      suspicious.push({ suffix, wrong: st.wrong, right: st.right, wrongPct: Number(((st.wrong / total) * 100).toFixed(1)) });
+    }
+  }
+  suspicious.sort((a, b) => b.wrong - a.wrong);
+  return { passed: suspicious.length === 0, suspiciousCount: suspicious.length, suspicious };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { items, chapters } = loadAllQuizzes();
   const chapterMetrics = computeM4QuizMetrics(items, chapters);

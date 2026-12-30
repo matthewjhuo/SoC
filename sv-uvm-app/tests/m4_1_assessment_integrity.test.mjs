@@ -222,8 +222,9 @@ const perfectQuizzesFor = ids => Object.fromEntries(ids.map(id => [
     labExecutions: Object.fromEntries(w1Ids.map(id => [id, {
       chapterId: id,
       status: 'PASS',
+      creditGranted: true,
       assessmentMode: 'rtl-challenge',
-      evidenceProvenance: 'local-simulation-verified',
+      evidenceProvenance: 'Local Simulation Verified',
       applicablePathIds: ['digital-design-foundation', 'verification-engineer-bootcamp'],
     }])),
   };

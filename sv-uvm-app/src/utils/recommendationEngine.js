@@ -20,11 +20,9 @@ const VALID_LAB_PROVENANCE = new Set([
   'local-simulation-verified',
   'remote-simulation-verified',
   'instructor-reviewed',
-  'self-reported',
   'Local Simulation Verified',
   'Remote Simulation Verified',
   'Instructor Reviewed',
-  'Self-Reported',
 ]);
 
 const DISALLOWED_COMPETENCY_MODES = new Set(['demonstration', 'guided-lab']);
@@ -32,8 +30,10 @@ const DISALLOWED_COMPETENCY_MODES = new Set(['demonstration', 'guided-lab']);
 function isQualifyingLabRecord(rec, nodeId, activePathId) {
   if (!rec || typeof rec !== 'object') return false;
   if (rec.status !== 'PASS') return false;
-  const provenance = rec.evidenceProvenance || rec.provenance || 'local-simulation-verified';
-  if (!VALID_LAB_PROVENANCE.has(provenance)) return false;
+  if (rec.revoked === true || rec.stale === true) return false;
+  if (rec.creditGranted === false || rec.competencyVerified === false) return false;
+  const provenance = rec.evidenceProvenance || rec.provenance || null;
+  if (!provenance || !VALID_LAB_PROVENANCE.has(provenance)) return false;
   if (rec.assessmentMode && DISALLOWED_COMPETENCY_MODES.has(rec.assessmentMode)) return false;
   if (Array.isArray(rec.applicablePathIds) && rec.applicablePathIds.length > 0 && !rec.applicablePathIds.includes(activePathId)) {
     return false;

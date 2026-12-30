@@ -5,15 +5,15 @@
   "toolName": "pyslang",
   "toolVersion": "12.3.0",
   "command": "python scripts/verify-sv-pyslang.py --write-evidence",
-  "verifiedAt": "2026-12-29",
-  "timestamp": "2026-12-29T16:30:21Z",
+  "verifiedAt": "2026-12-30",
+  "timestamp": "2026-12-30T00:43:24Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "c7d272313b3d95f1a815d5730f75a2f44ece833f",
-  "gitRevisionShort": "c7d27231",
+  "gitRevision": "f08fe18d23b218134ee420ba341de9a620827686",
+  "gitRevisionShort": "f08fe18d",
   "gitBranch": "feature/m4-learning-quality",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [
-    "v-uvm-app/public/svChapters.json",
+    "sv-uvm-app/public/svChapters.json",
     "sv-uvm-app/public/uvmChapters.json"
   ],
   "sourceSnapshotBinding": "UNCOMMITTED_SOURCE_CHANGES",
@@ -23,8 +23,8 @@
   "ciRunUrl": null,
   "commitBindingNote": "Local generation. gitRevision is the HEAD observed at generation time; when committed together with its sources it refers to the parent commit. Validity is established by sourceHashes/sourceSnapshotSha256 freshness, not by gitRevision equality.",
   "sourceHashes": {
-    "sv-uvm-app/public/svChapters.json": "ec0c4ba83cd08c109cf899aa1a18fd987f2f48ee29e1bdbe53446cb66a03a475",
-    "sv-uvm-app/public/uvmChapters.json": "c7f7911ad112c492538003f2989a57ddd090abcb286586f98ed9d93712b110cc",
+    "sv-uvm-app/public/svChapters.json": "e002fc2cbc4183df54153d3d3c68f3e1bfac2fe4ffd0f4d497fd72190404ff60",
+    "sv-uvm-app/public/uvmChapters.json": "201cf001f134de7b3c73238e20d5abfcb4a52b882d71819bc38270c787f592b8",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e",
     "sv-uvm-app/public/foundationChapters.json": "c05e64d86c1daf8e7dbf974141f4d2ea46bae50360e5da2c8b35c32bbf9381a7",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "5e12b6043e4c5643891843a9fe9064ecd7bce976650790f46afd5055fb5cbd49"
@@ -36,7 +36,7 @@
     "sv-uvm-app/public/foundationChapters.json": "text-lf",
     "sv-uvm-app/src/pages/SocSpiProjectPage.jsx": "text-lf"
   },
-  "sourceSnapshotSha256": "32e9a5bca06daced31ab96775a23983200e239e2a048efbdbaabbe76c9e5a511",
+  "sourceSnapshotSha256": "c0bc6a3ef169cfa4dd8b05ed661b731127ef3946bec752a51bbef40a123e08d3",
   "uvmHeadersAvailable": true,
   "languageStandards": [
     "IEEE 1800-2017",

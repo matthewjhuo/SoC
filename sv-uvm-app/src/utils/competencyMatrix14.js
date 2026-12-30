@@ -1,58 +1,135 @@
-// M4-07A & M4-07B 14-Dimension DV Competency Matrix & Internal Assessment Levels (Level 0..5)
-// Strictly evidence-based: zero evidence -> score: null, status: 'Not Assessed'.
-// Single chapter or single project NEVER grants unrelated dimensions full score.
+// M4-07A/B + M4.1 P0-01/P0-02: Strict Evidence-Based 14-Dimension DV Competency Matrix & Levels (0..5)
+// RED LINES:
+//   - NEVER use `creditGranted !== false` (must be explicit `creditGranted === true`).
+//   - NEVER use `score ?? 85` fallback (missing formal numeric score => null / Not Assessed).
+//   - Self-Reported projects, missing provenance, stale, or revoked evidence NEVER earn independent scores or Level 3..5.
+//   - Properly consumes the ARRAY returned by computeDvCompetencyBreakdown(progress).
+//   - Functional Coverage stays Not Assessed unless genuine coverage evidence is present.
 import { computeDvCompetencyBreakdown } from './dvCompetencyRubric.js';
 import { VERIFICATION_PROJECTS } from '../data/verificationProjects.js';
+
+export const VERIFIED_INDEPENDENT_PROVENANCE = Object.freeze(new Set([
+  'Local Simulation Verified',
+  'Remote Simulation Verified',
+  'Instructor Reviewed',
+]));
 
 export const ASSESSMENT_LEVELS = Object.freeze([
   { level: 0, id: 'level-0', label: 'Level 0 — Not Assessed', description: '尚未累積任何經核驗之學習或實作證據。' },
   { level: 1, id: 'level-1', label: 'Level 1 — Foundation Knowledge', description: '已具備理論知識與測驗紀錄（尚未包含獨立實作證據）。' },
   { level: 2, id: 'level-2', label: 'Level 2 — Guided Practice', description: '已完成引導式實驗或基礎除錯練習。' },
-  { level: 3, id: 'level-3', label: 'Level 3 — Independent Implementation', description: '至少完成 1 項具獨立學分之 RTL 或 Verification Challenge 專案。' },
-  { level: 4, id: 'level-4', label: 'Level 4 — Integrated Verification', description: '完成至少 2 項跨領域獨立驗證專案並涵蓋多項核心能力維度。' },
-  { level: 5, id: 'level-5', label: 'Level 5 — Advanced Project Evidence', description: '完成系統級整合驗證專案（如 Mini SoC）與獨立最終評量。' },
+  { level: 3, id: 'level-3', label: 'Level 3 — Independent Implementation', description: '至少完成 1 項具獨立學分（creditGranted=true + 模擬器核驗來源）之 Challenge 專案。' },
+  { level: 4, id: 'level-4', label: 'Level 4 — Integrated Verification', description: '完成至少 2 項不同之獨立核驗專案且跨至少 3 項獨立能力維度。' },
+  { level: 5, id: 'level-5', label: 'Level 5 — Advanced Project Evidence', description: '完成核驗之 Mini SoC 專案、獨立最終評量、必要工程交付物與人工複審確認。' },
 ]);
 
 export const ASSESSMENT_LEVEL_DISCLAIMER =
   '本等級（Level 0–5）僅代表平台內部已驗證之學習成果，絕不等同 Junior/Senior/Staff/Principal Engineer 職級、實際職場年資、公司錄取資格或正式專業證照。';
 
 export const FOURTEEN_COMPETENCY_DIMENSIONS = Object.freeze([
-  { id: 'digital-logic', label: 'Digital Logic', labelZh: '數位邏輯與時序基礎', projects: ['sync-fifo-v1'], chapterPrefix: 'fnd-' },
-  { id: 'rtl-design', label: 'RTL Design', labelZh: 'RTL 硬體設計', projects: ['sync-fifo-v1', 'apb-regbank-v1', 'uart-ctrl-v1', 'spi-ctrl-v1', 'axi4lite-slave-v1'], rubricKey: 'rtlDesign' },
-  { id: 'systemverilog', label: 'SystemVerilog', labelZh: 'SystemVerilog 語言與驗證架構', projects: ['sync-fifo-v1', 'uart-ctrl-v1', 'spi-ctrl-v1'], rubricKey: 'testbenchDevelopment' },
-  { id: 'oop', label: 'Object-Oriented Programming', labelZh: '物件導向驗證設計', projects: [], chapterPrefix: 'sv-ch4' },
-  { id: 'crv', label: 'Constrained Random Verification', labelZh: '約束隨機驗證 (CRV)', projects: ['sync-fifo-v1', 'apb-regbank-v1', 'axi4lite-slave-v1'] },
-  { id: 'uvm-architecture', label: 'UVM Architecture', labelZh: 'UVM 驗證架構', projects: [], chapterPrefix: 'uvm-' },
-  { id: 'assertion-based-verification', label: 'Assertion-Based Verification', labelZh: '斷言驗證 (SVA / Checker)', projects: ['sync-fifo-v1', 'axi4lite-slave-v1'], rubricKey: 'assertionDevelopment' },
-  { id: 'functional-coverage', label: 'Functional Coverage', labelZh: '功能覆蓋率分析', projects: ['sync-fifo-v1'], rubricKey: 'coverageAnalysis' },
-  { id: 'scoreboard-ref-model', label: 'Scoreboard / Reference Model', labelZh: 'Scoreboard 與參考模型', projects: ['sync-fifo-v1', 'apb-regbank-v1', 'uart-ctrl-v1', 'spi-ctrl-v1', 'axi4lite-slave-v1', 'mini-soc-v1'], rubricKey: 'scoreboardDesign' },
-  { id: 'debugging', label: 'Debugging', labelZh: '波形與日誌除錯', projects: ['sync-fifo-v1', 'apb-regbank-v1', 'uart-ctrl-v1', 'spi-ctrl-v1', 'axi4lite-slave-v1', 'mini-soc-v1'], rubricKey: 'debugging' },
-  { id: 'amba-protocol', label: 'AMBA Protocol', labelZh: 'AMBA APB / AHB / AXI 協議', projects: ['apb-regbank-v1', 'axi4lite-slave-v1', 'mini-soc-v1'], rubricKey: 'protocolVerification' },
-  { id: 'register-verification', label: 'Register Verification', labelZh: '暫存器模型與 RAL 驗證', projects: ['apb-regbank-v1', 'mini-soc-v1'] },
-  { id: 'soc-integration', label: 'SoC Integration', labelZh: 'SoC 子系統整合驗證', projects: ['mini-soc-v1', 'spi-ctrl-v1'] },
-  { id: 'regression-closure', label: 'Regression & Verification Closure', labelZh: '回歸測試與驗證收斂', projects: ['sync-fifo-v1', 'mini-soc-v1'], rubricKey: 'mutationDetection' },
+  { id: 'digital-logic', label: 'Digital Logic', labelZh: '數位邏輯與時序基礎', projects: [], base8Name: null, evidenceKey: 'digital-logic' },
+  { id: 'rtl-design', label: 'RTL Design', labelZh: 'RTL 硬體設計', projects: ['sync-fifo-v1', 'apb-regbank-v1', 'uart-ctrl-v1', 'spi-ctrl-v1', 'axi4lite-slave-v1'], base8Name: 'RTL Design', requiredMode: 'rtl-challenge' },
+  { id: 'systemverilog', label: 'SystemVerilog', labelZh: 'SystemVerilog 語言與驗證架構', projects: ['sync-fifo-v1', 'uart-ctrl-v1', 'spi-ctrl-v1'], base8Name: 'Testbench Development', requiredMode: 'verification-challenge' },
+  { id: 'oop', label: 'Object-Oriented Programming', labelZh: '物件導向驗證設計', projects: [], base8Name: null, evidenceKey: 'oop' },
+  { id: 'crv', label: 'Constrained Random Verification', labelZh: '約束隨機驗證 (CRV)', projects: [], base8Name: null, evidenceKey: 'crv' },
+  { id: 'uvm-architecture', label: 'UVM Architecture', labelZh: 'UVM 驗證架構', projects: [], base8Name: null, evidenceKey: 'uvm-architecture' },
+  { id: 'assertion-based-verification', label: 'Assertion-Based Verification', labelZh: '斷言驗證 (SVA / Checker)', projects: [], base8Name: 'Assertion Development' },
+  { id: 'functional-coverage', label: 'Functional Coverage', labelZh: '功能覆蓋率分析', projects: [], base8Name: 'Coverage Analysis' },
+  { id: 'scoreboard-ref-model', label: 'Scoreboard / Reference Model', labelZh: 'Scoreboard 與參考模型', projects: [], base8Name: 'Scoreboard Design' },
+  { id: 'debugging', label: 'Debugging', labelZh: '波形與日誌除錯', projects: [], base8Name: 'Debugging' },
+  { id: 'amba-protocol', label: 'AMBA Protocol', labelZh: 'AMBA APB / AHB / AXI 協議', projects: ['apb-regbank-v1', 'axi4lite-slave-v1', 'mini-soc-v1'], base8Name: null },
+  { id: 'register-verification', label: 'Register Verification', labelZh: '暫存器模型與 RAL 驗證', projects: ['apb-regbank-v1', 'mini-soc-v1'], base8Name: null },
+  { id: 'soc-integration', label: 'SoC Integration', labelZh: 'SoC 子系統整合驗證', projects: ['mini-soc-v1', 'spi-ctrl-v1'], base8Name: null },
+  { id: 'regression-closure', label: 'Regression & Verification Closure', labelZh: '回歸測試與驗證收斂', projects: [], base8Name: 'Mutation Detection' },
 ]);
 
-export function computeFourteenDimensionCompetency(progress = {}) {
-  const base8 = computeDvCompetencyBreakdown(progress);
+const KNOWN_PROJECT_IDS = new Set(VERIFICATION_PROJECTS.map(p => p.id));
+
+/**
+ * Strict fail-closed validator for a credited independent project record (P0-01 & P0-02).
+ */
+export function isVerifiedCreditedProject(projectId, record, options = {}) {
+  if (!projectId || !KNOWN_PROJECT_IDS.has(projectId)) return false;
+  if (!record || typeof record !== 'object') return false;
+  if (record.status !== 'completed') return false;
+  if (record.creditGranted !== true) return false;
+  if (record.competencyVerified === false) return false;
+  if (record.revoked === true || record.stale === true) return false;
+  const prov = record.provenance || record.evidenceProvenance;
+  if (!VERIFIED_INDEPENDENT_PROVENANCE.has(prov)) return false;
+  if (typeof record.score !== 'number' || !Number.isFinite(record.score) || record.score < 0 || record.score > 100) {
+    return false;
+  }
+  const maxAgeDays = options.maxAgeDays ?? 365;
+  const ts = record.verifiedAt || record.completedAt || record.timestamp;
+  if (ts) {
+    const tsMs = Date.parse(ts);
+    const nowMs = options.nowMs ?? Date.now();
+    if (!Number.isFinite(tsMs) || (nowMs - tsMs) / (1000 * 60 * 60 * 24) > maxAgeDays) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function isVerifiedFinalAssessment(fa, options = {}) {
+  if (!fa || typeof fa !== 'object') return false;
+  if (fa.qualified !== true || fa.creditGranted !== true) return false;
+  if (fa.revoked === true || fa.stale === true) return false;
+  if (!VERIFIED_INDEPENDENT_PROVENANCE.has(fa.provenance || fa.evidenceProvenance)) return false;
+  if (fa.humanReviewCompleted !== true || fa.reviewStatus !== 'APPROVED') return false;
+  const deliv = fa.deliverables || {};
+  if (!deliv.verificationPlan || !deliv.testbench || !deliv.verificationReport) return false;
+  const ts = fa.verifiedAt || fa.submittedAt;
+  if (ts) {
+    const tsMs = Date.parse(ts);
+    const nowMs = options.nowMs ?? Date.now();
+    if (!Number.isFinite(tsMs) || (nowMs - tsMs) / (1000 * 60 * 60 * 24) > (options.maxAgeDays ?? 365)) return false;
+  }
+  return true;
+}
+
+export function computeFourteenDimensionCompetency(progress = {}, options = {}) {
+  // Properly map ARRAY returned by computeDvCompetencyBreakdown(progress)
+  const base8Array = computeDvCompetencyBreakdown(progress);
+  const base8ByName = new Map(
+    (Array.isArray(base8Array) ? base8Array : []).map(item => [item.dimension, item])
+  );
+
   const creditedProjects = Object.entries(progress.projectEvidence || {})
-    .filter(([, p]) => p?.status === 'completed' && p?.creditGranted !== false)
-    .map(([id, p]) => ({ id, ...p }));
+    .filter(([id, rec]) => isVerifiedCreditedProject(id, rec, options))
+    .map(([id, rec]) => ({ id, ...rec }));
   const creditedProjectIds = new Set(creditedProjects.map(p => p.id));
 
   const dimensions = FOURTEEN_COMPETENCY_DIMENSIONS.map(dim => {
-    const matchingProjects = creditedProjects.filter(p => dim.projects.includes(p.id));
-    const baseEntry = dim.rubricKey ? base8[dim.rubricKey] : null;
-    const baseScore = (baseEntry && baseEntry.status === 'Assessed' && typeof baseEntry.score === 'number') ? baseEntry.score : null;
+    const baseEntry = dim.base8Name ? base8ByName.get(dim.base8Name) : null;
+    const baseScore = (baseEntry && baseEntry.status === 'Assessed' && typeof baseEntry.score === 'number')
+      ? baseEntry.score
+      : null;
 
+    // Only match credited projects that specifically belong to this dimension AND (if requiredMode is set) match mode
+    const matchingProjects = creditedProjects.filter(p => {
+      if (!dim.projects.includes(p.id)) return false;
+      if (dim.requiredMode && p.assessmentMode && p.assessmentMode !== dim.requiredMode) return false;
+      return true;
+    });
+
+    // Strict per-dimension score: prefer base8 rubric when mapped; otherwise explicit credited project score (NEVER ?? 85!)
     let score = baseScore;
-    let evidenceCount = matchingProjects.length + (baseScore !== null ? 1 : 0);
-    let evidenceSource = baseScore !== null ? 'Verified Challenge Rubric' : (matchingProjects.length > 0 ? 'Credited Verification Project' : 'None');
+    let evidenceCount = (baseScore !== null ? 1 : 0) + matchingProjects.length;
+    let evidenceSource = baseScore !== null ? 'Verified Challenge Rubric' : 'None';
     let lastVerifiedTime = matchingProjects[0]?.verifiedAt || matchingProjects[0]?.completedAt || null;
 
     if (score === null && matchingProjects.length > 0) {
-      const avg = Math.round(matchingProjects.reduce((s, p) => s + (p.score ?? 85), 0) / matchingProjects.length);
-      score = Math.min(100, avg);
+      const avg = Math.round(matchingProjects.reduce((s, p) => s + p.score, 0) / matchingProjects.length);
+      score = Math.max(0, Math.min(100, avg));
+      evidenceSource = `Verified Project (${matchingProjects.map(p => p.id).join(', ')})`;
+    }
+
+    // Functional Coverage strictly stays Not Assessed unless explicit IEEE coverage evidence exists
+    if (dim.id === 'functional-coverage' && score === null) {
+      evidenceCount = 0;
+      evidenceSource = 'None';
     }
 
     const assessed = score !== null;
@@ -68,27 +145,38 @@ export function computeFourteenDimensionCompetency(progress = {}) {
       applicableProjects: dim.projects.map(pid => VERIFICATION_PROJECTS.find(vp => vp.id === pid)?.name || pid),
       weaknessAnalysis: !assessed ? '尚未評量（不得視為能力不足）' : (score < 70 ? '分數低於 70%，建議補強對應實驗與錯題' : '目前表現穩健'),
       suggestedImprovement: !assessed
-        ? (dim.projects.length ? `完成對應獨立專案（${dim.projects[0]}）以取得實作證據` : '需於支援完整 SV/UVM 模擬器之環境取得實作證據')
+        ? (dim.projects.length ? `完成具核驗來源之獨立專案（${dim.projects[0]}）以取得實作證據` : '需於支援對應檢核或完整 SV/UVM 模擬器之環境取得實作證據')
         : '持續累積多專案跨種子回歸證據',
       missingEvidence: !assessed ? ['尚無經核驗之獨立實作或專案證據'] : [],
       confidence: !assessed ? 'None' : (evidenceCount >= 2 ? 'High' : 'Moderate'),
     };
   });
 
-  // Determine internal Level 0..5 conservatively
+  const assessedDimensions = dimensions.filter(d => d.status === 'Assessed');
   const hasQuiz = Object.keys(progress.quizzes || {}).length > 0 || Boolean(progress.diagnosticResult);
   const hasGuidedOrDebug = Object.keys(progress.labExecutions || {}).length > 0 || Object.keys(progress.bugHuntSolved || {}).length > 0;
+  const finalVerified = isVerifiedFinalAssessment(progress.finalAssessment, options);
+
+  // Strict P0-02 Level 0..5 progression (Self-Reported projects NEVER qualify for Level 3..5!)
   let levelNum = 0;
-  if (creditedProjectIds.has('mini-soc-v1') && creditedProjects.length >= 2) levelNum = 5;
-  else if (creditedProjects.length >= 2) levelNum = 4;
-  else if (creditedProjects.length >= 1) levelNum = 3;
-  else if (hasGuidedOrDebug) levelNum = 2;
-  else if (hasQuiz) levelNum = 1;
+  if (creditedProjectIds.has('mini-soc-v1') && finalVerified && assessedDimensions.length >= 4) {
+    levelNum = 5;
+  } else if (creditedProjectIds.size >= 2 && assessedDimensions.length >= 3) {
+    levelNum = 4;
+  } else if (creditedProjectIds.size >= 1) {
+    levelNum = 3;
+  } else if (hasGuidedOrDebug) {
+    levelNum = 2;
+  } else if (hasQuiz) {
+    levelNum = 1;
+  }
 
   return {
     dimensions,
-    assessedCount: dimensions.filter(d => d.status === 'Assessed').length,
+    assessedCount: assessedDimensions.length,
     totalDimensions: dimensions.length,
+    creditedProjectCount: creditedProjectIds.size,
+    finalAssessmentVerified: finalVerified,
     assessmentLevel: ASSESSMENT_LEVELS[levelNum],
     levelDisclaimer: ASSESSMENT_LEVEL_DISCLAIMER,
   };

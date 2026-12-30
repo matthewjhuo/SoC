@@ -269,11 +269,11 @@ assert.ok((diagUniqueLongest / 20) * 100 <= 35, `Diagnostic bank Unique Longest 
     completed: { 'fnd-ch1': true },
     quizzes: { 'fnd-ch1': { first: { score: 5, total: 5 }, latest: { score: 5, total: 5 }, best: { score: 5, total: 5 }, attempts: 1 } },
     labExecutions: {
-      'fnd-ch1': { status: 'PASS', simulator: 'Icarus Verilog 12.0', passLine: 'PASS: verified', executedAt: '2026-12-28T00:00:00Z' },
+      'fnd-ch1': { status: 'PASS', provenance: 'Local Simulation Verified', simulator: 'Icarus Verilog 12.0', passLine: 'PASS: verified', executedAt: '2026-12-28T00:00:00Z' },
     },
     bugHuntSolved: { 'bug-1': true },
     protocolsMastered: { 'spi': true },
-    projectEvidence: { 'apb-spi': { status: 'completed', title: 'APB-to-SPI' } },
+    projectEvidence: { 'apb-spi': { status: 'completed', title: 'APB-to-SPI', provenance: 'Local Simulation Verified', creditGranted: true } },
   };
   const layers = computeFourLayerProgress(withLab, graph, foundationPath.id);
   assert.equal(layers.fiveEvidenceModel.labExecutionEvidence.executedLabsInPath, 1);

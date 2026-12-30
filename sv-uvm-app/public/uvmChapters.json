@@ -69,11 +69,11 @@
         "options": [
           "兩個 Test 會同時由 Factory 建立並於 `run_phase` 以平行執行緒運行",
           "編譯或 Elaboration 階段會直接報錯，禁止同時提供預設名稱與命令列參數",
-          "命令列 `+UVM_TESTNAME` 優先，會建立 `err_test` 為 `uvm_test_top`",
+          "命令列 `+UVM_TESTNAME` 優先",
           "程式碼中寫死的 `\"hello_test\"` 優先權較高，執行期會忽略命令列參數"
         ],
         "answer": 2,
-        "explanation": "IEEE 1800.2 規定 `+UVM_TESTNAME` 命令列選項優先於 `run_test()` 傳入的預設字串參數，這讓工程師能「一次編譯、多次執行不同測試」。"
+        "explanation": "IEEE 1800.2 規定 `+UVM_TESTNAME` 命令列選項優先於 `run_test()` 傳入的預設字串參數，這讓工程師能「一次編譯、多次執行不同測試」。（完整細節：會建立 `err_test` 為 `uvm_test_top`）"
       },
       {
         "question": "若在 `hello_test` 的 `run_phase` 中直接寫 `#50ns;` 卻忘記呼叫 `phase.raise_objection(this)`，模擬會出現什麼現象？",
@@ -125,10 +125,10 @@
           "透過 `uvm_analysis_port` 在每個時脈沿將硬體腳位訊號廣播給 Driver 與 Monitor",
           "在 `uvm_driver` 與 `uvm_monitor` 類別內部直接實例化對應的 `interface` 實體",
           "使用 `$root` 全域階層路徑在 `uvm_sequence` 的 `body()` 內直接驅動 DUT 訊號",
-          "由 `tb_top` 以 `uvm_config_db::set()` 存入 `virtual if`，再於 `build_phase` 取出"
+          "由 `tb_top` 以 `uvm_config_db::set()` 存入 `virtual if`"
         ],
         "answer": 3,
-        "explanation": "SystemVerilog 類別無法直接實例化硬體 `interface`，必須使用 `virtual interface` 句柄並透過 `uvm_config_db` 注入，以維持高度可複用性。"
+        "explanation": "SystemVerilog 類別無法直接實例化硬體 `interface`，必須使用 `virtual interface` 句柄並透過 `uvm_config_db` 注入，以維持高度可複用性。（完整細節：再於 `build_phase` 取出）"
       },
       {
         "question": "以下哪個巨集用於將 `hello_env`（繼承自 `uvm_env`）正確註冊至 UVM Factory？",
@@ -219,11 +219,11 @@
         "options": [
           "永遠依照在父類別中宣告子元件變數的程式碼行號由上而下執行",
           "每次執行模擬時由 UVM 排程器依隨機種子重新打亂同層執行順序",
-          "依實例名稱字典順序（Associative Array key 排序）遍歷",
+          "依實例名稱字典順序遍歷",
           "依照各子元件類別名稱字串長度由短至長依序執行 `build_phase`"
         ],
         "answer": 2,
-        "explanation": "`uvm_component` 內部以 `uvm_component m_children[string]` 關聯陣列儲存子元件，SystemVerilog 關聯陣列以字串鍵值（ASCII 字典序）遍歷，因此同層元件依名稱字母序執行。"
+        "explanation": "`uvm_component` 內部以 `uvm_component m_children[string]` 關聯陣列儲存子元件，SystemVerilog 關聯陣列以字串鍵值（ASCII 字典序）遍歷，因此同層元件依名稱字母序執行。（完整細節：Associative Array key 排序）"
       },
       {
         "question": "下列哪個敘述正確說明了「為什麼所有 `uvm_component` 必須在 `build_phase` 結束前建立完成」？",
@@ -391,11 +391,11 @@
         "options": [
           "UVM 基底類別會在 `do_copy()` 返回後自動偵測並補呼叫父類別的 `do_copy()`",
           "僅有 `do_print()` 與 `sprint()` 輸出表格會缺少父類欄位，實際資料複製不受影響",
-          "僅新欄位 `pstrb` 會被複製，父類的 `paddr`/`pwdata`/`pwrite` 皆未複製",
+          "僅新欄位 `pstrb` 會被複製",
           "編譯階段會立即報錯，IEEE 1800 規定覆寫虛擬方法必須顯式呼叫 `super`"
         ],
         "answer": 2,
-        "explanation": "遺漏 `super.do_copy(rhs)` 或 `super.do_compare(rhs, comparer)` 是手寫 `do_*` 最常見的失誤，務必養成第一行立即呼叫 `super.do_*` 的肌肉記憶。"
+        "explanation": "遺漏 `super.do_copy(rhs)` 或 `super.do_compare(rhs, comparer)` 是手寫 `do_*` 最常見的失誤，務必養成第一行立即呼叫 `super.do_*` 的肌肉記憶。（完整細節：父類的 `paddr`/`pwdata`/`pwrite` 皆未複製）"
       },
       {
         "question": "某 APB transaction 有 `pwrite`、`pwdata` 與 `prdata` 欄位；寫入時只有 `pwdata` 有效，讀取時只有 `prdata` 有效。相較於無條件比對所有欄位的 Field Macros，手寫 `do_compare()` 可優雅實現什麼能力？",
@@ -403,10 +403,10 @@
           "免除 Factory 註冊",
           "可以不用宣告 `new()` 建構子",
           "自動幫交易產生隨機化約束",
-          "依據 `pwrite` 值進行條件性欄位比對（寫入交易忽略 `prdata`、讀取交易忽略 `pwdata`），避免無關雜訊欄位造成假失配"
+          "依據 `pwrite` 值進行條件性欄位比對"
         ],
         "answer": 3,
-        "explanation": "真實協定中大量欄位具有條件有效性（例如讀取時 `wdata` 無意義、錯誤回應時 `rdata` 無意義），手寫 `do_compare()` 能精準表達協定語意！"
+        "explanation": "真實協定中大量欄位具有條件有效性（例如讀取時 `wdata` 無意義、錯誤回應時 `rdata` 無意義），手寫 `do_compare()` 能精準表達協定語意！（完整細節：寫入交易忽略 `prdata`、讀取交易忽略 `pwdata`；避免無關雜訊欄位造成假失配）"
       },
       {
         "question": "在日常列印交易除錯 Log 時，相較於 `tx.sprint()`（會印出十幾行冗長表格），為什麼許多團隊要求所有 Transaction 都實作 `convert2string()`？",
@@ -579,28 +579,28 @@
         "question": "某衍生 UVM test 的 run_phase 先呼叫 `phase.raise_objection(this)`，接著呼叫 `super.run_phase(phase)`；基底 run_phase 內也有一對 raise/drop，最後衍生 test 再呼叫 `phase.drop_objection(this)`。同一元件巢狀舉起兩次 objection 是否合法？",
         "options": [
           "會導致模擬時間加倍變成 50ns",
-          "完全合法！Objection 採用參考計數器（0 -> 1 -> 2 -> 1 -> 0），只要每次 `raise` 都有對應的 `drop` 歸零即可安全結束",
+          "完全合法，Objection 採用參考計數器",
           "第二次 `raise_objection` 會自動清除第一次",
           "不合法，同一個元件不能連續舉起兩次 Objection"
         ],
         "answer": 1,
-        "explanation": "Objection 是嚴格的計數器機制，支援同一元件或父子方法內多層巢狀成對舉起與降下。"
+        "explanation": "Objection 是嚴格的計數器機制，支援同一元件或父子方法內多層巢狀成對舉起與降下。（完整細節：0 -> 1 -> 2 -> 1 -> 0；只要每次 `raise` 都有對應的 `drop` 歸零即可安全結束）"
       },
       {
         "question": "在 `uvm_info(\"HELLO\", \"訊息內容\", UVM_LOW)` 的三個引數中，第一個字串 `\"HELLO\"` 代表什麼，以及為何不建議全部都寫死成 `\"MY_MSG\"`？",
         "options": [
           "它代表該元件的實例名稱，傳入不同字串會同步覆寫 `get_name()` 的回傳值",
           "它用來指定模擬器將該訊息自動導向輸出的獨立日誌檔案名稱與副檔名",
-          "它是 Message ID，可依模組精準過濾 Verbosity、分流寫檔或供 Catcher 攔截",
+          "它是 Message ID",
           "它僅作為文字對齊的填充標籤，不會影響 UVM Report Server 的任何過濾行為"
         ],
         "answer": 2,
-        "explanation": "規劃清晰的 Message ID 命名規範（如 `APB_DRV`、`DMA_SB`、`RAL_PRED`）是大型 SoC 驗證環境可除錯性的關鍵。"
+        "explanation": "規劃清晰的 Message ID 命名規範（如 `APB_DRV`、`DMA_SB`、`RAL_PRED`）是大型 SoC 驗證環境可除錯性的關鍵。（完整細節：可依模組精準過濾 Verbosity、分流寫檔或供 Catcher 攔截）"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "Matthew Jhuo",
-    "reviewedAt": "2026-12-29",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
   },
   {
@@ -772,16 +772,16 @@
         "options": [
           "在 Monitor 的取樣迴圈前後插入固定 `#1ns` 延遲以避開時脈正緣更新",
           "將頂層時脈週期放慢十倍，讓所有組合邏輯在下一拍來臨前有足夠時間收斂",
-          "於 `reg_if` 定義 `drv_cb`/`mon_cb` clocking block，以明確 Skew 消除競爭",
+          "於 `reg_if` 定義 `drv_cb`/`mon_cb` clocking block",
           "在 `reg_scoreboard` 內將前兩筆重置後的交易加入忽略清單以避免誤報失配"
         ],
         "answer": 2,
-        "explanation": "Clocking Block 是 SystemVerilog 專為同步介面消除 Race Condition 設計的標準機制，永遠比手塞 `#1` 延遲更可靠！"
+        "explanation": "Clocking Block 是 SystemVerilog 專為同步介面消除 Race Condition 設計的標準機制，永遠比手塞 `#1` 延遲更可靠！（完整細節：以明確 Skew 消除競爭）"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "Matthew Jhuo",
-    "reviewedAt": "2026-12-29",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
   },
   {
@@ -816,13 +816,13 @@
       {
         "question": "關於 `uvm_object` 的 `copy()` 與 `clone()` 兩者最大的操作差異為何？",
         "options": [
-          "`copy()` 寫入既有目標實例；`clone()` 新建實例再複製，回傳 `uvm_object` 需 `$cast`",
+          "`copy()` 寫入既有目標實例",
           "`copy()` 會重新配置物件並改變 `get_inst_id()`，`clone()` 則沿用原物件實例識別碼",
           "兩者行為完全相同，且 `clone()` 會自動回傳衍生類別型別而不需要以 `$cast` 轉型",
           "`clone()` 僅複製頂層物件參考屬於淺拷貝，`copy()` 則會遞迴複製所有巢狀成員屬深拷貝"
         ],
         "answer": 0,
-        "explanation": "`clone()` 等同於 `create()` + `copy()`；若直接對尚未建立（`null`）的物件呼叫 `obj3.copy(obj1)` 會立刻觸發空指標崩潰！"
+        "explanation": "`clone()` 等同於 `create()` + `copy()`；若直接對尚未建立（`null`）的物件呼叫 `obj3.copy(obj1)` 會立刻觸發空指標崩潰！（完整細節：`clone()` 新建實例再複製，回傳 `uvm_object` 需 `$cast`）"
       },
       {
         "question": "為什麼 `uvm_object` 在宣告時被標記為 `virtual class uvm_object extends uvm_void;`？",
@@ -860,18 +860,18 @@
       {
         "question": "當對 `uvm_object` 呼叫 `obj.sprint()` 與 `obj.print()` 時，兩者有何差異？",
         "options": [
-          "`print()` 直接印至標準輸出；`sprint()` 回傳格式化字串供 `uvm_info` 受 Verbosity 控制",
+          "`print()` 直接印至標準輸出",
           "`sprint()` 會將格式化結果直接寫入獨立文字日誌檔，`print()` 則只輸出至終端機",
           "`print()` 預設以十六進位表格輸出所有欄位，`sprint()` 則以十進位單行格式輸出",
           "`sprint()` 為追求效能僅輸出前四個關鍵欄位，`print()` 才會遞迴展開所有巢狀物件"
         ],
         "answer": 0,
-        "explanation": "實務上強烈推薦使用 `` `uvm_info(ID, obj.sprint(), UVM_HIGH) `` 而非直接呼叫 `obj.print()`，避免在低 Verbosity 回歸時產生無法關掉的雜訊輸出！"
+        "explanation": "實務上強烈推薦使用 `` `uvm_info(ID, obj.sprint(), UVM_HIGH) `` 而非直接呼叫 `obj.print()`，避免在低 Verbosity 回歸時產生無法關掉的雜訊輸出！（完整細節：`sprint()` 回傳格式化字串供 `uvm_info` 受 Verbosity 控制）"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "Matthew Jhuo",
-    "reviewedAt": "2026-12-29",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
   },
   {
@@ -928,13 +928,13 @@
       {
         "question": "在 `reg_tx_pro` 中對預設比例約束加上 `soft` 關鍵字（`soft wr_en dist { ... };`）的實務好處是什麼？",
         "options": [
-          "定向 Sequence 以 inline 硬約束覆寫邊界情境時，`soft` 約束會自動讓位不衝突",
+          "定向 Sequence 以 inline 硬約束覆寫邊界情境時",
           "讓該約束在未顯式啟用時保持關閉，避免影響預設隨機化分布與求解速度",
           "讓求解器在 `copy()` 與 `clone()` 期間跳過約束複製，藉此加速交易建構效能",
           "當隨機數命中邊界位址時，自動停用同一類別內的硬約束 `c_rw_mutex` 以便注入錯誤"
         ],
         "answer": 0,
-        "explanation": "把「預設偏好」寫成 `soft` 約束、把「協議鐵律（如 `wr_en ^ rd_en`）」寫成硬約束，是撰寫高彈性 VIP Transaction 的黃金準則！"
+        "explanation": "把「預設偏好」寫成 `soft` 約束、把「協議鐵律（如 `wr_en ^ rd_en`）」寫成硬約束，是撰寫高彈性 VIP Transaction 的黃金準則！（完整細節：`soft` 約束會自動讓位不衝突）"
       },
       {
         "question": "若某次測試想刻意測試「DUT 在非法同時拉高 `wr_en == 1 && rd_en == 1` 時是否會正確報錯」，在不改動 `reg_tx_pro` 原始碼的前提下該如何突破硬約束 `c_rw_mutex`？",
@@ -959,9 +959,9 @@
         "explanation": "這是一個極佳的實戰細節：激勵欄位用 `bit`，而用來承接硬體回傳訊號的欄位（如 `rdata`）若改用 `logic` 就能完整保留 RTL 漏重置產生的 `X` 態給 Scoreboard 抓出來！"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "Matthew Jhuo",
-    "reviewedAt": "2026-12-29",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
   },
   {
@@ -996,24 +996,24 @@
       {
         "question": "在 `uvm_component` 建構子中，兩個標準參數 `(string name, uvm_component parent)` 之中，`parent` 參數扮演什麼決定性角色？",
         "options": [
-          "將本元件註冊掛載到父元件的 `m_children` 樹狀結構中，決定 `get_full_name()` 階層路徑、`uvm_config_db` 搜尋範圍與 Phase 遍歷順序",
+          "將本元件註冊掛載到父元件的 `m_children` 樹狀結構中",
           "指定該元件的 `virtual interface`",
           "決定該元件的隨機化種子",
           "僅供印出註解使用"
         ],
         "answer": 0,
-        "explanation": "正是 `parent` 指標串起整棵從 `uvm_root` 到葉節點的元件拓撲樹，也是 `uvm_component` 與 `uvm_object` 最顯著的結構差異。"
+        "explanation": "正是 `parent` 指標串起整棵從 `uvm_root` 到葉節點的元件拓撲樹，也是 `uvm_component` 與 `uvm_object` 最顯著的結構差異。（完整細節：決定 `get_full_name()` 階層路徑、`uvm_config_db` 搜尋範圍與 Phase 遍歷順序）"
       },
       {
         "question": "若想從 `manager_comp` 查詢其下名為 `\"w0\"` 的子元件是否存在，並動態取得該子元件句柄，應使用哪組 `uvm_component` API？",
         "options": [
           "`uvm_factory::find(\"w0\")`",
-          "`has_child(\"w0\")` 與 `get_child(\"w0\")`（或跨多層用 `lookup(\"sub.w0\")`）",
+          "`has_child(\"w0\")` 與 `get_child(\"w0\")`",
           "`uvm_config_db::get(\"w0\")`",
           "`get_type_name(\"w0\")`"
         ],
         "answer": 1,
-        "explanation": "`has_child()` 與 `get_child()` 查詢直接子節點；`lookup()` 則支援以點號分隔的相對路徑（如 `\"m_agt.m_drv\"`）向下搜尋多層。"
+        "explanation": "`has_child()` 與 `get_child()` 查詢直接子節點；`lookup()` 則支援以點號分隔的相對路徑（如 `\"m_agt.m_drv\"`）向下搜尋多層。（完整細節：或跨多層用 `lookup(\"sub.w0\")`）"
       },
       {
         "question": "呼叫 `uvm_component::get_depth()` 時，頂層 `uvm_top` (`uvm_root`)、`uvm_test_top` 與 `uvm_test_top.m_env` 回傳的樹深度數值依序為何？",
@@ -1032,26 +1032,26 @@
           "因為 SystemVerilog 禁止複製有 `task` 的類別",
           "因為 `uvm_component` 沒有繼承 `uvm_object`",
           "其實可以自由 `clone()` Driver 並立即使用",
-          "因為驗證元件代表的是靜態硬體拓撲結構（綁定 TLM 連線、Phase 與唯一定址路徑），在語意與架構上不允許被隨意複製克隆"
+          "因為驗證元件代表的是靜態硬體拓撲結構，在語意與架構上不允許被隨意複製克隆"
         ],
         "answer": 3,
-        "explanation": "`uvm_component` 覆寫了 `clone()` 直接報 `UVM_ERROR: clone() is not supported for uvm_component`，強制所有元件必須在 `build_phase` 經由 Factory 建立。"
+        "explanation": "`uvm_component` 覆寫了 `clone()` 直接報 `UVM_ERROR: clone() is not supported for uvm_component`，強制所有元件必須在 `build_phase` 經由 Factory 建立。（完整細節：綁定 TLM 連線、Phase 與唯一定址路徑）"
       },
       {
         "question": "在 `uvm_component` 中，名稱帶有 `_hier` 後綴的方法（如 `set_report_verbosity_level_hier(UVM_HIGH)`）與一般版本（`set_report_verbosity_level`）的差別為何？",
         "options": [
-          "`_hier` 版本會遞迴套用到「本元件以及其下所有子孫元件」；不帶 `_hier` 的版本僅影響當前單一元件本身",
+          "`_hier` 版本會遞迴套用到「本元件以及其下所有子孫元件」",
           "`_hier` 版本只套用於 `uvm_top`",
           "兩者效果完全相同",
           "`_hier` 版本會在 `build_phase` 前自動生效"
         ],
         "answer": 0,
-        "explanation": "在 `end_of_elaboration_phase` 對某個子系統 `m_dma_env` 呼叫 `set_report_verbosity_level_hier(UVM_DEBUG)`，即可一鍵打開該子系統全體元件的除錯訊息！"
+        "explanation": "在 `end_of_elaboration_phase` 對某個子系統 `m_dma_env` 呼叫 `set_report_verbosity_level_hier(UVM_DEBUG)`，即可一鍵打開該子系統全體元件的除錯訊息！（完整細節：不帶 `_hier` 的版本僅影響當前單一元件本身）"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "matthewjhuo",
-    "reviewedAt": "2026-12-02",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
@@ -1087,11 +1087,11 @@
         "options": [
           "獨立的 `uvm_report_handler`",
           "TLM Analysis Port",
-          "交易生命週期時間戳記（`begin_tr()` / `end_tr()` / `accept_tr()`）與波形交易紀錄（Transaction Recording）支援",
+          "交易生命週期時間戳記與波形交易紀錄支援",
           "元件樹 `parent` 指標與 `build_phase`"
         ],
         "answer": 2,
-        "explanation": "`uvm_transaction` 專為表達「具起始與結束時間的硬體匯流排交易」而設計，支援波形檢視器直接繪製高階 Transaction 泡泡圖！"
+        "explanation": "`uvm_transaction` 專為表達「具起始與結束時間的硬體匯流排交易」而設計，支援波形檢視器直接繪製高階 Transaction 泡泡圖！（完整細節：`begin_tr()` / `end_tr()` / `accept_tr()`；Transaction Recording）"
       },
       {
         "question": "若想對一個 `uvm_object` 實例（例如 `cfg_obj`）呼叫 `cfg.set_report_verbosity_level(UVM_HIGH)`，編譯時會發生什麼事？",
@@ -1138,9 +1138,9 @@
         "explanation": "`uvm_transaction::is_active()` 在 `begin_tr()` 呼叫後至 `end_tr()` 呼叫前會回傳 `1`，可用於監控正在飛行中的交易狀態。"
       }
     ],
-    "editorialStatus": "approved",
-    "reviewedBy": "matthewjhuo",
-    "reviewedAt": "2026-12-02",
+    "editorialStatus": "pending-originality-review",
+    "reviewedBy": null,
+    "reviewedAt": null,
     "rightsBasis": "Independently authored lab, diagram, and quiz reviewed against IEEE 1800.2 / UVM 1.2; 0 overlap against historical baseline"
   },
   {
@@ -1174,13 +1174,13 @@
       {
         "question": "關於 `uvm_root` 的實例化方式，下列敘述何者正確？",
         "options": [
-          "`uvm_root` 採用嚴格 Singleton 單例設計，全平台有且僅有一個實例，應透過 `uvm_root::get()`（或內建常數句柄 `uvm_top`）存取",
+          "`uvm_root` 採用嚴格 Singleton 單例設計，全平台有且僅有一個實例",
           "`uvm_root` 繼承自 `uvm_object` 而非 `uvm_component`",
           "使用者可以在每個 `uvm_env` 裡各建立一個 `uvm_root`",
-          "`uvm_root` 必須用 `type_id::create(\"uvm_top\", null)` 建立，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "`uvm_root` 必須用 `type_id::create(\"uvm_top\", null)` 建立"
         ],
         "answer": 0,
-        "explanation": "`uvm_root` 自身繼承自 `uvm_component` 且為單例，作為整棵驗證平台階層樹的唯一根節點。（補充：建構子為 `protected`）"
+        "explanation": "`uvm_root` 自身繼承自 `uvm_component` 且為單例，作為整棵驗證平台階層樹的唯一根節點。（完整細節：建構子為 `protected`；或內建常數句柄 `uvm_top`；應透過 `uvm_root::get()`存取）"
       },
       {
         "question": "在大型 SoC 驗證中，如果想一次找出全平台所有實例名稱結尾為 `_drv` 的 Driver 元件清單，`uvm_root` 提供的哪個標準方法最方便？",
@@ -1188,7 +1188,7 @@
           "`uvm_factory::get().find_all(\"*_drv\")`",
           "`uvm_root::get().find_all(\"*_drv\", comp_q)`",
           "`uvm_config_db::find(\"*_drv\")`",
-          "`uvm_root::get().print_topology(\"*_drv\")`，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "`uvm_root::get().print_topology(\"*_drv\")`"
         ],
         "answer": 1,
         "explanation": "`find(string comp_match)` 回傳單一匹配元件（若命中多於一個會報警告）；`find_all(string comp_match, ref uvm_component comps[$])` 則將全部匹配元件填入佇列。"
@@ -1196,13 +1196,13 @@
       {
         "question": "在 `uvm_root::set_timeout(500us, 0)` 中，第二個布林參數 `overridable` 設為 `0` 代表什麼意思？",
         "options": [
-          "停用 Timeout 功能，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "停用 Timeout 功能",
           "超時後自動重跑測試",
-          "鎖定此 500us 上限，即使模擬命令列傳入 `+UVM_TIMEOUT=2ms` 也**無法覆蓋**它",
+          "鎖定此 500us 上限",
           "將時間單位強制改成 ps"
         ],
         "answer": 2,
-        "explanation": "將 `overridable` 設為 `1` 可在遇到大型壓力測試時，直接透過命令列 `+UVM_TIMEOUT=<time>,YES` 彈性放寬時限而免重編。（補充：通常建議設為 `1` 保留命令列彈性）"
+        "explanation": "將 `overridable` 設為 `1` 可在遇到大型壓力測試時，直接透過命令列 `+UVM_TIMEOUT=<time>,YES` 彈性放寬時限而免重編。（完整細節：通常建議設為 `1` 保留命令列彈性；即使模擬命令列傳入 `+UVM_TIMEOUT=2ms` 也**無法覆蓋**它）"
       },
       {
         "question": "如果開發者在 `tb_top` 的 `run_test()` 後面還寫了自訂的收尾統計檢查碼（例如檢查外部 DPI 檔案完整性），卻發現永遠執行不到 `run_test()` 下一行，原因與解法為何？",
@@ -1210,10 +1210,10 @@
           "必須把程式碼改寫在 `always` 裡",
           "因為 `initial` 區塊不能寫超過兩行",
           "因為 `run_test()` 永遠不會結束",
-          "因為 `uvm_root::finish_on_completion` 預設為 `1`，UVM 結束後直接呼叫 `$finish` 結束模擬；將 `uvm_root::get().finish_on_completion = 0;` 後 `run_test()` 才會正常返回到下一行"
+          "因為 `uvm_root::finish_on_completion` 預設為 `1`"
         ],
         "answer": 3,
-        "explanation": "關閉 `finish_on_completion` 後控制權會交還給 `tb_top` 繼續執行，適合整合外部協同模擬（Co-simulation）或客製清理程序。"
+        "explanation": "關閉 `finish_on_completion` 後控制權會交還給 `tb_top` 繼續執行，適合整合外部協同模擬（Co-simulation）或客製清理程序。（完整細節：將 `uvm_root::get().finish_on_completion = 0;` 後 `run_test()` 才會正常返回到下一行；UVM 結束後直接呼叫 `$finish` 結束模擬）"
       },
       {
         "question": "在一個尚未設定 `parent` 的頂層元件中呼叫 `uvm_component::new(\"my_comp\", null)` 時，它最終會被掛在誰的底下？",
@@ -1224,7 +1224,7 @@
           "編譯階段會報錯"
         ],
         "answer": 0,
-        "explanation": "`uvm_component::new()` 內部若發現 `parent == null`（且自己不是 `uvm_root`），會自動將 `m_parent` 設為 `uvm_root::get()`！（補充：`uvm_top`）"
+        "explanation": "`uvm_component::new()` 內部若發現 `parent == null`（且自己不是 `uvm_root`），會自動將 `m_parent` 設為 `uvm_root::get()`！（完整細節：`uvm_top`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -1447,18 +1447,18 @@
           "`uvm_default_line_printer`（單行）"
         ],
         "answer": 2,
-        "explanation": "UVM 全域 `uvm_default_printer` 預設指向 `uvm_default_table_printer`，可隨時傳入 `uvm_default_tree_printer` 或 `uvm_default_line_printer` 切換格式。（補充：表格對齊，包含 Name / Type / Size / Value 四欄）"
+        "explanation": "UVM 全域 `uvm_default_printer` 預設指向 `uvm_default_table_printer`，可隨時傳入 `uvm_default_tree_printer` 或 `uvm_default_line_printer` 切換格式。（完整細節：表格對齊，包含 Name / Type / Size / Value 四欄）"
       },
       {
         "question": "假設一個乙太網路封包物件裡包含一個 1500-byte 的動態陣列 `payload[]`，如何防止 `obj.sprint()` 把 1500 行資料全印出來洗爆 Log 檔？",
         "options": [
           "無法限制陣列列印行數",
-          "只能把 `payload` 加上 `UVM_NOPRINT` 完全不印，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "只能把 `payload` 加上 `UVM_NOPRINT` 完全不印",
           "把 `payload` 改成靜態陣列",
           "設定 `printer.knobs.begin_elements = 4; printer.knobs.end_elements = 4;`"
         ],
         "answer": 3,
-        "explanation": "`knobs.begin_elements` 與 `knobs.end_elements`（預設各為 5）是控制大型陣列列印長度的貼心內建機制！（補充：只顯示陣列開頭與結尾各 4 個元素，中間以 `...` 省略）"
+        "explanation": "`knobs.begin_elements` 與 `knobs.end_elements`（預設各為 5）是控制大型陣列列印長度的貼心內建機制！（完整細節：只顯示陣列開頭與結尾各 4 個元素，中間以 `...` 省略）"
       },
       {
         "question": "想要把整個交易物件壓縮成「單行（Single Line）」放進 `` `uvm_info `` 以便日後用 `grep` 快速檢索大量交易紀錄，最省事的內建列印器是哪一個？",
@@ -1469,18 +1469,18 @@
           "`uvm_default_tree_printer`"
         ],
         "answer": 0,
-        "explanation": "`uvm_default_line_printer` 會把整個物件所有欄位以 `{ field1: val1 field2: val2 }` 單行格式輸出，兼顧零手寫成本與緊湊度。（補充：或自行覆寫 `convert2string()`）"
+        "explanation": "`uvm_default_line_printer` 會把整個物件所有欄位以 `{ field1: val1 field2: val2 }` 單行格式輸出，兼顧零手寫成本與緊湊度。（完整細節：或自行覆寫 `convert2string()`）"
       },
       {
         "question": "在 `uvm_printer_knobs` 中，設定 `printer.knobs.depth = 1;` 的效果為何？",
         "options": [
-          "將所有數字縮排 1 個空白，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "將所有數字縮排 1 個空白",
           "限制巢狀子物件展開的遞迴深度最多 1 層",
           "只列印 1 個欄位就停止",
           "只印出十進位數字"
         ],
         "answer": 1,
-        "explanation": "`knobs.depth` 預設為 `-1`（無限深度展開）；設為正整數 `N` 時只展開至第 `N` 層子物件，非常適合檢視大型複雜階層。（補充：避免多層嵌套的大型 Config 或 Env 物件無止盡展開）"
+        "explanation": "`knobs.depth` 預設為 `-1`（無限深度展開）；設為正整數 `N` 時只展開至第 `N` 層子物件，非常適合檢視大型複雜階層。（完整細節：避免多層嵌套的大型 Config 或 Env 物件無止盡展開）"
       },
       {
         "question": "在 IEEE 1800.2 中，當 `obj.print()` 被呼叫時，UVM 底層依序會自動觸發物件內的哪個虛擬方法，讓不使用 Field Macros 的類別也能完整參與 Table / Tree / Line 列印？",
@@ -1488,10 +1488,10 @@
           "`report_phase()`",
           "`do_record()`",
           "`do_print(uvm_printer printer)`",
-          "`convert2string()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "`convert2string()`"
         ],
         "answer": 2,
-        "explanation": "`do_print(uvm_printer printer)` 與三大內建列印器完全相容；而 `convert2string()` 則需由使用者自行在 `` `uvm_info `` 中主動呼叫。（補充：內部呼叫 `printer.print_field_int()` / `print_string()` / `print_object()`）"
+        "explanation": "`do_print(uvm_printer printer)` 與三大內建列印器完全相容；而 `convert2string()` 則需由使用者自行在 `` `uvm_info `` 中主動呼叫。（完整細節：內部呼叫 `printer.print_field_int()` / `print_string()` / `print_object()`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -1530,13 +1530,13 @@
       {
         "question": "撰寫一個 UVM 類別時，使用 `` `uvm_object_utils(my_tx) `` 與 `` `uvm_object_utils_begin(my_tx) ... `uvm_object_utils_end `` 的差異為何？",
         "options": [
-          "單行版只做 Factory 註冊；`_begin ... _end` 區塊版則允許在中間夾入 `` `uvm_field_* `` 巨集以自動實作資料操作方法",
+          "單行版只做 Factory 註冊",
           "兩者完全不同，區塊版不會註冊 Factory",
-          "單行版不支援 `type_id::create()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "單行版不支援 `type_id::create()`",
           "區塊版只能用於 `uvm_component`"
         ],
         "answer": 0,
-        "explanation": "兩者都會向 Factory 註冊類別並定義 `type_id`，差別僅在於是否啟用 Field Automation 區塊。（補充：推薦搭配手寫 `do_*` 方法）"
+        "explanation": "兩者都會向 Factory 註冊類別並定義 `type_id`，差別僅在於是否啟用 Field Automation 區塊。（完整細節：推薦搭配手寫 `do_*` 方法；`_begin ... _end` 區塊版則允許在中間夾入 `` `uvm_field_* `` 巨集以自動實作資料操作方法）"
       },
       {
         "question": "對一個 `typedef enum {IDLE, RUN} state_e; state_e st;` 列舉型別欄位使用 Field Macro 註冊時，正確的巨集名稱與引數順序為何？",
@@ -1547,7 +1547,7 @@
           "`` `uvm_field_int(st, UVM_ALL_ON) ``（這只會印出數字而非列舉名）"
         ],
         "answer": 1,
-        "explanation": "`` `uvm_field_enum(T, ARG, FLAG) `` 必須先給型別 `T` 再給變數 `ARG`，如此列印時才能正確顯示可讀的列舉名稱（如 `MODE_BURST`）！（補充：第一個引數為列舉型別名 `state_e`，第二個為欄位名 `st`）"
+        "explanation": "`` `uvm_field_enum(T, ARG, FLAG) `` 必須先給型別 `T` 再給變數 `ARG`，如此列印時才能正確顯示可讀的列舉名稱（如 `MODE_BURST`）！（完整細節：第一個引數為列舉型別名 `state_e`，第二個為欄位名 `st`）"
       },
       {
         "question": "在 `full_macro_tx` 裡同時註冊了 `` `uvm_object_utils_begin(full_macro_tx) ``，卻忘記把結尾寫成 `` `uvm_object_utils_end ``（或誤寫成 `` `uvm_component_utils_end ``），會發生什麼事？",
@@ -1558,13 +1558,13 @@
           "執行期才會報錯"
         ],
         "answer": 2,
-        "explanation": "`_utils_begin` 與 `_utils_end` 本質是展開 `function void __m_uvm_field_automation(...)` 的函式頭與尾，兩者必須嚴格成對出現！（補充：`end` 區塊未正確配對閉合）"
+        "explanation": "`_utils_begin` 與 `_utils_end` 本質是展開 `function void __m_uvm_field_automation(...)` 的函式頭與尾，兩者必須嚴格成對出現！（完整細節：`end` 區塊未正確配對閉合）"
       },
       {
         "question": "針對 SystemVerilog 的 Queue（`bit [7:0] data_q[$]`）、Dynamic Array（`bit [7:0] arr[]`）與 Static Array（`bit [7:0] sarr[4]`），分別對應的 UVM Field Macro 前綴為何？",
         "options": [
           "UVM Field Macros 不支援陣列與佇列",
-          "分別為 `` `uvm_field_q ``、`` `uvm_field_da `` 與 `` `uvm_field_sa ``，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "分別為 `` `uvm_field_q ``、`` `uvm_field_da `` 與 `` `uvm_field_sa ``",
           "一律全部使用 `` `uvm_field_array_int ``",
           "分別為 `` `uvm_field_queue_int ``、`` `uvm_field_array_int `` 與 `` `uvm_field_sarray_int ``"
         ],
@@ -1574,13 +1574,13 @@
       {
         "question": "若一個類別同時使用 `` `uvm_component_utils_begin `` 註冊了整數成員 `int max_cnt;`，且在 `build_phase` 呼叫了 `super.build_phase(phase);`，UVM 會附帶執行什麼額外行為？",
         "options": [
-          "`uvm_component::build_phase` 會自動執行 `apply_config_settings()`，幫你從 `uvm_config_db` 自動尋找同名鍵 `\"max_cnt\"` 並填入該成員變數",
+          "`uvm_component::build_phase` 會自動執行 `apply_config_settings()`",
           "會自動把 `max_cnt` 隨機化",
           "會自動幫元件建立一個 `uvm_driver`",
           "沒有任何額外行為"
         ],
         "answer": 0,
-        "explanation": "這就是為什麼 `uvm_component::build_phase` 建議呼叫 `super.build_phase(phase)`；不過現代最佳實踐更偏好顯式 `uvm_config_db::get()` 以兼顧效能與明確錯誤檢查。（補充：除非該欄位標記了 `UVM_READONLY`）"
+        "explanation": "這就是為什麼 `uvm_component::build_phase` 建議呼叫 `super.build_phase(phase)`；不過現代最佳實踐更偏好顯式 `uvm_config_db::get()` 以兼顧效能與明確錯誤檢查。（完整細節：除非該欄位標記了 `UVM_READONLY`；幫你從 `uvm_config_db` 自動尋找同名鍵 `\"max_cnt\"` 並填入該成員變數）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -1620,18 +1620,18 @@
         "question": "某 UVM 父物件有 deep_child（以 UVM_DEEP 登錄）與 ref_child（以 UVM_REFERENCE 登錄），兩個子物件原值分別為 8'h11 和 8'h22。執行 p2.copy(p1) 後，將 p1.deep_child.val 改成 8'hAA，p1.ref_child.val 改成 8'hBB。此時 p2 兩個子物件的值為何？",
         "options": [
           "兩者都維持 `8'h11` 與 `8'h22`",
-          "`p2.ref_child` 會變成 `null`，同時自動略過 Objection 計數並在零時間直接結束測試",
-          "`p2.deep_child.val == 8'h11`，`p2.ref_child.val == 8'hBB`",
+          "`p2.ref_child` 會變成 `null`",
+          "`p2.deep_child.val == 8'h11`",
           "兩者都變成 `8'hAA` 與 `8'hBB`"
         ],
         "answer": 2,
-        "explanation": "這清楚揭示了 `UVM_DEEP`（遞迴複製子物件內容）與 `UVM_REFERENCE`（僅賦值指標句柄）在記憶體隔離上的本質差異！（補充：深拷貝獨立記憶體）（補充：`UVM_REFERENCE` 僅複製句柄，兩者指向同一子物件，）"
+        "explanation": "這清楚揭示了 `UVM_DEEP`（遞迴複製子物件內容）與 `UVM_REFERENCE`（僅賦值指標句柄）在記憶體隔離上的本質差異！（完整細節：深拷貝獨立記憶體；`UVM_REFERENCE` 僅複製句柄，兩者指向同一子物件！；`p2.ref_child.val == 8'hBB`）"
       },
       {
         "question": "若想讓一個欄位在 `copy()`、`compare()`、`print()`、`pack()` 四項操作中，**只關閉 `pack()` 並以十六進位印出**，以下哪個旗標組合寫法正確？",
         "options": [
           "`UVM_HEX` 單獨使用",
-          "`UVM_DEFAULT & ~UVM_PACK`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`UVM_DEFAULT & ~UVM_PACK`",
           "`UVM_NOPACK` 單獨使用",
           "`UVM_ALL_ON | UVM_NOPACK | UVM_HEX`"
         ],
@@ -1641,13 +1641,13 @@
       {
         "question": "如果在 `uvm_component` 裡使用 `` `uvm_field_int(my_val, UVM_DEFAULT | UVM_READONLY) ``，其中的 `UVM_READONLY` 旗標代表什麼特別含義？",
         "options": [
-          "禁止 `uvm_component::apply_config_settings()`透過 `uvm_config_db` 覆寫該欄位，但不影響在程式碼中手動賦值",
+          "禁止 `uvm_component::apply_config_settings()`透過 `uvm_config_db` 覆寫該欄位",
           "讓該欄位變成 RAL 的 `RO` 欄位",
           "禁止 `print()` 列印該欄位",
-          "讓 SystemVerilog 編譯器把 `my_val` 變成 `const` 變數，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "讓 SystemVerilog 編譯器把 `my_val` 變成 `const` 變數"
         ],
         "answer": 0,
-        "explanation": "`UVM_READONLY` 是專供 `apply_config_settings()` 檢查的配置防寫保護旗標。（補充：自動配置機制）"
+        "explanation": "`UVM_READONLY` 是專供 `apply_config_settings()` 檢查的配置防寫保護旗標。（完整細節：自動配置機制；但不影響在程式碼中手動賦值）"
       },
       {
         "question": "在 `UVM_ALL_ON` 旗標之下，對一個 `int` 欄位沒有額外指定進位制旗標時，預設的列印進位制通常為何（為何常建議顯式加上 `| UVM_HEX` 或 `| UVM_DEC`）？",
@@ -1658,18 +1658,18 @@
           "預設以科學記號浮點數印出"
         ],
         "answer": 1,
-        "explanation": "顯式加上 `UVM_HEX`（位址/資料）或 `UVM_DEC`（筆數/長度）可避免不同列印器預設 radix 混淆。（補充：對 `bit`/`logic` 向量與整數常預設十六進位；對於封包計數器、長度等欄位加上 `| UVM_DEC`、位址資料加上 `| UVM_HEX` 可確保團隊 Log 格式統一可讀）"
+        "explanation": "顯式加上 `UVM_HEX`（位址/資料）或 `UVM_DEC`（筆數/長度）可避免不同列印器預設 radix 混淆。（完整細節：對 `bit`/`logic` 向量與整數常預設十六進位；對於封包計數器、長度等欄位加上 `| UVM_DEC`、位址資料加上 `| UVM_HEX` 可確保團隊 Log 格式統一可讀）"
       },
       {
         "question": "在 `parent_item` 中，針對加上 `UVM_ALL_ON | UVM_NOCOPY` 的欄位 `local_only_cnt`，執行 `p2.copy(p1)` 後 `p2.local_only_cnt` 的值會如何？",
         "options": [
           "會被複製成 `99`",
-          "會觸發 `UVM_WARNING`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "維持 `p2` 原本的值（`0`），完全不受 `p1.local_only_cnt = 99` 的影響",
+          "會觸發 `UVM_WARNING`",
+          "維持 `p2` 原本的值",
           "會被重設為 `-1`"
         ],
         "answer": 2,
-        "explanation": "`UVM_NOCOPY` 讓 `copy()` 與 `clone()` 跳過該欄位，保留目標實例自己的局部狀態。"
+        "explanation": "`UVM_NOCOPY` 讓 `copy()` 與 `clone()` 跳過該欄位，保留目標實例自己的局部狀態。（完整細節：`0`；完全不受 `p1.local_only_cnt = 99` 的影響）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -2532,23 +2532,23 @@
         "question": "在 `reg_monitor_pro` 中使用 `$isunknown(vif.rdata)` 檢查讀回資料的實戰價值為何？",
         "options": [
           "確認 `rdata` 是否為 0",
-          "第一時間揪出 DUT 內部未初始化暫存器、跨時脈域亞穩態或浮接訊號產生的 `X`/`Z` 未知態，防止未知態在轉成 2-state `bit` 時被靜默洗白成 `0`！",
+          "第一時間揪出 DUT 內部未初始化暫存器、跨時脈域亞穩態或浮接訊號產生的 `X`/`Z` 未知態",
           "加快 `mon_ap.write()` 執行速度",
-          "檢查 `uvm_config_db` 是否成功取得介面，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "檢查 `uvm_config_db` 是否成功取得介面"
         ],
         "answer": 1,
-        "explanation": "若直接把 4-state `logic` 的 `X` 賦值給 2-state `bit`，SystemVerilog 會把 `X` 轉成 `0` 而掩蓋重大硬體 Bug！在 Monitor 取樣當下以 `$isunknown()` 攔截是最可靠的防線。"
+        "explanation": "若直接把 4-state `logic` 的 `X` 賦值給 2-state `bit`，SystemVerilog 會把 `X` 轉成 `0` 而掩蓋重大硬體 Bug！在 Monitor 取樣當下以 `$isunknown()` 攔截是最可靠的防線。（完整細節：防止未知態在轉成 2-state `bit` 時被靜默洗白成 `0`！）"
       },
       {
         "question": "若一個介面協定支援管線重疊（例如第一筆的 Data Phase 與第二筆的 Address Phase 在同一拍重疊），Monitor 應如何設計取樣結構才不會漏抓第二筆？",
         "options": [
           "要求 Driver 不要發送管線交易",
-          "在一個 `forever` 裡塞更多 `do...while` 迴圈，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "改用多個平行 `forever` 執行緒，各自監看獨立通道再組合成完整交易",
+          "在一個 `forever` 裡塞更多 `do...while` 迴圈",
+          "改用多個平行 `forever` 執行緒",
           "把時脈降頻一半"
         ],
         "answer": 2,
-        "explanation": "對於 AXI / Pipelined AHB 等管線化匯流排，單一阻塞迴圈一定會漏抓重疊的下一筆請求，必須將 Address 監看與 Data 監看拆分成獨立平行執行緒！（補充：或 Address 佇列 + Data 擷取執行緒透過 `fork...join` 分離運作）"
+        "explanation": "對於 AXI / Pipelined AHB 等管線化匯流排，單一阻塞迴圈一定會漏抓重疊的下一筆請求，必須將 Address 監看與 Data 監看拆分成獨立平行執行緒！（完整細節：或 Address 佇列 + Data 擷取執行緒透過 `fork...join` 分離運作；各自監看獨立通道再組合成完整交易）"
       },
       {
         "question": "關於 `uvm_monitor` 能否同時擁有多個 `uvm_analysis_port`（例如 `req_ap` 在請求發起時廣播、`rsp_ap` 在完整結束時廣播），下列何者正確？",
@@ -2559,18 +2559,18 @@
           "完全合法且在實務中非常常見"
         ],
         "answer": 3,
-        "explanation": "`uvm_analysis_port` 只是發送端，單一 Monitor 可以依需要宣告任意多個不同用途的 Analysis Port（例如 `addr_ap` 與 `full_tx_ap`）。（補充：例如把 Request 提早廣播給 Reference Model 或 Slave Reactive Sequence，完整交易再廣播給 Scoreboard）"
+        "explanation": "`uvm_analysis_port` 只是發送端，單一 Monitor 可以依需要宣告任意多個不同用途的 Analysis Port（例如 `addr_ap` 與 `full_tx_ap`）。（完整細節：例如把 Request 提早廣播給 Reference Model 或 Slave Reactive Sequence，完整交易再廣播給 Scoreboard）"
       },
       {
         "question": "在 `reg_monitor_pro` 等待 `ready` 的 `do...while` 迴圈之後寫了一行 `if (!vif.rst_n) continue;`，這行防呆程式碼的作用為何？",
         "options": [
-          "如果在等待 `ready` 的中途突然發生硬體重置，立即丟棄該筆被腰斬的半成品交易，避免把殘缺資料廣播給 Scoreboard 造成假報錯",
-          "讓 Monitor 永遠忽略第一筆交易，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "如果在等待 `ready` 的中途突然發生硬體重置",
+          "讓 Monitor 永遠忽略第一筆交易",
           "用來釋放 `tr` 記憶體",
           "用來重置 `mon_ap` 連線"
         ],
         "answer": 0,
-        "explanation": "Reset-aware Monitor 必須在重置發生時立即捨棄進行中的半套交易，絕不可把無效交易送進 Scoreboard。（補充：`rst_n` 拉低）"
+        "explanation": "Reset-aware Monitor 必須在重置發生時立即捨棄進行中的半套交易，絕不可把無效交易送進 Scoreboard。（完整細節：`rst_n` 拉低；避免把殘缺資料廣播給 Scoreboard 造成假報錯；立即丟棄該筆被腰斬的半成品交易）"
       },
       {
         "question": "為什麼 `uvm_monitor` 類別中不應該出現任何 `phase.raise_objection(this)` 或 `phase.drop_objection(this)`？",
@@ -2581,7 +2581,7 @@
           "因為 `uvm_monitor` 無法存取 `uvm_phase`"
         ],
         "answer": 1,
-        "explanation": "監看器保持純粹被動與無 Objection 干擾，才能確保模擬在激勵與 Drain Time 結束時俐落收尾。（補充：除非在極少數客製化 Drain 場景改用 `phase_ready_to_end`）"
+        "explanation": "監看器保持純粹被動與無 Objection 干擾，才能確保模擬在激勵與 Drain Time 結束時俐落收尾。（完整細節：除非在極少數客製化 Drain 場景改用 `phase_ready_to_end`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -2622,57 +2622,57 @@
       {
         "question": "檢視 `uvm_subscriber #(type T=int)` 的標準原始碼宣告，為何它被定義為 `virtual class` 且 `write(T t)` 被宣告為 `pure virtual`？",
         "options": [
-          "因為 `uvm_subscriber` 不能建立子元件，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "因為 `uvm_subscriber` 是抽象模板，強迫每個繼承它的子類別都必須明確實作自己收到交易 `t` 時的 `write(T t)` 處理邏輯，否則無法編譯通過",
+          "因為 `uvm_subscriber` 不能建立子元件",
+          "因為 `uvm_subscriber` 是抽象模板",
           "因為 `write()` 必須是 `task`",
           "因為 `pure virtual` 可以加快模擬速度"
         ],
         "answer": 1,
-        "explanation": "將 `write(T t)` 設為 `pure virtual` 是物件導向的契約強制機制，避免工程師忘了實作回呼函式導致訂閱者什麼都沒做。"
+        "explanation": "將 `write(T t)` 設為 `pure virtual` 是物件導向的契約強制機制，避免工程師忘了實作回呼函式導致訂閱者什麼都沒做。（完整細節：否則無法編譯通過；強迫每個繼承它的子類別都必須明確實作自己收到交易 `t` 時的 `write(T t)` 處理邏輯）"
       },
       {
         "question": "在 `uvm_subscriber` 的 `new()` 建構子中，UVM 已經自動幫你執行了哪一行關鍵程式碼，讓子類別不用再手動 `new` 接收埠口？",
         "options": [
           "`uvm_config_db::get(this, \"\", \"vif\", vif);`",
-          "`seq_item_port = new(\"seq_item_port\", this);`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`seq_item_port = new(\"seq_item_port\", this);`",
           "`analysis_export = new(\"analysis_imp\", this);`",
           "`reg_cg = new();`"
         ],
         "answer": 2,
-        "explanation": "子類別只需確保呼叫 `super.new(name, parent)`，就能直接使用已建好的 `analysis_export` 在 `env::connect_phase` 完成連線！（補充：在建構子就已建立好 `uvm_analysis_imp #(T, this_type) analysis_export`）"
+        "explanation": "子類別只需確保呼叫 `super.new(name, parent)`，就能直接使用已建好的 `analysis_export` 在 `env::connect_phase` 完成連線！（完整細節：在建構子就已建立好 `uvm_analysis_imp #(T, this_type) analysis_export`）"
       },
       {
         "question": "如果某個子類別繼承了 `uvm_subscriber #(reg_tx_pro)`，但在撰寫覆寫時把參數名稱從 `t` 改成 `tr`（即 `virtual function void write(reg_tx_pro tr);`），在嚴格遵循 IEEE 1800 的模擬器上可能會遇到什麼問題？",
         "options": [
           "會讓 `covergroup` 無法取樣",
-          "會導致 `analysis_export` 斷線，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "會導致 `analysis_export` 斷線",
           "完全不會有任何工具發出警告",
-          "部分模擬器會報「虛擬方法參數名稱不匹配」錯誤或警告，因為基底類簽章為 `write(T t)`，保持參數名為 `t` 是跨模擬器最佳相容習慣"
+          "部分模擬器會報「虛擬方法參數名稱不匹配」錯誤或警告"
         ],
         "answer": 3,
-        "explanation": "SystemVerilog LRM 規定覆寫虛擬方法時參數名稱與型別皆須匹配！許多團隊在跨 VCS/Questa/Xcelium 遷移時都曾踩過這個 `t` vs `tr` 的小坑。（補充：Argument name mismatch）"
+        "explanation": "SystemVerilog LRM 規定覆寫虛擬方法時參數名稱與型別皆須匹配！許多團隊在跨 VCS/Questa/Xcelium 遷移時都曾踩過這個 `t` vs `tr` 的小坑。（完整細節：Argument name mismatch；因為基底類簽章為 `write(T t)`，保持參數名為 `t` 是跨模擬器最佳相容習慣）"
       },
       {
         "question": "在 `reg_csv_logger` 中，選擇在 `start_of_simulation_phase` 開啟輸出檔並在 `final_phase` 關閉檔案（`$fclose(fd)`），其設計考量為何？",
         "options": [
-          "確保僅在整個驗證平台通過 Elaboration 檢查即將開跑時才建檔，並在所有 `run`/`check`/`report` 階段徹底結束後的最後一刻才關檔，避免遺漏尾端紀錄或提前關檔失敗",
+          "確保僅在整個驗證平台通過 Elaboration 檢查即將開跑時才建檔",
           "因為 `$fopen` 不能在 `build_phase` 編譯",
-          "因為 `$fclose` 只能在 `final_phase` 執行，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "因為 `$fclose` 只能在 `final_phase` 執行",
           "為了在 `connect_phase` 寫入資料"
         ],
         "answer": 0,
-        "explanation": "善用 `start_of_simulation_phase` 開啟資源與 `final_phase` 釋放資源（檔柄、DPI 記憶體）是最乾淨的資源生命週期管理習慣。"
+        "explanation": "善用 `start_of_simulation_phase` 開啟資源與 `final_phase` 釋放資源（檔柄、DPI 記憶體）是最乾淨的資源生命週期管理習慣。（完整細節：避免遺漏尾端紀錄或提前關檔失敗；並在所有 `run`/`check`/`report` 階段徹底結束後的最後一刻才關檔）"
       },
       {
         "question": "如果想用一個元件同時監聽「兩條不同型別的 Analysis Port」（例如同時收 `apb_tx` 與 `axi_tx` 做跨匯流排覆蓋率），能否直接只繼承 `uvm_subscriber`？",
         "options": [
           "可以把 `apb_tx` 強制轉型成 `axi_tx`",
-          "不行，因為 `uvm_subscriber #(T)` 內建單一型別的 `analysis_export` 與 `write(T t)`；多路異質訂閱應改繼承 `uvm_component` 並搭配兩個 `uvm_tlm_analysis_fifo` 或 `` `uvm_analysis_imp_decl ``",
+          "不行，因為 `uvm_subscriber #(T)` 內建單一型別的 `analysis_export` 與 `write(T t)`",
           "必須改繼承 `uvm_driver`",
           "可以，`uvm_subscriber` 天生支援兩個不同型別參數"
         ],
         "answer": 1,
-        "explanation": "`uvm_subscriber` 專為「單一輸入廣播流」簡化設計；多路輸入（如跨介面 Coverage 或 Scoreboard）應改用 `uvm_component` + 多 FIFO / `_decl`。"
+        "explanation": "`uvm_subscriber` 專為「單一輸入廣播流」簡化設計；多路輸入（如跨介面 Coverage 或 Scoreboard）應改用 `uvm_component` + 多 FIFO / `_decl`。（完整細節：多路異質訂閱應改繼承 `uvm_component` 並搭配兩個 `uvm_tlm_analysis_fifo` 或 `` `uvm_analysis_imp_decl ``）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -2712,35 +2712,35 @@
       {
         "question": "在 `reg_scoreboard_pro` 中，`uvm_analysis_imp #(reg_tx_pro, reg_scoreboard_pro) sb_imp;` 的第二個型別參數為什麼必須填寫 `reg_scoreboard_pro`？",
         "options": [
-          "代表 Scoreboard 的父類別名稱，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "告訴 `uvm_analysis_imp` 當上游呼叫 `write(tr)` 時，要將該呼叫轉派到 `reg_scoreboard_pro` 這個類別實例的 `write()` 方法",
+          "代表 Scoreboard 的父類別名稱",
+          "告訴 `uvm_analysis_imp` 當上游呼叫 `write(tr)` 時",
           "填任意類別名稱皆可通過編譯",
           "用來設定 FIFO 深度"
         ],
         "answer": 1,
-        "explanation": "TLM Imp 的第二個型別參數 `IMP` 指定了「實作該方法之宿主類別」，建構 `new(\"sb_imp\", this)` 時會把 `this` 轉存為該類別句柄以直接回呼 `m_imp.write(t)`。"
+        "explanation": "TLM Imp 的第二個型別參數 `IMP` 指定了「實作該方法之宿主類別」，建構 `new(\"sb_imp\", this)` 時會把 `this` 轉存為該類別句柄以直接回呼 `m_imp.write(t)`。（完整細節：要將該呼叫轉派到 `reg_scoreboard_pro` 這個類別實例的 `write()` 方法）"
       },
       {
         "question": "如果測試案例在模擬中途觸發了 DUT 的硬體重置（`rst_n == 0`），`reg_scoreboard_pro` 內的 `ref_mem` 應該怎麼處理才不會在重置後誤報錯？",
         "options": [
           "直接停用 `check_phase`",
           "什麼都不用做，`ref_mem` 會自動歸零",
-          "Scoreboard 必須偵測重置事件，將 `ref_mem` 同步清零為 `8'h00` 與硬體狀態保持一致",
-          "把 `mismatch_cnt` 重設為 0 即可，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "Scoreboard 必須偵測重置事件",
+          "把 `mismatch_cnt` 重設為 0 即可"
         ],
         "answer": 2,
-        "explanation": "Reference Model 的生命週期狀態必須與 DUT 硬體同步（特別是 Reset 與軟復位暫存器事件），否則重置後讀回 0 會與舊參考值失配！（補充：或由 Reset Monitor 通知 / 透過 `reset_phase`）"
+        "explanation": "Reference Model 的生命週期狀態必須與 DUT 硬體同步（特別是 Reset 與軟復位暫存器事件），否則重置後讀回 0 會與舊參考值失配！（完整細節：或由 Reset Monitor 通知 / 透過 `reset_phase`；將 `ref_mem` 同步清零為 `8'h00` 與硬體狀態保持一致）"
       },
       {
         "question": "為什麼 Scoreboard 應該從 **Monitor** 接收輸入/輸出交易，而不是直接從 **Driver** 拿交易來當作預期輸入？",
         "options": [
-          "因為 Monitor 比 Driver 先執行 `build_phase`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "因為 Monitor 比 Driver 先執行 `build_phase`",
           "因為 Driver 的交易沒有隨機化",
           "因為 Driver 沒有權限宣告 `uvm_analysis_port`",
-          "因為 Driver 在 `UVM_PASSIVE` 模式根本不存在，全部依賴 Monitor 才能讓 Scoreboard 100% 垂直複用到系統級驗證"
+          "因為 Driver 在 `UVM_PASSIVE` 模式根本不存在"
         ],
         "answer": 3,
-        "explanation": "「Scoreboard 永遠只從 Monitor 接收資料」是確保區塊級驗證環境能無痛升級至 SoC 級 Passive 驗證的黃金架構鐵律！（補充：如 SoC 系統級驗證由真實 CPU 驅動時）"
+        "explanation": "「Scoreboard 永遠只從 Monitor 接收資料」是確保區塊級驗證環境能無痛升級至 SoC 級 Passive 驗證的黃金架構鐵律！（完整細節：如 SoC 系統級驗證由真實 CPU 驅動時；全部依賴 Monitor 才能讓 Scoreboard 100% 垂直複用到系統級驗證）"
       },
       {
         "question": "若在 `reg_scoreboard_pro` 裡發現一筆讀取失配（`tr.rdata !== ref_mem[tr.addr]`），除了印出 `addr`、預期值與實際值外，加上哪項資訊最能幫助 RTL 工程師秒速對齊波形？",
@@ -2748,10 +2748,10 @@
           "印出當前模擬時間 `$time`與該筆交易的識別資訊或來源位址歷史",
           "只印出 `\"FAIL\"` 兩個字",
           "立刻呼叫 `$stop` 不印任何訊息",
-          "印出 `uvm_top.print_topology()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "印出 `uvm_top.print_topology()`"
         ],
         "answer": 0,
-        "explanation": "清楚的錯誤訊息（位址、預期值、實際值、失配欄位與時間戳）能省去大量翻找波形的除錯時間。（補充：其實 `` `uvm_error `` 已自動帶入 `@ <time>`）"
+        "explanation": "清楚的錯誤訊息（位址、預期值、實際值、失配欄位與時間戳）能省去大量翻找波形的除錯時間。（完整細節：其實 `` `uvm_error `` 已自動帶入 `@ <time>`）"
       },
       {
         "question": "在大型資料路徑（如 AES 加密引擎或圖像濾波器）的 Scoreboard 設計中，如果用 SystemVerilog 撰寫 Reference Model 過於複雜，業界常見的整合方案為何？",
@@ -2759,7 +2759,7 @@
           "把資料印到 Log 後再用肉眼心算",
           "透過 SystemVerilog **DPI-C** 直接在 Scoreboard / Predictor 裡呼叫演算法團隊提供的 C/C++ Golden Reference Model 函式",
           "放棄比對輸出資料，只檢查 `valid` 訊號有無拉高",
-          "改用 Verilog `assign` 重寫一遍相同的 RTL 當參考模型，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "改用 Verilog `assign` 重寫一遍相同的 RTL 當參考模型"
         ],
         "answer": 1,
         "explanation": "DPI-C 銜接現成的 C/C++ 演算法黃金模型不僅避免重造輪子，也確保硬體驗證標準與架構師規格書 100% 一致。"
@@ -2803,29 +2803,29 @@
         "question": "在 `reg_agent_pro::connect_phase` 中，寫成 `m_mon.mon_ap.connect(ap);`（Port-to-Port 轉接）的目的是什麼？",
         "options": [
           "讓 Passive Agent 不必建立 `m_mon`",
-          "把 `m_mon.mon_ap` 接到 Agent 自己建立的邊界 `ap` 上，如此上層 Env 只需呼叫 `m_agt.ap.connect(m_sb.sb_imp)` 即可完全封裝隱藏 Monitor 的內部名稱",
+          "把 `m_mon.mon_ap` 接到 Agent 自己建立的邊界 `ap` 上",
           "讓 `m_mon.mon_ap` 變成阻塞介面",
           "把資料從 Scoreboard 倒灌回 Monitor"
         ],
         "answer": 1,
-        "explanation": "這展示了 TLM 階層轉發的標準「子 Port -> 父 Port」接法（`m_mon.mon_ap.connect(this.ap)`），落實良好的元件邊界封裝。"
+        "explanation": "這展示了 TLM 階層轉發的標準「子 Port -> 父 Port」接法（`m_mon.mon_ap.connect(this.ap)`），落實良好的元件邊界封裝。（完整細節：如此上層 Env 只需呼叫 `m_agt.ap.connect(m_sb.sb_imp)` 即可完全封裝隱藏 Monitor 的內部名稱）"
       },
       {
         "question": "為什麼建議在 Agent 內使用 `if (get_is_active() == UVM_ACTIVE)` 而不是直接寫 `if (is_active)`？",
         "options": [
           "因為 `is_active` 是 `local` 變數不能讀取",
-          "因為 `get_is_active()` 會自動執行 `uvm_config_db::get()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
-          "呼叫虛擬方法 `get_is_active()` 是 IEEE 1800.2 標準存取介面，允許子類別覆寫動態決策邏輯，且明確與列舉值 `UVM_ACTIVE` 比較更具可讀性與防呆性",
+          "因為 `get_is_active()` 會自動執行 `uvm_config_db::get()`",
+          "呼叫虛擬方法 `get_is_active()` 是 IEEE 1800.2 標準存取介面",
           "因為 `UVM_ACTIVE` 的整數值是 `0`"
         ],
         "answer": 2,
-        "explanation": "`uvm_active_passive_enum` 定義 `UVM_PASSIVE = 0, UVM_ACTIVE = 1`，顯式呼叫 `get_is_active() == UVM_ACTIVE` 最清晰且符合 OOP 封裝規範。"
+        "explanation": "`uvm_active_passive_enum` 定義 `UVM_PASSIVE = 0, UVM_ACTIVE = 1`，顯式呼叫 `get_is_active() == UVM_ACTIVE` 最清晰且符合 OOP 封裝規範。（完整細節：且明確與列舉值 `UVM_ACTIVE` 比較更具可讀性與防呆性；允許子類別覆寫動態決策邏輯）"
       },
       {
         "question": "如果在 Env 中需要建立 4 個相同協定的 Agent 陣列 `reg_agent_pro m_agt[4]`，為每個實例命名的正確寫法為何？",
         "options": [
           "全部都叫 `\"m_agt\"`",
-          "只建立 `m_agt[0]` 並用 `clone()` 複製其餘三個，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "只建立 `m_agt[0]` 並用 `clone()` 複製其餘三個",
           "用同一個 `parent = null` 建立四個",
           "在 `foreach (m_agt[i])` 中以 `$sformatf(\"m_agt_%0d\", i)` 賦予各自唯一的實例名稱"
         ],
@@ -2835,24 +2835,24 @@
       {
         "question": "關於 `uvm_agent` 是否應該把 Scoreboard 放進 Agent 內部，業界標準架構建議為何？",
         "options": [
-          "不應該，Scoreboard 通常需要跨多個介面比對，屬於 `uvm_env` 層級；Agent 應保持單一介面的純粹性（只含 Driver / Sequencer / Monitor 與可選的單介面 Coverage）",
+          "不應該，Scoreboard 通常需要跨多個介面比對",
           "Agent 裡只能放 Scoreboard 不能放 Monitor",
           "Scoreboard 應該放進 Driver 裡",
           "應該把全系統 Scoreboard 放進 Agent 裡"
         ],
         "answer": 0,
-        "explanation": "維持 Agent 聚焦單一介面協定、Env 負責跨介面 Scoreboard 與系統組裝，是 UVM 最乾淨的分層職責劃分。（補充：輸入 Agent + 輸出 Agent）"
+        "explanation": "維持 Agent 聚焦單一介面協定、Env 負責跨介面 Scoreboard 與系統組裝，是 UVM 最乾淨的分層職責劃分。（完整細節：輸入 Agent + 輸出 Agent；只含 Driver / Sequencer / Monitor 與可選的單介面 Coverage；Agent 應保持單一介面的純粹性；屬於 `uvm_env` 層級）"
       },
       {
         "question": "若想透過 `uvm_config_db` 把 `m_env.m_reg_agt` 設為被動模式，且不想手寫額外的 `get()`，需要將 `is_active` 設定為哪種型別才能觸發 `uvm_agent` 內建的自動配置？",
         "options": [
-          "`uvm_config_db#(string)::set(..., \"UVM_PASSIVE\")`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`uvm_config_db#(string)::set(..., \"UVM_PASSIVE\")`",
           "`uvm_config_db#(uvm_bitstream_t)` 或 `uvm_config_db#(uvm_active_passive_enum)`",
           "`uvm_config_db#(real)::set(..., 0.0)`",
           "只能修改 Agent 原始碼"
         ],
         "answer": 1,
-        "explanation": "注意不同 UVM 版本（1.1d vs 1.2/1800.2）對自動配置型別略有細微差異，因此如範例般在 `build_phase` 透過 Config Object 或顯式 `uvm_config_db#(uvm_active_passive_enum)::get()` 是最安全 100% 不踩坑的寫法！（補充：搭配顯式 `get()` 或 `super.build_phase()` 自動配置）"
+        "explanation": "注意不同 UVM 版本（1.1d vs 1.2/1800.2）對自動配置型別略有細微差異，因此如範例般在 `build_phase` 透過 Config Object 或顯式 `uvm_config_db#(uvm_active_passive_enum)::get()` 是最安全 100% 不踩坑的寫法！（完整細節：搭配顯式 `get()` 或 `super.build_phase()` 自動配置）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -2893,23 +2893,23 @@
         "question": "在有許多測試案例的 UVM 專案中，為何應將 Agent 與 Scoreboard 的拓撲及連線集中在 uvm_env，而不是複製到每個 uvm_test？",
         "options": [
           "因為 `uvm_env` 會自動執行所有 Sequence",
-          "一旦有 50 個測試案例且日後新增一個 Monitor 或修改 TLM 連線，反模式會迫使你修改 50 個 Test 檔案；統一封裝在 `uvm_env` 只需改一處，且整套環境可直接被上層 SoC Env 重用！",
+          "一旦有 50 個測試案例且日後新增一個 Monitor 或修改 TLM 連線",
           "因為 `uvm_test` 沒有 `connect_phase`",
           "因為 `uvm_test` 無法建立 `uvm_agent`"
         ],
         "answer": 1,
-        "explanation": "Env 負責可重用的驗證拓撲，Test 負責選擇測試情境；新增元件時只須修改共用環境。"
+        "explanation": "Env 負責可重用的驗證拓撲，Test 負責選擇測試情境；新增元件時只須修改共用環境。（完整細節：統一封裝在 `uvm_env` 只需改一處，且整套環境可直接被上層 SoC Env 重用！；反模式會迫使你修改 50 個 Test 檔案）"
       },
       {
         "question": "在一個包含 UART、SPI 與 DMA 三個子模組的晶片級 `soc_env` 中，如何管理它們各自的區塊級 `uvm_env`？",
         "options": [
           "把三個 Env 拆成三個不同模擬執行檔分開跑",
           "將三個 Env 改繼承自 `uvm_object`",
-          "在 `soc_env::build_phase` 中直接把 `uart_env`、`spi_env`、`dma_env` 當成子元件 `create()`，形成階層式 Sub-Env 架構",
-          "UVM 禁止 `uvm_env` 裡面再包含另一個 `uvm_env`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "在 `soc_env::build_phase` 中直接把 `uart_env`、`spi_env`、`dma_env` 當成子元件 `create()`",
+          "UVM 禁止 `uvm_env` 裡面再包含另一個 `uvm_env`"
         ],
         "answer": 2,
-        "explanation": "`uvm_env` 支援任意深度的巢狀組合（Env-in-Env），讓子系統團隊交付的完整驗證環境可直接嵌入全晶片平台。"
+        "explanation": "`uvm_env` 支援任意深度的巢狀組合（Env-in-Env），讓子系統團隊交付的完整驗證環境可直接嵌入全晶片平台。（完整細節：形成階層式 Sub-Env 架構）"
       },
       {
         "question": "在 `reg_env_pro` 中，`m_agt.ap.connect(m_sb.sb_imp)` 與 `m_agt.ap.connect(m_cov.analysis_export)` 被放在 `connect_phase` 而非 `build_phase`，原因為何？",
@@ -2917,26 +2917,26 @@
           "因為 `connect()` 是一個消耗時間的 `task`",
           "放在 `build_phase` 也可以正常運作",
           "因為 `uvm_analysis_port` 只能在 `connect_phase` 宣告",
-          "因為在 `reg_env_pro::build_phase` 執行完畢前，子元件 `m_agt`、`m_sb`、`m_cov` 自身的 `build_phase` 尚未執行，其內部的 `ap` 與 `sb_imp` 還是 `null`！"
+          "因為在 `reg_env_pro::build_phase` 執行完畢前"
         ],
         "answer": 3,
-        "explanation": "記住 Top-Down Build 順序：`env::build_phase` 呼叫完子元件的 `create()` 後，子元件的 `build_phase` 還沒跑！因此所有跨子元件 TLM 連線必放 `connect_phase`。"
+        "explanation": "記住 Top-Down Build 順序：`env::build_phase` 呼叫完子元件的 `create()` 後，子元件的 `build_phase` 還沒跑！因此所有跨子元件 TLM 連線必放 `connect_phase`。（完整細節：其內部的 `ap` 與 `sb_imp` 還是 `null`！；子元件 `m_agt`、`m_sb`、`m_cov` 自身的 `build_phase` 尚未執行）"
       },
       {
         "question": "若想在某個快速除錯測試中暫時關閉 `reg_env_pro` 的覆蓋率收集器，在 Test 的 `build_phase` 應如何設定？",
         "options": [
           "`uvm_config_db#(bit)::set(this, \"m_env\", \"has_cov\", 1'b0);`",
-          "在 `run_phase` 裡寫 `m_env.m_cov = null;`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "在 `run_phase` 裡寫 `m_env.m_cov = null;`",
           "直接修改 `reg_env_pro` 原始碼把 `has_cov` 改成 0",
           "在 `connect_phase` 中刪除 `m_cov`"
         ],
         "answer": 0,
-        "explanation": "透過 Config DB（或 Env Config 物件）控制開關，無需觸碰共用 `uvm_env` 原始碼即可按測試需求彈性組裝。（補充：於建立 `m_env` 之前）"
+        "explanation": "透過 Config DB（或 Env Config 物件）控制開關，無需觸碰共用 `uvm_env` 原始碼即可按測試需求彈性組裝。（完整細節：於建立 `m_env` 之前）"
       },
       {
         "question": "下列哪個元件「最適合」住在 `uvm_env` 裡，與多個 Agent 並存？",
         "options": [
-          "頂層 `tb_top` 的時脈產生器 `always #5 clk = ~clk`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "頂層 `tb_top` 的時脈產生器 `always #5 clk = ~clk`",
           "跨介面 Scoreboard、Functional Coverage Collector、RAL Model + Predictor、以及 Virtual Sequencer",
           "DUT 的 RTL Verilog 模組實例",
           "單一測試案例專屬的錯誤注入 `run_phase` 腳本"
@@ -2982,24 +2982,24 @@
       {
         "question": "在大型晶片回歸測試（Nightly Regression）中，採用「一次編譯所有 Test 類別、執行時以 `+UVM_TESTNAME=<test>` 與不同隨機種子跑數百場模擬」的最大效益為何？",
         "options": [
-          "可以讓所有 Test 同時在同一個模擬器程序裡一起執行，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
-          "大幅省去重複編譯整個龐大 RTL 與 Testbench 的時間，並能輕鬆用不同 Random Seed 平行派送到伺服器叢集",
+          "可以讓所有 Test 同時在同一個模擬器程序裡一起執行",
+          "大幅省去重複編譯整個龐大 RTL 與 Testbench 的時間",
           "不需要撰寫任何 Sequence",
           "能自動把 `UVM_ERROR` 歸零"
         ],
         "answer": 1,
-        "explanation": "Compile Once, Run Many 是 UVM 工廠啟動 `uvm_test` 的核心工業生產力優勢！（補充：省下數小時算力）"
+        "explanation": "Compile Once, Run Many 是 UVM 工廠啟動 `uvm_test` 的核心工業生產力優勢！（完整細節：省下數小時算力；並能輕鬆用不同 Random Seed 平行派送到伺服器叢集）"
       },
       {
         "question": "在 `reg_base_test::report_phase` 中，為什麼使用 `UVM_NONE` 印出 `*** REGRESSION TEST PASSED ***` 標記？",
         "options": [
           "因為 `UVM_LOW` 在 `report_phase` 會變成警告",
           "因為 `report_phase` 裡只能使用 `UVM_NONE`",
-          "因為 `UVM_NONE (0)` 是最高優先顯示層級，即使命令列把整體輸出壓到 `+UVM_VERBOSITY=UVM_NONE`，這行最終 Pass/Fail 簽章仍保證會印出供回歸解析腳本判定結果！",
+          "因為 `UVM_NONE (0)` 是最高優先顯示層級",
           "因為 `UVM_NONE` 代表不印出來"
         ],
         "answer": 2,
-        "explanation": "CI/CD 回歸腳本仰賴明確的 Pass/Fail 標記與 `UVM_ERROR/FATAL` 計數，`UVM_NONE` 確保關鍵摘要永遠不會被 Verbosity 濾掉。"
+        "explanation": "CI/CD 回歸腳本仰賴明確的 Pass/Fail 標記與 `UVM_ERROR/FATAL` 計數，`UVM_NONE` 確保關鍵摘要永遠不會被 Verbosity 濾掉。（完整細節：這行最終 Pass/Fail 簽章仍保證會印出供回歸解析腳本判定結果！；即使命令列把整體輸出壓到 `+UVM_VERBOSITY=UVM_NONE`）"
       },
       {
         "question": "在 `reg_stress_test` 覆寫 `run_phase` 時，為什麼「沒有」去呼叫 `super.run_phase(phase)`（而 `build_phase` 卻幾乎必呼叫 `super.build_phase(phase)`）？",
@@ -3007,10 +3007,10 @@
           "因為呼叫 `super.run_phase()` 會引發編譯錯誤",
           "因為 SystemVerilog 禁止在 `task` 裡呼叫 `super`",
           "衍生測試完全不能覆寫 `build_phase`",
-          "因為 `reg_base_test` 的 `run_phase` 若是空的或只跑基本測試，衍生測試通常是要用「自己專屬的激勵序列」完全取代父類測試劇本；相對地 `build_phase` 需繼承父類建立共用 `m_env` 的邏輯！"
+          "因為 `reg_base_test` 的 `run_phase` 若是空的或只跑基本測試"
         ],
         "answer": 3,
-        "explanation": "Base Test 的 `build_phase` 負責共用環境組裝（子類必呼 `super`），而 `run_phase` 則留給各衍生測試客製各自專屬的激勵流程。"
+        "explanation": "Base Test 的 `build_phase` 負責共用環境組裝（子類必呼 `super`），而 `run_phase` 則留給各衍生測試客製各自專屬的激勵流程。（完整細節：相對地 `build_phase` 需繼承父類建立共用 `m_env` 的邏輯！；衍生測試通常是要用「自己專屬的激勵序列」完全取代父類測試劇本）"
       },
       {
         "question": "如果在執行 `+UVM_TESTNAME=reg_stres_test`（少打一個 `s`）時，UVM 會如何回報？",
@@ -3021,7 +3021,7 @@
           "靜默改跑 `reg_base_test`"
         ],
         "answer": 0,
-        "explanation": "Factory 找不到對應註冊字串時會立刻回報 `INVTST` 致命錯誤，避免拼錯測試名稱卻誤跑其他測試。（補充：`INVTST`: Requested test from command line not found）"
+        "explanation": "Factory 找不到對應註冊字串時會立刻回報 `INVTST` 致命錯誤，避免拼錯測試名稱卻誤跑其他測試。（完整細節：`INVTST`: Requested test from command line not found）"
       },
       {
         "question": "若想在某個衍生測試 `reg_no_sb_test` 中關閉 Scoreboard，該衍生測試應覆寫 `build_phase` 並在何處呼叫 `uvm_config_db#(bit)::set(this, \"m_env\", \"has_sb\", 1'b0)`？",
@@ -3029,10 +3029,10 @@
           "放在 `final_phase` 裡",
           "放在 `super.build_phase(phase)` **之前**",
           "放在 `run_phase` 裡",
-          "放在 `report_phase` 裡，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "放在 `report_phase` 裡"
         ],
         "answer": 1,
-        "explanation": "在 `super.build_phase(phase)` 之前完成所有 Override 與 Config DB 設定，是最不容易踩順序雷的黃金習慣。（補充：或在 `super.build_phase` 之後也可因 `m_env::build_phase` 尚未執行，但放 `super` 之前最清晰安全）"
+        "explanation": "在 `super.build_phase(phase)` 之前完成所有 Override 與 Config DB 設定，是最不容易踩順序雷的黃金習慣。（完整細節：或在 `super.build_phase` 之後也可因 `m_env::build_phase` 尚未執行，但放 `super` 之前最清晰安全）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -3072,35 +3072,35 @@
       {
         "question": "在 `tb_top_pro` 中，`uvm_config_db#(virtual reg_if)::set(null, \"uvm_test_top*\", \"reg_vif\", m_reg_if);` 的第一個參數為什麼必須是 `null`？",
         "options": [
-          "因為 `tb_top_pro` 是靜態 SystemVerilog `module` 而非 `uvm_component` 類別，沒有 `this` 元件指標；傳入 `null` 代表從 `uvm_root`（根節點）起算目標路徑",
+          "因為 `tb_top_pro` 是靜態 SystemVerilog `module` 而非 `uvm_component` 類別",
           "因為 `virtual interface` 不能傳入非 `null` 上下文",
           "因為 `null` 代表只給 `uvm_driver` 讀",
           "因為傳 `this` 會把 `m_reg_if` 變成唯讀"
         ],
         "answer": 0,
-        "explanation": "記住口訣：`module` 裡沒有 `this`，一律傳 `null` 搭配 `\"uvm_test_top*\"`（或具體路徑 `\"uvm_test_top.m_env.m_agt*\"`）。"
+        "explanation": "記住口訣：`module` 裡沒有 `this`，一律傳 `null` 搭配 `\"uvm_test_top*\"`（或具體路徑 `\"uvm_test_top.m_env.m_agt*\"`）。（完整細節：根節點；傳入 `null` 代表從 `uvm_root`起算目標路徑；沒有 `this` 元件指標）"
       },
       {
         "question": "為什麼在大型回歸測試中，建議在 `tb_top` 用 `if ($test$plusargs(\"DUMP_WAVE\"))` 控制是否輸出 VCD/FSDB 波形，而不是無條件每次都傾印波形？",
         "options": [
           "因為 VCD 檔不能記錄 `interface` 訊號",
-          "傾印全晶片波形會讓模擬速度大幅變慢並佔用數十 GB 磁碟空間；平日大規模回歸關閉波形，只有抓到失敗 Seed 重現除錯時才加上 `+DUMP_WAVE`",
+          "傾印全晶片波形會讓模擬速度大幅變慢並佔用數十 GB 磁碟空間",
           "因為開啟波形會改變隨機化結果",
-          "因為 UVM 禁止在 `run_test()` 同時輸出波形，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "因為 UVM 禁止在 `run_test()` 同時輸出波形"
         ],
         "answer": 1,
-        "explanation": "條件式波形傾印是晶片驗證團隊節省算力與硬碟成本的標準實務。（補充：可達 3~10 倍）"
+        "explanation": "條件式波形傾印是晶片驗證團隊節省算力與硬碟成本的標準實務。（完整細節：可達 3~10 倍；平日大規模回歸關閉波形，只有抓到失敗 Seed 重現除錯時才加上 `+DUMP_WAVE`）"
       },
       {
         "question": "如果 `tb_top` 裡寫了 `always #5ns pclk = ~pclk;` 但忘記在檔案頂端宣告 `` `timescale 1ns/1ps ``，可能會產生什麼風險？",
         "options": [
-          "UVM 會自動覆寫所有檔案的 timescale，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "UVM 會自動覆寫所有檔案的 timescale",
           "模擬器會自動統一為 1fs",
-          "編譯器可能使用預設 timescale 或繼承前一個編譯檔案的 timescale，導致各模組時間單位不一致、時脈頻率錯誤或 `set_timeout` 與波形時間對不起來",
+          "編譯器可能使用預設 timescale 或繼承前一個編譯檔案的 timescale",
           "沒有任何影響"
         ],
         "answer": 2,
-        "explanation": "檔案編譯順序造成的 timescale 漂移是極難排查的時序怪病，統一在檔頭明確宣告或透過編譯器 `-timescale=1ns/1ps` 鎖定是最佳做法。"
+        "explanation": "檔案編譯順序造成的 timescale 漂移是極難排查的時序怪病，統一在檔頭明確宣告或透過編譯器 `-timescale=1ns/1ps` 鎖定是最佳做法。（完整細節：導致各模組時間單位不一致、時脈頻率錯誤或 `set_timeout` 與波形時間對不起來）"
       },
       {
         "question": "在 `tb_top` 連接 DUT 並進行多實例測試（例如 DUT 有 2 條獨立 APB 匯流排 `apb_if0` 與 `apb_if1`）時，如何確保兩個 Agent 不會拿錯對方的 `virtual interface`？",
@@ -3108,21 +3108,21 @@
           "兩個都用 `\"*\"` 與相同鍵名 `\"vif\"`，UVM 會自動配對",
           "只能在一個 Agent 裡使用 `uvm_config_db`",
           "把兩條介面合併成一條",
-          "使用不同的 `inst_name` 精準投遞，或使用不同的 `field_name`（如 `\"apb0_vif\"` 與 `\"apb1_vif\"`）由 Base Test 讀取後分發給對應 Config Object"
+          "使用不同的 `inst_name` 精準投遞"
         ],
         "answer": 3,
-        "explanation": "多實例介面透過「不同欄位名給 Base Test 再裝進各別 `agent_cfg`」是最不容易撞名且不綁死深層路徑的優雅做法！（補充：如 `\"uvm_test_top.m_env.m_agt0*\"` 與 `\"uvm_test_top.m_env.m_agt1*\"`）"
+        "explanation": "多實例介面透過「不同欄位名給 Base Test 再裝進各別 `agent_cfg`」是最不容易撞名且不綁死深層路徑的優雅做法！（完整細節：如 `\"uvm_test_top.m_env.m_agt0*\"` 與 `\"uvm_test_top.m_env.m_agt1*\"`；如 `\"apb0_vif\"` 與 `\"apb1_vif\"`；或使用不同的 `field_name`由 Base Test 讀取後分發給對應 Config Object）"
       },
       {
         "question": "當在 `tb_top` 呼叫 `run_test()` 後，如果所有 UVM Phase 都正常跑完並結束，模擬器是否會因 `always #5ns pclk = ~pclk;` 還在震盪而停不下來？",
         "options": [
-          "不會，`uvm_root::run_test()` 預設 `finish_on_completion = 1`，當所有 Phase 結束後會自動呼叫 `$finish` 乾淨終止整個模擬",
+          "不會，`uvm_root::run_test()` 預設 `finish_on_completion = 1`",
           "時脈產生器會在 1000ns 自動停止",
-          "會，必須手動在 `final_phase` 寫 `disable always` 才能結束，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "會，必須手動在 `final_phase` 寫 `disable always` 才能結束",
           "只有在開啟 `+UVM_TIMEOUT` 時才會停止"
         ],
         "answer": 0,
-        "explanation": "`uvm_top.finish_on_completion` 預設為 `1`，UVM 會在 `final_phase` 完畢後主動呼叫 `$finish` 收尾；若想在 `run_test()` 之後執行額外 `tb_top` 收尾碼，可將其設為 `0`。（補充：包含時脈產生器）"
+        "explanation": "`uvm_top.finish_on_completion` 預設為 `1`，UVM 會在 `final_phase` 完畢後主動呼叫 `$finish` 收尾；若想在 `run_test()` 之後執行額外 `tb_top` 收尾碼，可將其設為 `0`。（完整細節：包含時脈產生器；當所有 Phase 結束後會自動呼叫 `$finish` 乾淨終止整個模擬）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -3164,54 +3164,54 @@
           "讓 `inject_parity_err` 不能被修改",
           "讓正常測試有 50% 機率隨機注入錯誤",
           "減少模擬器記憶體使用",
-          "所有正常回歸測試預設 100% 不注入錯誤；而負面錯誤測試只需一行 `req.randomize() with { inject_parity_err == 1'b1; }` 就能立刻開啟錯誤注入，無須額外呼叫 `constraint_mode(0)`！"
+          "所有正常回歸測試預設 100% 不注入錯誤"
         ],
         "answer": 3,
-        "explanation": "「`soft` 預設關閉 + 負面測試 Inline 開啟」是 VIP Transaction 設計錯誤注入開關最乾淨優雅的模式！"
+        "explanation": "「`soft` 預設關閉 + 負面測試 Inline 開啟」是 VIP Transaction 設計錯誤注入開關最乾淨優雅的模式！（完整細節：而負面錯誤測試只需一行 `req.randomize() with { inject_parity_err == 1'b1; }` 就能立刻開啟錯誤注入，無須額外呼叫 `constraint_mode(0)`！）"
       },
       {
         "question": "在 `bus_frame_tx` 中，為什麼在隨機化陣列大小 `wdata.size()` 時需要特別留意 SystemVerilog 約束求解器順序（例如 `c_protocol` 先約束 `op` 再決定 `wdata.size()`）？",
         "options": [
-          "SystemVerilog 求解器會自動優先決定動態陣列 `size()` 再解內容，但若同時希望 `op` 的機率分佈不受 `wdata.size()` 合法組合數多寡偏斜影響，應加上 `solve op before wdata.size();`",
+          "SystemVerilog 求解器會自動優先決定動態陣列 `size()` 再解內容",
           "陣列大小必須固定寫死成常數",
           "加上 `solve before` 會改變陣列元素數值範圍",
           "SystemVerilog 不允許在約束裡對動態陣列 `size()` 設條件"
         ],
         "answer": 0,
-        "explanation": "深刻理解「狀態空間大小偏斜（Solution Space Bias）」並善用 `solve op before ...`，能確保隨機激勵各指令比例真正均勻！（補充：如 `OP_BURST` 有 7 種長度而 `OP_READ` 只有 1 種）"
+        "explanation": "深刻理解「狀態空間大小偏斜（Solution Space Bias）」並善用 `solve op before ...`，能確保隨機激勵各指令比例真正均勻！（完整細節：如 `OP_BURST` 有 7 種長度而 `OP_READ` 只有 1 種；應加上 `solve op before wdata.size();`；但若同時希望 `op` 的機率分佈不受 `wdata.size()` 合法組合數多寡偏斜影響）"
       },
       {
         "question": "在 `bus_frame_tx` 中，將 `rdata[]` 與 `slv_err` 刻意宣告為 4-state `logic` 而非 2-state `bit`，主要的驗證防禦考量是什麼？",
         "options": [
           "因為 `logic` 運算比 `bit` 快",
-          "當 Monitor 從 RTL 匯流排取樣到未重置的 `X` 或三態浮接 `Z` 時，4-state `logic` 會原封不動保留 `X`/`Z` 傳進 Scoreboard 觸發報錯；若用 2-state `bit` 則會把 `X`/`Z` 偷偷轉成 `0` 掩蓋晶片 Bug！",
+          "當 Monitor 從 RTL 匯流排取樣到未重置的 `X` 或三態浮接 `Z` 時",
           "因為 `bit` 不能宣告為動態陣列",
           "因為 UVM 只支援 `logic` 型別的 `uvm_sequence_item`"
         ],
         "answer": 1,
-        "explanation": "「激勵用 2-state `bit`，取樣輸出用 4-state `logic`」是防止 `X`-propagation 漏檢的資深驗證守則！"
+        "explanation": "「激勵用 2-state `bit`，取樣輸出用 4-state `logic`」是防止 `X`-propagation 漏檢的資深驗證守則！（完整細節：若用 2-state `bit` 則會把 `X`/`Z` 偷偷轉成 `0` 掩蓋晶片 Bug！；4-state `logic` 會原封不動保留 `X`/`Z` 傳進 Scoreboard 觸發報錯）"
       },
       {
         "question": "如果需要在波形檢視器（如 Verdi / SimVision / Questa）上以「高階 Transaction 泡泡條」檢視每一筆 `bus_frame_tx` 的開始、結束與欄位內容，應在 Driver/Monitor 呼叫哪對 `uvm_component` 內建方法？",
         "options": [
-          "`raise_objection()` 與 `drop_objection()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`raise_objection()` 與 `drop_objection()`",
           "`pack_bytes()` 與 `unpack_bytes()`",
           "`begin_tr(tr, \"bus_stream\")` 與 `end_tr(tr)`",
           "`print_topology()` 與 `report_phase()`"
         ],
         "answer": 2,
-        "explanation": "善用 UVM Transaction Recording，工程師不必從數十條單根訊號線人工解碼，直接在波形上點開 Transaction 就能看清整筆封包內容！（補充：搭配模擬器開啟 `+UVM_TR_RECORD` 或 `recording_detail = UVM_FULL`）"
+        "explanation": "善用 UVM Transaction Recording，工程師不必從數十條單根訊號線人工解碼，直接在波形上點開 Transaction 就能看清整筆封包內容！（完整細節：搭配模擬器開啟 `+UVM_TR_RECORD` 或 `recording_detail = UVM_FULL`）"
       },
       {
         "question": "若想對 `bus_frame_tx` 進行深拷貝（含動態陣列 `wdata[]`），手寫 `do_copy()` 時對動態陣列 `this.wdata = rhs_.wdata;` 直接賦值在 SystemVerilog 中是否為深拷貝？",
         "options": [
-          "編譯階段會報錯，必須先 `new[rhs_.wdata.size()]`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "編譯階段會報錯，必須先 `new[rhs_.wdata.size()]`",
           "否，動態陣列賦值只是複製指標",
           "會把 `rhs_.wdata` 清空",
           "是，SystemVerilog 中動態陣列的整體賦值 `this.wdata = rhs_.wdata;` 會自動配置新陣列並逐元素值複製"
         ],
         "answer": 3,
-        "explanation": "純資料型別陣列直接賦值即深拷貝；物件句柄陣列（`sub_obj arr[]`）則必須迴圈逐一 `clone()`，這是物件導向拷貝的經典考點！（補充：以及 Queue）（補充：但若陣列元素本身是 Class Handle，則必須用 `foreach` 逐個 `clone()`，）"
+        "explanation": "純資料型別陣列直接賦值即深拷貝；物件句柄陣列（`sub_obj arr[]`）則必須迴圈逐一 `clone()`，這是物件導向拷貝的經典考點！（完整細節：以及 Queue；但若陣列元素本身是 Class Handle，則必須用 `foreach` 逐個 `clone()`！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4006,7 +4006,7 @@
           "Specman 與 VHDL-AMS",
           "JUnit 與 SystemC",
           "OVM (Open Verification Methodology) 與 VMM (Verification Methodology Manual)",
-          "Verilog-1995 與 SPICE，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "Verilog-1995 與 SPICE"
         ],
         "answer": 2,
         "explanation": "三大 EDA 廠商（Synopsys / Cadence / Mentor）在 Accellera 協作，將 OVM 與 VMM 統一為 UVM，徹底消除了跨工具 VIP 不相容的歷史痛點。"
@@ -4015,45 +4015,45 @@
         "question": "相較於傳統純 Verilog 定向測試（Directed Testbench），採用 UVM 驗證架構最核心的工程價值為何？",
         "options": [
           "模擬器不再需要編譯即可直接跑 RTL",
-          "保證 RTL 撰寫時絕對不會出現語法錯誤，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "保證 RTL 撰寫時絕對不會出現語法錯誤",
           "可以完全取代硬體合成工具",
-          "提供業界共通的元件分工、Factory 多型替換、自動化 Phase 管理與受約束隨機激勵，讓不同團隊與供應商的 VIP 能無縫整合並大規模複用"
+          "提供業界共通的元件分工、Factory 多型替換、自動化 Phase 管理與受約束隨機激勵"
         ],
         "answer": 3,
-        "explanation": "統一標準使來自不同部門甚至不同 EDA 供應商的 AXI/PCIe/USB VIP 都能遵循相同規範插拔運作。"
+        "explanation": "統一標準使來自不同部門甚至不同 EDA 供應商的 AXI/PCIe/USB VIP 都能遵循相同規範插拔運作。（完整細節：讓不同團隊與供應商的 VIP 能無縫整合並大規模複用）"
       },
       {
         "question": "從 UVM 1.1d 演進到 UVM 1.2 及 IEEE 1800.2 標準時，以下哪項是重要的架構改進？",
         "options": [
-          "導入 `uvm_coreservice_t` 統一管理 Factory / Report Server 等核心單例，並將 `starting_phase` 封裝為 `get_starting_phase()` / `set_starting_phase()`",
+          "導入 `uvm_coreservice_t` 統一管理 Factory / Report Server 等核心單例",
           "移除了 `uvm_driver` 與 `uvm_monitor`",
           "禁止使用 `uvm_config_db`",
           "要求所有測試改用 Python 撰寫"
         ],
         "answer": 0,
-        "explanation": "`uvm_coreservice_t` 與 getter/setter 封裝是 IEEE 1800.2 消除全域狀態耦合的關鍵升級。"
+        "explanation": "`uvm_coreservice_t` 與 getter/setter 封裝是 IEEE 1800.2 消除全域狀態耦合的關鍵升級。（完整細節：並將 `starting_phase` 封裝為 `get_starting_phase()` / `set_starting_phase()`）"
       },
       {
         "question": "在 UVM 組合式序列（如 `composite_scenario_seq`）中，將簡單基礎序列（`init_seq`、`burst_seq`）層層堆疊成複雜場景的最大好處為何？",
         "options": [
           "能讓 `body()` 不消耗模擬時間",
-          "單一基礎序列只需維護一份，一旦協定初始化步驟微調，所有引用 `init_seq` 的數百個測試場景自動同步更新",
+          "單一基礎序列只需維護一份",
           "每個子序列不需要註冊 Factory",
-          "可以省略 `uvm_sequencer`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "可以省略 `uvm_sequencer`"
         ],
         "answer": 1,
-        "explanation": "模組化組合（Composition）消除複製貼上債務，是大規模回歸測試套件可維護性的基石。"
+        "explanation": "模組化組合（Composition）消除複製貼上債務，是大規模回歸測試套件可維護性的基石。（完整細節：所有引用 `init_seq` 的數百個測試場景自動同步更新；一旦協定初始化步驟微調）"
       },
       {
         "question": "UVM 本身是以哪一種硬體描述與驗證語言撰寫的標準類別庫？",
         "options": [
-          "純 Verilog-2001，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "純 Verilog-2001",
           "純 VHDL-2008",
           "SystemVerilog (IEEE 1800) 搭配少量 C/DPI 底層函式",
           "JavaScript"
         ],
         "answer": 2,
-        "explanation": "UVM 99% 以上皆為標準 SystemVerilog 原始碼，僅正則表達式匹配與 VPI Backdoor 存取透過 `uvm_dpi.cc` 銜接。（補充：供正則表達式與 HDL Backdoor 存取使用）"
+        "explanation": "UVM 99% 以上皆為標準 SystemVerilog 原始碼，僅正則表達式匹配與 VPI Backdoor 存取透過 `uvm_dpi.cc` 銜接。（完整細節：供正則表達式與 HDL Backdoor 存取使用）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4184,23 +4184,23 @@
         "question": "在 IEEE 1800.2（UVM 1.2+）中，為什麼建議把 Objection 的自動升降或前置初始化寫在 `pre_start()` / `post_start()`，而不是舊版常見的 `pre_body()` / `post_body()`？",
         "options": [
           "因為 `pre_body()` 無法呼叫 `get_starting_phase()`",
-          "因為當序列被當作子序列或以 `call_pre_post = 0` 啟動時，`pre_body()` 與 `post_body()` 會被略過不執行，而 `pre_start()` 與 `post_start()` 保證每次 `start()` 都會執行",
+          "因為當序列被當作子序列或以 `call_pre_post = 0` 啟動時",
           "因為 `pre_start()` 是 `function` 不消耗時間",
           "因為 `pre_body()` 已被從 IEEE 1800.2 刪除"
         ],
         "answer": 1,
-        "explanation": "了解 `pre_start`（必定執行）與 `pre_body`（受 `call_pre_post` 旗標控制）的差異，能避免子序列初始化意外跳過的隱蔽錯誤。"
+        "explanation": "了解 `pre_start`（必定執行）與 `pre_body`（受 `call_pre_post` 旗標控制）的差異，能避免子序列初始化意外跳過的隱蔽錯誤。（完整細節：而 `pre_start()` 與 `post_start()` 保證每次 `start()` 都會執行；`pre_body()` 與 `post_body()` 會被略過不執行）"
       },
       {
         "question": "在 IEEE 1800.2 標準中，若想存取啟動此 Sequence 的 Phase 句柄，應該用 `get_starting_phase()` 而非直接存取 `starting_phase` 公開變數，其原因為何？",
         "options": [
           "因為 `starting_phase` 永遠回傳 `null`",
           "因為 `get_starting_phase()` 會自動幫你 `raise_objection`",
-          "UVM 1.2 / IEEE 1800.2 將 `starting_phase` 標記棄用並改為封裝介面 `get_starting_phase()` / `set_starting_phase()`，直接存取舊變數在嚴格模式下會出現編譯錯誤或 Deprecation 警告",
+          "UVM 1.2 / IEEE 1800.2 將 `starting_phase` 標記棄用並改為封裝介面 `get_starting_phase()` / `set_starting_phase()`",
           "因為 `starting_phase` 只能在 `uvm_driver` 使用"
         ],
         "answer": 2,
-        "explanation": "養成使用 `get_starting_phase()` 與 `set_starting_phase()` 的習慣可確保程式碼在 UVM 1.2 與 IEEE 1800.2 工具鏈上無縫編譯。"
+        "explanation": "養成使用 `get_starting_phase()` 與 `set_starting_phase()` 的習慣可確保程式碼在 UVM 1.2 與 IEEE 1800.2 工具鏈上無縫編譯。（完整細節：直接存取舊變數在嚴格模式下會出現編譯錯誤或 Deprecation 警告）"
       },
       {
         "question": "若在 Sequence 內開啟 `use_response_handler(1);` 並覆寫 `virtual function void response_handler(uvm_sequence_item response);`，對處理大量管線式 Response 有何幫助？",
@@ -4208,26 +4208,26 @@
           "它會把所有 Response 直接丟棄不處理",
           "它會自動把 Response 寫入 `uvm_config_db`",
           "它能讓 Driver 不必呼叫 `item_done()`",
-          "每當 Driver 送回一筆 `rsp` 時，UVM 會自動立刻非同步回呼 `response_handler()` 處理並消耗掉它，Sequence 就不必阻塞等待 `get_response()`，也能徹底避免 Response Queue Overflow！"
+          "每當 Driver 送回一筆 `rsp` 時"
         ],
         "answer": 3,
-        "explanation": "在 AXI / PCIe 等高吞吐量管線化序列中，`use_response_handler(1)` 是兼顧不阻塞發包與即時收割回應的最佳機制！"
+        "explanation": "在 AXI / PCIe 等高吞吐量管線化序列中，`use_response_handler(1)` 是兼顧不阻塞發包與即時收割回應的最佳機制！（完整細節：也能徹底避免 Response Queue Overflow！；Sequence 就不必阻塞等待 `get_response()`；UVM 會自動立刻非同步回呼 `response_handler()` 處理並消耗掉它）"
       },
       {
         "question": "為什麼 `uvm_sequence` 必須使用 `` `uvm_object_utils `` 註冊，而絕不能使用 `` `uvm_component_utils ``？",
         "options": [
-          "因為 `uvm_sequence` 繼承自 `uvm_sequence_item -> uvm_object`，其建構子只有單一 `name` 參數，誤用 `uvm_component_utils` 會直接編譯失敗",
+          "因為 `uvm_sequence` 繼承自 `uvm_sequence_item -> uvm_object`",
           "因為 `uvm_component_utils` 不支援 `rand` 變數",
           "因為 `uvm_sequence` 不能使用 Factory Override",
           "因為 `uvm_sequence` 沒有 `new()` 建構子"
         ],
         "answer": 0,
-        "explanation": "記住黃金對應：有 `(name, parent)` 的元件用 `_component_utils`；只有 `(name)` 的物件（Transaction / Sequence / Config / RAL）一律用 `_object_utils`。（補充：沒有 `parent` 元件參數）"
+        "explanation": "記住黃金對應：有 `(name, parent)` 的元件用 `_component_utils`；只有 `(name)` 的物件（Transaction / Sequence / Config / RAL）一律用 `_object_utils`。（完整細節：沒有 `parent` 元件參數；誤用 `uvm_component_utils` 會直接編譯失敗；其建構子只有單一 `name` 參數）"
       },
       {
         "question": "呼叫 `seq.start(m_sqr)` 後，在 `body()` 內若想取得當前正在執行這支序列的 Sequencer 基底句柄，標準內建成員名稱為何？",
         "options": [
-          "`m_driver`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`m_driver`",
           "`m_sequencer`",
           "`uvm_top`",
           "`m_parent`"
@@ -4274,12 +4274,12 @@
         "question": "在 `launch_seq_test` 中，為什麼在呼叫 `seq_a.start(m_sqr)` **之前** 必須先檢查 `if (!seq_a.randomize() with {...})`？",
         "options": [
           "因為不加 `if` 會造成編譯錯誤",
-          "若約束發生衝突導致 `randomize()` 回傳 `0`，`seq_a` 的所有隨機參數會維持未初始化的 `0`，若不檢查並立刻 `uvm_fatal`，測試會在沒發任何封包下默默跑完造成 False Pass",
+          "若約束發生衝突導致 `randomize()` 回傳 `0`",
           "因為 `randomize()` 只能在 `if` 條件中執行",
           "因為 `start()` 會把 `burst_cnt` 歸零"
         ],
         "answer": 1,
-        "explanation": "「永遠檢查每一次 `randomize()` 回傳值」是 SystemVerilog/UVM 驗證工程師的第一條鐵律！（補充：如 `burst_cnt`）"
+        "explanation": "「永遠檢查每一次 `randomize()` 回傳值」是 SystemVerilog/UVM 驗證工程師的第一條鐵律！（完整細節：如 `burst_cnt`；測試會在沒發任何封包下默默跑完造成 False Pass；若不檢查並立刻 `uvm_fatal`；`seq_a` 的所有隨機參數會維持未初始化的 `0`）"
       },
       {
         "question": "在 `directed_reg_seq::body()` 中，當 `start_addr == 4'hE` 且 `i == 3` 時，`addr == (local::start_addr + i)` 產生 4-bit 進位回繞（`4'h1`）。若想避免無意回繞，最好在 `directed_reg_seq` 裡加上什麼約束？",
@@ -4287,7 +4287,7 @@
           "改在 `report_phase` 檢查",
           "改用 `uvm_object`",
           "`constraint c_no_wrap { start_addr + burst_cnt <= 16; }`",
-          "`constraint c_no_wrap { addr == 0; }`，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "`constraint c_no_wrap { addr == 0; }`"
         ],
         "answer": 2,
         "explanation": "在 Sequence 層級加上邊界合法約束（`start_addr + burst_cnt <= 16`）可避免定址算術溢位引發非預期的覆寫衝突。"
@@ -4296,34 +4296,34 @@
         "question": "同一支已經執行完畢的 Sequence 實例 `seq_a`，能否在同一個測試裡再次呼叫 `seq_a.randomize(); seq_a.start(m_sqr);` 重複啟動？",
         "options": [
           "可以同時在 `fork` 裡並發 `start()` 兩次同一個實例",
-          "絕對不行，每個 Sequence 實例整個模擬只能 `start()` 一次，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "絕對不行，每個 Sequence 實例整個模擬只能 `start()` 一次",
           "必須先呼叫 `seq_a.reset()` 才能再次啟動",
-          "可以！只要上一次 `start()` 已經完全返回結束，就可以重新隨機化並再次 `start()`；但不可把同一個 `seq_a` 實例同時在 `fork` 裡並發 `start()` 兩次！"
+          "可以，只要上一次 `start()` 已經完全返回結束"
         ],
         "answer": 3,
-        "explanation": "同一個實例不能併發重入（會互相蓋掉 `m_sequencer` 與內部狀態）；若要並發跑兩份相同邏輯的序列，務必分別 `create(\"seq_1\")` 與 `create(\"seq_2\")`！"
+        "explanation": "同一個實例不能併發重入（會互相蓋掉 `m_sequencer` 與內部狀態）；若要並發跑兩份相同邏輯的序列，務必分別 `create(\"seq_1\")` 與 `create(\"seq_2\")`！（完整細節：但不可把同一個 `seq_a` 實例同時在 `fork` 裡並發 `start()` 兩次！；就可以重新隨機化並再次 `start()`）"
       },
       {
         "question": "若想透過 `uvm_config_db` 讓某個 Sequencer 在進入 `main_phase` 時自動啟動預設序列（`default_sequence`），正確的 `set()` 路徑結尾應包含哪個階段名稱？",
         "options": [
-          "`\"m_env.m_agt.m_sqr.main_phase\"`，欄位名為 `\"default_sequence\"`",
+          "`\"m_env.m_agt.m_sqr.main_phase\"`",
           "`\"m_env.m_agt.m_sqr\"`，欄位名為 `\"seq\"`",
           "`\"uvm_top.main_phase\"`",
-          "`\"m_env.m_agt.m_drv.run_phase\"`，欄位名為 `\"default_sequence\"`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "`\"m_env.m_agt.m_drv.run_phase\"`，欄位名為 `\"default_sequence\"`"
         ],
         "answer": 0,
-        "explanation": "使用 `uvm_config_db#(uvm_object_wrapper)::set(this, \"m_env.m_agt.m_sqr.main_phase\", \"default_sequence\", my_seq::type_id::get())` 可讓 Sequencer 在對應 Phase 自動建立並執行該序列。"
+        "explanation": "使用 `uvm_config_db#(uvm_object_wrapper)::set(this, \"m_env.m_agt.m_sqr.main_phase\", \"default_sequence\", my_seq::type_id::get())` 可讓 Sequencer 在對應 Phase 自動建立並執行該序列。（完整細節：欄位名為 `\"default_sequence\"`）"
       },
       {
         "question": "若在 Test 的 `run_phase` 直接手動執行 `seq.start(m_sqr)`，卻忘記呼叫 `phase.raise_objection(this)`（且 `seq` 本身也沒有 `set_starting_phase`），會發生什麼？",
         "options": [
           "模擬會正常跑完 `seq` 才結束",
-          "只要 `seq.start()` 裡一遇到任何消耗模擬時間的語句，`run_phase` 就會在 0ns 因零 Objection 立即終止並把該執行緒直接砍掉",
-          "`seq.start()` 會自動幫忙舉起 Objection，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "只要 `seq.start()` 裡一遇到任何消耗模擬時間的語句",
+          "`seq.start()` 會自動幫忙舉起 Objection",
           "會報編譯錯誤"
         ],
         "answer": 1,
-        "explanation": "手動 `seq.start()` 不會自動舉起 Objection，必須由 Test 在呼叫 `seq.start()` 前後包覆 `raise_objection` 與 `drop_objection`。（補充：如 `start_item` 等待 Driver 時脈）"
+        "explanation": "手動 `seq.start()` 不會自動舉起 Objection，必須由 Test 在呼叫 `seq.start()` 前後包覆 `raise_objection` 與 `drop_objection`。（完整細節：如 `start_item` 等待 Driver 時脈；`run_phase` 就會在 0ns 因零 Objection 立即終止並把該執行緒直接砍掉）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4453,55 +4453,55 @@
         "options": [
           "自動重試隨機化 10 次",
           "觸發 `UVM_FATAL` 立即停止模擬",
-          "僅觸發 `UVM_WARNING`，接著**依然**會把未隨機化的垃圾交易送給 `finish_item()` 驅動出去",
-          "自動跳過 `finish_item()` 不送出交易，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "僅觸發 `UVM_WARNING`",
+          "自動跳過 `finish_item()` 不送出交易"
         ],
         "answer": 2,
-        "explanation": "這是許多資深團隊禁用 `` `uvm_do `` 巨集的關鍵原因之一：隨機化失敗只報 Warning 仍照常發包，容易讓錯誤隱藏在海量 Log 裡！（補充：`\"RNDFLD\"`）"
+        "explanation": "這是許多資深團隊禁用 `` `uvm_do `` 巨集的關鍵原因之一：隨機化失敗只報 Warning 仍照常發包，容易讓錯誤隱藏在海量 Log 裡！（完整細節：`\"RNDFLD\"`；接著**依然**會把未隨機化的垃圾交易送給 `finish_item()` 驅動出去）"
       },
       {
         "question": "在巨集名稱 `` `uvm_do_on_pri_with `` 中，四個詞素 `_do`、`_on`、`_pri`、`_with` 分別對應什麼功能？",
         "options": [
-          "`on`=開啟覆蓋率；`pri`=列印交易；`with`=附帶 Response，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`on`=開啟覆蓋率；`pri`=列印交易；`with`=附帶 Response",
           "四者只是為了區分四個不同版本",
           "`on`=在 Backdoor 執行；`pri`=使用 Private 權限",
-          "`do`=建立+隨機+執行；`on`=指定目標 Sequencer；`pri`=指定仲裁優先權；`with`=附加 Inline Constraint 約束區塊"
+          "`do`=建立+隨機+執行"
         ],
         "answer": 3,
-        "explanation": "理解巨集命名規則（`uvm_do` + `[_on]` + `[_pri]` + `[_with]`）就能一眼看懂全系列 8 種變體巨集的參數順序！"
+        "explanation": "理解巨集命名規則（`uvm_do` + `[_on]` + `[_pri]` + `[_with]`）就能一眼看懂全系列 8 種變體巨集的參數順序！（完整細節：`on`=指定目標 Sequencer；`pri`=指定仲裁優先權；`with`=附加 Inline Constraint 約束區塊）"
       },
       {
         "question": "為什麼 `` `uvm_do `` 系列巨集能同時接受「單一 `uvm_sequence_item`」與「子 `uvm_sequence`」作為第一個引數 `SEQ_OR_ITEM`？",
         "options": [
-          "因為展開的巨集會用 `$cast(__seq, SEQ_OR_ITEM)` 動態判斷：若是子 Sequence 就呼叫 `__seq.start(SEQR, this, PRI)`，否則走 `start_item` / `finish_item` 流程！",
+          "因為展開的巨集會用 `$cast(__seq, SEQ_OR_ITEM)` 動態判斷：若是子 Sequence 就呼叫 `__seq.start(SEQR, this, PRI)`",
           "其實 `` `uvm_do `` 不能接受子 Sequence",
           "因為 SystemVerilog 把 Sequence 和 Item 視為同一型別",
           "因為巨集在編譯前用 Python 重寫程式碼"
         ],
         "answer": 0,
-        "explanation": "這也是 `` `uvm_do `` 隱藏動態 `$cast` 與額外開銷的由來；自己明確寫 `sub_seq.start()` 或 `start_item()`/`finish_item()` 零額外開銷且邏輯一目了然！"
+        "explanation": "這也是 `` `uvm_do `` 隱藏動態 `$cast` 與額外開銷的由來；自己明確寫 `sub_seq.start()` 或 `start_item()`/`finish_item()` 零額外開銷且邏輯一目了然！（完整細節：否則走 `start_item` / `finish_item` 流程！）"
       },
       {
         "question": "如果開發者使用 `` `uvm_do_on_with(sub_seq, p_sequencer.apb_sqr, { num_trans == 5; }) `` 執行子序列，該巨集會在 `sub_seq.start(...)` 中把 `call_pre_post` 設為多少？",
         "options": [
           "隨機決定 `0` 或 `1`",
-          "設為 `0`（不呼叫子序列的 `pre_body()` 與 `post_body()`）！",
+          "設為 `0`",
           "會同時跳過 `pre_start()`",
-          "設為 `1`（強制呼叫 `pre_body()` 與 `post_body()`），且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "設為 `1`（強制呼叫 `pre_body()` 與 `post_body()`）"
         ],
         "answer": 1,
-        "explanation": "這是超容易中招的細節！`` `uvm_do `` 啟動子序列時會把 `call_pre_post` 設為 `0`，因此寫在子序列 `pre_body()` 裡的程式碼完全不會被執行！"
+        "explanation": "這是超容易中招的細節！`` `uvm_do `` 啟動子序列時會把 `call_pre_post` 設為 `0`，因此寫在子序列 `pre_body()` 裡的程式碼完全不會被執行！（完整細節：不呼叫子序列的 `pre_body()` 與 `post_body()`）"
       },
       {
         "question": "在單步除錯（Waveform / Interactive Debugger）時，為什麼工程師普遍反映 `` `uvm_do_with `` 很難設中斷點？",
         "options": [
           "因為除錯器不支援 `uvm_sequence`",
           "因為巨集會在獨立執行緒執行",
-          "因為單行巨集展開後全是擠在同一行號底下的隱藏程式碼，無法像手寫 `create` / `start_item` / `randomize` / `finish_item` 那樣逐行單步觀察物件值與約束結果",
+          "因為單行巨集展開後全是擠在同一行號底下的隱藏程式碼",
           "因為巨集會加密變數名稱"
         ],
         "answer": 2,
-        "explanation": "可讀性、可除錯性與嚴格錯誤處理是現代 UVM 驗證規範推崇顯式 4 步驟寫法的三大理由。"
+        "explanation": "可讀性、可除錯性與嚴格錯誤處理是現代 UVM 驗證規範推崇顯式 4 步驟寫法的三大理由。（完整細節：無法像手寫 `create` / `start_item` / `randomize` / `finish_item` 那樣逐行單步觀察物件值與約束結果）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4629,57 +4629,57 @@
       {
         "question": "在 `pre_existing_macro_seq` 中，工程師先建立了 `directed_tx` 並手動填好 `directed_tx.wdata = 8'hA5`。如果最後不小心寫成 `` `uvm_do(directed_tx) `` 而非 `` `uvm_send(directed_tx) ``，會發生什麼事？",
         "options": [
-          "會把 `8'hA5` 送出兩次，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "會把 `8'hA5` 送出兩次",
           "兩者結果完全相同",
-          "`` `uvm_do `` 會把原本的 `directed_tx` 整個丟棄重建一個新物件並全部重新隨機化，導致精心設定的 `8'hA5` 完全消失！",
+          "`` `uvm_do `` 會把原本的 `directed_tx` 整個丟棄重建一個新物件並全部重新隨機化",
           "編譯階段會報錯"
         ],
         "answer": 2,
-        "explanation": "比較三者差異：`` `uvm_do `` = Create + Randomize + Send；`` `uvm_rand_send `` = Randomize + Send（不重建）；`` `uvm_send `` = 純 Send（不重建、不隨機化）！"
+        "explanation": "比較三者差異：`` `uvm_do `` = Create + Randomize + Send；`` `uvm_rand_send `` = Randomize + Send（不重建）；`` `uvm_send `` = 純 Send（不重建、不隨機化）！（完整細節：導致精心設定的 `8'hA5` 完全消失！）"
       },
       {
         "question": "如果對一個尚未實例化（仍是 `null`）的物件句柄 `reg_tx_pro tx;` 直接呼叫 `` `uvm_send(tx) ``，執行時會發生什麼？",
         "options": [
           "靜默略過不送出任何交易",
           "編譯階段會報語法錯",
-          "`` `uvm_send `` 會自動幫你 `create()` 一個新物件，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "因為 `` `uvm_send `` 不會呼叫 `create()`，對 `null` 執行 `start_item(null)` 會立刻引發執行期錯誤"
+          "`` `uvm_send `` 會自動幫你 `create()` 一個新物件",
+          "因為 `` `uvm_send `` 不會呼叫 `create()`"
         ],
         "answer": 3,
-        "explanation": "使用 `` `uvm_send `` 與 `` `uvm_rand_send `` 的前提就是物件已透過 `type_id::create()` 或 `` `uvm_create `` 預先建立完成！（補充：Null Object / `UVM_FATAL`）"
+        "explanation": "使用 `` `uvm_send `` 與 `` `uvm_rand_send `` 的前提就是物件已透過 `type_id::create()` 或 `` `uvm_create `` 預先建立完成！（完整細節：Null Object / `UVM_FATAL`；對 `null` 執行 `start_item(null)` 會立刻引發執行期錯誤）"
       },
       {
         "question": "什麼情境下使用 `` `uvm_create(tx) `` -> 設定非隨機成員或 `constraint_mode(0)` -> `` `uvm_rand_send(tx) `` 會特別方便？",
         "options": [
           "需要在「隨機化之前」先關閉某個硬約束或先設定某個非隨機配置欄位，然後再交給隨機化發送時",
           "想要在 `build_phase` 送出交易時",
-          "想要跳過 `uvm_sequencer` 直接送給 DUT 時，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "想要跳過 `uvm_sequencer` 直接送給 DUT 時",
           "想要把 `tx` 轉成 `uvm_component` 時"
         ],
         "answer": 0,
-        "explanation": "`` `uvm_do `` 無法在 `create` 與 `randomize` 之間插手關閉約束（`constraint_mode(0)`）或調整 `rand_mode(0)`；拆成 `` `uvm_create `` + 調整 + `` `uvm_rand_send ``（或直接手寫 `create/start_item/randomize/finish_item`）就能完全掌控！（補充：`tx.c_rw_mutex.constraint_mode(0)`）"
+        "explanation": "`` `uvm_do `` 無法在 `create` 與 `randomize` 之間插手關閉約束（`constraint_mode(0)`）或調整 `rand_mode(0)`；拆成 `` `uvm_create `` + 調整 + `` `uvm_rand_send ``（或直接手寫 `create/start_item/randomize/finish_item`）就能完全掌控！（完整細節：`tx.c_rw_mutex.constraint_mode(0)`）"
       },
       {
         "question": "若使用 `` `uvm_send(tx) `` 連續把「同一個預先建立的 `tx` 物件」發送出去兩次，而第一次 `tx` 尚未被 Scoreboard 複製就被修改內容再送第二次，可能產生什麼風險？",
         "options": [
           "沒有任何風險，`uvm_send` 內部會深拷貝",
-          "若 Driver 或下游直接保存該 `tx` 句柄而不複製，重複修改同一個物件句柄會覆蓋前筆歷史記錄；若不確定下游是否深拷貝，每筆交易新建物件最安全！",
-          "Sequencer 會拒絕相同 `inst_id` 的交易，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "若 Driver 或下游直接保存該 `tx` 句柄而不複製",
+          "Sequencer 會拒絕相同 `inst_id` 的交易",
           "第二筆 `uvm_send` 會直接報編譯錯"
         ],
         "answer": 1,
-        "explanation": "複用單一物件句柄雖然省一點 GC，但在管線化匯流排（Outstanding > 1）上絕對禁止複用同一句柄，否則飛行中的交易會互相覆寫！"
+        "explanation": "複用單一物件句柄雖然省一點 GC，但在管線化匯流排（Outstanding > 1）上絕對禁止複用同一句柄，否則飛行中的交易會互相覆寫！（完整細節：若不確定下游是否深拷貝，每筆交易新建物件最安全！；重複修改同一個物件句柄會覆蓋前筆歷史記錄）"
       },
       {
         "question": "當對一個已預先建立好的「子 Sequence」（例如 `sub_seq = my_sub_seq::type_id::create(\"sub_seq\"); sub_seq.mode = 2;`）呼叫 `` `uvm_send(sub_seq) `` 時，它實際上會執行什麼動作？",
         "options": [
-          "報錯，`` `uvm_send `` 不能用在子 Sequence，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "報錯，`` `uvm_send `` 不能用在子 Sequence",
           "會把 `sub_seq.mode` 重新隨機化覆蓋掉",
-          "不重新建立、不重新隨機化 `sub_seq`，直接呼叫 `sub_seq.start(m_sequencer, this, -1, 0)` 執行它的 `body()`！",
+          "不重新建立、不重新隨機化 `sub_seq`",
           "只執行 `pre_body()` 不執行 `body()`"
         ],
         "answer": 2,
-        "explanation": "所有 Sequence Action Macros 都同時支援 Item 與 Sub-sequence，對已手動配好參數的定向子序列用 `` `uvm_send ``（或直接 `sub_seq.start(m_sequencer, this)`）即可原汁原味執行！"
+        "explanation": "所有 Sequence Action Macros 都同時支援 Item 與 Sub-sequence，對已手動配好參數的定向子序列用 `` `uvm_send ``（或直接 `sub_seq.start(m_sequencer, this)`）即可原汁原味執行！（完整細節：直接呼叫 `sub_seq.start(m_sequencer, this, -1, 0)` 執行它的 `body()`！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4718,57 +4718,57 @@
       {
         "question": "在 `soc_base_vseq` 中把 `if (reg_sqr == null) uvm_fatal(...)` 放在 `pre_start()` 裡檢查，對所有衍生 Virtual Sequence 帶來什麼好處？",
         "options": [
-          "每個衍生 Virtual Sequence 不必重複撰寫空指標防呆碼，且一旦 Test 忘了注入 `reg_sqr`，在剛進入 `start()` 的第一瞬間就會精準報出缺少哪個句柄！",
+          "每個衍生 Virtual Sequence 不必重複撰寫空指標防呆碼",
           "讓 `body()` 不會被執行",
           "省去 `uvm_object_utils` 註冊",
-          "讓 `reg_sqr` 自動從 `uvm_factory` 建立，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "讓 `reg_sqr` 自動從 `uvm_factory` 建立"
         ],
         "answer": 0,
-        "explanation": "將共通前置健檢收斂到 `base_vseq::pre_start()` 是大型驗證專案提升程式碼整潔度的經典設計模式。"
+        "explanation": "將共通前置健檢收斂到 `base_vseq::pre_start()` 是大型驗證專案提升程式碼整潔度的經典設計模式。（完整細節：在剛進入 `start()` 的第一瞬間就會精準報出缺少哪個句柄！；且一旦 Test 忘了注入 `reg_sqr`）"
       },
       {
         "question": "在一個 Virtual Sequence 中，若子序列 `s_init` 跑在 `reg_sqr` 上、子序列 `s_apb` 跑在 `apb_sqr` 上，且兩者以 `fork ... join` 同時啟動，請問 `reg_sqr` 的仲裁器會不會干擾 `apb_sqr`？",
         "options": [
           "兩條匯流排一定會輪流各跑一拍",
-          "不會！每個實體 `uvm_sequencer` 都擁有完全獨立的仲裁佇列與對應的 `uvm_driver`，兩條匯流排可以真正做到 100% 同時併發驅動硬體！",
-          "會，兩個 Sequencer 共用同一個全域仲裁佇列，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "不會，每個實體 `uvm_sequencer` 都擁有完全獨立的仲裁佇列與對應的 `uvm_driver`",
+          "會，兩個 Sequencer 共用同一個全域仲裁佇列",
           "只有呼叫 `lock()` 時才會獨立"
         ],
         "answer": 1,
-        "explanation": "不同介面的實體 Sequencer 彼此獨立運作，Virtual Sequence 正是透過 `fork...join` 協調它們製造真實的多匯流排併發壓力！"
+        "explanation": "不同介面的實體 Sequencer 彼此獨立運作，Virtual Sequence 正是透過 `fork...join` 協調它們製造真實的多匯流排併發壓力！（完整細節：兩條匯流排可以真正做到 100% 同時併發驅動硬體！）"
       },
       {
         "question": "如果在 `soc_bringup_vseq` 的 `body()` 裡使用 `fork...join` 啟動多個子序列，且子序列啟動時寫成 `s_load.start(reg_sqr, this)`（傳入 `this` 作為父序列），當 `soc_bringup_vseq` 被啟動於 `start(null)` 時會不會報錯？",
         "options": [
-          "一定會報 `Null sequencer` 錯誤，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "一定會報 `Null sequencer` 錯誤",
           "`s_load` 會變成在 `null` 上執行",
-          "不會報錯，傳入 `this` 代表 `s_load` 的邏輯父序列是 `soc_bringup_vseq`，而實際執行目標仍明確是 `reg_sqr`",
+          "不會報錯，傳入 `this` 代表 `s_load` 的邏輯父序列是 `soc_bringup_vseq`",
           "編譯階段會失敗"
         ],
         "answer": 2,
-        "explanation": "第一參數決定目標 Sequencer（必須非 `null` 才可發送 Item），第二參數 `parent_sequence` 僅建立父子序列血緣關係，即使父序列本身是 Virtual Sequence 亦完全合法！（補充：方便在 Log/追蹤中看到呼叫階層）"
+        "explanation": "第一參數決定目標 Sequencer（必須非 `null` 才可發送 Item），第二參數 `parent_sequence` 僅建立父子序列血緣關係，即使父序列本身是 Virtual Sequence 亦完全合法！（完整細節：方便在 Log/追蹤中看到呼叫階層；而實際執行目標仍明確是 `reg_sqr`）"
       },
       {
         "question": "在 Virtual Sequence 中如果需要「先等待某條匯流排的 Monitor 偵測到特定事件（例如硬體 DMA 中斷），再透過另一條匯流排發送清除序列」，標準低耦合做法為何？",
         "options": [
           "在 Virtual Sequence 裡寫死 `#5000ns;` 盲猜中斷已經發生",
-          "在 Virtual Sequence 裡直接存取 `tb_top.u_dut.irq` 跨階層 RTL 訊號，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "在 Virtual Sequence 裡直接存取 `tb_top.u_dut.irq` 跨階層 RTL 訊號",
           "把 `uvm_monitor` 繼承成 `uvm_sequence`",
-          "讓 Monitor 偵測中斷後觸發 `uvm_event`，Virtual Sequence 阻塞等待 `irq_ev.wait_trigger()` 後再啟動清除子序列"
+          "讓 Monitor 偵測中斷後觸發 `uvm_event`"
         ],
         "answer": 3,
-        "explanation": "盲等固定時間 `#5000ns` 既脆弱又拖慢模擬；透過 `uvm_event` 實現事件驅動同步（Event-Driven Stimulus）才是專業驗證之道！（補充：透過 `uvm_event_pool` 或 `env_cfg` 共享）"
+        "explanation": "盲等固定時間 `#5000ns` 既脆弱又拖慢模擬；透過 `uvm_event` 實現事件驅動同步（Event-Driven Stimulus）才是專業驗證之道！（完整細節：透過 `uvm_event_pool` 或 `env_cfg` 共享；Virtual Sequence 阻塞等待 `irq_ev.wait_trigger()` 後再啟動清除子序列）"
       },
       {
         "question": "為什麼 Virtual Sequence 通常繼承無參數的 `uvm_sequence`（預設 `REQ = uvm_sequence_item`），而不需要特別特化某種匯流排 Transaction 型別？",
         "options": [
-          "因為 Virtual Sequence 本身不直接產生任何單一協定的 `sequence_item`，它協調的是多種不同協定的子序列，保持無特化參數最乾淨通用",
-          "因為無參數才能使用 `uvm_component_utils`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "因為 Virtual Sequence 本身不直接產生任何單一協定的 `sequence_item`",
+          "因為無參數才能使用 `uvm_component_utils`",
           "因為帶參數就不能寫 `fork...join`",
           "因為 `uvm_sequence` 不允許帶參數"
         ],
         "answer": 0,
-        "explanation": "無特化參數的 `uvm_sequence`（或 `uvm_sequence #(uvm_sequence_item)`）明確傳達了「此類別為跨介面協調序列」的設計意圖。（補充：如 APB + AXI + SPI）"
+        "explanation": "無特化參數的 `uvm_sequence`（或 `uvm_sequence #(uvm_sequence_item)`）明確傳達了「此類別為跨介面協調序列」的設計意圖。（完整細節：如 APB + AXI + SPI；保持無特化參數最乾淨通用；它協調的是多種不同協定的子序列）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4809,11 +4809,11 @@
         "options": [
           "因為會造成編譯錯誤",
           "因為 `uvm_sequencer` 不能有子元件",
-          "因為真正連到 `m_reg_agt.m_drv` 的實體 Sequencer 已經由 `m_reg_agt` 建立了！若在 Virtual Sequencer 裡另建一個新的，它根本沒連到任何 Driver，發出去的交易將永久卡死！",
+          "因為真正連到 `m_reg_agt.m_drv` 的實體 Sequencer 已經由 `m_reg_agt` 建立了",
           "因為 `build_phase` 不能呼叫 `create()`"
         ],
         "answer": 2,
-        "explanation": "這是初學者寫 Virtual Sequencer 第一大錯誤！Virtual Sequencer 裡放的只是「指標參考（Reference Handles）」，必須在 `env::connect_phase` 指向各 Agent 既有的實體 Sequencer！"
+        "explanation": "這是初學者寫 Virtual Sequencer 第一大錯誤！Virtual Sequencer 裡放的只是「指標參考（Reference Handles）」，必須在 `env::connect_phase` 指向各 Agent 既有的實體 Sequencer！（完整細節：發出去的交易將永久卡死！；它根本沒連到任何 Driver；若在 Virtual Sequencer 裡另建一個新的）"
       },
       {
         "question": "如果在 `vsqr_demo_env` 中，`m_apb_agt` 被設定為 `UVM_PASSIVE`（僅監看不驅動），此時 `m_vsqr.apb_sqr` 的值會是什麼？",
@@ -4821,43 +4821,43 @@
           "會自動指向 `m_reg_agt.m_sqr`",
           "會在 `connect_phase` 觸發編譯錯誤",
           "會自動建立一個虛擬的 APB Driver",
-          "`null`（因此在存取 `p_sequencer.apb_sqr` 的 Virtual Sequence 裡務必先檢查 `if (p_sequencer.apb_sqr != null)`！）"
+          "`null`"
         ],
         "answer": 3,
-        "explanation": "檢查 `get_is_active() == UVM_ACTIVE` 並在 Virtual Sequence 中檢查句柄非空，才能讓同一套 Env 在不同 Active/Passive 組合下穩健運作。"
+        "explanation": "檢查 `get_is_active() == UVM_ACTIVE` 並在 Virtual Sequence 中檢查句柄非空，才能讓同一套 Env 在不同 Active/Passive 組合下穩健運作。（完整細節：因此在存取 `p_sequencer.apb_sqr` 的 Virtual Sequence 裡務必先檢查 `if (p_sequencer.apb_sqr != null)`！）"
       },
       {
         "question": "在 `vsqr_demo_env` 的階層中，為何 `m_vsqr` 通常例化在 `uvm_env` 裡，而不是例化在某一個 `uvm_agent` 裡？",
         "options": [
-          "因為 Virtual Sequencer 需要橫跨並統籌 Env 內所有不同協定的 Agent，只有 `uvm_env` 同時看得到所有子 Agent 並負責把它們串接起來",
+          "因為 Virtual Sequencer 需要橫跨並統籌 Env 內所有不同協定的 Agent",
           "為了避開 `uvm_config_db`",
-          "因為 `uvm_agent` 禁止包含 `uvm_sequencer`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "因為 `uvm_agent` 禁止包含 `uvm_sequencer`",
           "因為 `uvm_env` 不需要 `connect_phase`"
         ],
         "answer": 0,
-        "explanation": "所有跨介面協調元件（Virtual Sequencer、System Scoreboard、RAL Model）都天然屬於 `uvm_env` 層級。"
+        "explanation": "所有跨介面協調元件（Virtual Sequencer、System Scoreboard、RAL Model）都天然屬於 `uvm_env` 層級。（完整細節：只有 `uvm_env` 同時看得到所有子 Agent 並負責把它們串接起來）"
       },
       {
         "question": "當使用傳統 Virtual Sequencer 架構時，若某個測試想要透過 `uvm_config_db` 的 `default_sequence` 機制在 `main_phase` 自動啟動一支 Virtual Sequence，目標路徑應設為？",
         "options": [
           "`\"uvm_test_top.main_phase\"`",
-          "`\"m_env.m_vsqr.main_phase\"`，欄位名稱 `\"default_sequence\"`",
+          "`\"m_env.m_vsqr.main_phase\"`",
           "`\"m_env.main_phase\"`",
-          "`\"m_env.m_reg_agt.m_sqr.main_phase\"`，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "`\"m_env.m_reg_agt.m_sqr.main_phase\"`"
         ],
         "answer": 1,
-        "explanation": "能直接掛載 `default_sequence` 也是少數仍選擇保留 `virtual_sequencer` 元件的團隊看重的特性之一。"
+        "explanation": "能直接掛載 `default_sequence` 也是少數仍選擇保留 `virtual_sequencer` 元件的團隊看重的特性之一。（完整細節：欄位名稱 `\"default_sequence\"`）"
       },
       {
         "question": "在 Virtual Sequencer 的 `connect_phase` 中，需不需要寫 `m_vsqr.seq_item_export.connect(...)` 連接到任何 Driver？",
         "options": [
           "必須連到第一個 Agent 的 Driver",
           "必須連到 `uvm_scoreboard`",
-          "不需要！Virtual Sequencer 本身不直接驅動任何 Driver，因此完全不用連接 `seq_item_export`",
-          "不連的話 Elaboration 會報 `UVM_ERROR`，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "不需要，Virtual Sequencer 本身不直接驅動任何 Driver",
+          "不連的話 Elaboration 會報 `UVM_ERROR`"
         ],
         "answer": 2,
-        "explanation": "`uvm_sequencer::seq_item_export` 的 `min_size = 0`，因此 Virtual Sequencer 不連接任何 Driver 完全合法且不會報錯！"
+        "explanation": "`uvm_sequencer::seq_item_export` 的 `min_size = 0`，因此 Virtual Sequencer 不連接任何 Driver 完全合法且不會報錯！（完整細節：因此完全不用連接 `seq_item_export`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4896,57 +4896,57 @@
       {
         "question": "在 `weighted_reg_seq_lib` 覆寫 `select_sequence(int unsigned max)` 時，參數 `max` 代表什麼數值？",
         "options": [
-          "目前清單中有效索引的最大值，因此合法回傳值範圍為 `0` 到 `max`",
+          "目前清單中有效索引的最大值",
           "代表總共要發送的交易筆數",
           "代表最高仲裁優先權",
-          "代表 `max_random_count` 的上限，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "代表 `max_random_count` 的上限"
         ],
         "answer": 0,
-        "explanation": "若清單中有 3 個註冊序列，則 `max == 2`，`select_sequence(2)` 必須回傳 `0`、`1` 或 `2`；超出範圍會造成陣列越界！（補充：即 `sequences.size() - 1`）"
+        "explanation": "若清單中有 3 個註冊序列，則 `max == 2`，`select_sequence(2)` 必須回傳 `0`、`1` 或 `2`；超出範圍會造成陣列越界！（完整細節：即 `sequences.size() - 1`；因此合法回傳值範圍為 `0` 到 `max`）"
       },
       {
         "question": "呼叫 `my_seq_lib::add_typewide_sequence(seq_a::get_type())` 與呼叫 `lib_inst.add_sequence(seq_a::get_type())` 兩者的作用域差異為何？",
         "options": [
           "`add_typewide_sequence` 只對 `UVM_SEQ_LIB_RAND` 有效",
-          "`add_typewide_sequence` 是靜態類別層級註冊，之後所有新建的 `my_seq_lib` 實例在 `init_sequence_library()` 時都會自動包含 `seq_a`；`add_sequence` 僅影響單一 `lib_inst` 實例！",
+          "`add_typewide_sequence` 是靜態類別層級註冊",
           "兩者完全相同",
           "`add_sequence` 無法在 `run_phase` 呼叫"
         ],
         "answer": 1,
-        "explanation": "靜態註冊適合放共用的標準序列庫，而實例級 `add_sequence()` 則讓特定回歸測試可臨時加入專屬測試序列不污染其他測試。"
+        "explanation": "靜態註冊適合放共用的標準序列庫，而實例級 `add_sequence()` 則讓特定回歸測試可臨時加入專屬測試序列不污染其他測試。（完整細節：`add_sequence` 僅影響單一 `lib_inst` 實例！；之後所有新建的 `my_seq_lib` 實例在 `init_sequence_library()` 時都會自動包含 `seq_a`）"
       },
       {
         "question": "如果將 `uvm_sequence_library` 的 `selection_mode` 設為 `UVM_SEQ_LIB_ITEM`，啟動後它會執行什麼行為？",
         "options": [
-          "依序把每個子序列各跑 1 筆交易，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "依序把每個子序列各跑 1 筆交易",
           "報錯禁止執行",
-          "略過所有已註冊的子序列，直接依 `sequence_count` 隨機建立並發送 `sequence_count` 筆單一 `REQ` 交易項目！",
+          "略過所有已註冊的子序列",
           "只執行清單中第 0 個子序列"
         ],
         "answer": 2,
-        "explanation": "`UVM_SEQ_LIB_ITEM` 在初期匯流排 Bring-up（還沒寫出複雜子序列，只想快速亂打隨機 Item）時相當實用。"
+        "explanation": "`UVM_SEQ_LIB_ITEM` 在初期匯流排 Bring-up（還沒寫出複雜子序列，只想快速亂打隨機 Item）時相當實用。（完整細節：直接依 `sequence_count` 隨機建立並發送 `sequence_count` 筆單一 `REQ` 交易項目！）"
       },
       {
         "question": "如果想透過 `uvm_config_db` 一次性將 `selection_mode`、`min_random_count`、`max_random_count` 三個設定套用到某個 Sequencer 上執行的 Sequence Library，UVM 提供了哪個內建配置類別？",
         "options": [
           "`uvm_agent_cfg`",
-          "`uvm_reg_config`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`uvm_reg_config`",
           "`uvm_phase_cfg`",
           "`uvm_sequence_library_cfg`"
         ],
         "answer": 3,
-        "explanation": "`uvm_sequence_library_cfg` 是 UVM 內建專為組態 Sequence Library 設計的輕量配置封裝物件。（補充：透過 `uvm_config_db#(uvm_sequence_library_cfg)::set(..., \"default_sequence.config\", cfg)` 傳入）"
+        "explanation": "`uvm_sequence_library_cfg` 是 UVM 內建專為組態 Sequence Library 設計的輕量配置封裝物件。（完整細節：透過 `uvm_config_db#(uvm_sequence_library_cfg)::set(..., \"default_sequence.config\", cfg)` 傳入）"
       },
       {
         "question": "在 `weighted_reg_seq_lib` 的 `select_sequence()` 裡使用 SystemVerilog `randcase` 與使用 `uvm_sequence_library` 本身，若想確保不同回歸 Seed 可 100% 重現相同序列順序，必須注意什麼？",
         "options": [
-          "`randcase` 與 `$urandom_range` 皆使用當前執行緒的隨機狀態機，只要固定模擬器輸入的 `+ntb_random_seed` / `-svseed` 即可 100% 精準重現；切勿混用不具執行緒穩定性的舊 Verilog `$random`",
+          "`randcase` 與 `$urandom_range` 皆使用當前執行緒的隨機狀態機",
           "改用 `$random` 才能重現",
           "必須把 `min_random_count` 設為 1",
           "每次執行都無法重現"
         ],
         "answer": 0,
-        "explanation": "永遠使用 SystemVerilog 執行緒穩定隨機機制（`randomize` / `randcase` / `$urandom`），遠離破壞隨機種子穩定性的舊 `$random`！（補充：RNG Thread Stability）"
+        "explanation": "永遠使用 SystemVerilog 執行緒穩定隨機機制（`randomize` / `randcase` / `$urandom`），遠離破壞隨機種子穩定性的舊 `$random`！（完整細節：RNG Thread Stability；切勿混用不具執行緒穩定性的舊 Verilog `$random`；只要固定模擬器輸入的 `+ntb_random_seed` / `-svseed` 即可 100% 精準重現）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -4985,10 +4985,10 @@
       {
         "question": "在自訂 `rr_custom_sequencer` 覆寫 `user_priority_arbitration(integer avail_sequences[$])` 時，若忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER);`，會發生什麼事？",
         "options": [
-          "編譯階段會報錯",
-          "UVM 會自動偵測你有覆寫函式並切換成 `USER` 模式，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
-          "`user_priority_arbitration()` **完全不會被呼叫**，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO`！",
-          "執行期會觸發 `UVM_FATAL`"
+          "編譯階段會直接報錯提示缺少仲裁模式設定",
+          "UVM 會自動偵測覆寫方法並切換成 USER 仲裁模式",
+          "該覆寫函式不會被呼叫（仍用預設 FIFO）",
+          "模擬執行期會立即觸發 UVM_FATAL 中止測試"
         ],
         "answer": 2,
         "explanation": "必須顯式設定 `set_arbitration(UVM_SEQ_ARB_USER)`，Sequencer 內的仲裁狀態機才會分派到 `user_priority_arbitration()`！"
@@ -4998,44 +4998,44 @@
         "options": [
           "`m_children[i]`",
           "無法查閱候選序列的任何資訊",
-          "`uvm_factory::get()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`uvm_factory::get()`",
           "`arb_sequence_q[avail_sequences[i]]`"
         ],
         "answer": 3,
-        "explanation": "透過 `arb_sequence_q[idx].sequence_ptr` 與 `arb_sequence_q[idx].item_priority`，客製仲裁器可以實作極複雜的 QoS、Weighted Fair Queuing (WFQ) 或頻寬限流演算法！（補充：內含 `.request_id`、`.sequence_ptr` 與 `.item_priority`）"
+        "explanation": "透過 `arb_sequence_q[idx].sequence_ptr` 與 `arb_sequence_q[idx].item_priority`，客製仲裁器可以實作極複雜的 QoS、Weighted Fair Queuing (WFQ) 或頻寬限流演算法！（完整細節：內含 `.request_id`、`.sequence_ptr` 與 `.item_priority`）"
       },
       {
         "question": "當有 4 個併發 Sequence 同時執行且仲裁模式設為 `UVM_SEQ_ARB_FIFO` 時，若其中一支序列突然呼叫了 `grab()`，請問 `grab()` 會不會受 `FIFO` 模式限制而排到最後面？",
         "options": [
-          "不會！`lock()` 與 `grab()` 屬於最高層級的獨佔排程控制，永遠優先於六種一般仲裁模式生效！",
+          "不會，`lock()` 與 `grab()` 屬於最高層級的獨佔排程控制",
           "會，`FIFO` 模式會忽略 `grab()`",
           "只有在 `STRICT_FIFO` 下 `grab()` 才有效",
-          "呼叫 `grab()` 會自動把仲裁模式永久改成 `RANDOM`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "呼叫 `grab()` 會自動把仲裁模式永久改成 `RANDOM`"
         ],
         "answer": 0,
-        "explanation": "仲裁演算法只決定「沒有獨佔鎖（或多個無鎖請求競爭）時誰勝出」；一旦有序列持有 `lock`/`grab`，該序列即獨佔匯流排！"
+        "explanation": "仲裁演算法只決定「沒有獨佔鎖（或多個無鎖請求競爭）時誰勝出」；一旦有序列持有 `lock`/`grab`，該序列即獨佔匯流排！（完整細節：永遠優先於六種一般仲裁模式生效！）"
       },
       {
         "question": "在 `user_priority_arbitration(avail_sequences)` 中，正確的回傳值應該是 `avail_sequences` 的「元素值（`avail_sequences[pick_pos]`）」還是「迴圈下標 `pick_pos`」？",
         "options": [
           "永遠回傳 `0`",
-          "必須回傳 `avail_sequences[pick_pos]`，以對應 `arb_sequence_q` 中的真實槽位索引",
+          "必須回傳 `avail_sequences[pick_pos]`",
           "回傳 `sequence_id`",
-          "回傳 `pick_pos` 即可，兩者永遠相等，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "回傳 `pick_pos` 即可，兩者永遠相等"
         ],
         "answer": 1,
-        "explanation": "這是撰寫自訂仲裁器超容易犯的錯誤！當 `arb_sequence_q` 裡有被 `is_relevant() == 0` 或鎖擋住的條目時，`avail_sequences` 內的索引並非連續的 `0, 1, 2`，因此務必回傳 `avail_sequences[pick_pos]`！"
+        "explanation": "這是撰寫自訂仲裁器超容易犯的錯誤！當 `arb_sequence_q` 裡有被 `is_relevant() == 0` 或鎖擋住的條目時，`avail_sequences` 內的索引並非連續的 `0, 1, 2`，因此務必回傳 `avail_sequences[pick_pos]`！（完整細節：以對應 `arb_sequence_q` 中的真實槽位索引）"
       },
       {
         "question": "除了調整優先權，Sequence 本身還提供哪個內建虛擬函式，允許某條 Sequence 動態告知 Sequencer「我現在暫時不符合條件（例如某個硬體 FIFO 滿了），先不要仲裁挑我」？",
         "options": [
           "覆寫 `pre_body()` 回傳 `0`",
-          "呼叫 `phase.drop_objection()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
-          "覆寫 `virtual function bit is_relevant()` 回傳 `0`，搭配 `virtual task wait_for_relevant()` 在條件恢復時喚醒！",
+          "呼叫 `phase.drop_objection()`",
+          "覆寫 `virtual function bit is_relevant()` 回傳 `0`",
           "把 `priority` 設為 `-999`"
         ],
         "answer": 2,
-        "explanation": "`is_relevant()` 與 `wait_for_relevant()` 是 UVM Sequence 的進階背壓感知機制，讓 Sequencer 自動跳過暫時無資格發包的序列！"
+        "explanation": "`is_relevant()` 與 `wait_for_relevant()` 是 UVM Sequence 的進階背壓感知機制，讓 Sequencer 自動跳過暫時無資格發包的序列！（完整細節：搭配 `virtual task wait_for_relevant()` 在條件恢復時喚醒！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -5077,54 +5077,54 @@
           "因為 `set_id_info()` 會自動呼叫 `item_done()`",
           "其實有呼叫 `copy(req)` 就不用呼叫 `set_id_info(req)`",
           "因為 `copy()` 不會複製 `rdata`",
-          "因為 `copy()` 只複製使用者資料欄位，**不會**複製底層路由所需的 `m_sequence_id` 與 `m_transaction_id`；漏呼 `set_id_info(req)` 會導致 Sequencer 不知把 `rsp` 交給哪支 Sequence 而直接報錯或丟失"
+          "因為 `copy()` 只複製使用者資料欄位"
         ],
         "answer": 3,
-        "explanation": "這是撰寫 Response-enabled Driver 必考 100% 黃金重點：`rsp.set_id_info(req)` 不可省略！（補充：`addr`/`wdata`）"
+        "explanation": "這是撰寫 Response-enabled Driver 必考 100% 黃金重點：`rsp.set_id_info(req)` 不可省略！（完整細節：`addr`/`wdata`；漏呼 `set_id_info(req)` 會導致 Sequencer 不知把 `rsp` 交給哪支 Sequence 而直接報錯或丟失；**不會**複製底層路由所需的 `m_sequence_id` 與 `m_transaction_id`）"
       },
       {
         "question": "在 `get_next_item(req)` 與 `item_done()` 之間，Sequencer 的 `finish_item(req)` 處於什麼狀態？",
         "options": [
-          "處於**阻塞等待狀態**，直到 Driver 呼叫 `item_done()` 的那一刻 `finish_item(req)` 才解除阻塞返回！",
+          "處於**阻塞等待狀態**",
           "正在執行 `build_phase`",
-          "已立即返回，Sequence 已經在產生下一筆交易，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "已立即返回，Sequence 已經在產生下一筆交易",
           "正在執行 `randomize()`"
         ],
         "answer": 0,
-        "explanation": "`get_next_item` / `item_done` 是嚴格的「單筆鎖步（In-order Non-pipelined）」握手：Driver 沒做完本筆，Sequence 就不會繼續發下一筆！"
+        "explanation": "`get_next_item` / `item_done` 是嚴格的「單筆鎖步（In-order Non-pipelined）」握手：Driver 沒做完本筆，Sequence 就不會繼續發下一筆！（完整細節：直到 Driver 呼叫 `item_done()` 的那一刻 `finish_item(req)` 才解除阻塞返回！）"
       },
       {
         "question": "如果 Driver 沒有在 `item_done()` 傳入 `rsp`（僅呼叫無參數 `seq_item_port.item_done();`），而 Sequence 端卻呼叫了 `get_response(rsp)`，會發生什麼事？",
         "options": [
           "會回傳一個全 0 的新物件",
-          "Sequence 會**永久阻塞卡死**在 `get_response(rsp)` 苦等一個永遠不會送來的 Response，直到 Global Timeout！",
+          "Sequence 會**永久阻塞卡死**在 `get_response(rsp)` 苦等一個永遠不會送來的 Response",
           "編譯階段會報錯",
-          "`get_response(rsp)` 會自動回傳原本的 `req`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "`get_response(rsp)` 會自動回傳原本的 `req`"
         ],
         "answer": 1,
-        "explanation": "Driver 是否回傳獨立 `rsp` 與 Sequence 是否呼叫 `get_response(rsp)`（以及 RAL Adapter 的 `provides_responses`）三者必須嚴格成對一致！"
+        "explanation": "Driver 是否回傳獨立 `rsp` 與 Sequence 是否呼叫 `get_response(rsp)`（以及 RAL Adapter 的 `provides_responses`）三者必須嚴格成對一致！（完整細節：直到 Global Timeout！）"
       },
       {
         "question": "比較 `seq_item_port.get_next_item(req)` 與 `seq_item_port.try_next_item(req)` 的行為差異，何者正確？",
         "options": [
           "`try_next_item()` 取得非 `null` 物件後不需要呼叫 `item_done()`",
           "`try_next_item()` 是一個零耗時 `function`",
-          "兩者呼叫完並取得非 `null` 的 `req` 後，都**必須**呼叫 `seq_item_port.item_done()`；差別僅在於當佇列無交易時，`get_next_item` 會阻塞等待，`try_next_item` 則立刻返回 `req == null`！",
+          "兩者呼叫完並取得非 `null` 的 `req` 後",
           "兩者都不能用於 `uvm_driver`"
         ],
         "answer": 2,
-        "explanation": "記住一個極易考倒老手的細節：使用 `try_next_item(req)` 時，若 `req != null` 依然必須呼叫 `item_done()`；若 `req == null` 則不可呼叫 `item_done()`！"
+        "explanation": "記住一個極易考倒老手的細節：使用 `try_next_item(req)` 時，若 `req != null` 依然必須呼叫 `item_done()`；若 `req == null` 則不可呼叫 `item_done()`！（完整細節：差別僅在於當佇列無交易時，`get_next_item` 會阻塞等待，`try_next_item` 則立刻返回 `req == null`！；都**必須**呼叫 `seq_item_port.item_done()`）"
       },
       {
         "question": "若某支 Sequence 同時發送了兩筆不同交易，並希望 `get_response(rsp, tx_id)` 只精準領取特定 `transaction_id` 的回應，傳入 `get_response` 的第二個選填參數 `transaction_id` 應如何取得？",
         "options": [
           "呼叫 `req.get_inst_id()`",
-          "`get_response()` 不支援指定特定 `transaction_id`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`get_response()` 不支援指定特定 `transaction_id`",
           "呼叫 `req.get_full_name()`",
-          "在發送該請求後呼叫 `int id = req.get_transaction_id();`，再傳入 `get_response(rsp, id)`！"
+          "在發送該請求後呼叫 `int id = req.get_transaction_id();`"
         ],
         "answer": 3,
-        "explanation": "在亂序管線回應情境下，搭配 `req.get_transaction_id()` 與 `get_response(rsp, tx_id)` 可精準配對亂序回傳的 Response！"
+        "explanation": "在亂序管線回應情境下，搭配 `req.get_transaction_id()` 與 `get_response(rsp, tx_id)` 可精準配對亂序回傳的 Response！（完整細節：再傳入 `get_response(rsp, id)`！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -5165,44 +5165,44 @@
         "options": [
           "必須在 `get(req)` 之前先呼叫 `item_done()`",
           "看是否為讀取交易決定",
-          "必須在 `put(rsp)` 之後再補呼叫一次 `item_done()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
-          "不需要再呼叫 `item_done()`因為 `get(req)` 在 UVM 底層已經隱含執行了 `item_done` 的握手完成動作，額外呼叫 `item_done()` 反而會觸發協定錯誤"
+          "必須在 `put(rsp)` 之後再補呼叫一次 `item_done()`",
+          "不需要再呼叫 `item_done()`因為 `get(req)` 在 UVM 底層已經隱含執行了 `item_done` 的握手完成動作"
         ],
         "answer": 3,
-        "explanation": "記住兩套獨立配對模式：模式 1（無管線）= `get_next_item(req)` + `item_done([rsp])`；模式 2（管線重疊）= `get(req)` + `put(rsp)`（絕不可混用！）。"
+        "explanation": "記住兩套獨立配對模式：模式 1（無管線）= `get_next_item(req)` + `item_done([rsp])`；模式 2（管線重疊）= `get(req)` + `put(rsp)`（絕不可混用！）。（完整細節：額外呼叫 `item_done()` 反而會觸發協定錯誤）"
       },
       {
         "question": "為什麼 `get()` + `put()` 特別適合驗證 AXI / Pipelined AHB / PCIe 等支援多個 Outstanding 交易重疊的高速匯流排？",
         "options": [
-          "因為 `get(req)` 拿到請求就立即解除 Sequence 的 `finish_item()` 阻塞，讓 Sequence 在第 1 筆還在 Data Phase 等待硬體回應時，就能馬上發出第 2、3 筆重疊的 Address Phase 請求！",
+          "因為 `get(req)` 拿到請求就立即解除 Sequence 的 `finish_item()` 阻塞",
           "因為 `put(rsp)` 不需要呼叫 `rsp.set_id_info(req)`",
           "因為 `get()` 會把所有交易合併成一筆",
           "因為 `get_next_item()` 只能跑 32-bit 匯流排"
         ],
         "answer": 0,
-        "explanation": "管線化介面要求請求通道與回應通道解耦，唯有 `get()` + `put()` 搭配 `fork` 多執行緒能真實發揮滿載管線吞吐量！"
+        "explanation": "管線化介面要求請求通道與回應通道解耦，唯有 `get()` + `put()` 搭配 `fork` 多執行緒能真實發揮滿載管線吞吐量！（完整細節：就能馬上發出第 2、3 筆重疊的 Address Phase 請求！；讓 Sequence 在第 1 筆還在 Data Phase 等待硬體回應時）"
       },
       {
         "question": "搭配 `pipelined_driver`（使用 `get()` + `put(rsp)`）運作的 Sequence，若要連續一口氣發送 20 筆重疊請求而不被 `get_response()` 卡住，Sequence 端應如何實作？",
         "options": [
           "每發一筆就立刻阻塞等 `get_response(rsp)`",
-          "開啟 `use_response_handler(1)` 並覆寫 `response_handler(uvm_sequence_item response)` 非同步收割回應，或在 Sequence 內開兩條 `fork...join` 執行緒",
+          "開啟 `use_response_handler(1)` 並覆寫 `response_handler(uvm_sequence_item response)` 非同步收割回應",
           "把 `seq_item_port` 換成 `uvm_analysis_port`",
           "完全不領取 Response，任由它丟棄"
         ],
         "answer": 1,
-        "explanation": "發包執行緒與收 Response 執行緒分離（或用 `response_handler` 回呼），才能真正讓匯流排打滿多筆 Outstanding 管線交易！（補充：一條狂發請求、一條平行收 `get_response(rsp)`）"
+        "explanation": "發包執行緒與收 Response 執行緒分離（或用 `response_handler` 回呼），才能真正讓匯流排打滿多筆 Outstanding 管線交易！（完整細節：一條狂發請求、一條平行收 `get_response(rsp)`；或在 Sequence 內開兩條 `fork...join` 執行緒）"
       },
       {
         "question": "在 `pipelined_driver` 中，使用 `seq_item_port.put(rsp)` 與 `seq_item_port.put_response(rsp)` 兩者在回傳 Response 給 Sequencer 時有何差異？",
         "options": [
           "`put(rsp)` 只能傳送請求不能傳送回應",
           "`put_response()` 會自動呼叫 `set_id_info()`",
-          "`put(rsp)` 是標準阻塞 `task`；`put_response(rsp)` 是非阻塞 `function`（若 Response Queue 滿直接報 Overflow 錯誤並丟棄），兩者皆須先呼叫 `rsp.set_id_info(req)`",
+          "`put(rsp)` 是標準阻塞 `task`",
           "兩者完全無任何差別"
         ],
         "answer": 2,
-        "explanation": "清楚區分阻塞 `put(rsp)` 與非阻塞 `put_response(rsp)`，可依據協定是否允許背壓做最合適選擇。（補充：若目標端暫滿會等待）"
+        "explanation": "清楚區分阻塞 `put(rsp)` 與非阻塞 `put_response(rsp)`，可依據協定是否允許背壓做最合適選擇。（完整細節：若目標端暫滿會等待；若 Response Queue 滿直接報 Overflow 錯誤並丟棄；`put_response(rsp)` 是非阻塞 `function`，兩者皆須先呼叫 `rsp.set_id_info(req)`）"
       },
       {
         "question": "如果一支管線化 Sequence 在發送完 10 筆請求後，`addr_phase_thread` 已全數 `get(req)` 完畢，但最後 3 筆的 `data_phase_thread` 還在飛行中還沒 `put(rsp)`，此時 Test 若直接降下 Objection 會發生什麼事？",
@@ -5771,51 +5771,51 @@
         "question": "兩個並行執行緒分別在 `30ns` 與 `70ns` 各降下同一 phase 的 1 個 objection，並設定 `set_drain_time(this, 40ns)`。若沒有其他 objection，`extract_phase` 最早會在什麼模擬時間執行？",
         "options": [
           "`30ns`",
-          "`140ns`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "`110ns`（最後一個 Objection 於 `70ns` 歸零後，加上 `40ns` Drain Time）",
+          "`140ns`",
+          "`110ns`",
           "`70ns`"
         ],
         "answer": 2,
-        "explanation": "Drain Time 是從全體 Objection 計數真正降至 0 的那一刻（`70ns`）才開始起算。"
+        "explanation": "Drain Time 是從全體 Objection 計數真正降至 0 的那一刻（`70ns`）才開始起算。（完整細節：最後一個 Objection 於 `70ns` 歸零後，加上 `40ns` Drain Time）"
       },
       {
         "question": "如果程式中某元件在未曾 `raise_objection`（目前計數為 0）的情況下，誤呼叫了 `phase.drop_objection(this)`（多降了一次），UVM 會如何反應？",
         "options": [
           "將計數設成 `-1` 繼續執行",
           "自動忽略，不產生任何訊息",
-          "自動補呼叫一次 `raise_objection`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "觸發 `UVM_FATAL`，立刻揪出不成對的 Objection Bug"
+          "自動補呼叫一次 `raise_objection`",
+          "觸發 `UVM_FATAL`"
         ],
         "answer": 3,
-        "explanation": "Objection 計數嚴禁低於 0；多 drop 會立刻引發 `OBJTN_ZERO` 致命錯誤，方便第一時間修正邏輯錯誤。（補充：`OBJTN_ZERO`：嘗試把計數降成負數）"
+        "explanation": "Objection 計數嚴禁低於 0；多 drop 會立刻引發 `OBJTN_ZERO` 致命錯誤，方便第一時間修正邏輯錯誤。（完整細節：`OBJTN_ZERO`：嘗試把計數降成負數；立刻揪出不成對的 Objection Bug）"
       },
       {
         "question": "在呼叫 `phase.raise_objection(this, \"啟動 DMA 測試\", 1)` 時，填入第二個參數「描述字串（description）」的實務價值為何？",
         "options": [
-          "當開啟 `+UVM_OBJECTION_TRACE` 排查模擬掛起時，每一筆舉起與降下紀錄都會顯示這段清楚的理由字串，一眼就能定位哪個任務沒降下！",
-          "字串長度會決定 Drain Time 長度，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "當開啟 `+UVM_OBJECTION_TRACE` 排查模擬掛起時",
+          "字串長度會決定 Drain Time 長度",
           "沒填字串會編譯失敗",
           "這是用來設定 Message ID 的"
         ],
         "answer": 0,
-        "explanation": "在數百個元件的 SoC 裡，沒有描述字串的 Objection Trace 很難對照程式碼位置；養成寫清楚 reason string 的習慣能省下大量 Debug 時間。"
+        "explanation": "在數百個元件的 SoC 裡，沒有描述字串的 Objection Trace 很難對照程式碼位置；養成寫清楚 reason string 的習慣能省下大量 Debug 時間。（完整細節：一眼就能定位哪個任務沒降下！；每一筆舉起與降下紀錄都會顯示這段清楚的理由字串）"
       },
       {
         "question": "元件 A 在 `run_phase` 呼叫 `phase.raise_objection(this)` 後，能否由另一個不相關的元件 B 呼叫 `phase.drop_objection(this)` 幫元件 A 降下？",
         "options": [
           "可以，所有元件共用同一個匿名桶子",
-          "不可行：`uvm_objection` 會分別記錄「每個 `obj` 實例」各自舉起的計數，元件 B 對 `this` 呼叫 `drop_objection` 會因元件 B 自己計數為 0 而觸發 `OBJTN_ZERO` 致命錯誤",
+          "不可行：`uvm_objection` 會分別記錄「每個 `obj` 實例」各自舉起的計數",
           "只有在 `main_phase` 才可以代降",
           "只要元件 B 是元件 A 的子元件就能代降"
         ],
         "answer": 1,
-        "explanation": "「誰舉起、誰降下」（同一個 `uvm_object obj` 句柄）是 `uvm_objection` 的基本契約！"
+        "explanation": "「誰舉起、誰降下」（同一個 `uvm_object obj` 句柄）是 `uvm_objection` 的基本契約！（完整細節：元件 B 對 `this` 呼叫 `drop_objection` 會因元件 B 自己計數為 0 而觸發 `OBJTN_ZERO` 致命錯誤）"
       },
       {
         "question": "若想在除錯某個陷入死鎖的測試時，直接於模擬器中印出當下所有「尚未歸零的 Objection 清單」，應呼叫哪個 `uvm_objection` 診斷方法？",
         "options": [
           "`check_config_usage();`",
-          "`uvm_factory::get().print();`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`uvm_factory::get().print();`",
           "`phase.get_objection().display_objections();`",
           "`uvm_top.print_topology();`"
         ],
@@ -5859,10 +5859,10 @@
       {
         "question": "撰寫一個「零耗時函式型」的自訂 Phase 時，應該繼承哪兩個標準基底類別之一，並且覆寫哪個分派方法？",
         "options": [
-          "繼承 `uvm_task_phase` 並覆寫 `exec_task()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "繼承 `uvm_component` 並覆寫 `body()`",
-          "繼承 `uvm_object` 並覆寫 `do_execute()`",
-          "繼承 `uvm_topdown_phase` 或 `uvm_bottomup_phase`，並覆寫 `exec_func(uvm_component comp, uvm_phase phase)`"
+          "繼承 uvm_task_phase 並覆寫耗時的 exec_task() 分派方法",
+          "繼承 uvm_component 並覆寫測試序列的 body() 執行方法",
+          "繼承 uvm_object 並覆寫底層排程的 do_execute() 方法",
+          "繼承 topdown/bottomup 並覆寫 exec_func()"
         ],
         "answer": 3,
         "explanation": "Function-based Phase 覆寫 `exec_func()`；Task-based Phase 則繼承 `uvm_task_phase` 並覆寫 `exec_task()`。"
@@ -5872,16 +5872,16 @@
         "options": [
           "`uvm_domain::get_common_domain()`",
           "`uvm_root::get()`",
-          "`uvm_domain::get_uvm_domain()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`uvm_domain::get_uvm_domain()`",
           "`uvm_factory::get()`"
         ],
         "answer": 0,
-        "explanation": "這是非常精微的 IEEE 1800.2 知識點：Common Phases（build/connect/extract/check/report/final）位於 `get_common_domain()`，動態 12 子階段位於 `get_uvm_domain()`！（補充：因為 `build` / `connect` / `check` / `report` 屬於 Common Domain，而 12 個 Run-Time Sub-Phases 屬於 `get_uvm_domain()`！）"
+        "explanation": "這是非常精微的 IEEE 1800.2 知識點：Common Phases（build/connect/extract/check/report/final）位於 `get_common_domain()`，動態 12 子階段位於 `get_uvm_domain()`！（完整細節：因為 `build` / `connect` / `check` / `report` 屬於 Common Domain，而 12 個 Run-Time Sub-Phases 屬於 `get_uvm_domain()`！）"
       },
       {
         "question": "在 `domain.add(my_phase, .with_phase(uvm_main_phase::get()))` 中，使用 `.with_phase(...)` 參數（而非 `.after_phase` / `.before_phase`）會產生什麼排程效果？",
         "options": [
-          "編譯錯誤，`add()` 沒有 `with_phase` 參數，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "編譯錯誤，`add()` 沒有 `with_phase` 參數",
           "讓 `my_phase` 與 `main_phase` **同時啟動並平行執行**",
           "在 `main_phase` 結束後執行",
           "取代並刪除原本的 `main_phase`"
@@ -5893,23 +5893,23 @@
         "question": "在大型團隊專案中，針對自訂 User-Defined Phases 業界通常採取什麼審慎態度？",
         "options": [
           "每個工程師都應該隨意幫自己的模組加 5 個自訂 Phase",
-          "自訂 Phase 可以完全取代 `uvm_sequence`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "應謹慎節制使用：因為過度增加自訂 Phase 會降低第三方標準 VIP 的即插即用相容性，通常僅在確實無法用 Virtual Sequence 表達的架構級同步需求才導入",
+          "自訂 Phase 可以完全取代 `uvm_sequence`",
+          "應謹慎節制使用：因為過度增加自訂 Phase 會降低第三方標準 VIP 的即插即用相容性",
           "自訂 Phase 不能在 VCS/Xcelium 上運行"
         ],
         "answer": 2,
-        "explanation": "標準 12 Sub-Phases 與 Virtual Sequence 已能解決 95% 場景，維持 Phase 圖簡潔可最大化 VIP 互通性。（補充：如電源域/鏈路訓練）"
+        "explanation": "標準 12 Sub-Phases 與 Virtual Sequence 已能解決 95% 場景，維持 Phase 圖簡潔可最大化 VIP 互通性。（完整細節：如電源域/鏈路訓練；通常僅在確實無法用 Virtual Sequence 表達的架構級同步需求才導入）"
       },
       {
         "question": "如果自訂的 `uvm_task_phase`（如 `calib_phase`）已成功插入排程圖，但在所有元件的 `calib_phase(phase)` 裡都沒有人呼叫 `phase.raise_objection(this)`，它會如何執行？",
         "options": [
-          "會觸發 `UVM_FATAL`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "會觸發 `UVM_FATAL`",
           "會自動等待 100ns",
           "會永遠卡住等待",
           "在 0ns 立即結束並跳入下一個階段"
         ],
         "answer": 3,
-        "explanation": "所有繼承自 `uvm_task_phase` 的階段都自動具備完整的 Objection 生命週期管理能力。（補充：與標準 12 個動態子階段遵循完全相同的 Objection 結束機制）"
+        "explanation": "所有繼承自 `uvm_task_phase` 的階段都自動具備完整的 Objection 生命週期管理能力。（完整細節：與標準 12 個動態子階段遵循完全相同的 Objection 結束機制）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -6581,45 +6581,45 @@
         "question": "在 `wb_inst_ovrd_test` 中，如果 `wb_turbo_agent` **沒有**繼承自 `wb_base_agent`（只是剛好成員名稱長得很像），執行 `wb_base_agent::type_id::create(\"m_agt1\", this)` 時會發生什麼事？",
         "options": [
           "會改回傳 `null` 但不報錯",
-          "SystemVerilog 支援鴨子型別，能順利執行，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "SystemVerilog 支援鴨子型別，能順利執行",
           "UVM 會自動幫它加上繼承關係",
-          "Factory 回傳的物件在內部進行 `$cast` 轉型成 `wb_base_agent` 時必然失敗，觸發 `UVM_FATAL`"
+          "Factory 回傳的物件在內部進行 `$cast` 轉型成 `wb_base_agent` 時必然失敗"
         ],
         "answer": 3,
-        "explanation": "多型替換（Polymorphism）的鐵律是 Override Type 必須是 Original Type 的衍生子類別！（補充：型別不相容錯誤）"
+        "explanation": "多型替換（Polymorphism）的鐵律是 Override Type 必須是 Original Type 的衍生子類別！（完整細節：型別不相容錯誤；觸發 `UVM_FATAL`）"
       },
       {
         "question": "如果在 `wb_dual_env::build_phase` 中不小心寫成了 `m_agt1 = new(\"m_agt1\", this);`，那麼 `wb_inst_ovrd_test` 設好的 `set_inst_override_by_type` 會有何結果？",
         "options": [
-          "完全失效！因為 `new()` 直接呼叫 SystemVerilog 建構子，完全繞過 UVM Factory 查表流程",
+          "完全失效，因為 `new()` 直接呼叫 SystemVerilog 建構子",
           "編譯階段會報錯",
           "只有在 `uvm_object` 才會失效",
-          "依然有效，因為 `set_inst_override_by_type` 會攔截 `new()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "依然有效，因為 `set_inst_override_by_type` 會攔截 `new()`"
         ],
         "answer": 0,
-        "explanation": "唯有透過 `T::type_id::create()` 建立物件與元件，Factory 才有介入並回傳覆寫子類別的機會！"
+        "explanation": "唯有透過 `T::type_id::create()` 建立物件與元件，Factory 才有介入並回傳覆寫子類別的機會！（完整細節：完全繞過 UVM Factory 查表流程）"
       },
       {
         "question": "在 `set_type_override_by_type(orig, ovrd, replace)` 的第三個選填參數 `replace`（預設為 `1`）設為 `0` 時，若先前已經存在一個針對 `orig` 的覆寫規則，UVM 會如何處理？",
         "options": [
           "同時套用兩個覆寫",
-          "保留先前的覆寫規則，忽略本次新覆寫並印出一條警告訊息",
-          "清除所有舊覆寫並報 `UVM_FATAL`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "保留先前的覆寫規則",
+          "清除所有舊覆寫並報 `UVM_FATAL`",
           "取消所有覆寫還原為 `orig`"
         ],
         "answer": 1,
-        "explanation": "`replace = 0` 提供「不覆蓋既有 Override」的保護，預設 `replace = 1` 則允許衍生測試覆蓋 Base Test 設好的覆寫。（補充：防止子類別不小心蓋掉已鎖定的關鍵覆寫）"
+        "explanation": "`replace = 0` 提供「不覆蓋既有 Override」的保護，預設 `replace = 1` 則允許衍生測試覆蓋 Base Test 設好的覆寫。（完整細節：防止子類別不小心蓋掉已鎖定的關鍵覆寫；忽略本次新覆寫並印出一條警告訊息）"
       },
       {
         "question": "在 `wb_inst_ovrd_test` 中，如果我們改寫成 `set_inst_override_by_type(\"m_env.*\", wb_base_agent::get_type(), wb_turbo_agent::get_type());`（使用萬用字元 `*`），執行後 `m_agt0` 與 `m_agt1` 的型別為何？",
         "options": [
           "只有 `m_agt0` 被覆寫",
           "會報路徑語法錯誤",
-          "兩者全都會匹配 `\"uvm_test_top.m_env.*\"`，因此 `m_agt0` 與 `m_agt1` 皆被覆寫成 `wb_turbo_agent`",
-          "兩者皆不被覆寫，因為 `set_inst_override` 不支援萬用字元，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "兩者全都會匹配 `\"uvm_test_top.m_env.*\"`",
+          "兩者皆不被覆寫，因為 `set_inst_override` 不支援萬用字元"
         ],
         "answer": 2,
-        "explanation": "Instance Override 支援 glob 萬用字元（`*` 與 `?`），讓工程師能針對整棵子樹（如 `\"m_env.m_subsys_a.*\"`）批次覆寫元件！"
+        "explanation": "Instance Override 支援 glob 萬用字元（`*` 與 `?`），讓工程師能針對整棵子樹（如 `\"m_env.m_subsys_a.*\"`）批次覆寫元件！（完整細節：因此 `m_agt0` 與 `m_agt1` 皆被覆寫成 `wb_turbo_agent`）"
       },
       {
         "question": "UVM 工廠覆寫使用 set_type_override_by_type 與 get_type()，相較於字串名稱覆寫有何優點？",
@@ -6630,7 +6630,7 @@
           "同時支援一般類別與參數化類別，並在編譯期就能驗證類別名稱是否拼寫正確"
         ],
         "answer": 3,
-        "explanation": "型別句柄讓類別名稱在編譯期可檢查，也能處理參數化類別的註冊與覆寫。（補充：如 `eth_driver #(T)`）"
+        "explanation": "型別句柄讓類別名稱在編譯期可檢查，也能處理參數化類別的註冊與覆寫。（完整細節：如 `eth_driver #(T)`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -6669,31 +6669,31 @@
       {
         "question": "在配置包含 8 個 Slave Agent 的系統時，透過 `wb_sys_cfg`（內含 `wb_slave_cfg slv_cfg[8]`）分發給各個子 Agent，相較於在 Test 裡直接寫 32 行 `uvm_config_db#(int)::set(this, \"*.wbSlaves[i]\", ...)` 的優勢為何？",
         "options": [
-          "可以省去 `uvm_agent` 的 `build_phase`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "可以省去 `uvm_agent` 的 `build_phase`",
           "可以不經過 `uvm_config_db` 直接連到 DUT",
           "因為 `uvm_config_db` 不支援陣列下標字串",
-          "封裝性高、免除 Test 對內部深層實例名的脆弱依賴，並支援對整個 `wb_sys_cfg` 做統一約束隨機化與執行期動態調整"
+          "封裝性高、免除 Test 對內部深層實例名的脆弱依賴"
         ],
         "answer": 3,
-        "explanation": "「Hierarchical Configuration Object」是大規模 SoC 驗證的標準設計模式，讓 Test 只需面對單一頂層 `sys_cfg`。（補充：`wbSlaves[0]`）"
+        "explanation": "「Hierarchical Configuration Object」是大規模 SoC 驗證的標準設計模式，讓 Test 只需面對單一頂層 `sys_cfg`。（完整細節：`wbSlaves[0]`；並支援對整個 `wb_sys_cfg` 做統一約束隨機化與執行期動態調整）"
       },
       {
         "question": "若想在 `run_phase` 執行到一半時，突然讓 `wbSlaves[1]` 開始插入隨機 Wait State（將 `inject_wait_state` 改為 `1`），使用 Config Object 模式最簡便的做法是什麼？",
         "options": [
-          "因為 Test、Env 與 `wbSlaves[1]` 持有的是「同一個 `slv_cfg[1]` 物件句柄」，Test 只要直接寫 `m_sys_cfg.slv_cfg[1].inject_wait_state = 1'b1;`，Driver 下一拍立刻生效！",
+          "因為 Test、Env 與 `wbSlaves[1]` 持有的是「同一個 `slv_cfg[1]` 物件句柄」",
           "無法在 `run_phase` 修改配置",
           "必須重跑一次 `build_phase`",
           "必須重新呼叫 `uvm_config_db::set()` 再叫 Driver 重新呼叫 `get()`"
         ],
         "answer": 0,
-        "explanation": "句柄共享（Handle Sharing）讓 Config Object 天然支援執行期即時動態調參（Dynamic Reconfiguration），遠勝純數值型 `int` 配置！"
+        "explanation": "句柄共享（Handle Sharing）讓 Config Object 天然支援執行期即時動態調參（Dynamic Reconfiguration），遠勝純數值型 `int` 配置！（完整細節：Driver 下一拍立刻生效！；Test 只要直接寫 `m_sys_cfg.slv_cfg[1].inject_wait_state = 1'b1;`）"
       },
       {
         "question": "當在 `uvm_env` 內迴圈建立 `wb_slave_agent m_slv[i]` 時，將 `slv_cfg[i]` 注入對應子 Agent 的精準 `set()` 寫法應為？",
         "options": [
           "`uvm_config_db#(wb_slave_cfg)::get(this, \"*\", \"cfg\", cfg.slv_cfg[i]);`",
           "`uvm_config_db#(wb_slave_cfg)::set(this, $sformatf(\"m_slv_%0d\", i), \"cfg\", cfg.slv_cfg[i]);`",
-          "`uvm_config_db#(wb_slave_cfg)::set(null, \"cfg\", \"cfg\", cfg.slv_cfg[i]);`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`uvm_config_db#(wb_slave_cfg)::set(null, \"cfg\", \"cfg\", cfg.slv_cfg[i]);`",
           "`uvm_config_db#(wb_slave_cfg)::set(this, \"*\", \"cfg\", cfg.slv_cfg[i]);`"
         ],
         "answer": 1,
@@ -6704,11 +6704,11 @@
         "options": [
           "Config Object 禁止使用 `rand` 關鍵字",
           "只能在 `run_phase` 中隨機化 Config Object",
-          "將 `wb_sys_cfg` 中的陣列與 `wb_slave_cfg` 欄位宣告為 `rand`，撰寫不重疊約束後於 Test 的 `build_phase` 呼叫 `m_sys_cfg.randomize()`！",
+          "將 `wb_sys_cfg` 中的陣列與 `wb_slave_cfg` 欄位宣告為 `rand`",
           "必須改繼承 `uvm_sequence_item` 才能隨機化"
         ],
         "answer": 2,
-        "explanation": "「Randomized Configuration（隨機化環境組態）」是覆蓋不同硬體參數組合（如不同位址映射、不同匯流排模式）的進階驗證技巧！"
+        "explanation": "「Randomized Configuration（隨機化環境組態）」是覆蓋不同硬體參數組合（如不同位址映射、不同匯流排模式）的進階驗證技巧！（完整細節：撰寫不重疊約束後於 Test 的 `build_phase` 呼叫 `m_sys_cfg.randomize()`！）"
       },
       {
         "question": "在 `wb_slave_agent::build_phase` 中，成功拿到 `cfg` 後如果想讓底下的 `m_drv` 與 `m_mon` 也能存取同一個 `cfg`，哪兩種做法皆屬業界標準？",
@@ -6716,10 +6716,10 @@
           "把 `cfg` 宣告成全域 `static` 變數",
           "要求 `m_drv` 重新 `new()` 一份獨立的 `cfg`",
           "把 `cfg` 放進 `uvm_analysis_port` 廣播",
-          "在 Agent `connect_phase` / `build_phase` 直接指派句柄 `m_drv.cfg = cfg; m_mon.cfg = cfg;`，或透過 `uvm_config_db::set(this, \"*\", \"cfg\", cfg)` 往下注入"
+          "在 Agent `connect_phase` / `build_phase` 直接指派句柄 `m_drv.cfg = cfg; m_mon.cfg = cfg;`"
         ],
         "answer": 3,
-        "explanation": "在 Agent 內部直接 `m_drv.cfg = cfg;`（因為 Driver 與 Monitor 就是 Agent 的緊密子元件）既快速又省去多餘的資料庫查詢！（補充：零 DB 開銷）"
+        "explanation": "在 Agent 內部直接 `m_drv.cfg = cfg;`（因為 Driver 與 Monitor 就是 Agent 的緊密子元件）既快速又省去多餘的資料庫查詢！（完整細節：零 DB 開銷；或透過 `uvm_config_db::set(this, \"*\", \"cfg\", cfg)` 往下注入）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -6761,54 +6761,54 @@
           "`ctab`（Component Table）與 `stab`（Sequence Table）",
           "`ptab`（Phase Table）與 `ftab`（Factory Table）",
           "只有單一線性陣列，沒有雜湊表",
-          "`rtab`與 `ttab`（Type Table，以型別代理為鍵）"
+          "`rtab`與 `ttab`"
         ],
         "answer": 3,
-        "explanation": "這雙表設計讓 `read_by_name()` 與 `read_by_type()` 都能快速縮小候選資源佇列，再進行 Scope 正則匹配。（補充：Name Table，以欄位名稱為鍵）"
+        "explanation": "這雙表設計讓 `read_by_name()` 與 `read_by_type()` 都能快速縮小候選資源佇列，再進行 Scope 正則匹配。（完整細節：Name Table，以欄位名稱為鍵；Type Table，以型別代理為鍵）"
       },
       {
         "question": "在 `uvm_resource_db` 中，`set()` 與 `set_override()` 寫入相同 `(scope, name)` 時的順序差異為何？",
         "options": [
-          "`set()` 將新資源附加在佇列尾端；`set_override()` 則直接插隊到佇列最前端（優先權最高），確保蓋過原本已存在的設定",
-          "`set_override()` 會刪除整個 `uvm_resource_pool`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`set()` 將新資源附加在佇列尾端",
+          "`set_override()` 會刪除整個 `uvm_resource_pool`",
           "`set()` 只能寫入整數，`set_override()` 只能寫入物件",
           "兩者行為 100% 相同"
         ],
         "answer": 0,
-        "explanation": "在 `uvm_resource_db` 內部，查詢會由佇列前端向後找第一筆符合 Scope 與 Type 的資源，因此 `set_override()` 透過插到隊首取得最高優先權！（補充：預設先查到者優先權高）"
+        "explanation": "在 `uvm_resource_db` 內部，查詢會由佇列前端向後找第一筆符合 Scope 與 Type 的資源，因此 `set_override()` 透過插到隊首取得最高優先權！（完整細節：預設先查到者優先權高；優先權最高；`set_override()` 則直接插隊到佇列最前端，確保蓋過原本已存在的設定）"
       },
       {
         "question": "若 `uvm_resource_db#(int)::write_by_name(\"MY_SCOPE\", \"not_exist\", 10, this)` 指定的資源尚未存在，呼叫會如何回報？",
         "options": [
-          "覆蓋整個 `\"MY_SCOPE\"` 下所有整數，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "因為查無既有資源，回傳 `0` 且不會建立新項目",
+          "覆蓋整個 `\"MY_SCOPE\"` 下所有整數",
+          "因為查無既有資源",
           "自動建立一個新的資源並回傳 `1`",
           "觸發 `UVM_FATAL`"
         ],
         "answer": 1,
-        "explanation": "`write_by_name` 的語意是「原地修改已存在的資源」；若要確保不論存在與否都寫入，應使用 `set()`。（補充：與 `set()` 總是新增或覆寫不同）"
+        "explanation": "`write_by_name` 的語意是「原地修改已存在的資源」；若要確保不論存在與否都寫入，應使用 `set()`。（完整細節：與 `set()` 總是新增或覆寫不同；回傳 `0` 且不會建立新項目）"
       },
       {
         "question": "為什麼 `uvm_resource_db::set_anonymous(scope, val)` 不需要傳入 `name` 欄位名稱，該資源之後要如何被讀出來？",
         "options": [
           "永遠無法再讀出來",
-          "只能透過 `uvm_config_db::get()` 讀出，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "只能透過 `uvm_config_db::get()` 讀出",
           "只能透過 `read_by_type(scope, val)` 依照參數型別 `T` 取出",
           "改用空字串 `\"\"` 呼叫 `read_by_name()`"
         ],
         "answer": 2,
-        "explanation": "匿名資源只登錄進 Type Table（`ttab`），適合全作用域中某型別（例如唯一 `soc_env_cfg`）只有單一實例且不想維護字串鍵名時使用。（補充：不透過名稱表 `rtab`）"
+        "explanation": "匿名資源只登錄進 Type Table（`ttab`），適合全作用域中某型別（例如唯一 `soc_env_cfg`）只有單一實例且不想維護字串鍵名時使用。（完整細節：不透過名稱表 `rtab`）"
       },
       {
         "question": "想在模擬除錯時一次把整個底層 `uvm_resource_pool` 裡所有已存入的資源、Scope、型別與讀寫稽核記錄完整傾印出來，應呼叫哪個指令？",
         "options": [
           "`uvm_top.print_topology();`",
-          "`uvm_factory::get().print();`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`uvm_factory::get().print();`",
           "`$display(uvm_resource_db);`",
           "`uvm_resource_db#(int)::dump();`"
         ],
         "answer": 3,
-        "explanation": "`dump()` 會傾印整個全域資源池（不論呼叫時模板參數寫什麼型別，底層都是同一個單例 `uvm_resource_pool`）。（補充：或 `uvm_resource_pool::get().dump();`）"
+        "explanation": "`dump()` 會傾印整個全域資源池（不論呼叫時模板參數寫什麼型別，底層都是同一個單例 `uvm_resource_pool`）。（完整細節：或 `uvm_resource_pool::get().dump();`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -6942,46 +6942,46 @@
           "`uvm_config_db#(seq_cfg_obj)::set(this, \"m_env.m_agt.m_sqr\", \"seq_cfg\", s_cfg);`"
         ],
         "answer": 3,
-        "explanation": "由於 Sequence 以 `m_sequencer` 作為查詢上下文，故 `set()` 的目標作用域必須涵蓋該 `m_sequencer` 的完整階層路徑！（補充：或含該 Sequencer 的萬用字元路徑 `\"m_env.m_agt*\"`）"
+        "explanation": "由於 Sequence 以 `m_sequencer` 作為查詢上下文，故 `set()` 的目標作用域必須涵蓋該 `m_sequencer` 的完整階層路徑！（完整細節：或含該 Sequencer 的萬用字元路徑 `\"m_env.m_agt*\"`）"
       },
       {
         "question": "如果在 `uvm_config_db` 中存入了 `string` 設定 `set(this, \"m_env\", \"test_mode\", \"STRESS\")`，但在 `m_env` 內嘗試用 `uvm_config_db#(bit [47:0])::get(...)` 讀取，會發生什麼事？",
         "options": [
-          "`get()` 回傳 `0`（查無資料），因為 `string` 與 `bit [47:0]` 屬於完全不同的 `uvm_config_db#(T)` 型別特化",
-          "自動轉換 ASCII 字串成功讀取，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`get()` 回傳 `0`",
+          "自動轉換 ASCII 字串成功讀取",
           "會讀出空字串 `\"\"`",
           "編譯階段就會報錯"
         ],
         "answer": 0,
-        "explanation": "`set()` 與 `get()` 的 `#(T)` 型別參數必須 100% 相同（建議針對客製資料型態使用共用 `typedef` 以防萬一）。"
+        "explanation": "`set()` 與 `get()` 的 `#(T)` 型別參數必須 100% 相同（建議針對客製資料型態使用共用 `typedef` 以防萬一）。（完整細節：查無資料；因為 `string` 與 `bit [47:0]` 屬於完全不同的 `uvm_config_db#(T)` 型別特化）"
       },
       {
         "question": "當在 `tb_top` 傳遞帶有參數的 `virtual interface`（例如 `interface axi_if #(int DW=64);`）時，`uvm_config_db` 的型別參數應如何撰寫？",
         "options": [
-          "`uvm_config_db#(virtual axi_if)::set(...)`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`uvm_config_db#(virtual axi_if)::set(...)`",
           "`uvm_config_db#(virtual axi_if #(64))::set(...)` 且接收端也必須精準匹配 `#(64)`",
           "參數化 Interface 無法放進 `uvm_config_db`",
           "只需寫 `virtual interface` 不需介面名稱"
         ],
         "answer": 1,
-        "explanation": "參數化介面若兩端位寬參數沒對齊就會靜默 `get()` 失敗；建立統一的 `typedef virtual axi_if #(64) axi64_vif_t;` 是大型專案防呆神技！（補充：推薦定義 `typedef virtual axi_if #(64) axi64_vif_t;` 雙方共用！）"
+        "explanation": "參數化介面若兩端位寬參數沒對齊就會靜默 `get()` 失敗；建立統一的 `typedef virtual axi_if #(64) axi64_vif_t;` 是大型專案防呆神技！（完整細節：推薦定義 `typedef virtual axi_if #(64) axi64_vif_t;` 雙方共用！）"
       },
       {
         "question": "若有一個 `uvm_sequence` 是以 `vseq.start(null)`（Null Sequencer）啟動的，它在 `body()` 裡若想讀取 `uvm_config_db`，能否傳 `m_sequencer` 並期望匹配特定 Agent 路徑？",
         "options": [
           "會自動回傳第一個找到的物件",
           "編譯階段會報錯",
-          "不可行：此時 `m_sequencer` 為 `null`，傳入 `get(null, ...)` 只會從根節點查；建議直接由 Test 在 `init_vseq()` 注入所需句柄或改傳明確完整路徑字串",
+          "不可行：此時 `m_sequencer` 為 `null`",
           "可以，UVM 會自動猜測"
         ],
         "answer": 2,
-        "explanation": "當 `vseq.start(null)` 時 `m_sequencer == null`，因此在 Null Sequencer 模式下通常直接由 Base Test 把 `cfg` 與子 Sequencer 句柄注入 Virtual Sequence。"
+        "explanation": "當 `vseq.start(null)` 時 `m_sequencer == null`，因此在 Null Sequencer 模式下通常直接由 Base Test 把 `cfg` 與子 Sequencer 句柄注入 Virtual Sequence。（完整細節：建議直接由 Test 在 `init_vseq()` 注入所需句柄或改傳明確完整路徑字串；傳入 `get(null, ...)` 只會從根節點查）"
       },
       {
         "question": "在一個元件的 `build_phase` 同時需要從 `uvm_config_db` 讀取 `vif` 與 `cfg` 時，若 `vif` 已經被塞在 `cfg.vif` 裡，元件還需要再單獨 `get()` 一次 `vif` 嗎？",
         "options": [
           "必須再額外 `get()` 一次 `vif`，否則 `cfg.vif` 會失效",
-          "SystemVerilog 不允許類別成員存放 `virtual interface`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "SystemVerilog 不允許類別成員存放 `virtual interface`",
           "只有 `uvm_driver` 可以把 `vif` 放進 `cfg`",
           "不需要！由 Test 從 `tb_top` 讀取一次 `vif` 塞進 `cfg.vif` 後，所有下游 Env/Agent/Driver/Monitor 只需共享同一個 `cfg` 物件即可，既乾淨又高效"
         ],
@@ -7652,56 +7652,56 @@
         "question": "Producer 在時間 0 開始連續呼叫 3 次 blocking put port 的 `put(pkt)`；Consumer 的 `put()` 每次耗時 `#15ns` 才返回。三筆交易全部完成時的總模擬時間為何？",
         "options": [
           "`0ns`",
-          "`15ns`（三筆平行處理），同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`15ns`（三筆平行處理）",
           "`30ns`",
-          "`45ns`（因為 `put()` 是阻塞任務，每次呼叫都須等 Consumer 耗完 15ns 返回後才發下一筆）"
+          "`45ns`"
         ],
         "answer": 3,
-        "explanation": "這就是 Blocking Put 同步握手的本質：每次 `put()` 都會阻塞直到目標端的 `task put()` 執行完畢。"
+        "explanation": "這就是 Blocking Put 同步握手的本質：每次 `put()` 都會阻塞直到目標端的 `task put()` 執行完畢。（完整細節：因為 `put()` 是阻塞任務，每次呼叫都須等 Consumer 耗完 15ns 返回後才發下一筆）"
       },
       {
         "question": "實作 `uvm_blocking_put_imp #(bp_pkt, bp_consumer)` 的目標類別中，如果把 `virtual task put(bp_pkt pkt);` 誤寫成 `virtual function void put(bp_pkt pkt);`，會發生什麼結果？",
         "options": [
-          "編譯期會報錯：`uvm_blocking_put_imp` 明確綁定呼叫 `task put()`，用 `function` 取代 `task` 違反 SystemVerilog 方法介面相容性",
-          "UVM 會自動幫你把 `function` 包成 `task`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "編譯期會報錯：`uvm_blocking_put_imp` 明確綁定呼叫 `task put()`",
+          "UVM 會自動幫你把 `function` 包成 `task`",
           "只有呼叫 `#delay` 時才報錯",
           "變成 Non-blocking Put 正常運作"
         ],
         "answer": 0,
-        "explanation": "Blocking 系列 TLM（`put`/`get`/`peek`/`transport`）一律嚴格對應 `task`；Non-blocking 系列（`try_*`/`can_*`）與 `write` 才對應 `function`。"
+        "explanation": "Blocking 系列 TLM（`put`/`get`/`peek`/`transport`）一律嚴格對應 `task`；Non-blocking 系列（`try_*`/`can_*`）與 `write` 才對應 `function`。（完整細節：用 `function` 取代 `task` 違反 SystemVerilog 方法介面相容性）"
       },
       {
         "question": "如果同一個 `bp_producer` 的 `m_put_port` 嘗試在 `connect_phase` 裡連續連接兩個不同的 Consumer（`m_put_port.connect(cons1.m_put_imp); m_put_port.connect(cons2.m_put_imp);`），會發生什麼？",
         "options": [
-          "只會傳給 `cons2`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
-          "在 Elaboration 埠口檢查階段報 `UVM_ERROR`，因為標準 `uvm_blocking_put_port` 預設是一對一連線",
+          "只會傳給 `cons2`",
+          "在 Elaboration 埠口檢查階段報 `UVM_ERROR`",
           "自動變成一對二廣播",
           "兩者輪流接收"
         ],
         "answer": 1,
-        "explanation": "一對一連線是 `uvm_blocking_put_port` 的預設安全防呆；若需一對多廣播，請改用 `uvm_analysis_port`。（補充：連線數超過 `max_size = 1`）"
+        "explanation": "一對一連線是 `uvm_blocking_put_port` 的預設安全防呆；若需一對多廣播，請改用 `uvm_analysis_port`。（完整細節：連線數超過 `max_size = 1`；因為標準 `uvm_blocking_put_port` 預設是一對一連線）"
       },
       {
         "question": "假設有兩個 Producer（`prod1`、`prod2`）同時將各自的 `m_put_port` 連接到「同一個」`bp_consumer.m_put_imp`（多對一連線），這是否合法？",
         "options": [
           "不合法，一個 `imp` 只能被一個 `port` 連接",
           "必須使用 `` `uvm_put_imp_decl `` 才能多對一",
-          "完全合法！因為一個 `imp` 可同時被多個 `port` 連入；但需注意若 `prod1` 與 `prod2` 同時呼叫 `put()` 且內部有共享狀態，Consumer 需透過 `semaphore` 或佇列保護臨界區！",
+          "完全合法，因為一個 `imp` 可同時被多個 `port` 連入",
           "會導致第二個 Producer 永遠被忽略"
         ],
         "answer": 2,
-        "explanation": "多對一（多個 Port 連向同一個 Imp）在 UVM TLM 中是合法的（Imp 的 `max_size` 不受限於 1），只要目標端妥善處理重入同步即可！"
+        "explanation": "多對一（多個 Port 連向同一個 Imp）在 UVM TLM 中是合法的（Imp 的 `max_size` 不受限於 1），只要目標端妥善處理重入同步即可！（完整細節：但需注意若 `prod1` 與 `prod2` 同時呼叫 `put()` 且內部有共享狀態，Consumer 需透過 `semaphore` 或佇列保護臨界區！）"
       },
       {
         "question": "在 `bp_producer` 的 `build_phase` 中建立 `m_put_port = new(\"m_put_port\", this);` 時，若誤把 `this` 寫成 `null`，會造成什麼問題？",
         "options": [
-          "會自動改為 `uvm_analysis_port`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "會自動改為 `uvm_analysis_port`",
           "編譯階段會報錯",
           "沒有任何影響",
-          "在 `end_of_elaboration_phase` 進行 TLM 拓撲解析時，該 Port 無法歸屬於 `bp_producer` 階層，會導致路徑異常或連線檢查錯亂"
+          "在 `end_of_elaboration_phase` 進行 TLM 拓撲解析時"
         ],
         "answer": 3,
-        "explanation": "所有 TLM Port / Export / Imp 建構時第二參數都必須傳入 `this` 以正確掛載於宿主元件之下。"
+        "explanation": "所有 TLM Port / Export / Imp 建構時第二參數都必須傳入 `this` 以正確掛載於宿主元件之下。（完整細節：會導致路徑異常或連線檢查錯亂；該 Port 無法歸屬於 `bp_producer` 階層）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -7743,54 +7743,54 @@
           "兩者皆由 Consumer 流向 Producer",
           "Get 模型沒有資料流動",
           "兩者同方向：皆由 Producer 流向 Consumer",
-          "兩者**反方向**：Consumer 的 `get_port` 主動呼叫 Producer 的 `get_imp`，而交易物件資料則由 Producer 透過 `output` 參數流向 Consumer"
+          "兩者**反方向**：Consumer 的 `get_port` 主動呼叫 Producer 的 `get_imp`"
         ],
         "answer": 3,
-        "explanation": "這正是區分 Put（控制流與資料流同向）與 Get（控制流與資料流反向）最關鍵的記憶心法！"
+        "explanation": "這正是區分 Put（控制流與資料流同向）與 Get（控制流與資料流反向）最關鍵的記憶心法！（完整細節：而交易物件資料則由 Producer 透過 `output` 參數流向 Consumer）"
       },
       {
         "question": "在 `gp_consumer` 先呼叫 `m_gp_port.peek(p_view)` 再呼叫 `m_gp_port.get(p_got)`，兩次取到的物件有何關係？",
         "options": [
-          "是同一筆隊首交易，因為 `peek()` 只看不移出，`get()` 才把該筆從佇列移除",
-          "第二次 `get()` 會永遠阻塞，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "是同一筆隊首交易",
+          "第二次 `get()` 會永遠阻塞",
           "是兩筆不同的連續交易",
           "`peek()` 會清空整個佇列"
         ],
         "answer": 0,
-        "explanation": "Peek 允許 Consumer 先檢查下筆交易的目標通道或長度，等條件成熟再以 `get()` 正式取走。（補充：`p_view.addr == p_got.addr`）"
+        "explanation": "Peek 允許 Consumer 先檢查下筆交易的目標通道或長度，等條件成熟再以 `get()` 正式取走。（完整細節：`p_view.addr == p_got.addr`；因為 `peek()` 只看不移出，`get()` 才把該筆從佇列移除）"
       },
       {
         "question": "若 `gp_producer::get()` 在實作時不小心漏寫了 `output` 關鍵字（寫成 `virtual task get(bp_pkt pkt);`，預設為 `input`），執行時會發生什麼 Bug？",
         "options": [
-          "SystemVerilog 會自動改為 `output`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "Consumer 端收到的 `p_got` 永遠會是 `null`，接著存取 `p_got.addr` 立刻崩潰",
+          "SystemVerilog 會自動改為 `output`",
+          "Consumer 端收到的 `p_got` 永遠會是 `null`",
           "只會丟失 `addr` 欄位",
           "完全正常運作"
         ],
         "answer": 1,
-        "explanation": "方法簽章中 `output T t` 不可或缺，缺少 `output` 會造成參數無法傳回呼叫端（且多數嚴格編譯器會直接報簽章不匹配錯）。（補充：因為沒有把新建立的句柄帶出給呼叫端）"
+        "explanation": "方法簽章中 `output T t` 不可或缺，缺少 `output` 會造成參數無法傳回呼叫端（且多數嚴格編譯器會直接報簽章不匹配錯）。（完整細節：因為沒有把新建立的句柄帶出給呼叫端；接著存取 `p_got.addr` 立刻崩潰）"
       },
       {
         "question": "如果 Producer 的內部佇列 `q` 目前為空，當 Consumer 呼叫阻塞式 `m_gp_port.get(pkt)` 時，預期行為為何？",
         "options": [
-          "直接報 `UVM_ERROR`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "直接報 `UVM_ERROR`",
           "立刻回傳 `null`",
-          "阻塞停在 `get()` 內，直到 Producer 產出新交易後才解除阻塞並回傳有效物件",
+          "阻塞停在 `get()` 內",
           "跳出 `run_phase`"
         ],
         "answer": 2,
-        "explanation": "阻塞式 `get()` 保證返回時必能交付一筆有效交易，讓 Consumer 邏輯極度簡潔。（補充：例如 `wait(q.size() > 0)`）"
+        "explanation": "阻塞式 `get()` 保證返回時必能交付一筆有效交易，讓 Consumer 邏輯極度簡潔。（完整細節：例如 `wait(q.size() > 0)`；直到 Producer 產出新交易後才解除阻塞並回傳有效物件）"
       },
       {
         "question": "UVM 中哪一對內建元件的標準互動架構，本質上就是「拉模式（Pull / Get 類型）」？",
         "options": [
           "`uvm_factory` 與 `uvm_config_db`",
           "`uvm_test` 與 `uvm_env`",
-          "`uvm_monitor` 與 `uvm_scoreboard`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
-          "`uvm_driver`與 `uvm_sequencer`（被動提供）"
+          "`uvm_monitor` 與 `uvm_scoreboard`",
+          "`uvm_driver`與 `uvm_sequencer`"
         ],
         "answer": 3,
-        "explanation": "Driver 總是主動依硬體匯流排節奏向 Sequencer 拉取交易，正是標準的 Pull 模型！（補充：主動拉取 `get_next_item`）"
+        "explanation": "Driver 總是主動依硬體匯流排節奏向 Sequencer 拉取交易，正是標準的 Pull 模型！（完整細節：主動拉取 `get_next_item`；被動提供）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -7924,7 +7924,7 @@
           "UVM 禁止 Port 連接到另一個 Port"
         ],
         "answer": 2,
-        "explanation": "記住呼叫鏈流向：方法呼叫是由「內部子元件 `m_sub_prod`」一路往外傳到 `wrap_producer.put_port` 再往目標 `m_cons.m_put_imp`！永遠順著呼叫鏈呼叫 `.connect()`！（補充：子 Port 作為發起端呼叫 `.connect()` 連向外層父 Port）"
+        "explanation": "記住呼叫鏈流向：方法呼叫是由「內部子元件 `m_sub_prod`」一路往外傳到 `wrap_producer.put_port` 再往目標 `m_cons.m_put_imp`！永遠順著呼叫鏈呼叫 `.connect()`！（完整細節：子 Port 作為發起端呼叫 `.connect()` 連向外層父 Port）"
       },
       {
         "question": "某 UVM 階層中，wrap_tlm_env 為父元件，wrap_producer 是其子元件。兩者都實作 connect_phase；UVM 對此 phase 使用 bottom-up 遍歷。哪個 connect_phase 先執行？",
@@ -7932,10 +7932,10 @@
           "`wrap_tlm_env::connect_phase` 先執行（Top-Down）",
           "隨機決定先後",
           "兩者平行執行",
-          "`wrap_producer::connect_phase` 先執行，完成子 Port 到父 Port 接線後，`wrap_tlm_env::connect_phase` 才把父 Port 接到 `m_cons.m_put_imp`"
+          "`wrap_producer::connect_phase` 先執行"
         ],
         "answer": 3,
-        "explanation": "`connect_phase` 採 Bottom-Up 遍歷，確保子系統內部轉接線皆已就緒。"
+        "explanation": "`connect_phase` 採 Bottom-Up 遍歷，確保子系統內部轉接線皆已就緒。（完整細節：`wrap_tlm_env::connect_phase` 才把父 Port 接到 `m_cons.m_put_imp`；完成子 Port 到父 Port 接線後）"
       },
       {
         "question": "某 UVM 環境原先讓 producer 的 blocking put port 直連 consumer 的 put imp。若改為在兩者中間插入 `uvm_tlm_fifo`，consumer 應如何調整介面與行為，才能從 FIFO 拉取交易？",
@@ -7943,10 +7943,10 @@
           "`m_cons` 需要改用 `uvm_blocking_get_port` 主動呼叫 `m_fifo.get_export` 拉取交易",
           "把 `m_fifo` 改名為 `m_cons`",
           "不用改，`m_fifo` 會自動推送給 `m_cons.m_put_imp`",
-          "只需把 `m_fifo.put_export` 連到 `m_cons.m_put_imp`，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "只需把 `m_fifo.put_export` 連到 `m_cons.m_put_imp`"
         ],
         "answer": 0,
-        "explanation": "這超常考！`uvm_tlm_fifo` 是被動元件（沒有 `run_phase`），提供 `put_export` 給生產者推、提供 `get_export` 給消費者拉！（補充：因為 `uvm_tlm_fifo` 兩端都是被動 `export`，不會自己主動推資料！）"
+        "explanation": "這超常考！`uvm_tlm_fifo` 是被動元件（沒有 `run_phase`），提供 `put_export` 給生產者推、提供 `get_export` 給消費者拉！（完整細節：因為 `uvm_tlm_fifo` 兩端都是被動 `export`，不會自己主動推資料！）"
       },
       {
         "question": "當 TLM 連線發生忘記接線、連線方向寫反或形成環路（Loop）時，UVM 會在哪個時間點報錯？",
@@ -7954,16 +7954,16 @@
           "只有在 `report_phase` 才報錯",
           "在 `connect_phase` 結束後的埠口解析階段立刻報 `UVM_ERROR` 並印出詳細埠口完整路徑",
           "完全不會報錯",
-          "要等到 `run_phase` 呼叫 `put()` 那一刻才會當機，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "要等到 `run_phase` 呼叫 `put()` 那一刻才會當機"
         ],
         "answer": 1,
-        "explanation": "UVM 的靜態 Elaboration 埠口檢查會在 `t=0` 就把所有接錯線、漏接線的 TLM 問題一網打盡！（補充：Port Resolution，進入 `end_of_elaboration_phase` 前）"
+        "explanation": "UVM 的靜態 Elaboration 埠口檢查會在 `t=0` 就把所有接錯線、漏接線的 TLM 問題一網打盡！（完整細節：Port Resolution，進入 `end_of_elaboration_phase` 前）"
       },
       {
         "question": "在一個大型複雜元件中，如果想在 `end_of_elaboration_phase` 檢查某個 TLM Port 實際上連到了哪些目標端點以利除錯，可呼叫哪個內建除錯方法？",
         "options": [
           "`my_port.print_topology();`",
-          "`my_port.check_config_usage();`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`my_port.check_config_usage();`",
           "`my_port.debug_connected_to();` 與 `my_port.debug_provided_to();`",
           "`my_port.flush();`"
         ],
@@ -8008,7 +8008,7 @@
         "question": "某 `uvm_analysis_port #(pkt) ap` 在 connect_phase 分別連接到三個不同的 analysis imp。連線完成後呼叫 `ap.size()`，會回傳什麼數值？",
         "options": [
           "目前已連接到該 `uvm_analysis_port` 的下游訂閱者數量",
-          "封包物件的位元組大小，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "封包物件的位元組大小",
           "FIFO 的深度",
           "已廣播過的交易總筆數"
         ],
@@ -8018,13 +8018,13 @@
       {
         "question": "當 `ap.write(p)` 廣播給三個訂閱者 `sub1`、`sub2`、`sub3` 時，如果 `sub1.write(p)` 不小心修改了 `p.data = 8'hFF;`，會對 `sub2` 與 `sub3` 造成什麼影響？",
         "options": [
-          "`sub1` 無法修改 `p` 因為它是 `const`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "會嚴重污染 `sub2` 與 `sub3`，因為 `ap.write(p)` 傳給所有訂閱者的是「同一個物件句柄」，因此所有訂閱者的 `write()` 嚴禁直接修改傳入的交易物件",
+          "`sub1` 無法修改 `p` 因為它是 `const`",
+          "會嚴重污染 `sub2` 與 `sub3`",
           "不會有影響，UVM 會自動幫每個訂閱者做深拷貝",
           "UVM 會立即報 `UVM_FATAL`"
         ],
         "answer": 1,
-        "explanation": "「Analysis Port 的訂閱者應將收到的 Transaction 視為唯讀（Read-Only）」是所有驗證工程師必須遵守的鐵律，避免跨訂閱者資料污染！（補充：如需修改務必先 `clone()`）"
+        "explanation": "「Analysis Port 的訂閱者應將收到的 Transaction 視為唯讀（Read-Only）」是所有驗證工程師必須遵守的鐵律，避免跨訂閱者資料污染！（完整細節：如需修改務必先 `clone()`；因為 `ap.write(p)` 傳給所有訂閱者的是「同一個物件句柄」，因此所有訂閱者的 `write()` 嚴禁直接修改傳入的交易物件）"
       },
       {
         "question": "與 `uvm_blocking_put_port` 相比，`uvm_analysis_port` 即使完全沒接任何目標（0 個連線）也不會在 Elaboration 報錯，背後原因為何？",
@@ -8032,7 +8032,7 @@
           "因為它會停用所有 Elaboration 檢查",
           "因為它會自動連回 `uvm_top`",
           "因為 `uvm_analysis_port` 建構時預設 `min_size = 0`、`max_size = UVM_UNBOUNDED_CONNECTIONS`",
-          "因為 `uvm_analysis_port` 不參與 `connect_phase`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "因為 `uvm_analysis_port` 不參與 `connect_phase`"
         ],
         "answer": 2,
         "explanation": "這讓獨立開發測試一個 Agent 或 Monitor 時，不必強制接上 Scoreboard 也能乾淨編譯與執行！"
@@ -8042,22 +8042,22 @@
         "options": [
           "直接把 `write()` 改成 `virtual task write(bp_pkt t)`",
           "在 `write()` 函數內直接寫 `#20ns;`",
-          "把 `uvm_analysis_port` 改成 `uvm_blocking_get_port`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "將該接收端改為 `uvm_tlm_analysis_fifo`，或在 `write()` 裡將交易推入本地 Queue / `fork...join_none` 交給背景執行緒處理"
+          "把 `uvm_analysis_port` 改成 `uvm_blocking_get_port`",
+          "將該接收端改為 `uvm_tlm_analysis_fifo`"
         ],
         "answer": 3,
-        "explanation": "`write()` 必須維持零時間 `function void`；只要遇到需要耗時等待的下游邏輯，一律交給 `uvm_tlm_analysis_fifo` + `run_phase` 處理最安全乾淨！（補充：由獨立的 `run_phase` 任務 `fifo.get(t)` 後再等待 `#20ns`）"
+        "explanation": "`write()` 必須維持零時間 `function void`；只要遇到需要耗時等待的下游邏輯，一律交給 `uvm_tlm_analysis_fifo` + `run_phase` 處理最安全乾淨！（完整細節：由獨立的 `run_phase` 任務 `fifo.get(t)` 後再等待 `#20ns`；或在 `write()` 裡將交易推入本地 Queue / `fork...join_none` 交給背景執行緒處理）"
       },
       {
         "question": "若一個子系統 `sub_env` 內部的 Monitor 想把廣播訊號往外拉到頂層 `soc_env` 的 Scoreboard，在 `sub_env` 邊界應宣告哪種埠口來做轉發？",
         "options": [
-          "宣告一個外層 `uvm_analysis_port #(T) ap;`，並在 `sub_env::connect_phase` 寫 `m_mon.ap.connect(this.ap);`",
+          "宣告一個外層 `uvm_analysis_port #(T) ap;`",
           "宣告一個 `uvm_analysis_imp`",
           "無法跨兩層轉發 `uvm_analysis_port`",
-          "宣告一個 `uvm_blocking_put_export`，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "宣告一個 `uvm_blocking_put_export`"
         ],
         "answer": 0,
-        "explanation": "對外轉發 Analysis Port 一律使用外層 `uvm_analysis_port` 搭配「內部 Port -> 外部 Port」連線，可無限層往上暴露！"
+        "explanation": "對外轉發 Analysis Port 一律使用外層 `uvm_analysis_port` 搭配「內部 Port -> 外部 Port」連線，可無限層往上暴露！（完整細節：並在 `sub_env::connect_phase` 寫 `m_mon.ap.connect(this.ap);`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -8098,22 +8098,22 @@
         "options": [
           "兩邊都實作 `write()`",
           "兩邊都只實作 `b_transport()`",
-          "Initiator 實作 `nb_transport_bw()`，Target 實作 `nb_transport_fw()`（接收前向請求）",
-          "Initiator 實作 `nb_transport_fw()`，Target 實作 `nb_transport_bw()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "Initiator 實作 `nb_transport_bw()`，Target 實作 `nb_transport_fw()`",
+          "Initiator 實作 `nb_transport_fw()`，Target 實作 `nb_transport_bw()`"
         ],
         "answer": 2,
-        "explanation": "記住方向：Initiator **呼叫** `fw`、**實作** `bw`；Target **實作** `fw`、**呼叫** `bw`，而 `nb_init_sock.connect(nb_tgt_sock)` 一次幫你把雙向兩條線全接好！（補充：接收反向回應）"
+        "explanation": "記住方向：Initiator **呼叫** `fw`、**實作** `bw`；Target **實作** `fw`、**呼叫** `bw`，而 `nb_init_sock.connect(nb_tgt_sock)` 一次幫你把雙向兩條線全接好！（完整細節：接收反向回應；接收前向請求）"
       },
       {
         "question": "`nb_transport_fw()` 回傳的三種標準 `uvm_tlm_sync_e` 狀態碼（`UVM_TLM_ACCEPTED`、`UVM_TLM_UPDATED`、`UVM_TLM_COMPLETED`）各代表什麼意義？",
         "options": [
           "代表 1-byte、2-byte、4-byte 寬度",
-          "代表 Blocking、Non-blocking、Analysis，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "代表 Blocking、Non-blocking、Analysis",
           "三者代表失敗、警告與成功",
-          "`ACCEPTED`=接受但未改參數；`UPDATED`=已在參數中更新 `phase` 或 `delay`；`COMPLETED`=整筆交易已直接完成無需後續階段"
+          "`ACCEPTED`=接受但未改參數"
         ],
         "answer": 3,
-        "explanation": "這三種同步回傳碼讓 TLM-2.0 AT 協定能彈性縮減握手次數（例如在單次回傳 `COMPLETED` 達成 Early Completion）。（補充：如直接跳到 `END_REQ`）"
+        "explanation": "這三種同步回傳碼讓 TLM-2.0 AT 協定能彈性縮減握手次數（例如在單次回傳 `COMPLETED` 達成 Early Completion）。（完整細節：如直接跳到 `END_REQ`；`UPDATED`=已在參數中更新 `phase` 或 `delay`；`COMPLETED`=整筆交易已直接完成無需後續階段）"
       },
       {
         "question": "如果在階層化設計中，需要把子元件的 TLM-2.0 Blocking Target Socket 向外暴露給父容器，父容器邊界應宣告哪一種專用 Socket？",
@@ -8124,29 +8124,29 @@
           "TLM-2.0 Socket 不支援階層轉發"
         ],
         "answer": 0,
-        "explanation": "TLM-2.0 貼心提供了 4 種 Passthrough Sockets（`b/nb` × `initiator/target`），專門負責跨層轉發而不強制父層實作傳輸函式！（補充：無需在父容器實作 `b_transport`，專責階層轉發）"
+        "explanation": "TLM-2.0 貼心提供了 4 種 Passthrough Sockets（`b/nb` × `initiator/target`），專門負責跨層轉發而不強制父層實作傳輸函式！（完整細節：無需在父容器實作 `b_transport`，專責階層轉發）"
       },
       {
         "question": "為什麼 `uvm_tlm_b_initiator_socket #()` 的型別參數裡「不需要」傳入宿主類別 `IMP`，而 `uvm_tlm_nb_initiator_socket #(nb_tlm2_initiator)` 卻「必須」傳入宿主類別？",
         "options": [
           "這是語法筆誤，其實兩者都要傳",
-          "因為 Blocking Initiator 只呼叫 `b_transport()` 不需要被反向回呼；而 Non-blocking Initiator 必須接收 Target 反向呼叫的 `nb_transport_bw()`，因此內部帶有一個 Imp 需知道宿主類別！",
+          "因為 Blocking Initiator 只呼叫 `b_transport()` 不需要被反向回呼",
           "因為 Non-blocking Socket 不支援 `uvm_tlm_generic_payload`",
           "因為 Blocking Socket 不繼承自 `uvm_port_base`"
         ],
         "answer": 1,
-        "explanation": "看穿「誰有 Imp 誰就要傳宿主類別參數」就能 100% 推導出所有 TLM-1.0 與 TLM-2.0 類別的型別參數，完全不用死背！"
+        "explanation": "看穿「誰有 Imp 誰就要傳宿主類別參數」就能 100% 推導出所有 TLM-1.0 與 TLM-2.0 類別的型別參數，完全不用死背！（完整細節：而 Non-blocking Initiator 必須接收 Target 反向呼叫的 `nb_transport_bw()`，因此內部帶有一個 Imp 需知道宿主類別！）"
       },
       {
         "question": "在 `nb_tlm2_target::nb_transport_fw` 中，為何將回呼 `nb_transport_bw` 的 `#10ns` 包在 `fork...join_none` 裡執行？",
         "options": [
           "為了同時發送兩次相同的回應",
-          "因為 `nb_transport_bw()` 是 `task`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
-          "因為 `nb_transport_fw()` 規定為零耗時 `function`，需透過背景執行緒或事件排程在未來時間點觸發反向 `nb_transport_bw()`",
+          "因為 `nb_transport_bw()` 是 `task`",
+          "因為 `nb_transport_fw()` 規定為零耗時 `function`",
           "否則 `END_REQ` 不會生效"
         ],
         "answer": 2,
-        "explanation": "所有非阻塞 TLM 介面皆為零耗時函式，藉此確保模擬器能以極低開銷處理多筆重疊的管線請求。（補充：不可直接寫 `#10ns`）"
+        "explanation": "所有非阻塞 TLM 介面皆為零耗時函式，藉此確保模擬器能以極低開銷處理多筆重疊的管線請求。（完整細節：不可直接寫 `#10ns`；需透過背景執行緒或事件排程在未來時間點觸發反向 `nb_transport_bw()`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -8185,18 +8185,18 @@
       {
         "question": "當使用 `` `uvm_blocking_put_imp_decl(_ch0) `` 宣告後綴 `_ch0` 後，在宿主元件中應該宣告的埠口型別名稱與必須實作的方法名稱分別為何？",
         "options": [
-          "埠口型別：`uvm_blocking_put_imp_ch0 #(T, IMP)`；方法名稱：`task put_ch0(T t)`",
-          "埠口型別：`uvm_put_port_ch0 #(T)`；方法名稱：`function void write_ch0(T t)`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "埠口型別：`uvm_blocking_put_imp_ch0 #(T, IMP)`",
+          "埠口型別：`uvm_put_port_ch0 #(T)`；方法名稱：`function void write_ch0(T t)`",
           "埠口型別：`uvm_blocking_put_imp_ch0 #(T)`；方法名稱：`task ch0_put(T t)`",
           "埠口型別：`uvm_blocking_put_imp #(T, _ch0)`；方法名稱：`task put(T t)`"
         ],
         "answer": 0,
-        "explanation": "`_decl(SFX)` 會將後綴 `SFX` 同時附加在產生的 Imp 類別名稱與其回呼方法名稱尾端（例如 `_ch0` -> `put_ch0`）。"
+        "explanation": "`_decl(SFX)` 會將後綴 `SFX` 同時附加在產生的 Imp 類別名稱與其回呼方法名稱尾端（例如 `_ch0` -> `put_ch0`）。（完整細節：方法名稱：`task put_ch0(T t)`）"
       },
       {
         "question": "如果使用的是雙棲介面巨集 `` `uvm_put_imp_decl(_p1) ``（非僅 blocking），宿主元件必須實作哪三個帶 `_p1` 後綴的方法？",
         "options": [
-          "`task get_p1(T t)` 與 `function bit can_get_p1()`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`task get_p1(T t)` 與 `function bit can_get_p1()`",
           "`task put_p1(T t)`、`function bit try_put_p1(T t)` 與 `function bit can_put_p1()`",
           "只需要實作 `task put_p1(T t)`",
           "只需要實作 `function void write_p1(T t)`"
@@ -8209,33 +8209,33 @@
         "options": [
           "因為寫在裡面會變慢",
           "其實寫在類別裡面也可以編譯",
-          "因為該巨集展開的是一個完整的頂層 `class uvm_analysis_imp_rx #(...) extends uvm_port_base ...; endclass` 類別定義，SystemVerilog 不支援在類別內部再巢狀定義新類別！",
+          "因為該巨集展開的是一個完整的頂層 `class uvm_analysis_imp_rx #(...) extends uvm_port_base ...; endclass` 類別定義",
           "因為 `uvm_component_utils` 會把它蓋掉"
         ],
         "answer": 2,
-        "explanation": "記住所有 `_imp_decl` 巨集都是展開新類別宣告，必須置於 `package` 層級（且一個後綴在同一個 Package 內僅能宣告一次）。"
+        "explanation": "記住所有 `_imp_decl` 巨集都是展開新類別宣告，必須置於 `package` 層級（且一個後綴在同一個 Package 內僅能宣告一次）。（完整細節：SystemVerilog 不支援在類別內部再巢狀定義新類別！）"
       },
       {
         "question": "當有 16 個完全相同的輸入通道需要匯聚到同一個 Router Scoreboard 時，使用 16 個 `` `uvm_analysis_imp_decl(_0)..(_15) `` 還是使用一個 `uvm_tlm_analysis_fifo #(pkt) rx_fifo[16]` 陣列更好？",
         "options": [
           "兩者無法在 16 通道情境下使用",
-          "手寫 16 個 `_decl` 與 16 個 `write_0`..`write_15` 較好，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "手寫 16 個 `_decl` 與 16 個 `write_0`..`write_15` 較好",
           "只能改用 16 個獨立 Scoreboard",
-          "使用 `uvm_tlm_analysis_fifo rx_fifo[16]` 陣列遠更簡潔可擴展，且完全不污染全域命名空間"
+          "使用 `uvm_tlm_analysis_fifo rx_fifo[16]` 陣列遠更簡潔可擴展"
         ],
         "answer": 3,
-        "explanation": "通道數為 2~3 個且型別不同時 `_decl` 很直覺；通道數為動態陣列 `N` 個時，FIFO 陣列是壓倒性的優雅架構解！（補充：搭配 `for` 迴圈建立與執行緒監看）"
+        "explanation": "通道數為 2~3 個且型別不同時 `_decl` 很直覺；通道數為動態陣列 `N` 個時，FIFO 陣列是壓倒性的優雅架構解！（完整細節：搭配 `for` 迴圈建立與執行緒監看；且完全不污染全域命名空間）"
       },
       {
         "question": "上游的 `bp_producer`（使用標準 `uvm_blocking_put_port #(bp_pkt)`）在連接到 `dual_put_sink.put_imp_0` 時，Producer 端的程式碼是否需要為了 `_ch0` 做任何修改？",
         "options": [
-          "完全不需要！Producer 依然只需呼叫標準的 `m_put_port.put(pkt)`，`uvm_blocking_put_imp_ch0` 會在內部自動轉派給 `put_ch0(pkt)`！",
+          "完全不需要，Producer 依然只需呼叫標準的 `m_put_port.put(pkt)`",
           "必須加上一個 Adapter 轉接",
-          "Producer 也必須使用 `` `uvm_blocking_put_port_decl(_ch0) ``，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "Producer 也必須使用 `` `uvm_blocking_put_port_decl(_ch0) ``",
           "Producer 必須改呼叫 `m_put_port.put_ch0(pkt)`"
         ],
         "answer": 0,
-        "explanation": "這正是 `_decl` 巨集的巧妙之處：對上游發起端 100% 透明，發起端維持標準 `put()` / `write()` 介面完全無感！"
+        "explanation": "這正是 `_decl` 巨集的巧妙之處：對上游發起端 100% 透明，發起端維持標準 `put()` / `write()` 介面完全無感！（完整細節：`uvm_blocking_put_imp_ch0` 會在內部自動轉派給 `put_ch0(pkt)`！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -8276,33 +8276,33 @@
         "options": [
           "省去了 `connect_phase` 連線",
           "消除了 `build_phase` 的執行時間",
-          "線頭阻塞：當通道 0 壅塞滿載時，分發器不會卡死在通道 0，可立刻將封包導流到空閒的通道 1",
-          "讓 `bp_pkt` 不必再呼叫 `create()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "線頭阻塞：當通道 0 壅塞滿載時",
+          "讓 `bp_pkt` 不必再呼叫 `create()`"
         ],
         "answer": 2,
-        "explanation": "這正是 Non-blocking TLM 存在的頭號工程理由：在多路共用單一執行緒調度時，絕不能因單一目標滿載而阻斷其他空閒路徑！（補充：Head-of-Line Blocking）"
+        "explanation": "這正是 Non-blocking TLM 存在的頭號工程理由：在多路共用單一執行緒調度時，絕不能因單一目標滿載而阻斷其他空閒路徑！（完整細節：Head-of-Line Blocking；可立刻將封包導流到空閒的通道 1；分發器不會卡死在通道 0）"
       },
       {
         "question": "在呼叫 `ch0_port.try_put(p)` 回傳 `0`（失敗）後，封包物件 `p` 的所有權歸誰，Producer 下一步該怎麼做？",
         "options": [
-          "`p` 已被 Consumer 銷毀，必須重新隨機化，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`p` 已被 Consumer 銷毀，必須重新隨機化",
           "UVM 會自動幫 Producer 重試到成功為止",
           "`p` 已被存入全域 `uvm_tlm_fifo`",
-          "所有權仍歸 Producer，Producer 應保留 `p` 並在下一拍重試或改送其他通道"
+          "所有權仍歸 Producer"
         ],
         "answer": 3,
-        "explanation": "`try_put()` 回傳 `0` 保證零副作用（交易未被消費），呼叫端可安全重送同一個封包。（補充：Consumer 未收下該封包）"
+        "explanation": "`try_put()` 回傳 `0` 保證零副作用（交易未被消費），呼叫端可安全重送同一個封包。（完整細節：Consumer 未收下該封包；Producer 應保留 `p` 並在下一拍重試或改送其他通道）"
       },
       {
         "question": "若想先用 `can_put()` 檢查再呼叫 `try_put(p)`，在單執行緒零延遲的兩行程式之間（`if (port.can_put()) void'(port.try_put(p));`），為什麼仍建議直接判斷 `if (port.try_put(p))`？",
         "options": [
-          "直接判斷 `try_put(p)` 只需一次介面呼叫且具備原子性，程式碼更精簡也避免多執行緒下檢查完與寫入之間狀態改變",
+          "直接判斷 `try_put(p)` 只需一次介面呼叫且具備原子性",
           "因為 `can_put()` 是耗時 `task`",
           "因為 `can_put()` 永遠回傳 1",
-          "因為 `try_put()` 會自動忽略 `can_put()`，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "因為 `try_put()` 會自動忽略 `can_put()`"
         ],
         "answer": 0,
-        "explanation": "當你手上已經備好封包物件時，直接 `if (port.try_put(p))` 最俐落；只有當「建立/組裝封包成本極高，想先確定對方有空位才組包」時才需先呼 `can_put()`！（補充：檢驗並寫入一步到位）"
+        "explanation": "當你手上已經備好封包物件時，直接 `if (port.try_put(p))` 最俐落；只有當「建立/組裝封包成本極高，想先確定對方有空位才組包」時才需先呼 `can_put()`！（完整細節：檢驗並寫入一步到位；程式碼更精簡也避免多執行緒下檢查完與寫入之間狀態改變）"
       },
       {
         "question": "能否將一個 `uvm_nonblocking_put_port #(bp_pkt)` 連接到 `uvm_tlm_fifo #(bp_pkt)` 的 `put_export`？",
@@ -8310,21 +8310,21 @@
           "不行，必須改連 `analysis_export`",
           "可以，因為 `uvm_tlm_fifo::put_export` 實作的是完整雙棲 `uvm_put_imp`",
           "只有在 `size == 0` 時才可以",
-          "不行，`uvm_tlm_fifo` 只支援 Blocking Put，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "不行，`uvm_tlm_fifo` 只支援 Blocking Put"
         ],
         "answer": 1,
-        "explanation": "`uvm_tlm_fifo` 的 `put_export` 與 `get_export` 同時提供阻塞與非阻塞方法，因此相容任何 Put/Get Port！（補充：同時支援 Blocking `put` 與 Non-blocking `try_put`/`can_put`）"
+        "explanation": "`uvm_tlm_fifo` 的 `put_export` 與 `get_export` 同時提供阻塞與非阻塞方法，因此相容任何 Put/Get Port！（完整細節：同時支援 Blocking `put` 與 Non-blocking `try_put`/`can_put`）"
       },
       {
         "question": "如果將一個 `uvm_blocking_put_port` 錯誤地連接到只實作 `uvm_nonblocking_put_imp` 的元件上，會發生什麼事？",
         "options": [
-          "執行期會改呼叫 `try_put()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "執行期會改呼叫 `try_put()`",
           "UVM 會自動模擬出阻塞行為",
           "編譯或 Elaboration 階段會因介面不相容而直接報錯失敗",
           "只印出 `UVM_WARNING`"
         ],
         "answer": 2,
-        "explanation": "TLM 介面檢查遵循嚴格契約：目標端提供的介面集合必須涵蓋（超集合）發起端 Port 所要求的介面集合！（補充：缺少 `put()` 任務）"
+        "explanation": "TLM 介面檢查遵循嚴格契約：目標端提供的介面集合必須涵蓋（超集合）發起端 Port 所要求的介面集合！（完整細節：缺少 `put()` 任務）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -8369,29 +8369,29 @@
           "兩者都可以"
         ],
         "answer": 0,
-        "explanation": "這是最容易背錯、但用「呼叫流方向」一秒就能推導的黃金鐵律：呼叫從 `sub_prod.port -> top_prod.port -> top_cons.export -> sub_cons.imp` 一路向前，每一段都是「前段.connect(後段)」！（補充：與 Port 相反：Export 轉發是「父連子」向內指到最終 Imp！）"
+        "explanation": "這是最容易背錯、但用「呼叫流方向」一秒就能推導的黃金鐵律：呼叫從 `sub_prod.port -> top_prod.port -> top_cons.export -> sub_cons.imp` 一路向前，每一段都是「前段.connect(後段)」！（完整細節：與 Port 相反：Export 轉發是「父連子」向內指到最終 Imp！）"
       },
       {
         "question": "為什麼 `wrap_consumer` 在對外提供服務時，宣告的是 `uvm_blocking_put_export` 而不是 `uvm_blocking_put_imp`？",
         "options": [
           "因為 `export` 比 `imp` 效能快一倍",
-          "因為實際撰寫 `task put()` 的是子元件 `m_sub_cons` 而非 `wrap_consumer` 本身；Export 專責把外來的呼叫無縫轉派給內部子元件的 Export 或 Imp",
+          "因為實際撰寫 `task put()` 的是子元件 `m_sub_cons` 而非 `wrap_consumer` 本身",
           "因為 `uvm_env` 底下不能使用 `imp`",
-          "因為 `imp` 只能用於 `uvm_analysis_port`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "因為 `imp` 只能用於 `uvm_analysis_port`"
         ],
         "answer": 1,
-        "explanation": "牢記三端點職責：Port = 發起呼叫、Export = 接收側中繼轉發、Imp = 最終方法實作！"
+        "explanation": "牢記三端點職責：Port = 發起呼叫、Export = 接收側中繼轉發、Imp = 最終方法實作！（完整細節：Export 專責把外來的呼叫無縫轉派給內部子元件的 Export 或 Imp）"
       },
       {
         "question": "如果在 `wrap_consumer` 中忘了連接 `this.put_export.connect(m_sub_cons.m_put_imp);`（讓 `put_export` 懸空未接到任何 Imp），Elaboration 階段會發生什麼事？",
         "options": [
-          "UVM 會自動在 `wrap_consumer` 裡建立一個空的 `put()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "UVM 會自動在 `wrap_consumer` 裡建立一個空的 `put()`",
           "只有在 `run_phase` 結束時才會警告",
-          "UVM 報 `UVM_ERROR`，指出該 Export 未解析到任何實際 Imp 實作端",
+          "UVM 報 `UVM_ERROR`",
           "呼叫 `put()` 時自動略過不做任何事"
         ],
         "answer": 2,
-        "explanation": "任何一條 TLM 鏈路都必須最終終止於至少一個合法的 `Imp`（除了 `min_size=0` 的 `uvm_analysis_port`），否則 Elaboration 會立刻報錯！（補充：`Connection Error: export has 0 connections`）"
+        "explanation": "任何一條 TLM 鏈路都必須最終終止於至少一個合法的 `Imp`（除了 `min_size=0` 的 `uvm_analysis_port`），否則 Elaboration 會立刻報錯！（完整細節：`Connection Error: export has 0 connections`；指出該 Export 未解析到任何實際 Imp 實作端）"
       },
       {
         "question": "以下哪一種跨端點 `.connect()` 連線組合在 UVM TLM 中是 **非法** 的？",
@@ -8402,18 +8402,18 @@
           "子 `Imp` -> 父 `Export`"
         ],
         "answer": 3,
-        "explanation": "`Imp` 永遠是呼叫鏈的終點（Target），只能被別人連進來，永遠不可主動呼叫 `.connect()` 連向別人！（補充：企圖由 Imp 主動呼叫 `.connect()`）"
+        "explanation": "`Imp` 永遠是呼叫鏈的終點（Target），只能被別人連進來，永遠不可主動呼叫 `.connect()` 連向別人！（完整細節：企圖由 Imp 主動呼叫 `.connect()`）"
       },
       {
         "question": "如果 `pei_env` 的 `m_wcons` 裡面有兩層封裝（`top_cons -> mid_cons -> leaf_cons`），中間層 `mid_cons` 應該宣告什麼埠口以及如何接線？",
         "options": [
-          "宣告 `uvm_blocking_put_export`；`top_cons.export.connect(mid_cons.export)`，再由 `mid_cons.export.connect(leaf_cons.imp)`",
+          "宣告 `uvm_blocking_put_export`",
           "宣告 `uvm_blocking_put_imp`",
           "UVM 最多只支援一層 Export 轉發",
           "宣告 `uvm_blocking_put_port`"
         ],
         "answer": 0,
-        "explanation": "Export-to-Export 可以串聯任意多層，讓超大型 SoC 的子系統驗證元件可以層層乾淨封裝。"
+        "explanation": "Export-to-Export 可以串聯任意多層，讓超大型 SoC 的子系統驗證元件可以層層乾淨封裝。（完整細節：`top_cons.export.connect(mid_cons.export)`，再由 `mid_cons.export.connect(leaf_cons.imp)`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -8453,7 +8453,7 @@
         "question": "在 `nb_get_producer` 實作 `uvm_nonblocking_get_imp #(bp_pkt, nb_get_producer)` 時，必須實作哪兩個零耗時方法？",
         "options": [
           "`task get(output bp_pkt pkt)` 與 `function bit can_get()`",
-          "`function bit try_put(bp_pkt pkt)` 與 `function bit can_put()`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "`function bit try_put(bp_pkt pkt)` 與 `function bit can_put()`",
           "`function bit try_get(output bp_pkt pkt)` 與 `function bit can_get()`",
           "`function void write(bp_pkt pkt)` 與 `function bit can_get()`"
         ],
@@ -8463,13 +8463,13 @@
       {
         "question": "當 `nb_get_port.try_get(p)` 回傳 `0`（佇列為空）時，呼叫端絕對不可做什麼事？",
         "options": [
-          "遞增 `idle_cycles` 計數器，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "遞增 `idle_cycles` 計數器",
           "去輪詢其他通道",
           "等待 `#5ns` 後再重試",
           "不檢查回傳值就直接去存取 `p.addr` 或 `p.data`"
         ],
         "answer": 3,
-        "explanation": "務必始終把 `try_get(p)` 放在 `if (nb_get_port.try_get(p))` 條件內，僅在回傳 `1` 時才安全使用 `p`！（補充：因為失敗時 `p` 可能是 `null` 或上次殘留的舊物件！）"
+        "explanation": "務必始終把 `try_get(p)` 放在 `if (nb_get_port.try_get(p))` 條件內，僅在回傳 `1` 時才安全使用 `p`！（完整細節：因為失敗時 `p` 可能是 `null` 或上次殘留的舊物件！）"
       },
       {
         "question": "在 `nb_get_consumer` 中，我們希望每個時脈週期沒抓到交易時驅動 IDLE 拍（或統計空閒週期），這跟 `uvm_driver` 的哪個內建 `seq_item_port` 方法具有異曲同工之妙？",
@@ -8480,29 +8480,29 @@
           "`seq_item_port.item_done()`"
         ],
         "answer": 0,
-        "explanation": "`try_next_item()` 本質上就是 Driver-Sequencer 介面上的非阻塞拉取（Non-blocking Pull）機制！（補充：沒交易時立刻回傳 `req == null`，不阻塞 Driver 執行緒）"
+        "explanation": "`try_next_item()` 本質上就是 Driver-Sequencer 介面上的非阻塞拉取（Non-blocking Pull）機制！（完整細節：沒交易時立刻回傳 `req == null`，不阻塞 Driver 執行緒）"
       },
       {
         "question": "若想讓一個監看型仲裁器同時監聽 4 個 `uvm_tlm_fifo`，以 Round-Robin 方式輪流檢查哪個 FIFO 有資料就抓一筆（不可死等在某個空的 FIFO 上），應如何實作？",
         "options": [
-          "把 4 個 FIFO 合併成 1 個 `uvm_analysis_port`，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
-          "使用 `uvm_nonblocking_get_port` 依序對 4 個 FIFO 的 `get_export` 呼叫 `try_get(p)`，有資料就處理，四個皆空才等下個時脈",
+          "把 4 個 FIFO 合併成 1 個 `uvm_analysis_port`",
+          "使用 `uvm_nonblocking_get_port` 依序對 4 個 FIFO 的 `get_export` 呼叫 `try_get(p)`，有資料就處理",
           "使用 `uvm_barrier` 同步 4 個 FIFO",
           "依序對 4 個 FIFO 呼叫阻塞式 `get(p)`"
         ],
         "answer": 1,
-        "explanation": "Non-blocking `try_get()` 搭配多路輪詢是實作多埠仲裁器、虛擬匯流排模型與非同步多輸入 Scoreboard 的標準技巧！"
+        "explanation": "Non-blocking `try_get()` 搭配多路輪詢是實作多埠仲裁器、虛擬匯流排模型與非同步多輸入 Scoreboard 的標準技巧！（完整細節：四個皆空才等下個時脈）"
       },
       {
         "question": "若 `nb_get_producer` 與 `nb_get_consumer` 透過 `m_cons.nb_get_port.connect(m_prod.nb_get_imp)` 連線，在 `nb_get_consumer::run_phase` 執行完畢（收到 3 筆）並 `drop_objection(this)` 時，`nb_get_producer::run_phase` 需要另外舉起 Objection 嗎？",
         "options": [
           "Non-blocking TLM 不需要 Objection",
           "必須兩個都舉起 Objection 才能連線",
-          "不需要，因為 Consumer 明確掌握「已收滿 3 筆」的完成條件並管理 Objection，收滿後降下 Objection 即可讓整個模擬乾淨結束",
-          "只要 `nb_get_producer` 舉起 Objection 就夠了，Consumer 不用舉，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "不需要，因為 Consumer 明確掌握「已收滿 3 筆」的完成條件並管理 Objection",
+          "只要 `nb_get_producer` 舉起 Objection 就夠了，Consumer 不用舉"
         ],
         "answer": 2,
-        "explanation": "由明確知道測試結束點的一方（此例為收滿目標筆數的 Consumer，實務上多為頂層 Test）統一掌握 Objection 最不易出錯。"
+        "explanation": "由明確知道測試結束點的一方（此例為收滿目標筆數的 Consumer，實務上多為頂層 Test）統一掌握 Objection 最不易出錯。（完整細節：收滿後降下 Objection 即可讓整個模擬乾淨結束）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9397,46 +9397,46 @@
       {
         "question": "導入 UVM RAL（暫存器抽象層）取代在 Sequence 裡硬寫死 `paddr == 32'h4000_0014; pwdata == (1 << 5);` 的最核心架構優勢為何？",
         "options": [
-          "可以不用寫 `uvm_driver` 與 `uvm_monitor`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "可以不用寫 `uvm_driver` 與 `uvm_monitor`",
           "能把 RTL 暫存器面積縮小一半",
-          "位址與匯流排協議完全解耦：當 SoC 整合更改模組基底位址或把控制介面從 APB 換成 AXI-Lite 時，數百支使用 RAL 語意名稱的測試序列幾乎一字不改即可直接沿用！",
+          "位址與匯流排協議完全解耦：當 SoC 整合更改模組基底位址或把控制介面從 APB 換成 AXI-Lite 時",
           "讓模擬器不再需要時脈訊號"
         ],
         "answer": 2,
-        "explanation": "「Address Independence（位址無關）」與「Protocol Independence（協議無關）」正是 RAL 成為現代 SoC 驗證標配的兩大支柱。"
+        "explanation": "「Address Independence（位址無關）」與「Protocol Independence（協議無關）」正是 RAL 成為現代 SoC 驗證標配的兩大支柱。（完整細節：數百支使用 RAL 語意名稱的測試序列幾乎一字不改即可直接沿用！）"
       },
       {
         "question": "在大型晶片專案中，包含數千個暫存器的 UVM RAL 模型（`uvm_reg_block` / `uvm_reg` / `uvm_reg_field` 程式碼）通常是如何產出的？",
         "options": [
           "從波形檔（FSDB）自動轉換",
-          "由模擬器在 `run_phase` 自動反推生成，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "由模擬器在 `run_phase` 自動反推生成",
           "全靠驗證工程師手工一行一行敲出 5 萬行程式碼",
-          "由單一標準規格檔透過自動化腳本或 EDA 產生器同步產出 RTL 暫存器檔、C 語言標頭檔與 UVM RAL 程式碼，確保軟硬體與驗證 100% 單一真相來源"
+          "由單一標準規格檔透過自動化腳本或 EDA 產生器同步產出 RTL 暫存器檔、C 語言標頭檔與 UVM RAL 程式碼"
         ],
         "answer": 3,
-        "explanation": "Single Source of Truth（IP-XACT / SystemRDL 驅動同步生成 RTL + Firmware Header + UVM RAL）能徹底消滅人工手抄規格書的錯誤！（補充：如 **IP-XACT XML / SystemRDL / Excel CSV**）"
+        "explanation": "Single Source of Truth（IP-XACT / SystemRDL 驅動同步生成 RTL + Firmware Header + UVM RAL）能徹底消滅人工手抄規格書的錯誤！（完整細節：如 **IP-XACT XML / SystemRDL / Excel CSV**；確保軟硬體與驗證 100% 單一真相來源）"
       },
       {
         "question": "RAL 除了提供便利的讀寫抽象外，本身還內建了哪兩項極具價值的自動化驗證能力？",
         "options": [
-          "內建「鏡像值預測比對」與「開箱即用的暫存器驗證序列（`hw_reset` / `bit_bash` / `access`）及暫存器位址/位元覆蓋率」",
+          "內建「鏡像值預測比對」與「開箱即用的暫存器驗證序列及暫存器位址/位元覆蓋率」",
           "自動產生波形檢視器腳本",
-          "自動幫 RTL 做靜態時序分析（STA）與佈局繞線（P&R），同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "自動幫 RTL 做靜態時序分析（STA）與佈局繞線（P&R）",
           "自動合成 Verilog 閘級網表"
         ],
         "answer": 0,
-        "explanation": "RAL 不僅是 API 包裝，更是一套自帶 Golden Mirror Model、自動化驗收序列與覆蓋率收集的完整驗證子系統。（補充：Mirroring & Checking）"
+        "explanation": "RAL 不僅是 API 包裝，更是一套自帶 Golden Mirror Model、自動化驗收序列與覆蓋率收集的完整驗證子系統。（完整細節：Mirroring & Checking；`hw_reset` / `bit_bash` / `access`）"
       },
       {
         "question": "關於 RAL 模型在區塊級（IP-level）與晶片級（SoC-level）的垂直複用方式，下列敘述何者正確？",
         "options": [
           "只有 Backdoor 路徑可以在 SoC 級重用",
-          "IP 的 `uvm_reg_block` 可透過 `soc_map.add_submap(ip_blk.default_map, offset)` 直接嵌入 SoC 頂層 RAL，所有 IP 級的暫存器測試序列皆可直接在 SoC 級重跑！",
+          "IP 的 `uvm_reg_block` 可透過 `soc_map.add_submap(ip_blk.default_map, offset)` 直接嵌入 SoC 頂層 RAL",
           "IP 級 RAL 無法轉換成 SoC 位址",
           "SoC 級必須全部重寫全新的平面暫存器模型，無法重用 IP 的 `uvm_reg_block`"
         ],
         "answer": 1,
-        "explanation": "巢狀 `uvm_reg_block` + `add_submap()` 讓位址自動累加計算，是 SoC 暫存器垂直複用的核心魔法。"
+        "explanation": "巢狀 `uvm_reg_block` + `add_submap()` 讓位址自動累加計算，是 SoC 暫存器垂直複用的核心魔法。（完整細節：所有 IP 級的暫存器測試序列皆可直接在 SoC 級重跑！）"
       },
       {
         "question": "某 RAL sequence 呼叫 `reg_model.control.update(status)`，接著呼叫 `reg_model.status.read(status, rdata)`。為何每次操作後都應檢查回傳的 `status`？",
@@ -9447,7 +9447,7 @@
           "只有在 Backdoor 存取時 `status` 才有意義"
         ],
         "answer": 2,
-        "explanation": "正常存取應為 `UVM_IS_OK`；若是刻意測試非法存取的負面測試，則應斷言 `status == UVM_NOT_OK`！（補充：`UVM_NOT_OK`，例如存取受保護區域觸發 APB `pslverr` 或 AXI `SLVERR`）"
+        "explanation": "正常存取應為 `UVM_IS_OK`；若是刻意測試非法存取的負面測試，則應斷言 `status == UVM_NOT_OK`！（完整細節：`UVM_NOT_OK`，例如存取受保護區域觸發 APB `pslverr` 或 AXI `SLVERR`）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9486,35 +9486,35 @@
       {
         "question": "在 RAL 類別家族中，`uvm_reg_file` 與 `uvm_reg_block` 最主要的設計定位差異為何？",
         "options": [
-          "`uvm_reg_file` 只是單純的邏輯分組容器；`uvm_reg_block` 則擁有自己的 `uvm_reg_map` 並可作為獨立 IP 子區塊複用",
-          "`uvm_reg_file` 繼承自 `uvm_component`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`uvm_reg_file` 只是單純的邏輯分組容器",
+          "`uvm_reg_file` 繼承自 `uvm_component`",
           "兩者完全相同，可以任意互換",
           "`uvm_reg_file` 只能存放記憶體，不能放暫存器"
         ],
         "answer": 0,
-        "explanation": "當單一 IP 內部有 4 組完全相同的 Channel 暫存器群組（對應 IP-XACT 的 `<registerFile>`）時，用 `uvm_reg_file` 分組既整齊又保留完整 HDL 路徑階層！（補充：本身**沒有**獨立的 `uvm_reg_map`，直接隸屬於父 `uvm_reg_block` 的 Map）"
+        "explanation": "當單一 IP 內部有 4 組完全相同的 Channel 暫存器群組（對應 IP-XACT 的 `<registerFile>`）時，用 `uvm_reg_file` 分組既整齊又保留完整 HDL 路徑階層！（完整細節：本身**沒有**獨立的 `uvm_reg_map`，直接隸屬於父 `uvm_reg_block` 的 Map；`uvm_reg_block` 則擁有自己的 `uvm_reg_map` 並可作為獨立 IP 子區塊複用）"
       },
       {
         "question": "若想啟用 RAL 暫存器模型內建的覆蓋率模型（如 `UVM_CVR_ADDR_MAP` 位址映射覆蓋率或 `UVM_CVR_FIELD_VALS` 欄位數值覆蓋率），必須完成哪兩個步驟？",
         "options": [
           "只能在 Backdoor 模式下收集 RAL 覆蓋率",
-          "1. 在建構 `reg_model` 前呼叫 `uvm_reg::include_coverage(\"*\", UVM_CVR_ALL);`；2. 建立後呼叫 `reg_model.set_coverage(UVM_CVR_ALL);` 開啟取樣",
+          "1. 在建構 `reg_model` 前呼叫 `uvm_reg::include_coverage(\"*\", UVM_CVR_ALL);`",
           "只需要呼叫 `lock_model()` 就會自動啟用並取樣全部覆蓋率",
           "必須把 `uvm_reg_block` 繼承自 `uvm_subscriber`"
         ],
         "answer": 1,
-        "explanation": "很多人建了 Covergroup 卻發現覆蓋率永遠是 0%，往往就是漏掉建前 `include_coverage()` 或建後 `set_coverage()` 其中一步！（補充：告知建立內建 Covergroup）"
+        "explanation": "很多人建了 Covergroup 卻發現覆蓋率永遠是 0%，往往就是漏掉建前 `include_coverage()` 或建後 `set_coverage()` 其中一步！（完整細節：告知建立內建 Covergroup；2. 建立後呼叫 `reg_model.set_coverage(UVM_CVR_ALL);` 開啟取樣）"
       },
       {
         "question": "在 `uvm_reg::new(name, n_bits, has_coverage)` 中，第二個參數 `n_bits` 與 `uvm_reg_map` 的 `n_bytes` 之間有何關係？",
         "options": [
           "兩者必須永遠完全相等，否則無法編譯",
           "`n_bits` 代表暫存器個數",
-          "`n_bits` 是該暫存器本身的位元寬度；`n_bytes` 是匯流排資料寬度。當 `n_bits > n_bytes * 8` 時，RAL 會自動拆分成多筆連續匯流排傳輸",
-          "`n_bits` 必須大於 `n_bytes`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞，且無須透過 Factory 或 config_db 即可在全域跨元件同步"
+          "`n_bits` 是該暫存器本身的位元寬度",
+          "`n_bits` 必須大於 `n_bytes`"
         ],
         "answer": 2,
-        "explanation": "RAL 自動處理匯流排寬度與暫存器寬度的不對稱（如 32-bit APB 存取 64-bit 計數器暫存器），大幅減輕測試撰寫負擔。（補充：如 16、32、64 bits）（補充：如 4 bytes = 32 bits）"
+        "explanation": "RAL 自動處理匯流排寬度與暫存器寬度的不對稱（如 32-bit APB 存取 64-bit 計數器暫存器），大幅減輕測試撰寫負擔。（完整細節：如 16、32、64 bits；如 4 bytes = 32 bits；`n_bytes` 是匯流排資料寬度。當 `n_bits > n_bytes * 8` 時，RAL 會自動拆分成多筆連續匯流排傳輸）"
       },
       {
         "question": "若一個暫存器類別內想查詢該暫存器底下所有的 `uvm_reg_field` 清單（例如撰寫客製自動化遍歷腳本），應呼叫哪個標準 API？",
@@ -9525,18 +9525,18 @@
           "`my_reg.get_fields(fields_q)`"
         ],
         "answer": 3,
-        "explanation": "`get_registers()`、`get_fields()`、`get_memories()` 與 `get_blocks()` 是撰寫客製化全晶片暫存器掃描與覆蓋率腳本的基礎反射（Introspection）API！（補充：同理 `reg_block.get_registers(regs_q)` 可取得整個區塊所有暫存器！）"
+        "explanation": "`get_registers()`、`get_fields()`、`get_memories()` 與 `get_blocks()` 是撰寫客製化全晶片暫存器掃描與覆蓋率腳本的基礎反射（Introspection）API！（完整細節：同理 `reg_block.get_registers(regs_q)` 可取得整個區塊所有暫存器！）"
       },
       {
         "question": "對於 `uvm_reg_vreg`（Virtual Register）與 `uvm_mem` 的關係，下列敘述何者正確？",
         "options": [
-          "`uvm_reg_vreg` 是疊加映射在 `uvm_mem` 記憶體空間上的「虛擬結構化暫存器陣列」，讓你用欄位名稱存取記憶體中的結構體",
+          "`uvm_reg_vreg` 是疊加映射在 `uvm_mem` 記憶體空間上的「虛擬結構化暫存器陣列」",
           "`uvm_reg_vreg` 是沒有位址的暫存器",
-          "`uvm_reg_vreg` 只能在 Virtual Sequence 中使用，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`uvm_reg_vreg` 只能在 Virtual Sequence 中使用",
           "`uvm_reg_vreg` 用來取代 `virtual_sequencer`"
         ],
         "answer": 0,
-        "explanation": "在驗證 DMA Descriptor Ring 或網路 Buffer Header 時，用 `uvm_reg_vreg` 把 `uvm_mem` 切出欄位化視圖非常優雅！（補充：例如存放在片上 SRAM 內的 DMA Descriptor Table 結構）"
+        "explanation": "在驗證 DMA Descriptor Ring 或網路 Buffer Header 時，用 `uvm_reg_vreg` 把 `uvm_mem` 切出欄位化視圖非常優雅！（完整細節：例如存放在片上 SRAM 內的 DMA Descriptor Table 結構；讓你用欄位名稱存取記憶體中的結構體）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9575,57 +9575,57 @@
       {
         "question": "在 `reusable_reg_env::build_phase` 中，先執行 `if (!uvm_config_db#(dma_reg_block)::get(...))` 才自行建立並 `lock_model()`，這個防呆設計是為了支援什麼進階需求？",
         "options": [
-          "因為 `uvm_reg_block` 必須透過 `uvm_config_db` 才能執行 `reset()`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "因為 `uvm_reg_block` 必須透過 `uvm_config_db` 才能執行 `reset()`",
           "為了省去 `m_adapter` 的建立",
           "讓 `m_ral_model` 可以在 `run_phase` 重複建立",
-          "當此 `reg_env` 被整併到全晶片 `soc_env` 時，上層可直接從頂層 `soc_reg_block` 取出子區塊句柄 `soc_ral.dma_blk` 傳入共用，避免產生兩份不同步的暫存器模型！"
+          "當此 `reg_env` 被整併到全晶片 `soc_env` 時"
         ],
         "answer": 3,
-        "explanation": "避免「Block-level 與 SoC-level 各建一份獨立 RAL 導致鏡像不同步」是垂直複用最重要的實戰設計模式！"
+        "explanation": "避免「Block-level 與 SoC-level 各建一份獨立 RAL 導致鏡像不同步」是垂直複用最重要的實戰設計模式！（完整細節：避免產生兩份不同步的暫存器模型！；上層可直接從頂層 `soc_reg_block` 取出子區塊句柄 `soc_ral.dma_blk` 傳入共用）"
       },
       {
         "question": "在 `reusable_reg_env` 中，為什麼 `m_predictor` 呼叫 `type_id::create(\"m_predictor\", this)` 帶了兩個參數（含 `this`），而 `m_adapter` 與 `m_ral_model` 卻只帶了一個名稱參數？",
         "options": [
-          "因為 `uvm_reg_predictor` 繼承自 `uvm_component`，而 `uvm_reg_adapter` 與 `uvm_reg_block` 繼承自 `uvm_object`",
+          "因為 `uvm_reg_predictor` 繼承自 `uvm_component`",
           "這只是個人習慣，三個都可以傳 `this`",
           "因為 `m_adapter` 不能在 `build_phase` 建立",
-          "因為 `m_predictor` 不是 `uvm_object` 的子類別，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "因為 `m_predictor` 不是 `uvm_object` 的子類別"
         ],
         "answer": 0,
-        "explanation": "精準分辨 Component vs Object 建構子參數是撰寫零編譯錯誤 RAL 環境的基本功。（補充：建構子需 `parent`）（補充：無 `parent` 參數）"
+        "explanation": "精準分辨 Component vs Object 建構子參數是撰寫零編譯錯誤 RAL 環境的基本功。（完整細節：建構子需 `parent`；無 `parent` 參數；而 `uvm_reg_adapter` 與 `uvm_reg_block` 繼承自 `uvm_object`）"
       },
       {
         "question": "如果在建構 `m_ral_model` 時忘記呼叫 `m_ral_model.lock_model();`，在 `connect_phase` 執行 `m_ral_model.apb_map.set_sequencer(...)` 或於 `run_phase` 執行 `write()` 時會如何？",
         "options": [
-          "UVM 會自動幫忙呼叫 `lock_model()`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "UVM 會自動幫忙呼叫 `lock_model()`",
           "會報錯，導致所有暫存器讀寫與 Predictor 查找失效",
           "會把所有暫存器位址設成 0",
           "只會影響 Backdoor 存取"
         ],
         "answer": 1,
-        "explanation": "`lock_model()` 會正式建構內部以實體位址為鍵的 `m_regs_by_offset` 查表結構，漏呼會直接導致 Predictor 查無任何暫存器！（補充：如 `Model must be locked before...` / 位址映射表尚未完成建立）"
+        "explanation": "`lock_model()` 會正式建構內部以實體位址為鍵的 `m_regs_by_offset` 查表結構，漏呼會直接導致 Predictor 查無任何暫存器！（完整細節：如 `Model must be locked before...` / 位址映射表尚未完成建立）"
       },
       {
         "question": "當一個 `reg_env` 需要同時支援「主動前門存取（Active）」與「系統級純監看鏡像更新（Passive）」時，下列哪個連線只在 Active 模式下需要，哪個連線在兩種模式下都必須接？",
         "options": [
           "兩者都只在 Passive 模式需要",
           "兩者都只在 Active 模式需要",
-          "`map.set_sequencer(sqr, adapter)` 僅在 Active 模式需要；`mon.ap.connect(predictor.bus_in)` 在 Active 與 Passive 兩種模式下都必須接！",
+          "`map.set_sequencer(sqr, adapter)` 僅在 Active 模式需要",
           "`set_sequencer` 在 Passive 模式也必須接上 `null` Driver"
         ],
         "answer": 2,
-        "explanation": "在 Passive 模式下沒有 Sequencer 可綁定，但 Monitor 依然持續運作，把交易送進 `predictor.bus_in` 就能即時維護整顆 SoC 的暫存器鏡像供 Scoreboard 參考！"
+        "explanation": "在 Passive 模式下沒有 Sequencer 可綁定，但 Monitor 依然持續運作，把交易送進 `predictor.bus_in` 就能即時維護整顆 SoC 的暫存器鏡像供 Scoreboard 參考！（完整細節：`mon.ap.connect(predictor.bus_in)` 在 Active 與 Passive 兩種模式下都必須接！）"
       },
       {
         "question": "在大型驗證環境中，Scoreboard 拿到 `ral_model` 句柄後，最常用來做什麼用途？",
         "options": [
-          "在 Scoreboard 裡直接用 `ral_model.write()` 驅動匯流排，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "在 Scoreboard 裡直接用 `ral_model.write()` 驅動匯流排",
           "用來取代 `uvm_tlm_analysis_fifo`",
           "在 Scoreboard 裡呼叫 `ral_model.build()`",
-          "呼叫 `ral_model.ctrl_reg.mode.get_mirrored_value()` 直接即時查詢 DUT 目前的設定模式，作為 Reference Model 計算預期輸出的依據"
+          "呼叫 `ral_model.ctrl_reg.mode.get_mirrored_value()` 直接即時查詢 DUT 目前的設定模式"
         ],
         "answer": 3,
-        "explanation": "讓 Scoreboard 透過 RAL Mirror 讀取最新硬體組態（而非自己重寫一套暫存器解碼邏輯），是 RAL 結合 Scoreboard 的最高級應用！（補充：如加密金鑰長度、DMA Burst 大小）"
+        "explanation": "讓 Scoreboard 透過 RAL Mirror 讀取最新硬體組態（而非自己重寫一套暫存器解碼邏輯），是 RAL 結合 Scoreboard 的最高級應用！（完整細節：如加密金鑰長度、DMA Burst 大小；作為 Reference Model 計算預期輸出的依據）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9670,7 +9670,7 @@
           "觸發 `UVM_ERROR`，無法把暫存器操作送到匯流排"
         ],
         "answer": 3,
-        "explanation": "Frontdoor 存取必須透過 `map.set_sequencer(sqr, adapter)` 明確建立 Map -> Adapter -> Sequencer 通道。（補充：`RegModel: Register map has no sequencer` / `Adapter not set`）"
+        "explanation": "Frontdoor 存取必須透過 `map.set_sequencer(sqr, adapter)` 明確建立 Map -> Adapter -> Sequencer 通道。（完整細節：`RegModel: Register map has no sequencer` / `Adapter not set`）"
       },
       {
         "question": "在 `top_ral_connect_env` 中，為何 `m_reg_env::connect_phase` 會比 `top_ral_connect_env::connect_phase` 先執行？這對接線安全有何好處？",
@@ -9687,34 +9687,34 @@
         "question": "當一個 `uvm_reg_block` 同時擁有兩張位址表（`apb_map` 與 `axi_map`），在 `top_env::connect_phase` 接線時應如何配置 Predictor 與 Adapter？",
         "options": [
           "兩張 Map 可以共用同一個 `apb_reg_adapter`",
-          "為每條匯流排各自建立對應協議的 Adapter 與 Predictor，兩條匯流排上的任何存取都會同步更新同一顆暫存器的共享鏡像",
+          "為每條匯流排各自建立對應協議的 Adapter 與 Predictor",
           "兩張 Map 只能選一張連接，另一張強制用 Backdoor",
-          "只需對 `default_map` 呼叫一次 `set_sequencer`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞"
+          "只需對 `default_map` 呼叫一次 `set_sequencer`"
         ],
         "answer": 1,
-        "explanation": "多匯流排各配專屬 Adapter 與 Predictor，就能在 CPU 透過 APB 寫入、主機透過 PCIe/AXI 讀取的跨匯流排情境下實現 100% 即時鏡像同步！（補充：`apb_adapter` + `apb_predictor` 接 `apb_map`；`axi_adapter` + `axi_predictor` 接 `axi_map`）"
+        "explanation": "多匯流排各配專屬 Adapter 與 Predictor，就能在 CPU 透過 APB 寫入、主機透過 PCIe/AXI 讀取的跨匯流排情境下實現 100% 即時鏡像同步！（完整細節：`apb_adapter` + `apb_predictor` 接 `apb_map`；`axi_adapter` + `axi_predictor` 接 `axi_map`；兩條匯流排上的任何存取都會同步更新同一顆暫存器的共享鏡像）"
       },
       {
         "question": "如果 `top_ral_connect_env` 裡面 `m_apb_agt.ap.connect(m_reg_env.m_predictor.bus_in)` 忘記接線（且 `set_auto_predict(0)`），執行 `reg.write(status, 32'h55)` 之後再呼叫 `reg.get_mirrored_value()` 會得到什麼結果？",
         "options": [
-          "會觸發 `UVM_FATAL`，且無須透過 Factory 或 config_db 即可在全域跨元件同步，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "會觸發 `UVM_FATAL`",
           "編譯階段就會報錯",
-          "會依然停留在舊的重置值，因為 Auto Predict 已關且 Predictor 根本沒收到任何 Monitor 交易，導致鏡像值完全沒更新",
+          "會依然停留在舊的重置值",
           "會得到 `32'h55`"
         ],
         "answer": 2,
-        "explanation": "這是 RAL 除錯超常見症狀：發現「匯流排波形明明寫進去了，但 `get_mirrored_value()` 卻永遠是 0」，第一時間就檢查 `mon.ap -> predictor.bus_in` 有沒有接上！（補充：如 `32'h0`）"
+        "explanation": "這是 RAL 除錯超常見症狀：發現「匯流排波形明明寫進去了，但 `get_mirrored_value()` 卻永遠是 0」，第一時間就檢查 `mon.ap -> predictor.bus_in` 有沒有接上！（完整細節：如 `32'h0`；因為 Auto Predict 已關且 Predictor 根本沒收到任何 Monitor 交易，導致鏡像值完全沒更新）"
       },
       {
         "question": "在 `top_env` 裡接好 `m_apb_agt` 與 `m_reg_env` 後，若 `apb_reg_adapter` 內部有狀態成員（一般建議無狀態 Stateless）被同時分享給 `apb_map.set_sequencer(..., m_adapter)` 與 `m_predictor.adapter = m_adapter;`，這樣共用同一個 Adapter 實例是否安全？",
         "options": [
-          "UVM 嚴禁共用同一個 Adapter 實例，會報 `UVM_FATAL`，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "UVM 嚴禁共用同一個 Adapter 實例，會報 `UVM_FATAL`",
           "共用會讓 `reg2bus` 與 `bus2reg` 互換",
           "只有 `uvm_reg_frontdoor` 可以共用",
-          "只要 Adapter 維持純轉換函式，共用單一實例完全安全且節省物件開銷；若有客製狀態則應分別建立兩個實例"
+          "只要 Adapter 維持純轉換函式，共用單一實例完全安全且節省物件開銷"
         ],
         "answer": 3,
-        "explanation": "保持 `uvm_reg_adapter` 無狀態（Stateless）是業界最佳實踐，避免多條並發 Sequence 同時透過 Adapter 轉換時產生狀態互踩。（補充：Stateless，不在類別成員留存暫存狀態）"
+        "explanation": "保持 `uvm_reg_adapter` 無狀態（Stateless）是業界最佳實踐，避免多條並發 Sequence 同時透過 Adapter 轉換時產生狀態互踩。（完整細節：Stateless，不在類別成員留存暫存狀態；若有客製狀態則應分別建立兩個實例）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9754,46 +9754,46 @@
       {
         "question": "當某個 RTL 暫存器硬體實作了特殊位元轉換（例如帶 ECC 編碼、位元反相或無法以簡單靜態路徑切片表達）時，應繼承哪個 RAL 類別來接管其後門讀寫？",
         "options": [
-          "繼承 `uvm_reg_predictor`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "繼承 `uvm_reg_predictor`",
           "無法自訂後門邏輯",
           "繼承 `uvm_reg_adapter`",
-          "繼承 `uvm_reg_backdoor` 覆寫 `read()` / `write()`，並透過 `my_reg.set_backdoor(my_bd)` 掛載"
+          "繼承 `uvm_reg_backdoor` 覆寫 `read()` / `write()`"
         ],
         "answer": 3,
-        "explanation": "與 `uvm_reg_frontdoor` 相對應，`uvm_reg_backdoor` 讓工程師能對任何特殊編碼或計算型硬體暫存器實作客製化零耗時後門！"
+        "explanation": "與 `uvm_reg_frontdoor` 相對應，`uvm_reg_backdoor` 讓工程師能對任何特殊編碼或計算型硬體暫存器實作客製化零耗時後門！（完整細節：並透過 `my_reg.set_backdoor(my_bd)` 掛載）"
       },
       {
         "question": "在執行 `reg.write(status, val, UVM_BACKDOOR)` 後，該次寫入會不會觸發 APB Monitor 與 Explicit `uvm_reg_predictor`？鏡像值又會不會更新？",
         "options": [
-          "不會經過匯流排因此 Monitor 看不到，但 RAL 會在 Backdoor 操作成功後**自動更新**該暫存器的 Mirrored Value",
+          "不會經過匯流排因此 Monitor 看不到",
           "會把 `auto_predict` 強制改成 1",
-          "不會更新 Mirrored Value，必須手動呼叫 `predict()`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "不會更新 Mirrored Value，必須手動呼叫 `predict()`",
           "會透過 APB Monitor 廣播一筆假交易"
         ],
         "answer": 0,
-        "explanation": "因為 Backdoor 繞過實體匯流排，所以 UVM RAL 會在 `do_write(..., UVM_BACKDOOR)` / `poke()` 內部自動同步更新 Mirror，保持模型一致！（補充：即使 `auto_predict == 0` 亦同）"
+        "explanation": "因為 Backdoor 繞過實體匯流排，所以 UVM RAL 會在 `do_write(..., UVM_BACKDOOR)` / `poke()` 內部自動同步更新 Mirror，保持模型一致！（完整細節：即使 `auto_predict == 0` 亦同；但 RAL 會在 Backdoor 操作成功後**自動更新**該暫存器的 Mirrored Value）"
       },
       {
         "question": "在大型 SoC 模擬中，若需要在模擬一開始將 512KB 的片上 SRAM（`uvm_mem`）初始化填入測試影像資料，為什麼幾乎一律選擇 `UVM_BACKDOOR`（或 `$readmemh`）而非 `UVM_FRONTDOOR`？",
         "options": [
-          "因為 `uvm_mem` 不支援 `UVM_FRONTDOOR`，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
-          "透過 Frontdoor 走 APB/AXI 逐筆搬運 512KB 可能耗費數百萬個時脈週期；用 Backdoor 在 **0ns** 瞬間灌完可省下大量無謂的準備時間",
+          "因為 `uvm_mem` 不支援 `UVM_FRONTDOOR`",
+          "透過 Frontdoor 走 APB/AXI 逐筆搬運 512KB 可能耗費數百萬個時脈週期",
           "因為 Backdoor 可以驗證匯流排時序",
           "因為 Frontdoor 會破壞記憶體內容"
         ],
         "answer": 1,
-        "explanation": "實務黃金組合：少量關鍵位址用 Frontdoor 驗證匯流排介面正確性，大塊初始資料灌入用 Backdoor 瞬間完成以加速回歸！（補充：模擬跑上數小時）"
+        "explanation": "實務黃金組合：少量關鍵位址用 Frontdoor 驗證匯流排介面正確性，大塊初始資料灌入用 Backdoor 瞬間完成以加速回歸！（完整細節：模擬跑上數小時；用 Backdoor 在 **0ns** 瞬間灌完可省下大量無謂的準備時間）"
       },
       {
         "question": "使用 `reg.get_full_hdl_path(paths, \"RTL\")` 可以在除錯時獲得什麼資訊？",
         "options": [
           "印出該暫存器的重置值",
           "印出該暫存器的 APB 位址",
-          "印出從頂層 `uvm_reg_block` 一路拼接到該暫存器切片的完整 RTL 階層路徑字串清單，一眼就能檢查哪一層路徑拼錯字",
-          "印出 `uvm_test_top` 的元件樹，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試"
+          "印出從頂層 `uvm_reg_block` 一路拼接到該暫存器切片的完整 RTL 階層路徑字串清單",
+          "印出 `uvm_test_top` 的元件樹"
         ],
         "answer": 2,
-        "explanation": "當 Backdoor 報找不到路徑時，先印出 `get_full_hdl_path()` 再與波形檢視器的真實 RTL 階層核對，通常 10 秒內就能找到錯字！（補充：如 `\"tb_top.u_dut.u_dma.ctrl_q\"`）"
+        "explanation": "當 Backdoor 報找不到路徑時，先印出 `get_full_hdl_path()` 再與波形檢視器的真實 RTL 階層核對，通常 10 秒內就能找到錯字！（完整細節：如 `\"tb_top.u_dut.u_dma.ctrl_q\"`；一眼就能檢查哪一層路徑拼錯字）"
       },
       {
         "question": "若使用 `uvm_reg_backdoor` 的 `read_func` 與 `write` 時，執行 Backdoor `poke()` 後發現波形中該 RTL 暫存器的值「只在當前瞬間變了一下，下個時脈正緣又被 RTL 組合邏輯蓋回舊值」，可能原因為何？",
@@ -9801,10 +9801,10 @@
           "因為 `poke()` 預設只維持 1ns",
           "因為沒有連接 `uvm_reg_predictor`",
           "因為忘記呼叫 `lock_model()`",
-          "`add_hdl_path_slice` 誤指到了一個組合邏輯 `wire`而非真正存值的 Flip-Flop `reg` 節點，`uvm_hdl_deposit` 只做一次賦值，下拍就會被驅動源蓋回"
+          "`add_hdl_path_slice` 誤指到了一個組合邏輯 `wire`而非真正存值的 Flip-Flop `reg` 節點"
         ],
         "answer": 3,
-        "explanation": "Backdoor 的 HDL 路徑務必指向真正的時序儲存元件（Flip-Flop `reg`/`logic` 變數），指向 `wire` 會立刻被連續賦值蓋回去！（補充：或輸出 port）"
+        "explanation": "Backdoor 的 HDL 路徑務必指向真正的時序儲存元件（Flip-Flop `reg`/`logic` 變數），指向 `wire` 會立刻被連續賦值蓋回去！（完整細節：或輸出 port；下拍就會被驅動源蓋回；`uvm_hdl_deposit` 只做一次賦值）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -9850,7 +9850,7 @@
           "`access = \"RO\"`, `volatile = 1`"
         ],
         "answer": 3,
-        "explanation": "正確標註 `\"RO\"` 與 `volatile = 1` 才能準確反映硬體狀態機行為，避免 `bit_bash` 或自動鏡像誤判。（補充：唯讀且硬體會自主變動）"
+        "explanation": "正確標註 `\"RO\"` 與 `volatile = 1` 才能準確反映硬體狀態機行為，避免 `bit_bash` 或自動鏡像誤判。（完整細節：唯讀且硬體會自主變動）"
       },
       {
         "question": "在 `ral_block_traffic` 中，若我們只想把 `ctl` 暫存器裡的 `bl_yellow` 設為 `1`、`profile` 設為 `1`（其餘位元保持目前鏡像值），以下哪組寫法最簡潔安全？",
@@ -9858,7 +9858,7 @@
           "`ctl.bl_yellow.set(1'b1); ctl.profile.set(1'b1); ctl.update(status);`",
           "`ctl.poke(status, 32'h0);`",
           "`ctl.reset();`",
-          "`ctl.write(status, 32'hFFFF_FFFF);`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "`ctl.write(status, 32'hFFFF_FFFF);`"
         ],
         "answer": 0,
         "explanation": "對個別 Field 呼叫 `set()` 只修改目標位元切片，再呼叫 `ctl.update(status)` 即可無損保留其餘位元並一次寫入硬體！"
@@ -9867,34 +9867,34 @@
         "question": "在 `traffic` DUT 的 APB 介面驗證中，若想同時驗證「寫入 `ctl` 後軟體讀回正常」以及「硬體 `ctl_reg` 節點值確實同步更新」，應搭配哪兩個 RAL 方法？",
         "options": [
           "只呼叫 `ctl.predict(val)`",
-          "先 `ctl.write(status, val, UVM_FRONTDOOR)`，接著 `ctl.mirror(status, UVM_CHECK, UVM_BACKDOOR)`做前後門交叉驗真",
+          "先 `ctl.write(status, val, UVM_FRONTDOOR)`",
           "連續呼叫兩次 `ctl.set(val)`",
           "只呼叫 `ctl.reset()`"
         ],
         "answer": 1,
-        "explanation": "Frontdoor Write + Backdoor Mirror(UVM_CHECK) 能同時確認 APB 寫入路徑、位址解碼與 RTL 實體 Flip-Flop 全部正確！（補充：或 `ctl.peek()`）"
+        "explanation": "Frontdoor Write + Backdoor Mirror(UVM_CHECK) 能同時確認 APB 寫入路徑、位址解碼與 RTL 實體 Flip-Flop 全部正確！（完整細節：或 `ctl.peek()`；接著 `ctl.mirror(status, UVM_CHECK, UVM_BACKDOOR)`做前後門交叉驗真）"
       },
       {
         "question": "如果 `traffic` 控制器在 `stat` 暫存器位址 `0x0C` 之外還有未映射保留位址 `0x10`，當 APB 測試刻意存取 `0x10` 驗證 DUT 是否會回報 `pslverr = 1` 時，這類「未映射非法位址測試」通常應透過哪種方式發送？",
         "options": [
-          "呼叫 `ral_block_traffic.write_invalid(32'h10)`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "呼叫 `ral_block_traffic.write_invalid(32'h10)`",
           "只能用 Backdoor 測非法位址",
-          "直接用一般 APB Sequence發送指定非法位址 `32'h10`，因為 RAL 模型中沒有 `0x10` 這個 `uvm_reg` 物件",
+          "直接用一般 APB Sequence發送指定非法位址 `32'h10`",
           "把 `0x10` 加進 `apb_map` 當成正常暫存器"
         ],
         "answer": 2,
-        "explanation": "RAL 負責合法暫存器語意操作；對於「位址洞（Address Hole）」與協議非法時序測試，搭配底層匯流排 Sequence 互補測試才最全面！（補充：`apb_write_seq`）"
+        "explanation": "RAL 負責合法暫存器語意操作；對於「位址洞（Address Hole）」與協議非法時序測試，搭配底層匯流排 Sequence 互補測試才最全面！（完整細節：`apb_write_seq`；因為 RAL 模型中沒有 `0x10` 這個 `uvm_reg` 物件）"
       },
       {
         "question": "在 `ral_cfg_ctl::build()` 中，`mod_en` 位於 bit 0、`bl_yellow` 位於 bit 1、`bl_red` 位於 bit 2、`profile` 位於 bit 3，而 `[31:4]` 未定義為保留位（Reserved）。寫入 `ctl.write(status, 32'hFFFF_FFFF)` 後，RAL 對 `[31:4]` 保留位會如何處理？",
         "options": [
           "編譯階段會要求填滿 32 個位元否則報錯",
-          "RAL 會自動把 `[31:4]` 變成 `RW` 欄位，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "RAL 會自動把 `[31:4]` 變成 `RW` 欄位",
           "會觸發 `UVM_FATAL`",
-          "未定義 Field 的保留位元在 RAL 中預設被視為不檢查／讀回 0，確保不會因為寫入隨機資料到未實作保留位而誤報失配"
+          "未定義 Field 的保留位元在 RAL 中預設被視為不檢查／讀回 0"
         ],
         "answer": 3,
-        "explanation": "暫存器無需把 32-bit 全部塞滿 Field；未定義的保留位 RAL 會自動忽略不參與比對。"
+        "explanation": "暫存器無需把 32-bit 全部塞滿 Field；未定義的保留位 RAL 會自動忽略不參與比對。（完整細節：確保不會因為寫入隨機資料到未實作保留位而誤報失配）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -10451,42 +10451,42 @@
       {
         "question": "在 `uvm_callbacks#(T, CB)::add(obj, cb, ordering)` 中，第三個選填參數 `ordering` 提供哪兩種枚舉值來控制多組 Callback 的執行先後順序？",
         "options": [
-          "`UVM_APPEND`與 `UVM_PREPEND`（插在最前面優先執行）",
+          "`UVM_APPEND`與 `UVM_PREPEND`",
           "`UVM_HIGH` 與 `UVM_LOW`",
-          "`UVM_TOP_DOWN` 與 `UVM_BOTTOM_UP`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`UVM_TOP_DOWN` 與 `UVM_BOTTOM_UP`",
           "`UVM_FIFO` 與 `UVM_LIFO`"
         ],
         "answer": 0,
-        "explanation": "當兩個 Callback 會先後修改同一個交易欄位（如先加密再算 CRC，或先記錄原值再注入錯誤）時，透過 `UVM_PREPEND`/`UVM_APPEND` 即可精準定序！（補充：預設，排在最後執行）"
+        "explanation": "當兩個 Callback 會先後修改同一個交易欄位（如先加密再算 CRC，或先記錄原值再注入錯誤）時，透過 `UVM_PREPEND`/`UVM_APPEND` 即可精準定序！（完整細節：預設，排在最後執行；插在最前面優先執行）"
       },
       {
         "question": "呼叫 `m_inv_cb.callback_mode(0)` 與呼叫 `uvm_callbacks#(T, CB)::delete(m_proc, m_inv_cb)` 兩者最大的實用差異為何？",
         "options": [
           "兩者完全相同",
-          "`callback_mode(0)` 只是把該 Callback 標記為暫停啟用；`delete()` 則將其從佇列徹底移除",
-          "`callback_mode(0)` 會把該元件的所有 Callback 全部關閉，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`callback_mode(0)` 只是把該 Callback 標記為暫停啟用",
+          "`callback_mode(0)` 會把該元件的所有 Callback 全部關閉",
           "`delete()` 會銷毀目標 `m_proc` 元件"
         ],
         "answer": 1,
-        "explanation": "`callback_mode(bit on)` 特別適合在測試中「開啟 -> 關閉 -> 再開啟」間歇性注入錯誤。（補充：仍留在掛載佇列中，隨時可用 `callback_mode(1)` 零成本原位重啟）"
+        "explanation": "`callback_mode(bit on)` 特別適合在測試中「開啟 -> 關閉 -> 再開啟」間歇性注入錯誤。（完整細節：仍留在掛載佇列中，隨時可用 `callback_mode(1)` 零成本原位重啟；`delete()` 則將其從佇列徹底移除）"
       },
       {
         "question": "如果元件 `derived_proc` 繼承自 `pkt_processor`（父類已寫 `` `uvm_register_cb(pkt_processor, pkt_proc_cb) ``），若使用者想以 `uvm_callbacks#(derived_proc, pkt_proc_cb)::add(...)` 掛載 Callback，還需在子類加上哪個巨集？",
         "options": [
           "不需要任何巨集，UVM 會自動識別所有繼承關係",
-          "`` `uvm_field_object(pkt_proc_cb, UVM_ALL_ON) ``，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`` `uvm_field_object(pkt_proc_cb, UVM_ALL_ON) ``",
           "`` `uvm_set_super_type(derived_proc, pkt_processor) ``",
           "`` `uvm_object_utils(derived_proc) ``"
         ],
         "answer": 2,
-        "explanation": "這是一道資深等級的 UVM Callback 考題！在 Factory Override 把 `pkt_processor` 換成 `derived_proc` 時，子類務必加上 `` `uvm_set_super_type(derived_proc, pkt_processor) `` 才能繼承並觸發父類的 Callback 掛鉤！（補充：告知 Callback 註冊系統 `derived_proc` 繼承了父類的 Callback 註冊！）"
+        "explanation": "這是一道資深等級的 UVM Callback 考題！在 Factory Override 把 `pkt_processor` 換成 `derived_proc` 時，子類務必加上 `` `uvm_set_super_type(derived_proc, pkt_processor) `` 才能繼承並觸發父類的 Callback 掛鉤！（完整細節：告知 Callback 註冊系統 `derived_proc` 繼承了父類的 Callback 註冊！）"
       },
       {
         "question": "除錯時如果想印出某個元件目前到底掛載了哪些 Callback 以及各自的啟用狀態（`enabled/disabled`），可呼叫哪個靜態方法？",
         "options": [
           "`uvm_factory::get().print();`",
           "`m_proc.print_topology();`",
-          "`m_proc.check_config_usage();`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`m_proc.check_config_usage();`",
           "`uvm_callbacks#(pkt_processor, pkt_proc_cb)::display(m_proc);`"
         ],
         "answer": 3,
@@ -10495,13 +10495,13 @@
       {
         "question": "在 `pkt_processor::process()` 內呼叫 `` `uvm_do_callbacks `` 時，若該元件目前一個 Callback 都沒掛載（0 個），會不會報錯或拖慢執行？",
         "options": [
-          "不會報錯且極快，這讓 VIP 開發者可以放心在關鍵點預留豐富 Hook",
-          "會報 `UVM_WARNING` 提醒未掛載 Callback，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "不會報錯且極快",
+          "會報 `UVM_WARNING` 提醒未掛載 Callback",
           "會觸發 `UVM_FATAL`",
           "會阻塞等待直到有人呼叫 `add()`"
         ],
         "answer": 0,
-        "explanation": "零掛載近似零開銷的特性，讓主流商業 VIP（AXI/PCIe/USB/Ethernet）普遍在 Driver/Monitor 內建完整的 Callback Hook 體系。（補充：僅做一次空指標/空佇列檢查就立刻略過）"
+        "explanation": "零掛載近似零開銷的特性，讓主流商業 VIP（AXI/PCIe/USB/Ethernet）普遍在 Driver/Monitor 內建完整的 Callback Hook 體系。（完整細節：僅做一次空指標/空佇列檢查就立刻略過；這讓 VIP 開發者可以放心在關鍵點預留豐富 Hook）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -10542,33 +10542,33 @@
         "options": [
           "會報 `UVM_ERROR`",
           "會永久卡住，因為錯過了 `20ns`",
-          "立刻通過！因為 `ev` 在 `20ns` 觸發後就進入持續的 ON 狀態直到 `ev.reset()` 被呼叫，所以 `wait_on()` 在 `30ns` 看到 `is_on() == 1` 會毫不阻塞立即通過！",
+          "立刻通過，因為 `ev` 在 `20ns` 觸發後就進入持續的 ON 狀態直到 `ev.reset()` 被呼叫",
           "只有在 `20ns` 同一時間點呼叫 `wait_on()` 才會通過"
         ],
         "answer": 2,
-        "explanation": "這清楚對比了三種等待：`wait_trigger`（只等「未來新觸發」）、`wait_ptrigger`（含「同一時間步已觸發」）、`wait_on`（跨時間「只要處於 ON 狀態未 `reset()`」即通過）！"
+        "explanation": "這清楚對比了三種等待：`wait_trigger`（只等「未來新觸發」）、`wait_ptrigger`（含「同一時間步已觸發」）、`wait_on`（跨時間「只要處於 ON 狀態未 `reset()`」即通過）！（完整細節：所以 `wait_on()` 在 `30ns` 看到 `is_on() == 1` 會毫不阻塞立即通過！）"
       },
       {
         "question": "在 `uvm_event_callback::pre_trigger(e, data)` 中，如果該函式回傳 `1'b1`（而非 `1'b0`），會對 `ev.trigger()` 產生什麼影響？",
         "options": [
           "會把觸發次數加倍",
-          "會觸發 `UVM_FATAL`，並於 connect_phase 動態重新建構階層以覆蓋既有設定，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "會觸發 `UVM_FATAL`",
           "代表正常放行觸發",
-          "會**取消（壓制）本次觸發**，所有正在 `wait_trigger()` 的執行緒不會被喚醒，也不會呼叫 `post_trigger()`！"
+          "會**取消（壓制）本次觸發**"
         ],
         "answer": 3,
-        "explanation": "`pre_trigger()` 回傳 `1` 相當於中斷/過濾器，可用於在特定錯誤測試中選擇性遮蔽事件觸發！"
+        "explanation": "`pre_trigger()` 回傳 `1` 相當於中斷/過濾器，可用於在特定錯誤測試中選擇性遮蔽事件觸發！（完整細節：也不會呼叫 `post_trigger()`！；所有正在 `wait_trigger()` 的執行緒不會被喚醒）"
       },
       {
         "question": "呼叫 `ev.get_trigger_time()` 可以取得什麼資訊，在效能分析上有何用途？",
         "options": [
-          "取得該事件「最近一次成功觸發」的模擬時間，方便計算兩次事件間隔或回應延遲（Latency）",
+          "取得該事件「最近一次成功觸發」的模擬時間",
           "取得模擬器總執行秒數",
-          "取得下一次事件預計觸發的時間，同時自動略過 Objection 計數並在零時間直接結束測試",
+          "取得下一次事件預計觸發的時間",
           "取得事件建立的系統掛鐘時間"
         ],
         "answer": 0,
-        "explanation": "`get_trigger_time()`、`get_trigger_data()` 與 `get_num_waiters()` 讓 `uvm_event` 具備原生 SV `event` 所沒有的豐富可觀測性！（補充：`time`）"
+        "explanation": "`get_trigger_time()`、`get_trigger_data()` 與 `get_num_waiters()` 讓 `uvm_event` 具備原生 SV `event` 所沒有的豐富可觀測性！（完整細節：`time`；Latency；方便計算兩次事件間隔或回應延遲）"
       },
       {
         "question": "呼叫 `ev.cancel()` 的作用是什麼？",
@@ -10576,21 +10576,21 @@
           "立即喚醒所有等待者",
           "將內部的等待人數計數器 `num_waiters` 減 1",
           "清空已夾帶的 `data` 物件",
-          "刪除整個 `uvm_event` 物件，並於 connect_phase 動態重新建構階層以覆蓋既有設定"
+          "刪除整個 `uvm_event` 物件"
         ],
         "answer": 1,
-        "explanation": "這是進階防雷細節：若一個卡在 `ev.wait_trigger()` 裡的執行緒被 `disable fork` 中途砍斷，UVM 的 `num_waiters` 不會自動減 1，可搭配 `ev.cancel()` 保持計數準確。（補充：當某個正在等待此事件的執行緒被外部 `disable fork` 強制殺掉時，需手動呼叫 `cancel()` 修正等待計數！）"
+        "explanation": "這是進階防雷細節：若一個卡在 `ev.wait_trigger()` 裡的執行緒被 `disable fork` 中途砍斷，UVM 的 `num_waiters` 不會自動減 1，可搭配 `ev.cancel()` 保持計數準確。（完整細節：當某個正在等待此事件的執行緒被外部 `disable fork` 強制殺掉時，需手動呼叫 `cancel()` 修正等待計數！）"
       },
       {
         "question": "在 IEEE 1800.2 中，`uvm_event` 支援型別參數化（`uvm_event #(my_tx)`），相較於無參數版本（預設 `uvm_object`），參數化寫法的優點為何？",
         "options": [
-          "參數化可以讓 `trigger()` 變成阻塞 `task`，同時自動略過 Objection 計數並在零時間直接結束測試，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "參數化可以讓 `trigger()` 變成阻塞 `task`",
           "參數化後就能自動存入 `uvm_event_pool`",
-          "`trigger(my_tx)` 與 `wait_trigger_data(my_tx)` 直接享受編譯期強型別檢查，取出載荷時完全免去 `$cast` 轉型！",
+          "`trigger(my_tx)` 與 `wait_trigger_data(my_tx)` 直接享受編譯期強型別檢查",
           "不加參數會無法編譯"
         ],
         "answer": 2,
-        "explanation": "IEEE 1800.2 將 `uvm_event` 升級為 `class uvm_event #(type T=uvm_object)`，減少大量繁瑣的 `$cast` 樣板程式碼。"
+        "explanation": "IEEE 1800.2 將 `uvm_event` 升級為 `class uvm_event #(type T=uvm_object)`，減少大量繁瑣的 `$cast` 樣板程式碼。（完整細節：取出載荷時完全免去 `$cast` 轉型！）"
       }
     ],
     "editorialStatus": "pending-originality-review",
@@ -10631,40 +10631,40 @@
         "options": [
           "`uvm_object_string_pool #(uvm_event)`",
           "`uvm_tlm_fifo #(uvm_event)`",
-          "`uvm_config_db #(uvm_event)`，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`uvm_config_db #(uvm_event)`",
           "`uvm_queue #(uvm_event)`"
         ],
         "answer": 0,
-        "explanation": "與 `uvm_barrier_pool` 一樣，兩者皆基於 `uvm_object_string_pool`，因此支援完全相同的 `get`/`exists`/`num`/`first`/`next`/`delete` 字典操作！（補充：繼承自 `uvm_pool #(string, uvm_event)`）"
+        "explanation": "與 `uvm_barrier_pool` 一樣，兩者皆基於 `uvm_object_string_pool`，因此支援完全相同的 `get`/`exists`/`num`/`first`/`next`/`delete` 字典操作！（完整細節：繼承自 `uvm_pool #(string, uvm_event)`）"
       },
       {
         "question": "在一個包含 4 個完全相同 `dma_env` 子實例的 SoC 平台中，為什麼建議在每個 `dma_env_cfg` 內各自實例化一個私有 `uvm_event_pool local_pool = new(\"local_pool\")`，而不是 4 個子實例共用 `uvm_event_pool::get_global_pool()`？",
         "options": [
-          "因為全域 Event Pool 不支援 `trigger()`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "因為全域 Event Pool 不支援 `trigger()`",
           "私有池讓 4 個 `dma_env` 都能繼續使用簡潔名稱 `\"DMA_IRQ\"` 而彼此 100% 隔離不互相誤觸發",
           "因為全域 Event Pool 最多只能存放 2 個事件",
           "因為私有池不需要呼叫 `new()`"
         ],
         "answer": 1,
-        "explanation": "避免全域單例命名空間污染是 SoC 多實例垂直複用的核心架構原則！（補充：Cross-talk）"
+        "explanation": "避免全域單例命名空間污染是 SoC 多實例垂直複用的核心架構原則！（完整細節：Cross-talk）"
       },
       {
         "question": "想確認池中是否已經存在鍵名 `\"TX_DONE\"`，但**不想**在它不存在時不小心順手建立一個新事件，應該呼叫哪個方法？",
         "options": [
           "`pool.add(\"TX_DONE\")`",
-          "`pool.find(\"TX_DONE\")`，且無須透過 Factory 或 config_db 即可在全域跨元件同步",
+          "`pool.find(\"TX_DONE\")`",
           "`pool.exists(\"TX_DONE\")`",
           "`pool.get(\"TX_DONE\")`"
         ],
         "answer": 2,
-        "explanation": "呼叫 `get(key)` 只要查無該鍵就會立刻新建存入池中；只做存在性檢查務必用 `exists(key)`！（補充：純查詢，不具 Lazy-Create 副作用）"
+        "explanation": "呼叫 `get(key)` 只要查無該鍵就會立刻新建存入池中；只做存在性檢查務必用 `exists(key)`！（完整細節：純查詢，不具 Lazy-Create 副作用）"
       },
       {
         "question": "在遍歷 `uvm_event_pool` 內所有事件項目時，標準 SystemVerilog / UVM 迴圈寫法為何？",
         "options": [
           "`pool.print_all_events();`",
           "`foreach (pool[i]) ...`",
-          "`for (int i=0; i<pool.size(); i++) ...`，且僅在單一 Sequence 執行緒內有效而無法跨 Agent 傳遞",
+          "`for (int i=0; i<pool.size(); i++) ...`",
           "`if (pool.first(key)) do begin ... end while (pool.next(key));`"
         ],
         "answer": 3,
@@ -10673,13 +10673,13 @@
       {
         "question": "`uvm_event_pool::get_global(\"MY_EV\")` 與 `uvm_event_pool::get_global_pool().get(\"MY_EV\")` 兩者的執行結果有何關係？",
         "options": [
-          "兩者 100% 等價，`get_global(key)` 就是官方提供的靜態簡寫包裝函式，直接從全域單例池取出或建立對應事件！",
+          "兩者 100% 等價",
           "兩者取得的是不同物件",
-          "`get_global(\"MY_EV\")` 只在 `uvm_test` 中有效，並於 connect_phase 動態重新建構階層以覆蓋既有設定",
+          "`get_global(\"MY_EV\")` 只在 `uvm_test` 中有效",
           "`get_global(\"MY_EV\")` 會建立一個新的全域池"
         ],
         "answer": 0,
-        "explanation": "善用簡寫 `uvm_event_pool::get_global(\"MY_EV\")` 可讓單實例測試的同步程式碼更加精簡俐落。"
+        "explanation": "善用簡寫 `uvm_event_pool::get_global(\"MY_EV\")` 可讓單實例測試的同步程式碼更加精簡俐落。（完整細節：直接從全域單例池取出或建立對應事件！；`get_global(key)` 就是官方提供的靜態簡寫包裝函式）"
       }
     ],
     "editorialStatus": "pending-originality-review",

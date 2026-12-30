@@ -1,25 +1,29 @@
-// M4-02 Weekly Qualification Engine
-// Evaluates all 24 Bootcamp weeks deterministically against WEEKLY_QUALIFICATION_RULES,
-// separating reading, quiz, lab, practical assignment, assessment, and formal qualification.
+// M4-02 + M4.1 P0-03 Strict Weekly Qualification Engine
+// RED LINES:
+//   - NEVER default missing provenance to 'Local Simulation Verified' (fail-closed!).
+//   - NEVER accept 'Self-Reported' or creditGranted !== true for independent practical qualification.
+//   - Week 12 requires midterm/mock exam actual score >= 80% (not just examHistory.length).
+//   - Week 23 requires verified APB-to-SPI / credited project + Agentic DV Lab / deliverables.
+//   - Week 24 requires mock exam >= 80% + wrong questions cleared + verified project + Final Assessment + competency.
 import { BOOTCAMP_24_WEEKS, getProfessionalDeliverablesForWeek } from '../data/bootcampPlan.js';
 import { getWeeklyQualificationRule } from '../data/weeklyQualificationRules.js';
+import {
+  VERIFIED_INDEPENDENT_PROVENANCE,
+  isVerifiedCreditedProject,
+  isVerifiedFinalAssessment,
+  computeFourteenDimensionCompetency,
+} from './competencyMatrix14.js';
 
-const VALID_PROVENANCE = new Set([
-  'local-simulation-verified',
-  'remote-simulation-verified',
-  'instructor-reviewed',
-  'self-reported',
-  'Local Simulation Verified',
-  'Remote Simulation Verified',
-  'Instructor Reviewed',
-  'Self-Reported',
-]);
 const NON_INDEPENDENT_MODES = new Set(['demonstration', 'guided-lab']);
 
-function isIndependentLabPass(rec, chapterId, activePathId) {
+export function isIndependentLabPass(rec, chapterId, activePathId) {
   if (!rec || typeof rec !== 'object' || rec.status !== 'PASS') return false;
-  const prov = rec.evidenceProvenance || rec.provenance || 'Local Simulation Verified';
-  if (!VALID_PROVENANCE.has(prov)) return false;
+  if (rec.revoked === true || rec.stale === true) return false;
+  // P0-03 RED LINE: Missing provenance or Self-Reported MUST be rejected!
+  const prov = rec.evidenceProvenance || rec.provenance || null;
+  if (!prov || !VERIFIED_INDEPENDENT_PROVENANCE.has(prov)) return false;
+  // P0-03 RED LINE: creditGranted === false MUST be rejected!
+  if (rec.creditGranted === false || rec.competencyVerified === false) return false;
   if (rec.assessmentMode && NON_INDEPENDENT_MODES.has(rec.assessmentMode)) return false;
   if (Array.isArray(rec.applicablePathIds) && rec.applicablePathIds.length > 0 && activePathId && !rec.applicablePathIds.includes(activePathId)) {
     return false;
@@ -28,14 +32,33 @@ function isIndependentLabPass(rec, chapterId, activePathId) {
   return true;
 }
 
+function hasPassingMockExam(examHistory, minPct = 80) {
+  if (!Array.isArray(examHistory)) return false;
+  return examHistory.some(ex => ex && Number(ex.total) > 0 && (Number(ex.score) / Number(ex.total)) * 100 >= minPct);
+}
+
+function countRemainingWrongQuestions(wrongQuestions) {
+  if (!wrongQuestions || typeof wrongQuestions !== 'object') return 0;
+  return Object.values(wrongQuestions).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+}
+
 export function evaluateWeeklyQualification(progress = {}, graph = { chapters: [] }, options = {}) {
   const nodeById = new Map((graph?.chapters || []).map(n => [n.id, n]));
   const bootcampTrack = options.bootcampTrack || progress.bootcampTrack || 'standard';
   const activePathId = options.pathId || progress.activeLearningPath || 'verification-engineer-bootcamp';
   const studentLabMap = (progress.labExecutions && typeof progress.labExecutions === 'object') ? progress.labExecutions : {};
   const bugHuntSolvedCount = Object.keys(progress.bugHuntSolved || {}).length;
-  const completedProjectsCount = Object.values(progress.projectEvidence || {}).filter(p => p?.status === 'completed' && p?.creditGranted !== false).length;
-  const examCount = (progress.examHistory || []).length;
+
+  const creditedProjects = Object.entries(progress.projectEvidence || {})
+    .filter(([id, rec]) => isVerifiedCreditedProject(id, rec, options))
+    .map(([id, rec]) => ({ id, ...rec }));
+  const creditedProjectIds = new Set(creditedProjects.map(p => p.id));
+
+  const mockExamPassed80 = hasPassingMockExam(progress.examHistory, 80);
+  const remainingWrongCount = countRemainingWrongQuestions(progress.wrongQuestions);
+  const agenticDvPassed = Boolean(progress.agenticDvQualified === true || progress.weeklyAssignments?.[23]?.agenticDvPassed === true);
+  const finalAssessmentOk = isVerifiedFinalAssessment(progress.finalAssessment, options);
+  const comp14 = computeFourteenDimensionCompetency(progress, options);
 
   const weeks = BOOTCAMP_24_WEEKS.map(w => {
     const rule = getWeeklyQualificationRule(w.week);
@@ -66,30 +89,40 @@ export function evaluateWeeklyQualification(progress = {}, graph = { chapters: [
 
     let assignmentCompleted = false;
     let assignmentStatus = 'MISSING_EVIDENCE';
-    if (rule?.verificationType === 'final-qualification') {
-      assignmentCompleted = completedProjectsCount >= (rule.minVerifiedProjects || 1) && examCount >= (rule.minExams || 1);
+    if (w.week === 24) {
+      // P0-03 Week 24: Mock exam >=80%, wrong questions cleared, verified project, Final Assessment, >=2 competencies
+      assignmentCompleted = mockExamPassed80
+        && remainingWrongCount === 0
+        && creditedProjects.length >= 1
+        && finalAssessmentOk
+        && comp14.assessedCount >= 2;
       assignmentStatus = assignmentCompleted ? 'PASSED' : 'MISSING_EVIDENCE';
-    } else if (rule?.verificationType === 'project-challenge') {
-      assignmentCompleted = completedProjectsCount >= (rule.minVerifiedProjects || 1);
+    } else if (w.week === 23) {
+      // P0-03 Week 23: Verified APB/SPI project + Agentic DV Lab / required deliverables
+      const hasSpiOrApb = creditedProjectIds.has('spi-ctrl-v1') || creditedProjectIds.has('apb-regbank-v1') || creditedProjectIds.has('mini-soc-v1');
+      assignmentCompleted = hasSpiOrApb && agenticDvPassed;
       assignmentStatus = assignmentCompleted ? 'PASSED' : 'MISSING_EVIDENCE';
+    } else if (w.week === 12) {
+      // P0-03 Week 12: Midterm / mock exam actual score >= 80%
+      assignmentCompleted = mockExamPassed80;
+      assignmentStatus = assignmentCompleted ? 'PASSED' : (Array.isArray(progress.examHistory) && progress.examHistory.length > 0 ? 'FAILED_SCORE' : 'NOT_EXECUTED');
     } else if (rule?.verificationType === 'debug-and-sim') {
       assignmentCompleted = bugHuntSolvedCount >= (rule.minBugHunts || 1) || (hasWeekSimLabs && labCompleted);
-      assignmentStatus = assignmentCompleted ? 'PASSED' : 'NOT_EXECUTED';
-    } else if (rule?.verificationType === 'midterm-assessment') {
-      assignmentCompleted = examCount >= (rule.minExams || 1);
       assignmentStatus = assignmentCompleted ? 'PASSED' : 'NOT_EXECUTED';
     } else if (rule?.requireSimLabs && hasWeekSimLabs) {
       assignmentCompleted = labCompleted;
       assignmentStatus = labCompleted ? 'PASSED' : 'NOT_EXECUTED';
     } else {
       const explicit = progress.weeklyAssignments?.[w.week];
-      assignmentCompleted = explicit?.status === 'VERIFIED';
+      assignmentCompleted = explicit?.status === 'VERIFIED' && VERIFIED_INDEPENDENT_PROVENANCE.has(explicit?.provenance);
       assignmentStatus = assignmentCompleted ? 'PASSED' : 'PENDING_REVIEW';
     }
 
-    const assessmentPassed = quizPassed && (rule?.minDiagnosticScore
-      ? (progress.diagnosticResult?.overallAccuracy ?? 0) >= rule.minDiagnosticScore
-      : true);
+    const assessmentPassed = quizPassed
+      && (rule?.minDiagnosticScore ? (progress.diagnosticResult?.overallAccuracy ?? 0) >= rule.minDiagnosticScore : true)
+      && (w.week === 12 ? mockExamPassed80 : true)
+      && (w.week === 24 ? (mockExamPassed80 && finalAssessmentOk) : true);
+
     const competencyVerified = assignmentCompleted && (!rule?.requireSimLabs || labCompleted);
     const weekQualified = courseworkCompleted && assessmentPassed && assignmentCompleted && competencyVerified;
     const practicalPercent = hasWeekSimLabs
@@ -100,12 +133,12 @@ export function evaluateWeeklyQualification(progress = {}, graph = { chapters: [
     if (!readingCompleted) missingEvidence.push(`必修閱讀尚缺 ${reqTotal - reqRead} 章`);
     if (!quizPassed) missingEvidence.push(`必修測驗尚缺 ${reqTotal - reqQuizPassed} 章達標`);
     if (rule?.requireSimLabs && hasWeekSimLabs && !labCompleted) {
-      missingEvidence.push(`尚缺 ${weekSimLabIds.length - weekLabsPassed} 項實作模擬 PASS 證據`);
+      missingEvidence.push(`尚缺 ${weekSimLabIds.length - weekLabsPassed} 項具核驗來源之獨立模擬 PASS 證據`);
     }
-    if (!assignmentCompleted) missingEvidence.push(`實作任務狀態：${assignmentStatus}`);
-    if (rule?.minDiagnosticScore && !assessmentPassed && quizPassed) {
-      missingEvidence.push(`尚缺階段診斷 >= ${rule.minDiagnosticScore}%`);
-    }
+    if (w.week === 12 && !mockExamPassed80) missingEvidence.push('尚缺期中／模擬考實際成績 >= 80%');
+    if (w.week === 23 && !assignmentCompleted) missingEvidence.push('尚缺核驗之 APB/SPI 專案與 Agentic DV Lab 交付證據');
+    if (w.week === 24 && !assignmentCompleted) missingEvidence.push('尚缺模擬考 >=80%、錯題歸零、獨立核驗專案與最終評量');
+    if (!assignmentCompleted && ![12, 23, 24].includes(w.week)) missingEvidence.push(`實作任務狀態：${assignmentStatus}`);
 
     const qualificationStatus = weekQualified
       ? 'QUALIFIED'
