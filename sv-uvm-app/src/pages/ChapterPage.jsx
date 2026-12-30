@@ -1,6 +1,6 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { lazy, Suspense, useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle, Home, Star, List } from 'lucide-react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, CheckCircle, Home, Star, List, PanelLeftClose, PanelLeftOpen, Columns2, Highlighter, Trash2, Terminal } from 'lucide-react';
 import CodeBlock from '../components/CodeBlock';
 import Quiz from '../components/Quiz';
 import MermaidChart from '../components/MermaidChart';
@@ -13,6 +13,14 @@ import { foundationChapters as getFoundationChapters } from '../data/foundationC
 import { readLearningProgress, recordLastVisitedChapter, recordQuizAttempt, setChapterCompleted, setChapterNote, toggleChapterBookmark } from '../utils/learningProgress';
 import { canAccessChapter, ENTITLEMENT_EVENT, readEntitlement } from '../utils/entitlements';
 import { renderInlineRichText } from '../utils/inlineRichText';
+import {
+    readReadingPrefs,
+    updateReadingPrefs,
+    READING_PREFS_EVENT,
+    readChapterHighlights,
+    addChapterHighlight,
+    removeChapterHighlight,
+} from '../utils/readingPreferences';
 
 export default function ChapterPage({ type }) {
     const { chapterId } = useParams();
@@ -23,6 +31,11 @@ export default function ChapterPage({ type }) {
     const [noteStatus, setNoteStatus] = useState('');
     const [storageError, setStorageError] = useState('');
     const [readPercent, setReadPercent] = useState(0);
+    const [readingPrefs, setReadingPrefs] = useState(() => readReadingPrefs());
+    const [activeSectionId, setActiveSectionId] = useState('chapter-sec-0');
+    const [highlights, setHighlights] = useState(() => readChapterHighlights(chapterId));
+    const [selectedSnippet, setSelectedSnippet] = useState('');
+    const contentRef = useRef(null);
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
@@ -45,11 +58,20 @@ export default function ChapterPage({ type }) {
         setNoteStatus('');
         setStorageError('');
         setReadPercent(0);
+        setHighlights(readChapterHighlights(chapterId));
+        setSelectedSnippet('');
+        setActiveSectionId('chapter-sec-0');
         window.scrollTo(0, 0);
         if (chapter) {
             recordLastVisitedChapter(undefined, { course: type, chapterId: chapter.id, title: chapter.title });
         }
     }, [chapterId, type]);
+
+    useEffect(() => {
+        const onPrefs = e => setReadingPrefs(e?.detail || readReadingPrefs());
+        window.addEventListener(READING_PREFS_EVENT, onPrefs);
+        return () => window.removeEventListener(READING_PREFS_EVENT, onPrefs);
+    }, []);
 
     useEffect(() => {
         const onScroll = () => {
@@ -60,10 +82,48 @@ export default function ChapterPage({ type }) {
                 return;
             }
             setReadPercent(Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100))));
+            const sections = document.querySelectorAll('.chapter-content > section[id], #chapter-quiz, #chapter-notes');
+            let current = 'chapter-sec-0';
+            for (const el of sections) {
+                const rect = el.getBoundingClientRect();
+                if (rect.top <= 160) current = el.id;
+            }
+            setActiveSectionId(current);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+    }, [chapterId]);
+
+    const handleSelectionCapture = () => {
+        const sel = window.getSelection?.();
+        const text = sel ? String(sel.toString() || '').trim() : '';
+        if (text.length >= 4 && text.length <= 400 && contentRef.current?.contains(sel.anchorNode)) {
+            setSelectedSnippet(text);
+        } else {
+            setSelectedSnippet('');
+        }
+    };
+
+    const handleSaveHighlight = () => {
+        if (!selectedSnippet) return;
+        const nextList = addChapterHighlight(chapterId, selectedSnippet);
+        setHighlights(nextList);
+        const appended = noteDraft.trim() ? `${noteDraft.trim()}\n• 「${selectedSnippet}」` : `• 「${selectedSnippet}」`;
+        setNoteDraft(appended);
+        const res = setChapterNote(undefined, chapterId, appended);
+        if (res.saved) {
+            setProgress(res.progress);
+            setNoteStatus('✓ 已標記重點並同步加入本章個人筆記');
+        }
+        setSelectedSnippet('');
+        window.getSelection?.()?.removeAllRanges?.();
+    };
+
+    const handleDeleteHighlight = id => {
+        setHighlights(removeChapterHighlight(chapterId, id));
+    };
+
+    const setPref = patch => setReadingPrefs(updateReadingPrefs(patch));
 
     useEffect(() => {
         const onKeyDown = e => {
@@ -141,14 +201,87 @@ export default function ChapterPage({ type }) {
     const visibleSections = collapseReferences
         ? chapter.sections.filter(sec => !supplementary.includes(sec))
         : chapter.sections;
+    const primaryLabSection = chapter.sections.find(sec => sec.code && sec.exampleRole === 'primary')
+        || chapter.sections.find(sec => sec.code);
     const quizRecord = progress.quizzes[chapterId];
     const hasAccess = canAccessChapter(type, chapterIdx, entitlement);
 
     return (
+        <div
+            className={`chapter-shell ${readingPrefs.splitLab ? 'has-split-lab' : ''}`}
+            style={{
+                '--reading-font-size': `${readingPrefs.fontSize}px`,
+                '--reading-line-height': readingPrefs.lineHeight,
+            }}
+        >
         <div className="chapter-page animate-in">
             <div className="chapter-reading-progress" aria-hidden="true">
                 <div className="chapter-reading-progress-fill" style={{ width: `${readPercent}%` }} />
             </div>
+
+            {/* M5-02 Immersive Reading Toolbar */}
+            <div className="reading-toolbar" role="toolbar" aria-label="沉浸式閱讀控制列">
+                <div className="reading-toolbar-group">
+                    <button
+                        type="button"
+                        className={`reading-tool-btn ${readingPrefs.focusMode ? 'active' : ''}`}
+                        onClick={() => setPref({ focusMode: !readingPrefs.focusMode })}
+                        data-testid="toggle-focus-mode-btn"
+                        title="一鍵隱藏/顯示側邊欄（專注閱讀）"
+                    >
+                        {readingPrefs.focusMode ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+                        <span>{readingPrefs.focusMode ? '顯示側邊欄' : '專注模式'}</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={`reading-tool-btn ${readingPrefs.splitLab ? 'active' : ''}`}
+                        onClick={() => setPref({ splitLab: !readingPrefs.splitLab })}
+                        data-testid="toggle-split-lab-btn"
+                        title="教材與實驗程式碼左右分割對照"
+                    >
+                        <Columns2 size={14} />
+                        <span>分割 Lab</span>
+                    </button>
+                </div>
+                <div className="reading-toolbar-group">
+                    <span className="reading-tool-label">字級</span>
+                    <button
+                        type="button"
+                        className="reading-tool-btn"
+                        aria-label="縮小字體"
+                        onClick={() => setPref({ fontSize: readingPrefs.fontSize - 1 })}
+                    >A-</button>
+                    <span className="reading-tool-value" data-testid="reading-font-size">{readingPrefs.fontSize}px</span>
+                    <button
+                        type="button"
+                        className="reading-tool-btn"
+                        aria-label="放大字體"
+                        onClick={() => setPref({ fontSize: readingPrefs.fontSize + 1 })}
+                    >A+</button>
+                    <span className="reading-tool-divider" />
+                    <span className="reading-tool-label">行距</span>
+                    {[1.6, 1.75, 1.95].map(lh => (
+                        <button
+                            key={lh}
+                            type="button"
+                            className={`reading-tool-btn ${Math.abs(readingPrefs.lineHeight - lh) < 0.05 ? 'active' : ''}`}
+                            onClick={() => setPref({ lineHeight: lh })}
+                        >{lh}</button>
+                    ))}
+                    <span className="reading-progress-pill" title="本章閱讀進度">{readPercent}%</span>
+                </div>
+            </div>
+
+            {selectedSnippet && (
+                <div className="highlight-capture-bar" role="status">
+                    <span className="highlight-capture-preview">
+                        <Highlighter size={14} /> 已選取：「{selectedSnippet.slice(0, 48)}{selectedSnippet.length > 48 ? '…' : ''}」
+                    </span>
+                    <button type="button" className="btn btn-primary" style={{ padding: '4px 12px', fontSize: '0.78rem' }} onClick={handleSaveHighlight} data-testid="save-highlight-btn">
+                        標記重點並加入筆記
+                    </button>
+                </div>
+            )}
             {/* Breadcrumb */}
             <div className="chapter-breadcrumb">
                 <Link to="/"><Home size={14} /></Link>
@@ -232,7 +365,7 @@ export default function ChapterPage({ type }) {
                         </nav>
                     )}
 
-                    <div className="chapter-content">
+                    <div className="chapter-content" ref={contentRef} onMouseUp={handleSelectionCapture}>
                         {isFoundation && chapter.id === 'fnd-ch1' && (
                             <Suspense fallback={null}>
                                 <BeginnerZeroInstallLab />
@@ -278,9 +411,26 @@ export default function ChapterPage({ type }) {
 
             {storageError && <p role="alert" className="storage-error">{storageError}</p>}
 
-            {/* Personal Engineering Notes */}
-            <section id="chapter-notes" className="card" style={{ marginTop: '24px' }} aria-label="本章個人工程筆記">
-                <details open={Boolean(progress.notes?.[chapterId])}>
+            {/* Personal Engineering Notes & Text Highlights */}
+            <section id="chapter-notes" className="card" style={{ marginTop: '24px' }} aria-label="本章個人工程筆記與重點標記">
+                {highlights.length > 0 && (
+                    <div className="chapter-highlights-box" style={{ marginBottom: '14px' }}>
+                        <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--color-accent-yellow)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <Highlighter size={14} /> 本章已標記重點（{highlights.length}）
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            {highlights.map(hl => (
+                                <div key={hl.id} className="chapter-highlight-item">
+                                    <span>「{hl.text}」</span>
+                                    <button type="button" onClick={() => handleDeleteHighlight(hl.id)} aria-label="移除重點標記" className="highlight-del-btn">
+                                        <Trash2 size={13} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                <details open={Boolean(progress.notes?.[chapterId] || highlights.length > 0)}>
                     <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '0.96rem' }}>
                         📝 本章個人工程筆記 {progress.notes?.[chapterId] ? '（已有紀錄）' : '（點擊展開記錄心得或面試重點）'}
                     </summary>
@@ -346,6 +496,79 @@ export default function ChapterPage({ type }) {
                     )
                 )}
             </div>
+        </div>
+
+        {/* M5-02 Floating Right-Side ScrollSpy TOC (Desktop) */}
+        {hasAccess && !readingPrefs.splitLab && visibleSections.length >= 2 && (
+            <aside className="chapter-floating-toc" aria-label="右側浮動章節目錄">
+                <div className="floating-toc-title">
+                    <List size={13} /> 本章導覽 ({readPercent}%)
+                </div>
+                <nav className="floating-toc-list">
+                    {visibleSections.map((sec, idx) => {
+                        const secId = `chapter-sec-${idx}`;
+                        return (
+                            <a
+                                key={secId}
+                                href={`#${secId}`}
+                                className={`floating-toc-item ${activeSectionId === secId ? 'active' : ''}`}
+                            >
+                                <span className="floating-toc-num">{idx + 1}.</span>
+                                <span>{sec.title}</span>
+                            </a>
+                        );
+                    })}
+                    {chapter.quiz?.length > 0 && (
+                        <a href="#chapter-quiz" className={`floating-toc-item ${activeSectionId === 'chapter-quiz' ? 'active' : ''}`}>
+                            <span className="floating-toc-num">Q</span>
+                            <span>隨堂測驗 ({chapter.quiz.length})</span>
+                        </a>
+                    )}
+                    <a href="#chapter-notes" className={`floating-toc-item ${activeSectionId === 'chapter-notes' ? 'active' : ''}`}>
+                        <span className="floating-toc-num">✎</span>
+                        <span>重點與筆記</span>
+                    </a>
+                </nav>
+            </aside>
+        )}
+
+        {/* M5-02 Split-Screen Lab Panel */}
+        {hasAccess && readingPrefs.splitLab && (
+            <aside className="chapter-split-lab" aria-label="教材與實驗左右分割面板" data-testid="chapter-split-lab-pane">
+                <div className="split-lab-header">
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '0.86rem' }}>
+                        <Terminal size={15} color="var(--color-accent-cyan)" /> 實驗對照工作區
+                    </span>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                        <Link to="/playground" className="btn btn-primary" style={{ padding: '4px 10px', fontSize: '0.75rem' }}>
+                            開啟完整 Playground
+                        </Link>
+                        <button type="button" className="reading-tool-btn" onClick={() => setPref({ splitLab: false })}>
+                            關閉
+                        </button>
+                    </div>
+                </div>
+                <div className="split-lab-body">
+                    {primaryLabSection ? (
+                        <>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '8px' }}>
+                                <strong>{primaryLabSection.title}</strong>
+                            </div>
+                            <CodeBlock
+                                code={primaryLabSection.code}
+                                lang={primaryLabSection.lang || 'verilog'}
+                                title={primaryLabSection.title}
+                                simulator={primaryLabSection.simulator}
+                            />
+                        </>
+                    ) : (
+                        <div className="card" style={{ padding: '16px', fontSize: '0.84rem', color: 'var(--color-text-secondary)' }}>
+                            本章為概念原理章節，無獨立 RTL 程式碼。你可以直接前往 <Link to="/playground" style={{ color: 'var(--color-accent-cyan)' }}>Verification Playground</Link> 或 <Link to="/fundamentals" style={{ color: 'var(--color-accent-cyan)' }}>零基礎互動原理實驗</Link> 動手練習。
+                        </div>
+                    )}
+                </div>
+            </aside>
+        )}
         </div>
     );
 }

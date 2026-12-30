@@ -4,6 +4,7 @@ import { BookOpen, Layers, MessageSquare, Zap, ArrowRight, Terminal, Cpu, Monito
 import { svChapters as getSvChapters } from '../data/svChapters';
 import { uvmChapters as getUvmChapters } from '../data/uvmChapters';
 import { socChapters as getSocChapters } from '../data/socChapters';
+import { foundationChapters as getFoundationChapters } from '../data/foundationChapters';
 import { getQuizMetrics, getStudyStreak, getWrongQuestionCount, PROGRESS_EVENT, readLearningProgress } from '../utils/learningProgress';
 import { computeCompetencyRadar, computeStudyTracksProgress } from '../utils/learningAnalytics';
 import { ENTITLEMENT_EVENT, isProActive, readEntitlement } from '../utils/entitlements';
@@ -26,6 +27,7 @@ const getIcon = (iconName) => {
 };
 
 export default function HomePage() {
+    const foundationChapters = getFoundationChapters();
     const svChapters = getSvChapters();
     const uvmChapters = getUvmChapters();
     const socChapters = getSocChapters();
@@ -62,12 +64,15 @@ export default function HomePage() {
         );
     }
 
+    const fndDone = foundationChapters.filter(c => progress.completed[c.id]).length;
     const svDone = svChapters.filter(c => progress.completed[c.id]).length;
     const uvmDone = uvmChapters.filter(c => progress.completed[c.id]).length;
     const socDone = socChapters.filter(c => progress.completed[c.id]).length;
-    const totalDone = svDone + uvmDone + socDone;
-    const totalChapters = svChapters.length + uvmChapters.length + socChapters.length;
-    const quizMetrics = getQuizMetrics([...svChapters, ...uvmChapters, ...socChapters], progress);
+    const allChapters = [...foundationChapters, ...svChapters, ...uvmChapters, ...socChapters];
+    const totalDone = fndDone + svDone + uvmDone + socDone;
+    const totalChapters = allChapters.length;
+    const totalQuizCount = allChapters.reduce((sum, ch) => sum + (ch.quiz?.length || 0), 0);
+    const quizMetrics = getQuizMetrics(allChapters, progress);
     const wrongCount = getWrongQuestionCount(progress);
     const streak = getStudyStreak(progress);
     const bookmarkedChapters = [
@@ -84,43 +89,109 @@ export default function HomePage() {
 
     return (
         <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
-            {/* Hero */}
-            <section className="hero-section animate-in">
+            {/* Hero — Crisp Brand Identity & Focused Learning Direction (M5-03) */}
+            <section className="hero-section animate-in" style={{ paddingBottom: '24px' }}>
+                <div className="brand-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 12px', borderRadius: '999px', fontSize: '0.76rem', fontWeight: 700, color: 'var(--color-accent-cyan)', background: 'rgba(6, 214, 160, 0.1)', border: '1px solid rgba(6, 214, 160, 0.28)', marginBottom: '14px' }}>
+                    <Cpu size={13} /> SoC DV Academy · {totalChapters} 章系統課程 · {totalQuizCount.toLocaleString()} 題實戰測驗
+                </div>
                 <h1 className="hero-title">
                     掌握 <span className="gradient-text">SystemVerilog</span><br />
                     &amp; <span className="gradient-text-accent">UVM</span> 晶片驗證實戰
                 </h1>
-                <p className="hero-desc">
-                    287 章系統化課程（含 12 章零基礎入門 + 275 章 SV/UVM/SoC 主課程）、1,530 題章節測驗與離線互動實驗室，從數位邏輯、語法、協議波型、UVM RAL 到 ADV 3.0 閉環驗證一次打通。
+                <p className="hero-desc" style={{ marginBottom: '26px' }}>
+                    從零基礎數位邏輯、SystemVerilog、UVM 驗證環境到 SoC 整合專案，100% 離線可用且具備真實模擬與評量證據。
                 </p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center' }}>
-                    {lastVisited ? (
-                        <Link to={`/${lastVisited.course}/${lastVisited.chapterId}`} className="btn btn-primary btn-lg">
-                            <PlayCircle size={18} /> 繼續上次學習：{lastVisited.title}
-                        </Link>
-                    ) : svChapters && svChapters.length > 0 ? (
-                        <Link to={`/sv/${svChapters[0].id}`} className="btn btn-primary btn-lg">
-                            開始系統化學習 <ArrowRight size={18} />
-                        </Link>
-                    ) : null}
-                    <Link to="/dashboard" className="btn btn-secondary btn-lg">
-                        <Activity size={17} /> 學習儀表板
-                    </Link>
-                    <Link to="/diagnostic" className="btn btn-secondary btn-lg">
-                        <Award size={17} /> 20 題程度診斷
+
+                {/* M5-03 Priority 3-Card Focus Hub: Continue Learning / Today's Mission / Progress & Competency */}
+                <div className="home-focus-grid" data-testid="home-focus-cards">
+                    {/* Card 1: Continue Learning */}
+                    <div className="card card-glow-cyan home-focus-card">
+                        <div className="home-focus-kicker" style={{ color: 'var(--color-accent-cyan)' }}>
+                            <PlayCircle size={14} /> 01 · 繼續學習
+                        </div>
+                        <h2 className="home-focus-title">
+                            {lastVisited ? lastVisited.title : '從零基礎 Chapter 0 起步'}
+                        </h2>
+                        <p className="home-focus-desc">
+                            {lastVisited
+                                ? '回到上次停下的章節，無縫延續你的閱讀進度與隨堂測驗。'
+                                : '首次造訪建議從 Chapter 0 第 1 章認識晶片設計與驗證流程，或直接開始 SystemVerilog。'}
+                        </p>
+                        <div className="home-focus-actions">
+                            {lastVisited ? (
+                                <Link to={`/${lastVisited.course}/${lastVisited.chapterId}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                                    <PlayCircle size={16} /> 繼續上次學習
+                                </Link>
+                            ) : (
+                                <Link to={foundationChapters[0] ? `/foundation/${foundationChapters[0].id}` : `/sv/${svChapters[0].id}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+                                    開始第一堂課 <ArrowRight size={16} />
+                                </Link>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Card 2: Today's Learning Mission */}
+                    <div className="card card-glow-purple home-focus-card">
+                        <div className="home-focus-kicker" style={{ color: 'var(--color-accent-purple)' }}>
+                            <Flame size={14} /> 02 · 今天的學習任務
+                        </div>
+                        <h2 className="home-focus-title">
+                            每日 5 題挑戰 · 連續 {streak.currentStreak} 天
+                        </h2>
+                        <p className="home-focus-desc">
+                            {wrongCount > 0
+                                ? `目前有 ${wrongCount} 題待複習錯題，建議先清空錯題再進 Playground 寫 RTL/TB。`
+                                : '透過每日 5 題保持語法手感，或前往 Verification Playground 動手驗證 6 大專案。'}
+                        </p>
+                        <div className="home-focus-actions" style={{ display: 'flex', gap: '8px' }}>
+                            <Link to="/daily-challenge" className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center' }}>
+                                <Flame size={15} /> 每日挑戰
+                            </Link>
+                            <Link to="/playground" className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center' }}>
+                                <Terminal size={15} /> Playground
+                            </Link>
+                        </div>
+                    </div>
+
+                    {/* Card 3: Current Progress & Competency */}
+                    <div className="card home-focus-card" style={{ borderColor: 'rgba(76, 201, 240, 0.28)' }}>
+                        <div className="home-focus-kicker" style={{ color: 'var(--color-accent-blue)' }}>
+                            <Activity size={14} /> 03 · 目前能力與進度
+                        </div>
+                        <h2 className="home-focus-title">
+                            已閱讀 {totalDone}/{totalChapters} 章（{Math.round((totalDone / totalChapters) * 100)}%）
+                        </h2>
+                        <p className="home-focus-desc">
+                            測驗最近平均：{quizMetrics.latest === null ? '尚未作答' : `${quizMetrics.latest}%`} · 嚴格分離閱讀進度與實作驗證能力。
+                        </p>
+                        <div className="home-focus-actions" style={{ display: 'flex', gap: '8px' }}>
+                            <Link to="/dashboard" className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center' }}>
+                                <Activity size={15} /> 學習儀表板
+                            </Link>
+                            <Link to="/portfolio" className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center' }}>
+                                <Award size={15} /> 能力矩陣
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Secondary Discovery Strip (Moved cleanly below the 3 primary actions) */}
+                <div className="home-secondary-strip" aria-label="其他快速入口">
+                    <Link to="/diagnostic" className="btn btn-secondary">
+                        <Award size={15} /> 20 題程度診斷
                     </Link>
                     <button
                         type="button"
                         onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
-                        className="btn btn-secondary btn-lg"
+                        className="btn btn-secondary"
                     >
-                        <Search size={17} /> 全站快搜 (⌘K)
+                        <Search size={15} /> 全站快搜 (⌘K)
                     </button>
-                    <Link to="/fundamentals" className="btn btn-secondary btn-lg">
-                        <Cpu size={17} /> 零基礎互動原理 (15 單元)
+                    <Link to="/fundamentals" className="btn btn-secondary">
+                        <Cpu size={15} /> 零基礎互動原理
                     </Link>
-                    <Link to="/pro" className="btn btn-secondary btn-lg" style={{ borderColor: 'rgba(255, 214, 10, 0.4)', color: 'var(--color-accent-yellow)' }}>
-                        <Crown size={17} /> {proActive ? 'Pro 會員中心' : '探索 Pro 方案'}
+                    <Link to="/pro" className="btn btn-secondary" style={{ borderColor: 'rgba(255, 214, 10, 0.35)', color: 'var(--color-accent-yellow)' }}>
+                        <Crown size={15} /> {proActive ? 'Pro 會員中心' : '探索 Pro 方案'}
                     </Link>
                 </div>
             </section>
