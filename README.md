@@ -11,23 +11,24 @@
 
 > **立即開始學習（免登入、免安裝、支援離線 PWA）**：**<https://matthewjhuo.github.io/SoC/>**
 
-> **商業化與發布狀態（2026-12-29 · ADV 3.0 五層資格分級）**：Web / PWA 正式學習網站已上線，目前為 **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1 單元／負向／評量／課程資料與 EDA 回歸、Tier 2 實機瀏覽器 Core E2E 26/26 + Real Browser-to-Runner E2E 23/23、Tier 3 乾淨室衛生稽核 0 violations 皆已通過；**Tier 4 簽章實機與 Sandbox IAP 驗收、Tier 5 雙平台商店審查上線嚴格維持 `NOT_EXECUTED`**）。
+> **商業化與發布狀態（2026-12-30 · ADV 3.0 五層資格分級 · M1–M5 Web Release）**：Web / PWA 正式學習網站已上線，目前為 **`COMMERCIAL RELEASE CANDIDATE`**（Tier 1 單元／負向／評量／課程資料／UX 單元測試與 EDA 回歸、Tier 2 實機瀏覽器 Core E2E 26/26 + Real Browser-to-Runner E2E 24/24 + 線上 20/20 Production Smoke Test、Tier 3 乾淨室衛生稽核 0 violations 皆已通過；**Tier 4 簽章實機與 Sandbox IAP 驗收、Tier 5 雙平台商店審查上線嚴格維持 `NOT_EXECUTED`**）。
 > - **原創性與版權簽核**：164 / 164 改編章節已完成人工審核簽核（`0` pending、`0` stale hashes、`npm run release:content-check` PASS）。
-> - **多層 EDA 驗證狀態**：`pyslang 12.3.0`（L1）275/275 主範例 + 11/11 Foundation + APB-SPI 通過；`Icarus Verilog 12.x`（L3）52 章主實驗 + 11 章 Foundation + APB-SPI 通過（另 223 個完整 SV/UVM 主範例誠實標示為未經 Icarus 模擬）；`Verilator 5.x`（L4）22/22 Mandatory Cross-Simulation（11 SoC + 11 Foundation）雙模擬器實測通過；FIFO Mutation Engine 12/12 Mutants 100% 偵測。
+> - **多層 EDA 驗證狀態**：`pyslang 12.3.0`（L1）275/275 主範例 + 11/11 Foundation + APB-SPI 通過；`Icarus Verilog 12.x`（L3）52 章主實驗 + 11 章 Foundation + APB-SPI 通過（另 223 個完整 SV/UVM 主範例誠實標示為未經 Icarus 模擬）；`Verilator 5.x`（L4）22/22 Mandatory Cross-Simulation（11 SoC + 11 Foundation）雙模擬器實測通過；FIFO Mutation Engine 12/12 Mutants 100% 偵測；Mini SoC SPI 8/8 Cross Matrix 與 IRQ 8/8 Actual Coverage 雙模擬器實測通過。
 >
-> **工程治理與規格文件總覽**：[開發計畫](./DEVELOPMENT_PLAN.md) · [系統架構](./docs/ARCHITECTURE.md) · [五層發布資格矩陣](./docs/RELEASE_QUALIFICATION_MATRIX.md) · [Playground 架構](./PLAYGROUND_ARCHITECTURE.md) · [評量模式規格](./ASSESSMENT_MODE_SPEC.md) · [Mutation Testing 規格](./MUTATION_TESTING_SPEC.md) · [五維學習證據規格](./LEARNING_EVIDENCE_SPEC.md) · [跨平台 Hash 規格](./CROSS_PLATFORM_HASH_SPEC.md) · [模擬器相容矩陣](./SIMULATOR_COMPATIBILITY_MATRIX.md) · [Freemium 與 IAP 指南](./docs/IAP_INTEGRATION_GUIDE.md) · [資安與隱私模型](./docs/SECURITY_AND_PRIVACY_MODEL.md) · [已知限制](./docs/KNOWN_LIMITATIONS.md) · [M3.2.1 最終審查](./M3_2_1_FINAL_REVIEW.md) · [變更日誌](./CHANGELOG.md) · [實機上架指南](./STORE_RELEASE_GUIDE.md)
+> **工程治理與規格文件總覽**：[開發計畫](./DEVELOPMENT_PLAN.md) · [系統架構](./docs/ARCHITECTURE.md) · [五層發布資格矩陣](./docs/RELEASE_QUALIFICATION_MATRIX.md) · [M5 UI/UX 改造報告](./M5_UX_REDESIGN_REPORT.md) · [M4 最終發布報告](./M4_FINAL_RELEASE_REPORT.md) · [Playground 架構](./PLAYGROUND_ARCHITECTURE.md) · [評量模式規格](./ASSESSMENT_MODE_SPEC.md) · [Mutation Testing 規格](./MUTATION_TESTING_SPEC.md) · [五維學習證據規格](./LEARNING_EVIDENCE_SPEC.md) · [跨平台 Hash 規格](./CROSS_PLATFORM_HASH_SPEC.md) · [模擬器相容矩陣](./SIMULATOR_COMPATIBILITY_MATRIX.md) · [Freemium 與 IAP 指南](./docs/IAP_INTEGRATION_GUIDE.md) · [資安與隱私模型](./docs/SECURITY_AND_PRIVACY_MODEL.md) · [已知限制](./docs/KNOWN_LIMITATIONS.md) · [變更日誌](./CHANGELOG.md) · [實機上架指南](./STORE_RELEASE_GUIDE.md)
 
-### 最新功能與里程碑（2026-12-29 · M1–M3.2.1 Web Release）
+### 最新功能與里程碑（2026-12-30 · M4 評量可信度閉環 + M5 Learning Experience & UI/UX Redesign）
 
-- **Interactive Verification Playground（`/playground`）**：
-  - 採用 **CodeMirror 6**（Lazy Loaded，不膨脹首頁 Bundle）支援多檔 RTL/Testbench 編輯、語法高亮、錯誤行號跳轉、自動存檔與 Workspace 匯出／匯入。
-  - 內建 **Synchronous FIFO Verification Project**（完整規格、Golden RTL、Starter RTL/TB、12 個可重現 Buggy RTL Mutants、Reference Scoreboard 與邊界監控）。
-  - 支援 **Web Worker 非同步 VCD Waveform Viewer**（訊號樹、縮放、游標、Bin/Dec/Hex、X/Z 標示、Clock Edge 與失敗時間點跳轉）。
-  - 本機隔離模擬服務（`scripts/local-sim-runner.mjs`，嚴格僅綁定 `127.0.0.1`，支援 Icarus Verilog & Verilator，具程序樹清理、逾時與輸出上限控制；Remote Runner 維持 `BLOCKED`）。
-- **四種評量模式、雙向自動評分與 Fail-Closed 資格引擎**：
-  - 明確區分 **Demonstration Mode**、**Guided Lab Mode**、**RTL Design Challenge** 與 **Verification Challenge**（學生 Testbench 須通過 Golden DUT 並於完整 12/12 Mutation Manifest 達 ≥75% Mutation Score）。
-  - 導入 Canonical Source Comparison、Runtime Failure Taxonomy 與統一 Fail-Closed 學分資格引擎（`evaluateCreditEligibility`），未修改範例、僅改註解／空白或 Guided Lab 皆不得洩漏或灌水獨立工程能力分數。
-  - **8 維度 DV 能力評量（`dvCompetencyRubric.js`）**：RTL Design、Testbench Development、Assertion Development、Scoreboard Design、Protocol Verification、Debugging、Coverage Analysis、Mutation Detection，無法驗證的維度誠實顯示 `Not Assessed`。
+- **M5 — 學習體驗與 UI/UX 全面升級**：
+  - **架構圖與波形圖可讀性升級**：所有 Mermaid 架構／時序／狀態圖預設自動填滿可用寬度、字級 ≥ 14px，支援滑鼠滾輪縮放（`50%–300%`）、拖曳平移、雙指縮放、點擊一鍵全螢幕與訊號路徑語意色碼（Clock／Reset／Data／Verification／Error）圖例；`WaveformViewer` 同步支援全螢幕與滾輪縮放。
+  - **沉浸式閱讀模式**：章節頁內建一鍵**專注模式**（隱藏側邊欄）、自訂字級（`14–22px`）與行距、即時閱讀進度條、桌面版右側浮動 ScrollSpy 目錄、程式碼全螢幕閱讀、文字反白一鍵標記重點同步筆記，以及教材與實驗左右分割畫面。
+  - **個人化首頁與中文優先導覽列**：首頁上方聚焦「**繼續學習** / **今天的學習任務** / **目前能力與進度**」3 大核心卡片；287 章側邊欄改為中文標題優先、英文專有名詞移至副標與 Tooltip，並標示閱讀（`✓`）與測驗達標（`Q`）狀態。
+  - **Playground 類 VS Code 三欄 IDE 工作區（`/playground`）**：頂部精簡工具列（Simulator / Compile / Run & Grade / Stop / 面板開關）、左側（Project / Files / Specification）、中央（CodeMirror 6 Editor）、右側（Assessment / Verification Plan / RTL Mutants）與底部 Console / Results / Waveform / Evidence Dock；安裝精靈於 Runner 連線或收合後自動收斂。
+- **M4 — 6 大互動驗證專案、Mini SoC 整合與 14 維度工程能力矩陣（`/playground` · `/portfolio`）**：
+  - 6 個完整互動驗證專案全面接入 Verification Playground，支援四種評量模式（Demonstration / Guided Lab / RTL Challenge / Verification Challenge）、Canonical Source Comparison、Trusted Mutation Manifest 與 Fail-Closed 學分資格引擎。
+  - **Mini SoC 完整整合驗證**：真實 3-state APB Bridge FSM、UART/SPI Controller、SPI Mode 0–3 × MSB/LSB 8/8 Cross Matrix 與 IRQ HW-Set / SW-W1C 8/8 Actual Coverage（Icarus + Verilator 雙模擬器實測通過）。
+  - **14 維度 DV 工程能力矩陣與 Final Assessment（`/portfolio`）**：綁定 `final-credit-arbiter-v1`、真實黃金 DUT + 4 Mutants 模擬、強制綁定 `reviewedRunId` / `reviewedTbHash` 人工核准與正式 JSON Export/Import。
+  - 本機隔離模擬服務（`scripts/local-sim-runner.mjs`，嚴格僅綁定 `127.0.0.1:4179`，支援 Icarus Verilog & Verilator；Remote Runner 維持 `BLOCKED`）。
 - **學習智慧引擎與五維證據模型（`/dashboard` · `/diagnostic` · `/bootcamp`）**：
   - **Foundation Chapter 0（`/foundation/:id`）**：12 章零基礎數位邏輯與 SystemVerilog 入門（60 題原創測驗、11/11 雙模擬器 L4 通過）。
   - **20 題獨立入學診斷**、**4 條職涯路徑**、**24 週 Bootcamp 雙軌制**（Standard Track ~169h / Professional Track ~350h）。
@@ -51,15 +52,15 @@
 | **1. SystemVerilog 基礎與進階** (`/sv/:id`) | **147 章節 · 147 張圖表 · 755 題測驗** | 以數位電路、資料容器、可複用物件、激勵、並行控制、介面、覆蓋率及斷言組成工程能力路線；舊版外部教材來源索引只保留在[權利清查資料](./chipverify.md)，不作為課程大綱。 |
 | **2. UVM 驗證方法論** (`/uvm/:id`) | **117 章節 · 117 張圖表 · 605 題測驗** | 以交易物件、代理元件、序列、生命週期、工廠與組態、TLM、RAL 和報告機制組成工程能力路線；技術術語依 IEEE 1800.2。 |
 | **3. SoC 系統設計** (`/soc/:id`) | **11 大核心章節 · 22 張專屬圖表 · 110 題唯一測驗** | Arm Cortex-M 架構、記憶體映射與 Bit-Banding、AMBA AHB5/APB4 協議、匯流排基礎設施、CoreSight 除錯系統、WIC/SRPG 低功耗設計、外設開發、DMA 混合訊號與 RTOS 移植（11/11 雙模擬器 L4 實測通過） |
-| **4. Interactive Verification Playground** (`/playground`) | **FIFO 專案 + 12 Mutants + VCD Viewer** | CodeMirror 6 多檔編輯、四種評量模式、雙向自動評分（RTL Challenge / Verification Challenge）、12/12 FIFO Mutation Engine 與 Web Worker VCD 波形檢視器 |
-| **5. 學習智慧儀表板與診斷** (`/dashboard`, `/diagnostic`, `/bootcamp`) | **20 題診斷 · 4 路徑 · 24 週雙軌** | 五維證據模型（Reading / Knowledge / Lab / Debug / Project）、8 維度 DV 能力評量、Standard (~169h) / Professional (~350h) 雙軌 Bootcamp 與個人化推薦引擎 |
+| **4. Interactive Verification Playground** (`/playground`) | **6 大驗證專案 + Mutation Engine + VCD IDE** | 類 VS Code 三欄工作區、CodeMirror 6 多檔編輯、四種評量模式、雙向自動評分、完整 Mutation Manifest 與全螢幕 Web Worker VCD 波形檢視器 |
+| **5. 學習智慧儀表板、診斷與作品集** (`/dashboard`, `/diagnostic`, `/portfolio`) | **20 題診斷 · 4 路徑 · 24 週雙軌 · 14 維能力** | 五維證據模型（Reading / Knowledge / Lab / Debug / Project）、14 維度 DV 工程能力矩陣、Final Assessment 流程、Standard (~169h) / Professional (~350h) 雙軌 Bootcamp |
 | **6. APB-to-SPI & MX25L1605 實戰驗證專案** (`/soc-spi-project`) | **完整 RTL + UVM/SV TB** | 相容 Motorola S12SPIV3 之 `apb_spi.sv` 橋接器設計、UVM 驗證環境，以及整合自 `mx25l1605-spi-flash/` 的 16Mbit SPI Flash 驗證面板與 smoke test |
 | **7. DV 互動工作室、協議學院與面試模擬考** (`/dv-studio`, `/protocols`, `/agentic-dv-lab`, `/interview`, `/mock-exam`) | **15 協議 · 4 模擬考 · 4 ADV 關卡** | IEEE 1800 排程模擬、UVM Phase/Objection、6 題抓蟲實戰、15 種主流 IP 協議、vPlan & SVA Studio、面試翻卡與限時白板 |
 
 ### 🎨 教學內容品質亮點
 - **全站 287 章節與 164/164 原創性人工簽核**：包含 12 章 Foundation、147 章 SV、117 章 UVM、11 章 SoC；全部 164 篇改編章節均已完成人工審核簽核且 `0` stale hashes。
 - **多層級真實 EDA 驗證**：`pyslang 12.3.0`（L1）全數通過 275 主範例 + 11 Foundation + APB-SPI；`Icarus Verilog 12.x`（L3）回歸通過 52 主範例 + 11 Foundation + APB-SPI；`Verilator 5.x`（L4）強制雙模擬器 Cross-Simulation 通過 22/22（11 SoC + 11 Foundation）；另有 223 個完整 SV/UVM 主範例誠實標示為需完整商用 SV/UVM 模擬器驗證。
-- **互動式 Mermaid 圖表（全站 286 張）**：支援縮放（`60% ~ 200%`）與全螢幕檢視（支援 `Esc` 關閉）。
+- **互動式 Mermaid 圖表（全站 286 張）**：預設滿寬渲染、字級 ≥ 14px，支援滾輪縮放（`50% ~ 300%`）、拖曳平移、雙指縮放、點擊全螢幕檢視（`Esc` 關閉）與訊號路徑語意配色圖例。
 - **零重複多樣化測驗題庫（1,530 題章節測驗 + 20 題獨立診斷題）**：通過嚴格 Quiz Quality Gate（`0` Answer Hint Leakage、`0` 重複題、Core 題組 `Unique Longest = 27.19%`），杜絕模板重複題並附完整詳解。
 
 ---
