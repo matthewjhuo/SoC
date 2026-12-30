@@ -203,12 +203,16 @@ module tb_mini_soc;
   //    index = {prev_pending, hw_set, w1c_clr} sampled directly from DUT signals!
   // =========================================================================
   logic       irq_cov_en = 1'b0;
+  logic       irq_cov_clr = 1'b0;
   logic [7:0] irq_cov_bitmap = 8'h00;
   logic       chk_armed = 1'b0;
   logic       chk_prev = 1'b0, chk_hw = 1'b0, chk_w1c = 1'b0, chk_exp = 1'b0;
 
   always @(posedge clk) begin
-    if (!rst_n || !irq_cov_en) begin
+    if (!rst_n || irq_cov_clr) begin
+      irq_cov_bitmap <= 8'h00;
+      chk_armed      <= 1'b0;
+    end else if (!irq_cov_en) begin
       chk_armed <= 1'b0;
     end else begin
       if (chk_armed) begin
@@ -312,8 +316,9 @@ module tb_mini_soc;
     // checked cycle-by-cycle against next_pending = (prev_pending & ~w1c_clr) | hw_set!
     begin
       int delay_c;
-      irq_cov_bitmap = 8'h00;
-      irq_cov_en     = 1'b1;
+      @(negedge clk); irq_cov_clr = 1'b1; irq_cov_en = 1'b0;
+      @(posedge clk);
+      @(negedge clk); irq_cov_clr = 1'b0; irq_cov_en = 1'b1;
 
       // Hit {0,0,0}, {0,0,1}, {1,0,0}, {1,0,1} with Timer disabled (hw_set[0]=0)
       host_xfer(1'b1, 12'h200, 32'd0, rd, e); // Stop timer
@@ -353,8 +358,9 @@ module tb_mini_soc;
         host_xfer(1'b1, 12'h304, 32'h01, rd, e); // W1C lands while prev_pending=0 & hw_set=1!
       end
       host_xfer(1'b1, 12'h200, 32'd0, rd, e);
+      repeat (2) @(posedge clk);
+      @(negedge clk); irq_cov_en = 1'b0;
       @(posedge clk);
-      irq_cov_en = 1'b0;
       host_xfer(1'b1, 12'h304, 32'hFF, rd, e);
 
       if (irq_cov_bitmap !== 8'hFF) begin
