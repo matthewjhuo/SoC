@@ -120,7 +120,7 @@ export default function HomePage() {
                         <div className="home-focus-actions">
                             {lastVisited ? (
                                 <Link to={`/${lastVisited.course}/${lastVisited.chapterId}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                                    <PlayCircle size={16} /> 繼續上次章節
+                                    <PlayCircle size={16} /> 繼續上次學習
                                 </Link>
                             ) : (
                                 <Link to={foundationChapters[0] ? `/foundation/${foundationChapters[0].id}` : `/sv/${svChapters[0].id}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
