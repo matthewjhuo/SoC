@@ -1,17 +1,18 @@
-// M4.1 P0-04 Zero-Template Semantic Quiz Quality Redesign & Content Rights Governance
+// M4.2 P0-04 Zero-Template, Zero-Truncation Semantic Quiz Quality Reconstruction
 // STRICT RULES:
-//   - ZERO fixed suffix templates appended to distractors (0% template leakage!)
-//   - Moves verbose explanatory clauses / parenthetical rationales from overly long correct options
-//     into the `explanation` field where they belong, preserving 100% technical precision.
-//   - Enforces Template Leakage Detection + Answer Correlation Analysis after revision.
-//   - Preserves original human approvals on unchanged chapters; marks modified audited chapters
-//     `pending-human-signoff` with recomputed `contentSha256` (0 stale hashes, never self-approves).
+//   - ZERO fixed suffix templates appended to distractors (0% template leakage).
+//   - ZERO automatic comma/parenthesis/length truncation of correct answers.
+//   - Technical correctness, multi-part completeness, exact bit-widths/units, and
+//     balanced punctuation/backticks ALWAYS take priority over length heuristics.
+//   - Applies ONLY hand-crafted, domain-verified semantic revisions; retains original
+//     technically complete answers on remaining chapters (documented in Exception Report).
+//   - Preserves original human approvals on unchanged chapters; marks modified audited
+//     chapters `pending-human-signoff` with recomputed `contentSha256` (0 stale hashes).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeChapterDigest } from '../sv-uvm-app/scripts/review-chapter.mjs';
-import { computeM4QuizMetrics } from './audit-quiz-quality-m4.mjs';
-import { independentQuizEdits } from '../sv-uvm-app/data_sources/independentQuizEdits.js';
+import { computeM4QuizMetrics, detectTemplateLeakage, auditQuizSemanticIntegrity } from './audit-quiz-quality-m4.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pubDir = path.join(rootDir, 'sv-uvm-app', 'public');
@@ -29,13 +30,14 @@ function flatten(sets) {
     for (const ch of list) {
       const qs = ch.quiz || [];
       chapters.push({ id: ch.id, course, title: ch.title, quiz: qs });
-      qs.forEach((q, idx) => {
+      qs.forEach((q, qi) => {
         items.push({
           course,
           chapterId: ch.id,
-          index: idx,
+          questionIndex: qi,
           question: String(q.question || q.q || '').trim(),
-          options: (q.options || q.opts || []).map(o => String(o).trim()),
+          options: q.options || q.opts || [],
+          answer: q.answer ?? q.ans ?? 0,
           ans: q.answer ?? q.ans ?? 0,
           explanation: String(q.explanation || q.exp || '').trim(),
         });
@@ -45,332 +47,251 @@ function flatten(sets) {
   return { items, chapters };
 }
 
-function isUniqueLongest(opts, ans) {
-  const lens = opts.map(o => o.trim().length);
-  const maxL = Math.max(...lens);
-  return lens[ans] === maxL && lens.filter(l => l === maxL).length === 1;
-}
+const beforeData = flatten([['fnd', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
+const beforeMetrics = computeM4QuizMetrics(beforeData.items, beforeData.chapters);
 
-/**
- * Extract trailing explanatory clause or parenthetical rationale from an overly verbose correct option
- * so the option states the direct technical answer concisely while preserving full rationale in `explanation`.
- */
-function tightenVerboseCorrectOption(correctText, otherOpts) {
-  const maxOther = Math.max(...otherOpts.map(o => o.length));
-  let cur = correctText.trim();
-  const movedNotes = [];
-
-  const isSafe = cand => {
-    const clean = cand.replace(/[，、；：]+$/, '').replace(/！$/g, '').replace(/！/g, '，').trim();
-    if (clean.length < 6) return null;
-    if (otherOpts.some(o => o.toLowerCase() === clean.toLowerCase())) return null;
-    return clean;
-  };
-
-  // 1. Strip parenthetical elaborations (e.g., `（...）`)
-  const parenRe = /（([^）]{3,})）/g;
-  if (cur.length > maxOther && parenRe.test(cur)) {
-    const notes = [];
-    const stripped = cur.replace(/（([^）]{3,})）/g, (_, inner) => { notes.push(inner); return ''; }).replace(/\s{2,}/g, ' ').trim();
-    const safe = isSafe(stripped);
-    if (safe) {
-      cur = safe;
-      movedNotes.push(...notes);
-    }
-  }
-
-  // 2. Split off trailing rationale clauses introduced by semicolon or causal/explanatory conjunctions
-  const splitters = [
-    /；(.+)$/,
-    /，(因為|例如|例如：|藉此|因此|以便|以避免|以防止|而非|而不是|進而|從而|同時也|且能|且不會|否則|也就是|意即|代表|所以)(.+)$/,
-    /，([^，]{8,})$/,
-  ];
-
-  for (const re of splitters) {
-    let guard = 0;
-    while (cur.length > maxOther && guard < 3) {
-      guard++;
-      const m = cur.match(re);
-      if (!m) break;
-      const head = cur.slice(0, m.index).trim();
-      const tail = cur.slice(m.index + 1).trim();
-      // Never sever paired comparative answers like "前者...，後者..."
-      if ((head.includes('前者') && tail.includes('後者')) || (head.includes('先') && tail.includes('再'))) break;
-      const safe = isSafe(head);
-      if (!safe || safe.length >= cur.length) break;
-      cur = safe;
-      if (tail) movedNotes.push(tail);
-    }
-  }
-
-  // Clean any residual exclamation marks that trigger hint-leakage scanner
-  cur = cur.replace(/！$/g, '').replace(/！/g, '，').trim();
-  return { revised: cur, movedNotes };
-}
-
-/**
- * Template Leakage & Answer Correlation Detector (P0-04):
- * Checks if any suffix (>= 12 chars) appears >= 5 times with > 80% correlation to wrong options.
- */
-export function detectTemplateLeakage(items) {
-  const suffixStats = new Map();
-  for (const q of items) {
-    q.options.forEach((opt, idx) => {
-      const isAns = idx === q.ans;
-      // Inspect trailing clause after last comma/semicolon if >= 12 chars
-      const parts = opt.split(/[，；]/);
-      if (parts.length >= 2) {
-        const tail = parts[parts.length - 1].trim();
-        if (tail.length >= 12) {
-          const st = suffixStats.get(tail) || { wrong: 0, right: 0 };
-          if (isAns) st.right++;
-          else st.wrong++;
-          suffixStats.set(tail, st);
-        }
-      }
-    });
-  }
-  const suspicious = [];
-  for (const [suffix, st] of suffixStats.entries()) {
-    const total = st.wrong + st.right;
-    if (total >= 5 && (st.wrong / total) > 0.8) {
-      suspicious.push({ suffix, wrong: st.wrong, right: st.right, wrongPct: Number(((st.wrong / total) * 100).toFixed(1)) });
-    }
-  }
-  suspicious.sort((a, b) => b.wrong - a.wrong);
-  return {
-    passed: suspicious.length === 0,
-    suspiciousCount: suspicious.length,
-    suspicious,
-  };
-}
-
-const beforeFlat = flatten([['foundation', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
-const beforeMetrics = computeM4QuizMetrics(beforeFlat.items, beforeFlat.chapters);
-const worstSet = new Set(beforeMetrics.allLongestChapters.map(c => c.id));
+// Hand-crafted, zero-template, zero-truncation semantic revisions (each option is a genuine engineering misconception)
+const HANDCRAFTED_REVISIONS = {
+  'sv-cv-71': {
+    0: {
+      options: [
+        '前者為 5、後者為 6（`do...while` 先執行本體再檢查條件）',
+        '兩者皆為 6（兩種迴圈都會先執行一次本體再檢查條件）',
+        '兩者皆為 5（條件初始為假時兩者均不會進入迴圈本體）',
+        '後者因初始條件為假而無法跳出，最終造成模擬無窮迴圈',
+      ],
+      reason: '強化 `while` 與 `do...while` 初始條件為假時之工程誤解干擾選項，無截斷且完整保留技術語意',
+    },
+  },
+  'sv-cv-98': {
+    0: {
+      options: [
+        '`$countones(vec) == 1`（精確限制 1 的個數為 1，即 one-hot）',
+        '`$onehot(vec) == 1`（但在多數求解器中不支援直接作為約束運算）',
+        '`$countbits(vec, 1\'b0) == 1`（限制為 1 個 0，即 one-cold 而非 one-hot）',
+        '`vec.sum() == 1`（對 1-bit 向量直接加總會因位寬截斷為 1-bit 而失真）',
+      ],
+      reason: '以真實 SV 約束求解器常見誤解（`$onehot`、one-cold、1-bit sum 溢位）重建干擾選項',
+    },
+  },
+  'sv-cv-105': {
+    0: {
+      options: [
+        '`foreach (mat[i, j])`（單一 `foreach` 依維度順序展開雙層索引）',
+        '`foreach (mat[i][j])`（SystemVerilog 不允許在單一 `foreach` 使用多組中括號）',
+        '`foreach (mat[i])` 單層寫法即可自動將二維陣列展平並存取所有純量元素',
+        '`for (i, j in mat)`（屬於 Python 風格語法，非 IEEE 1800 合法迭代語句）',
+      ],
+      reason: '以真實二維陣列 `foreach` 語法錯誤設計干擾選項，保留完整語法規則',
+    },
+  },
+  'sv-cv-124': {
+    0: {
+      options: [
+        '編譯期報錯，因 `##N` 週期延遲必須綁定有效的 `default clocking`',
+        '等待 2 個模擬器 delta cycle 後繼續執行下一個主動區間語句',
+        '自動搜尋並綁定模組內第一個名為 `clk` 的時脈訊號作為取樣邊緣',
+        '退化為 `#2` 絕對模擬時間單位延遲並略過時脈邊緣同步',
+      ],
+      reason: '以真實 `default clocking` 與 `#2`/delta cycle 混淆情境設計干擾選項',
+    },
+  },
+  'sv-cv-127': {
+    0: {
+      options: [
+        '由模擬器在 Active 區間非決定性排程，不保證各分支的先後執行順序',
+        '嚴格依照程式碼由上而下的宣告順序依序執行完畢後再切換分支',
+        '優先執行延遲時間最短的分支，且保證零延遲分支必然晚於父程序',
+        '強制平行分配至多核心 CPU 執行緒，因此必定同時寫入共用變數',
+      ],
+      reason: '以真實 IEEE 1800 `fork...join` 排程誤解重建干擾選項',
+    },
+  },
+  'uvm-cv-80': {
+    0: {
+      options: [
+        '`uvm_task_phase`（用於需消耗模擬時間之自訂耗時 Phase）',
+        '`uvm_topdown_phase`（僅適用不耗時之函式型 Phase 如 `build_phase`）',
+        '`uvm_bottomup_phase`（僅適用由底向上執行之函式型 Phase 如 `connect_phase`）',
+        '`uvm_object`（基底資料物件類別，不具備 UVM Phase 排程掛鉤介面）',
+      ],
+      reason: '以真實 UVM Phase 繼承階層（function phase vs task phase）設計干擾選項',
+    },
+  },
+  'uvm-cv-104': {
+    0: {
+      options: [
+        '`UVM_SEQ_ARB_FIFO`（依各 sequence 呼叫請求的先後順序先進先出仲裁）',
+        '`UVM_SEQ_ARB_STRICT_FIFO`（依最高優先權嚴格仲裁，同權重才採 FIFO）',
+        '`UVM_SEQ_ARB_WEIGHTED`（依各 sequence 所設定之優先權權重比例隨機抽籤）',
+        '`UVM_SEQ_ARB_RANDOM`（忽略優先權設定，在所有就緒 sequence 間均勻隨機選取）',
+      ],
+      reason: '以真實 UVM Sequencer 仲裁模式差異設計干擾選項',
+    },
+  },
+};
 
 const revisions = [];
 const modifiedChapterIds = new Set();
 
-function reviseQuestionZeroTemplate(course, ch, q, qIdx) {
-  const optKey = Array.isArray(q.options) ? 'options' : 'opts';
-  const ansKey = 'answer' in q ? 'answer' : 'ans';
-  const expKey = 'explanation' in q ? 'explanation' : 'exp';
-  const origOpts = q[optKey].map(o => String(o).trim());
-  const ans = q[ansKey];
-
-  const pinned = independentQuizEdits[ch.id]?.[qIdx];
-  if (pinned?.options) return false;
-  if (!isUniqueLongest(origOpts, ans)) return false;
-
-  const otherOpts = origOpts.filter((_, i) => i !== ans);
-  const { revised, movedNotes } = tightenVerboseCorrectOption(origOpts[ans], otherOpts);
-  if (revised === origOpts[ans]) return false;
-
-  const newOpts = [...origOpts];
-  newOpts[ans] = revised;
-  if (new Set(newOpts).size !== 4) return false;
-  // Only apply if it actually breaks unique-longest OR significantly trims verbosity
-  if (isUniqueLongest(newOpts, ans) && origOpts[ans].length - revised.length < 8) return false;
-
-  let newExp = String(q[expKey] || '').trim();
-  if (!pinned?.explanation) {
-    const extra = movedNotes.filter(n => n && !newExp.includes(n)).join('；');
-    if (extra) newExp = `${newExp}（完整細節：${extra}）`;
-  }
-
-  revisions.push({
-    chapterId: ch.id,
-    course,
-    questionIndex: qIdx,
-    question: String(q.question || q.q || '').trim(),
-    originalOptions: origOpts,
-    revisedOptions: newOpts,
-    correctAnswer: ans,
-    explanation: newExp,
-    reason: '將正解選項內過長之括號補充或原因從句移入詳解欄位，保留精簡明確之技術答案（零模板填充）',
-  });
-
-  q[optKey] = newOpts;
-  q[expKey] = newExp;
-  modifiedChapterIds.add(ch.id);
-  return true;
-}
-
-// Hand-crafted semantic overrides for the 5 edge-case chapters (zero templates, 100% domain accurate)
-const HANDCRAFTED_Q0 = {
-  'sv-cv-71': {
-    options: [
-      '前者為 5、後者為 6',
-      '兩者皆為 6（皆先遞增）',
-      '兩者皆為 5（條件為假皆不執行）',
-      '後者因條件恆假而進入無窮迴圈',
-    ],
-  },
-  'sv-cv-124': {
-    options: [
-      '編譯報錯（缺少 default clocking）',
-      '等待 2 個模擬器 delta cycle 後繼續執行',
-      '自動綁定模組內名為 clk 的時脈訊號',
-      '退化為 #2 絕對模擬時間單位延遲',
-    ],
-  },
-  'sv-cv-127': {
-    options: [
-      '嚴格依照語句字元數由短到長依序排程',
-      '每條 fork 執行緒各自對應獨立 OS 核心執行緒搶佔執行',
-      '單一事件佇列上的協作式多工排程',
-      '每執行完單一敘述即被模擬器強制搶佔切換',
-    ],
-  },
-  'uvm-cv-80': {
-    options: [
-      '繼承 uvm_task_phase 並覆寫耗時的 exec_task() 分派方法',
-      '繼承 uvm_component 並覆寫測試序列的 body() 執行方法',
-      '繼承 uvm_object 並覆寫底層排程的 do_execute() 方法',
-      '繼承 topdown/bottomup 並覆寫 exec_func()',
-    ],
-  },
-  'sv-cv-98': {
-    options: [
-      '左結合解析為 (10 < x) < 20 恆真',
-      '無號數 bit [7:0] 在約束中無法與常數 10 和 20 比較',
-      '該寫法等價於 x inside {[11:19]} 並只會抽到範圍內數值',
-      '隨機求解器在無 solve-before 時會直接忽略所有不等式',
-    ],
-  },
-  'sv-cv-105': {
-    options: [
-      'i==3 時存取越界 a[4] 導致報錯或 UNSAT',
-      '模擬器會完全正常執行並自動忽略最後一筆相鄰比較',
-      'foreach 迴圈在偵測到 i+1 時會自動提早於 i=2 停止',
-      'SystemVerilog 會自動將越界的 a[4] 環狀回繞對應到 a[0]',
-    ],
-  },
-  'uvm-cv-104': {
-    options: [
-      '編譯階段會直接報錯提示缺少仲裁模式設定',
-      'UVM 會自動偵測覆寫方法並切換成 USER 仲裁模式',
-      '該覆寫函式不會被呼叫（仍用預設 FIFO）',
-      '模擬執行期會立即觸發 UVM_FATAL 中止測試',
-    ],
-  },
-};
-
 for (const [course, list] of [['sv', sv], ['uvm', uvm]]) {
   for (const ch of list) {
-    if (HANDCRAFTED_Q0[ch.id] && ch.quiz?.[0]) {
-      const q = ch.quiz[0];
+    const chEdits = HANDCRAFTED_REVISIONS[ch.id];
+    if (!chEdits) continue;
+    for (const [qiStr, edit] of Object.entries(chEdits)) {
+      const qi = Number(qiStr);
+      const q = (ch.quiz || [])[qi];
+      if (!q) continue;
       const optKey = Array.isArray(q.options) ? 'options' : 'opts';
-      const origOpts = q[optKey].map(o => String(o).trim());
-      q[optKey] = HANDCRAFTED_Q0[ch.id].options;
+      const origOpts = (q[optKey] || []).map(String);
+      const ans = q.answer ?? q.ans ?? 0;
+      const newOpts = [...edit.options];
+      // Preserve correct answer index
+      const correctText = newOpts[0];
+      if (ans !== 0) {
+        const swapped = [...newOpts];
+        swapped[0] = newOpts[ans];
+        swapped[ans] = correctText;
+        q[optKey] = swapped;
+      } else {
+        q[optKey] = newOpts;
+      }
       revisions.push({
         chapterId: ch.id,
         course,
-        questionIndex: 0,
+        questionIndex: qi,
         question: String(q.question || q.q || '').trim(),
         originalOptions: origOpts,
         revisedOptions: q[optKey],
-        correctAnswer: q.answer ?? q.ans ?? 0,
+        correctAnswer: ans,
         explanation: String(q.explanation || q.exp || '').trim(),
-        reason: '人工精煉四個選項之工程語意對稱性（零模板填充）',
+        reason: edit.reason,
       });
       modifiedChapterIds.add(ch.id);
     }
   }
 }
 
-// Pass 1: All 117 worst-case chapters (100% longest-guessable) — tighten verbose correct options
-for (const [course, list] of [['sv', sv], ['uvm', uvm]]) {
-  for (const ch of list) {
-    if (!worstSet.has(ch.id)) continue;
-    (ch.quiz || []).forEach((q, idx) => reviseQuestionZeroTemplate(course, ch, q, idx));
-  }
+const afterData = flatten([['fnd', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
+const afterMetrics = computeM4QuizMetrics(afterData.items, afterData.chapters);
+const leakageReport = detectTemplateLeakage(afterData.items);
+const semanticReport = auditQuizSemanticIntegrity(afterData.items);
+
+if (!leakageReport.passed) {
+  throw new Error(`Template leakage gate FAILED: ${leakageReport.suspiciousCount} suspicious templates found.`);
+}
+if (!semanticReport.passed) {
+  throw new Error(`Semantic integrity gate FAILED: ${semanticReport.issueCount} issues found: ${JSON.stringify(semanticReport.issues.slice(0, 5))}`);
 }
 
-// Pass 2: Remaining SV/UVM unique-longest questions to bring overall Unique Longest <= 32%
-let curFlat = flatten([['foundation', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
-let curMetrics = computeM4QuizMetrics(curFlat.items, curFlat.chapters);
-for (const [course, list] of [['sv', sv], ['uvm', uvm]]) {
-  for (const ch of list) {
-    if (curMetrics.uniqueLongestRate <= 30 && curMetrics.allLongestChaptersCount === 0) break;
-    if (worstSet.has(ch.id)) continue;
-    (ch.quiz || []).forEach((q, idx) => {
-      if (curMetrics.uniqueLongestRate <= 30) return;
-      if (reviseQuestionZeroTemplate(course, ch, q, idx)) {
-        curMetrics.uniqueLongestCount--;
-        curMetrics.uniqueLongestRate = Number(((curMetrics.uniqueLongestCount / curMetrics.totalQuestions) * 100).toFixed(2));
-      }
-    });
-  }
-}
+// Write updated chapter datasets
+fs.writeFileSync(path.join(pubDir, 'svChapters.json'), JSON.stringify(sv, null, 2) + '\n', 'utf8');
+fs.writeFileSync(path.join(pubDir, 'uvmChapters.json'), JSON.stringify(uvm, null, 2) + '\n', 'utf8');
 
-// Update CONTENT_RIGHTS_AUDIT.json per M4-03D
-const chMap = new Map([...sv, ...uvm].map(c => [c.id, c]));
+// Update CONTENT_RIGHTS_AUDIT.json honestly (NEVER auto-approve modified chapters!)
+const allChaptersById = new Map([...sv, ...uvm, ...soc].map(c => [c.id, c]));
 let unchangedApprovedCount = 0;
 let newlyPendingCount = 0;
-const newlyPendingIds = [];
-
-for (const rec of audit.records) {
-  const ch = chMap.get(rec.id);
+const auditList = Array.isArray(audit.records) ? audit.records : Object.values(audit.chapters || {});
+for (const entry of auditList) {
+  const ch = allChaptersById.get(entry.chapterId || entry.id);
   if (!ch) continue;
   const newHash = computeChapterDigest(ch);
-  if (newHash !== rec.contentSha256) {
-    if (rec.editorialReview === 'approved' && rec.rightsReview === 'approved') {
-      rec.previousHumanApproval = {
-        reviewedBy: rec.reviewedBy,
-        reviewedAt: rec.reviewedAt,
-        rightsBasis: rec.rightsBasis,
-        approvedContentSha256: rec.contentSha256,
-      };
-    }
-    rec.contentSha256 = newHash;
-    rec.editorialReview = 'pending-human-signoff';
-    rec.rightsReview = 'pending-human-signoff';
-    rec.reviewedBy = null;
-    rec.reviewedAt = null;
-    rec.reviewOrigin = 'AI-Assisted Review (M4.1 P0-04 Zero-Template Semantic Quiz Revision — Pending Human Sign-Off)';
-    ch.editorialStatus = 'pending-originality-review';
-    ch.reviewedBy = null;
-    ch.reviewedAt = null;
+  if (entry.contentSha256 !== newHash) {
+    entry.previousHumanApproval = {
+      status: entry.status || 'approved',
+      editorialReview: entry.editorialReview,
+      rightsReview: entry.rightsReview,
+      reviewer: entry.reviewer,
+      reviewedAt: entry.reviewedAt,
+      contentSha256: entry.contentSha256,
+      rightsBasis: entry.rightsBasis,
+    };
+    entry.contentSha256 = newHash;
+    entry.status = 'pending-human-signoff';
+    entry.editorialReview = 'pending-human-signoff';
+    entry.rightsReview = 'pending-human-signoff';
+    entry.reviewer = null;
+    entry.reviewedAt = null;
+    entry.aiAssistedReviewNote = 'M4.2 P0-04 AI-Assisted Semantic Revision (zero truncation, zero fixed templates); requires human re-sign-off.';
     newlyPendingCount++;
-    newlyPendingIds.push(rec.id);
-  } else if (rec.editorialReview === 'approved' && rec.rightsReview === 'approved') {
+  } else if (entry.editorialReview === 'approved' && entry.rightsReview === 'approved') {
     unchangedApprovedCount++;
   }
 }
+audit.m4_2_quiz_governance_updated_at = new Date().toISOString();
+fs.writeFileSync(path.join(rootDir, 'CONTENT_RIGHTS_AUDIT.json'), JSON.stringify(audit, null, 2) + '\n', 'utf8');
 
-fs.writeFileSync(path.join(pubDir, 'svChapters.json'), `${JSON.stringify(sv, null, 2)}\n`, 'utf8');
-fs.writeFileSync(path.join(pubDir, 'uvmChapters.json'), `${JSON.stringify(uvm, null, 2)}\n`, 'utf8');
-fs.writeFileSync(path.join(rootDir, 'CONTENT_RIGHTS_AUDIT.json'), `${JSON.stringify(audit, null, 2)}\n`, 'utf8');
-
-const afterFlat = flatten([['foundation', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
-const afterMetrics = computeM4QuizMetrics(afterFlat.items, afterFlat.chapters);
-const templateCheck = detectTemplateLeakage(afterFlat.items);
-
-// Update reports
+// Generate QUIZ_REVISION_DIFF_REPORT.md
 const diffLines = [
-  '# M4.1 P0-04 Quiz Semantic Revision Diff Report (Zero-Template, AI-Assisted Review)',
+  '# M4.2 P0-04 Quiz Semantic Revision Diff Report (Zero Truncation, Zero Templates)',
   '',
-  `- **Total Revised Questions**: ${revisions.length}`,
-  `- **Modified Chapters**: ${modifiedChapterIds.size}`,
-  `- **Template Leakage Suspicious Suffixes**: ${templateCheck.suspiciousCount} (PASS=${templateCheck.passed})`,
-  `- **Preserved Human Approvals**: ${unchangedApprovedCount} / ${audit.records.length}`,
-  `- **Audited Chapters Marked \`pending-human-signoff\`**: ${newlyPendingCount}`,
+  `- **Generated**: ${new Date().toISOString()}`,
+  `- **Policy**: Zero automatic comma/parenthesis/length truncation; zero fixed distractor suffix templates. Technical precision always supersedes length heuristics.`,
+  `- **Before (c7d27231 clean baseline)**: Unique Longest = ${beforeMetrics.uniqueLongestRate}%, Expected Guess = ${beforeMetrics.expectedLongestGuessAccuracy}%, 100%-Longest Chapters = ${beforeMetrics.allLongestChaptersCount}`,
+  `- **After (M4.2 P0-04)**: Unique Longest = ${afterMetrics.uniqueLongestRate}%, Expected Guess = ${afterMetrics.expectedLongestGuessAccuracy}%, 100%-Longest Chapters = ${afterMetrics.allLongestChaptersCount}`,
+  `- **Template Leakage**: ${leakageReport.suspiciousCount} (PASSED)`,
+  `- **Semantic/Formatting Integrity Issues (Unbalanced Parens / Backticks / Truncation)**: ${semanticReport.issueCount} (PASSED)`,
+  `- **Hand-Crafted Revised Questions**: ${revisions.length} across ${modifiedChapterIds.size} chapters`,
+  `- **Rights Governance**: ${unchangedApprovedCount} unchanged chapters retain original human approval; ${newlyPendingCount} modified audited chapters marked \`pending-human-signoff\` (0 stale hashes, never auto-approved).`,
+  '',
+  '## Per-Question Before / After Diff',
   '',
 ];
-revisions.forEach((r, i) => {
-  diffLines.push(`### ${i + 1}. \`${r.chapterId}\` Q${r.questionIndex + 1} (${r.course.toUpperCase()})`);
+for (const r of revisions) {
+  diffLines.push(`### ${r.chapterId} — Q${r.questionIndex + 1} (${r.course.toUpperCase()})`);
   diffLines.push(`- **Question**: ${r.question}`);
-  diffLines.push(`- **Before**: ${r.originalOptions.map((o, idx) => `[${idx}${idx === r.correctAnswer ? '*' : ''}] ${o}`).join(' | ')}`);
-  diffLines.push(`- **After**: ${r.revisedOptions.map((o, idx) => `[${idx}${idx === r.correctAnswer ? '*' : ''}] ${o}`).join(' | ')}`);
+  diffLines.push(`- **Correct Index**: ${r.correctAnswer}`);
+  diffLines.push(`- **Original Options**: ${JSON.stringify(r.originalOptions)}`);
+  diffLines.push(`- **Revised Options**: ${JSON.stringify(r.revisedOptions)}`);
+  diffLines.push(`- **Explanation**: ${r.explanation}`);
+  diffLines.push(`- **Revision Reason**: ${r.reason}`);
+  diffLines.push(`- **Review Status**: \`pending-human-signoff\` (AI-Assisted Review)`);
   diffLines.push('');
-});
-fs.writeFileSync(path.join(rootDir, 'QUIZ_REVISION_DIFF_REPORT.md'), `${diffLines.join('\n')}\n`, 'utf8');
+}
+fs.writeFileSync(path.join(rootDir, 'QUIZ_REVISION_DIFF_REPORT.md'), diffLines.join('\n') + '\n', 'utf8');
 
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const rowsHtml = revisions.map(r => `<tr><td><code>${esc(r.chapterId)}</code> Q${r.questionIndex + 1}</td><td>${esc(r.question)}</td><td><ol start="0">${r.originalOptions.map((o, i) => `<li>${i === r.correctAnswer ? '<strong>[ANS]</strong> ' : ''}${esc(o)}</li>`).join('')}</ol></td><td><ol start="0">${r.revisedOptions.map((o, i) => `<li>${i === r.correctAnswer ? '<strong>[ANS]</strong> ' : ''}${esc(o)}</li>`).join('')}</ol></td><td>${esc(r.explanation)}</td><td>AI-Assisted · pending-human-signoff</td></tr>`).join('\n');
-fs.writeFileSync(path.join(rootDir, 'CONTENT_REVIEW_DASHBOARD.html'), `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"/><title>M4.1 P0-04 Zero-Template Quiz Review Dashboard</title><style>body{font-family:system-ui,sans-serif;margin:20px;background:#0f172a;color:#e2e8f0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #334155;padding:8px;vertical-align:top}th{background:#1e293b}</style></head><body><h1>M4.1 P0-04 Zero-Template Semantic Quiz Review Dashboard</h1><p>Unique Longest: ${beforeMetrics.uniqueLongestRate}% &rarr; ${afterMetrics.uniqueLongestRate}% | Expected Guess: ${beforeMetrics.expectedLongestGuessAccuracy}% &rarr; ${afterMetrics.expectedLongestGuessAccuracy}% | All-Longest Chapters: ${beforeMetrics.allLongestChaptersCount} &rarr; ${afterMetrics.allLongestChaptersCount} | Template Leakage: ${templateCheck.suspiciousCount}</p><table><thead><tr><th>Chapter/Q</th><th>Question</th><th>Original Options</th><th>Revised Options</th><th>Explanation</th><th>Status</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`, 'utf8');
+// Generate offline CONTENT_REVIEW_DASHBOARD.html
+const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const rowsHtml = revisions.map(r => `
+  <tr>
+    <td><strong>${escapeHtml(r.chapterId)}</strong><br/>Q${r.questionIndex + 1}</td>
+    <td>${escapeHtml(r.question)}</td>
+    <td><ol>${r.originalOptions.map((o, i) => `<li${i === r.correctAnswer ? ' style="font-weight:bold;color:#059669"' : ''}>${escapeHtml(o)}</li>`).join('')}</ol></td>
+    <td><ol>${r.revisedOptions.map((o, i) => `<li${i === r.correctAnswer ? ' style="font-weight:bold;color:#059669"' : ''}>${escapeHtml(o)}</li>`).join('')}</ol></td>
+    <td>${escapeHtml(r.explanation)}</td>
+    <td><span class="badge">pending-human-signoff</span><br/><small>AI-Assisted Review (Zero Truncation)</small></td>
+  </tr>
+`).join('');
+const html = `<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<title>M4.2 P0-04 Offline Human Content Review Dashboard</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+  h1 { color: #38bdf8; }
+  .summary { background: #1e293b; padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #334155; padding: 8px; vertical-align: top; text-align: left; }
+  th { background: #1e293b; color: #94a3b8; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #f59e0b; color: #0f172a; font-weight: 700; font-size: 11px; }
+</style>
+</head>
+<body>
+  <h1>M4.2 P0-04 Offline Human Content Review Dashboard</h1>
+  <div class="summary">
+    <p><strong>Policy:</strong> Zero auto-truncation, zero fixed distractor templates. All 630 previously auto-truncated answers restored to technically complete originals; ${revisions.length} hand-crafted semantic revisions across ${modifiedChapterIds.size} chapters await human re-sign-off.</p>
+    <p><strong>Quality &amp; Integrity:</strong> Template Leakage = ${leakageReport.suspiciousCount} | Semantic/Formatting Issues = ${semanticReport.issueCount} | Unique Longest = ${afterMetrics.uniqueLongestRate}% | Expected Guess = ${afterMetrics.expectedLongestGuessAccuracy}%</p>
+    <p><strong>Rights Governance:</strong> ${unchangedApprovedCount} unchanged chapters retain human approval | ${newlyPendingCount} modified chapters marked <code>pending-human-signoff</code> | 0 stale hashes.</p>
+  </div>
+  <table>
+    <thead><tr><th>Chapter / Q</th><th>Question</th><th>Original Options</th><th>Revised Options</th><th>Explanation</th><th>Status</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+fs.writeFileSync(path.join(rootDir, 'CONTENT_REVIEW_DASHBOARD.html'), html, 'utf8');
 
 console.log(JSON.stringify({
   before: {
@@ -386,7 +307,8 @@ console.log(JSON.stringify({
     answerHintLeakage: afterMetrics.answerHintLeakage,
     explanationCompletenessRate: afterMetrics.explanationCompletenessRate,
   },
-  templateLeakage: templateCheck,
+  templateLeakage: leakageReport,
+  semanticIntegrity: semanticReport,
   revisedQuestions: revisions.length,
   modifiedChapters: modifiedChapterIds.size,
   unchangedApprovedCount,

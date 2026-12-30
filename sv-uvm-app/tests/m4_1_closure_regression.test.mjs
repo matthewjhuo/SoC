@@ -52,10 +52,26 @@ assert.ok(noFinal.assessmentLevel.level < 5, 'Incomplete Final Assessment (PENDI
 assert.equal(noFinal.dimensions.find(d => d.id === 'functional-coverage').status, 'Not Assessed', 'Functional Coverage MUST stay Not Assessed');
 
 // Single FIFO project MUST NOT turn 9 dimensions into 85!
+const validFifoEvidence = {
+  projectId: 'sync-fifo-v1',
+  status: 'completed',
+  creditGranted: true,
+  competencyVerified: true,
+  score: 90,
+  provenance: 'Local Simulation Verified',
+  assessmentMode: 'rtl-challenge',
+  runId: 'run-m41-fifo-1',
+  executionTimestamp: new Date().toISOString(),
+  submittedRtlHash: 'a'.repeat(64),
+  submittedTbHash: 'b'.repeat(64),
+  executedRtlHash: 'a'.repeat(64),
+  executedTbHash: 'b'.repeat(64),
+  graderVersion: '3.2.1',
+  simulatorVersion: 'Icarus Verilog 12.0',
+  verificationStatus: 'PASS',
+};
 const singleFifo = computeFourteenDimensionCompetency({
-  projectEvidence: {
-    'sync-fifo-v1': { status: 'completed', creditGranted: true, score: 90, provenance: 'Local Simulation Verified', assessmentMode: 'rtl-challenge' },
-  },
+  projectEvidence: { 'sync-fifo-v1': validFifoEvidence },
 });
 assert.equal(singleFifo.assessmentLevel.level, 3);
 assert.equal(singleFifo.assessedCount, 1, `Single RTL FIFO project should only assess rtl-design, got ${singleFifo.assessedCount}`);

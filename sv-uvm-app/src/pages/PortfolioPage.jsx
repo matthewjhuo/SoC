@@ -3,11 +3,35 @@
 // Verified Projects, and User-Initiated Local Export (Markdown, JSON, Offline HTML, PDF Print).
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Printer, ShieldCheck, Award } from 'lucide-react';
+import { Download, Printer, ShieldCheck, Award, Play } from 'lucide-react';
 import { readCombinedLearningState, saveFinalAssessmentRecord } from '../utils/learningProfileStorage.js';
 import { computeFourteenDimensionCompetency } from '../utils/competencyMatrix14.js';
 import { FINAL_ASSESSMENT_DUT, evaluateFinalAssessmentRubric } from '../data/finalAssessment.js';
 import { buildPortfolioPayload, exportPortfolioMarkdown, exportPortfolioHtml } from '../utils/portfolioExporter.js';
+import { evaluateCreditEligibility } from '../utils/dvCompetencyRubric.js';
+
+const FINAL_ASSESSMENT_STARTER_TB = `// Final Assessment Starter Testbench (tb_credit_arbiter.sv)
+\`timescale 1ns/1ps
+module tb_credit_arbiter;
+  logic       clk = 0, rst_n = 0;
+  logic [1:0] req = 2'b00, refill = 2'b00, gnt;
+  logic [3:0] credit0, credit1;
+
+  always #5 clk = ~clk;
+
+  credit_arbiter dut (
+    .clk(clk), .rst_n(rst_n), .req(req), .refill(refill),
+    .gnt(gnt), .credit0(credit0), .credit1(credit1)
+  );
+
+  initial begin
+    // TODO: Implement independent checkers for reset, saturation, round-robin,
+    //       simultaneous grant+refill, and credit exhaustion.
+    $display("CHECKER_FAIL: Starter testbench incomplete");
+    $fatal(1);
+  end
+endmodule
+`;
 
 export default function PortfolioPage() {
   const [state, setState] = useState(() => readCombinedLearningState());
@@ -15,7 +39,8 @@ export default function PortfolioPage() {
   const [reflection, setReflection] = useState('');
   const [anonymize, setAnonymize] = useState(false);
   const [vplanDraft, setVplanDraft] = useState(() => state.finalAssessment?.vplanText || '');
-  const [tbDraft, setTbDraft] = useState(() => state.finalAssessment?.tbNotes || '');
+  const [tbSource, setTbSource] = useState(() => state.finalAssessment?.tbSource || FINAL_ASSESSMENT_STARTER_TB);
+  const [faRunning, setFaRunning] = useState(false);
   const [faMessage, setFaMessage] = useState('');
 
   const projectEntries = Object.entries(state.projectEvidence || {});
@@ -27,16 +52,99 @@ export default function PortfolioPage() {
     [state.finalAssessment]
   );
 
-  const handleSubmitFinalDeliverables = () => {
+  // M4.2 P0-08: Real SV Testbench compilation, Golden DUT simulation & Mutation Testing via Local Runner
+  const handleRunFinalAssessmentSim = async () => {
+    setFaRunning(true);
+    setFaMessage('正在透過本機模擬器編譯並執行 Final Assessment Golden DUT + 4 Mutants...');
+    try {
+      const resp = await fetch('http://127.0.0.1:4177/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: FINAL_ASSESSMENT_DUT.id,
+          assessmentMode: 'verification-challenge',
+          mode: 'run',
+          simulator: 'iverilog',
+          files: { 'tb_credit_arbiter.sv': tbSource },
+          topModule: 'tb_credit_arbiter',
+        }),
+      });
+      const result = await resp.json();
+      const eligibility = evaluateCreditEligibility(result, { assessmentMode: 'verification-challenge' });
+      const mutScore = result.mutationReport?.mutationScore ?? null;
+      const simQualified = Boolean(
+        eligibility.creditGranted &&
+        result.verificationStatus === 'PASS' &&
+        result.mutationReport?.executionCompleteness === 100 &&
+        typeof mutScore === 'number' &&
+        mutScore >= 75
+      );
+      const res = saveFinalAssessmentRecord(undefined, {
+        dutId: FINAL_ASSESSMENT_DUT.id,
+        startedAt: state.finalAssessment?.startedAt || new Date().toISOString(),
+        submittedAt: new Date().toISOString(),
+        vplanText: vplanDraft,
+        tbSource,
+        simulationEvidence: {
+          runId: result.runId || null,
+          submittedTbHash: result.submittedTbHash || null,
+          executedRtlHash: result.executedRtlHash || null,
+          executedTbHash: result.executedTbHash || null,
+          graderVersion: result.graderVersion || null,
+          simulator: result.simulator || null,
+          simulatorVersion: result.simulatorVersion || null,
+          verificationStatus: result.verificationStatus || 'FAIL',
+          creditGranted: eligibility.creditGranted,
+          mutationReport: result.mutationReport || null,
+          timestamp: result.timestamp || new Date().toISOString(),
+        },
+        deliverables: {
+          verificationPlan: vplanDraft.trim().length >= 20,
+          // P0-08 RED LINE: testbench deliverable ONLY true after verified real simulation + mutation PASS!
+          testbench: simQualified,
+          verificationReport: Boolean(reflection.trim().length >= 10),
+        },
+        rubricEvidence: {
+          'stimulus-quality': simQualified ? { score: mutScore } : { score: 0 },
+          'scoreboard-ref-model': simQualified ? { score: mutScore } : { score: 0 },
+          'assertion-checker': simQualified ? { score: mutScore } : { score: 0 },
+          'debugging': simQualified ? { score: mutScore } : { score: 0 },
+          'coverage-analysis': { toolSupported: false },
+        },
+        provenance: simQualified ? 'Local Simulation Verified' : 'Self-Reported',
+        creditGranted: simQualified,
+        qualified: simQualified,
+        humanReviewCompleted: false,
+        reviewStatus: 'PENDING_REVIEW',
+      });
+      if (res.saved) {
+        setState(readCombinedLearningState());
+        setFaMessage(
+          simQualified
+            ? `✓ Final Assessment 實測通過（Mutation Score=${mutScore}%，Run=${result.runId?.slice(0, 8)}）；人工審查項目維持 PENDING_REVIEW。`
+            : `⚠ 模擬未達獨立驗收標準（狀態=${result.verificationStatus}，原因=${eligibility.reason}）；Testbench 交付物維持未完成。`
+        );
+      }
+    } catch {
+      setFaMessage('⚠ 無法連線本機模擬器（127.0.0.1:4177）。文字草稿無法替代真實模擬證據，請啟動 Local Runner 後再驗證。');
+    } finally {
+      setFaRunning(false);
+    }
+  };
+
+  const handleSaveDraftDeliverables = () => {
+    const prevSim = state.finalAssessment?.simulationEvidence || null;
+    const prevSimQualified = Boolean(state.finalAssessment?.deliverables?.testbench && prevSim?.creditGranted === true);
     const res = saveFinalAssessmentRecord(undefined, {
       dutId: FINAL_ASSESSMENT_DUT.id,
       startedAt: state.finalAssessment?.startedAt || new Date().toISOString(),
       submittedAt: new Date().toISOString(),
       vplanText: vplanDraft,
-      tbNotes: tbDraft,
+      tbSource,
       deliverables: {
         verificationPlan: vplanDraft.trim().length >= 20,
-        testbench: tbDraft.trim().length >= 20,
+        // P0-08 RED LINE: Saving text drafts NEVER marks testbench as completed!
+        testbench: prevSimQualified,
         verificationReport: Boolean(reflection.trim().length >= 10),
       },
       rubricEvidence: {
@@ -48,7 +156,7 @@ export default function PortfolioPage() {
     });
     if (res.saved) {
       setState(readCombinedLearningState());
-      setFaMessage('✓ 已提交最終評量交付物至本機檔案（人工評分項目維持 PENDING_REVIEW，絕不自動給滿分）。');
+      setFaMessage('✓ 已保存 Verification Plan 與 Testbench 草稿（需實際執行本機模擬並通過 Mutation Testing 方可取得 Testbench 證據；人工項維持 PENDING_REVIEW）。');
     }
   };
 
@@ -171,20 +279,23 @@ export default function PortfolioPage() {
         </ul>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px', marginBottom: '10px' }}>
           <label style={{ fontSize: '0.78rem' }}>
-            Verification Plan 提交內容：
-            <textarea rows={2} value={vplanDraft} onChange={e => setVplanDraft(e.target.value)} placeholder="列出功能點、邊界條件、Assertion 與 Regression 策略..." style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
+            Verification Plan 編輯器（人工審查材料，不可替代模擬證據）：
+            <textarea rows={5} value={vplanDraft} onChange={e => setVplanDraft(e.target.value)} placeholder="列出功能點、邊界條件、Assertion 與 Regression 策略..." style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
           </label>
           <label style={{ fontSize: '0.78rem' }}>
-            Testbench &amp; Scoreboard 架構說明：
-            <textarea rows={2} value={tbDraft} onChange={e => setTbDraft(e.target.value)} placeholder="說明參考模型、仲裁信用額度檢查器與錯誤注入結果..." style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
+            SystemVerilog Testbench 原始碼編輯器（`tb_credit_arbiter.sv`）：
+            <textarea rows={5} value={tbSource} onChange={e => setTbSource(e.target.value)} style={{ width: '100%', padding: '6px', marginTop: '4px', borderRadius: '6px', fontFamily: 'monospace', fontSize: '0.74rem', background: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }} />
           </label>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
-          <button type="button" className="btn btn-primary" style={{ fontSize: '0.78rem' }} onClick={handleSubmitFinalDeliverables}>
-            提交最終評量交付物（進入 PENDING_REVIEW）
+          <button type="button" className="btn btn-primary" disabled={faRunning} style={{ fontSize: '0.78rem' }} onClick={handleRunFinalAssessmentSim}>
+            <Play size={13} /> {faRunning ? '執行模擬與 Mutation Testing 中...' : '編譯並執行 Final Assessment 模擬 + Mutation Testing'}
+          </button>
+          <button type="button" className="btn btn-secondary" style={{ fontSize: '0.78rem' }} onClick={handleSaveDraftDeliverables}>
+            僅保存草稿（不授予模擬證據）
           </button>
           <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)' }}>
-            審查狀態：<strong>{state.finalAssessment?.reviewStatus || 'NOT_STARTED'}</strong>
+            審查狀態：<strong>{state.finalAssessment?.reviewStatus || 'NOT_STARTED'}</strong> · Testbench 實測證據：<strong>{state.finalAssessment?.deliverables?.testbench ? 'VERIFIED' : 'NOT_VERIFIED'}</strong>
           </span>
         </div>
         {faMessage && <div style={{ fontSize: '0.8rem', color: 'var(--color-accent-green)', marginBottom: '8px' }}>{faMessage}</div>}

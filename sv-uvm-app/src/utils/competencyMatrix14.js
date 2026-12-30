@@ -44,30 +44,76 @@ export const FOURTEEN_COMPETENCY_DIMENSIONS = Object.freeze([
 ]);
 
 const KNOWN_PROJECT_IDS = new Set(VERIFICATION_PROJECTS.map(p => p.id));
+const SIM_ASSESSMENT_MODES = new Set(['rtl-challenge', 'verification-challenge']);
+const SHA256_RE = /^[0-9a-f]{64}$/i;
+
+export const STORAGE_INTEGRITY_DISCLAIMER =
+  'Browser LocalStorage 僅供本機學習紀錄保存，不構成防竄改或第三方認證之正式工程證據。';
 
 /**
- * Strict fail-closed validator for a credited independent project record (P0-01 & P0-02).
+ * Strict fail-closed validator for a credited independent project record (M4.2 P0-02).
+ * Rejects minimal payloads, missing mandatory hashes/versions/runId/timestamp, future timestamps,
+ * unknown modes, stale/revoked/contradictory evidence.
  */
 export function isVerifiedCreditedProject(projectId, record, options = {}) {
   if (!projectId || !KNOWN_PROJECT_IDS.has(projectId)) return false;
   if (!record || typeof record !== 'object') return false;
+  if (record.projectId && record.projectId !== projectId) return false;
   if (record.status !== 'completed') return false;
   if (record.creditGranted !== true) return false;
-  if (record.competencyVerified === false) return false;
+  if (record.competencyVerified !== true) return false;
   if (record.revoked === true || record.stale === true) return false;
+  if (record.compiled === false || record.executionPassed === false || record.assessmentPassed === false) return false;
+
   const prov = record.provenance || record.evidenceProvenance;
   if (!VERIFIED_INDEPENDENT_PROVENANCE.has(prov)) return false;
+
   if (typeof record.score !== 'number' || !Number.isFinite(record.score) || record.score < 0 || record.score > 100) {
     return false;
   }
+
   const maxAgeDays = options.maxAgeDays ?? 365;
-  const ts = record.verifiedAt || record.completedAt || record.timestamp;
-  if (ts) {
-    const tsMs = Date.parse(ts);
-    const nowMs = options.nowMs ?? Date.now();
-    if (!Number.isFinite(tsMs) || (nowMs - tsMs) / (1000 * 60 * 60 * 24) > maxAgeDays) {
-      return false;
-    }
+  const nowMs = options.nowMs ?? Date.now();
+  const FUTURE_SKEW_MS = 60 * 1000;
+
+  // Separate explicit specification for Instructor Reviewed (manual audit) vs Simulation Verified
+  if (prov === 'Instructor Reviewed') {
+    if (!record.reviewId || typeof record.reviewId !== 'string') return false;
+    if (!record.reviewer || typeof record.reviewer !== 'string') return false;
+    const revTs = record.reviewedAt || record.verifiedAt;
+    if (!revTs || typeof revTs !== 'string') return false;
+    const revMs = Date.parse(revTs);
+    if (!Number.isFinite(revMs) || revMs > nowMs + FUTURE_SKEW_MS) return false;
+    if ((nowMs - revMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false;
+    return true;
+  }
+
+  // Formal simulation evidence mandatory fields (M4.2 P0-02)
+  if (!SIM_ASSESSMENT_MODES.has(record.assessmentMode)) return false;
+  if (typeof record.runId !== 'string' || !record.runId.trim()) return false;
+  if (record.verificationStatus !== 'PASS') return false;
+  if (typeof record.graderVersion !== 'string' || !record.graderVersion.trim()) return false;
+  if (typeof record.simulatorVersion !== 'string' || !record.simulatorVersion.trim()) return false;
+
+  const ts = record.executionTimestamp || record.verifiedAt || record.completedAt || record.timestamp;
+  if (!ts || typeof ts !== 'string') return false;
+  const tsMs = Date.parse(ts);
+  if (!Number.isFinite(tsMs)) return false;
+  if (tsMs > nowMs + FUTURE_SKEW_MS) return false; // Reject future timestamp
+  if ((nowMs - tsMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false; // Reject stale evidence
+
+  // Submitted and executed source hashes must be valid SHA-256 digests
+  const subRtl = record.submittedRtlHash;
+  const subTb = record.submittedTbHash;
+  const exeRtl = record.executedRtlHash;
+  const exeTb = record.executedTbHash;
+  if (!SHA256_RE.test(String(subRtl || '')) || !SHA256_RE.test(String(subTb || ''))) return false;
+  if (!SHA256_RE.test(String(exeRtl || '')) || !SHA256_RE.test(String(exeTb || ''))) return false;
+
+  // Contradiction checks
+  if (record.assessmentMode === 'verification-challenge') {
+    const mutScore = record.mutationScore ?? record.score;
+    if (typeof mutScore !== 'number' || !Number.isFinite(mutScore) || mutScore < 75) return false;
   }
   return true;
 }
@@ -96,8 +142,15 @@ export function computeFourteenDimensionCompetency(progress = {}, options = {}) 
     (Array.isArray(base8Array) ? base8Array : []).map(item => [item.dimension, item])
   );
 
+  const seenRunIds = new Set();
   const creditedProjects = Object.entries(progress.projectEvidence || {})
-    .filter(([id, rec]) => isVerifiedCreditedProject(id, rec, options))
+    .filter(([id, rec]) => {
+      if (!isVerifiedCreditedProject(id, rec, options)) return false;
+      const dedupeKey = rec.runId || rec.reviewId;
+      if (dedupeKey && seenRunIds.has(dedupeKey)) return false; // Reject duplicate evidence
+      if (dedupeKey) seenRunIds.add(dedupeKey);
+      return true;
+    })
     .map(([id, rec]) => ({ id, ...rec }));
   const creditedProjectIds = new Set(creditedProjects.map(p => p.id));
 

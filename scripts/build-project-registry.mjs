@@ -106,16 +106,38 @@ const extraSpecs = [
     dutPath: 'projects/mini_soc/dut.sv',
     tbPath: 'projects/mini_soc/tb_ref.sv',
     specSummary: [
-      '整合 Host BFM、soc_clk_rst_ctrl、soc_apb_bridge、Interconnect、SRAM、SysReg、Timer、IRQ、UART 與 SPI',
-      '驗證開機序列、SRAM 隨機完整性、UART/SPI/Timer 中斷路由與 W1C 清除、非法位址錯誤與重置恢復',
+      '整合 Host BFM、soc_clk_rst_ctrl、真正三態 APB4 Bridge FSM (IDLE->SETUP->ACCESS)、Interconnect、SRAM、Timer、IRQ、實體串列 UART 與 SPI 控制器',
+      '驗證 APB4 Wait States 穩定性、UART/SPI 串列回環與並發流量、Timer+UART+SPI 中斷路由與 W1C 碰撞、時脈閘控、PSLVERR 與重置恢復',
     ],
-    requiredScenarios: ['boot_id', 'sram_rd_ok', 'uart_rx', 'spi_rx', 'tmr_irq_asserted', 'unmapped_err', 'post_rst_ctrl'],
+    requiredScenarios: ['boot_id', 'apb_wait_stable', 'sram_rd_ok', 'uart_serial_rx', 'spi_serial_rx', 'concurrent_irq', 'clk_gate', 'unmapped_err', 'post_rst_ctrl'],
     mutants: [
-      { mutationId: 'SOC-M01', title: 'Boot ID Corrupted', severity: 'HIGH', description: 'Boot ID returns 0', find: "else if (paddr == 12'h104) rdata <= 32'h534F_4306;", replace: "else if (paddr == 12'h104) rdata <= 32'h0000_0000;" },
+      { mutationId: 'SOC-M01', title: 'Boot ID Corrupted', severity: 'HIGH', description: 'Boot ID returns 0', find: "else if (paddr == 12'h104) prdata = 32'h534F_4306;", replace: "else if (paddr == 12'h104) prdata = 32'h0000_0000;" },
       { mutationId: 'SOC-M02', title: 'IRQ Output Masked Out', severity: 'CRITICAL', description: 'irq_out stuck at 0', find: 'assign irq_out = |(irq_mask & irq_pend);', replace: "assign irq_out = 1'b0;" },
-      { mutationId: 'SOC-M03', title: 'IRQ W1C Broken', severity: 'HIGH', description: 'Writing 1 to pending ORs instead of clearing', find: "else if (paddr == 12'h304) irq_pend        <= irq_pend & ~wdata[7:0];", replace: "else if (paddr == 12'h304) irq_pend        <= irq_pend | wdata[7:0];" },
-      { mutationId: 'SOC-M04', title: 'Unmapped Err Suppressed', severity: 'HIGH', description: 'err stuck at 0', find: 'err <= req && !is_valid;', replace: "err <= 1'b0;" },
-      { mutationId: 'SOC-M05', title: 'Reset SysCtrl Corrupted', severity: 'HIGH', description: 'sys_ctrl resets to 0xDEADBEEF', find: "sys_ctrl      <= 32'h0;", replace: "sys_ctrl      <= 32'hDEAD_BEEF;" },
+      { mutationId: 'SOC-M03', title: 'IRQ W1C Broken', severity: 'HIGH', description: 'Writing 1 to pending ORs instead of clearing', find: 'irq_pend <= (irq_pend & ~w1c_clr) | hw_set;', replace: 'irq_pend <= irq_pend | w1c_clr | hw_set;' },
+      { mutationId: 'SOC-M04', title: 'Unmapped PSLVERR Suppressed', severity: 'HIGH', description: 'pslverr stuck at 0', find: 'assign pslverr = pready && !is_apb_valid;', replace: "assign pslverr = 1'b0;" },
+      { mutationId: 'SOC-M05', title: 'APB Skips SETUP Phase', severity: 'CRITICAL', description: 'APB bridge jumps IDLE->ACCESS skipping SETUP', find: 'st     <= APB_SETUP;', replace: 'st     <= APB_ACCESS;' },
+    ],
+  },
+  {
+    id: 'final-credit-arbiter-v1',
+    title: 'Independent Final Assessment — Credit-Based Arbiter',
+    titleZh: '獨立最終驗證評量 — Credit-Based Arbiter',
+    rtlFile: 'credit_arbiter.sv',
+    tbFile: 'tb_credit_arbiter.sv',
+    topModule: 'tb_credit_arbiter',
+    dutPath: 'projects/final_assessment/dut.sv',
+    tbPath: 'projects/final_assessment/tb_ref.sv',
+    starterTbPath: 'projects/final_assessment/tb_starter.sv',
+    specSummary: [
+      '2-Port Credit-Based Arbiter（MAX_CREDIT=4）：Reset 初始化 credit=4、gnt=00',
+      '雙埠同時請求採 Round-Robin 公平仲裁；refill 飽和於 MAX_CREDIT；同時 grant+refill 保持 credit 不變；credit==0 禁止授權',
+    ],
+    requiredScenarios: ['reset_credit', 'saturation', 'round_robin', 'sim_grant_refill', 'credit_exhaustion'],
+    mutants: [
+      { mutationId: 'FA-M01', title: 'Reset Credit Wrong', severity: 'HIGH', description: 'credit0 resets to 0 instead of MAX_CREDIT', find: 'credit0 <= MAX_CREDIT[3:0];', replace: "credit0 <= 4'd0;" },
+      { mutationId: 'FA-M02', title: 'Credit Saturation Broken', severity: 'HIGH', description: 'Refill overflows past MAX_CREDIT', find: 'if (credit0 < MAX_CREDIT[3:0]) credit0 <= credit0 + 4\'d1;', replace: 'credit0 <= credit0 + 4\'d1;' },
+      { mutationId: 'FA-M03', title: 'Round-Robin Priority Broken', severity: 'CRITICAL', description: 'Always grants port 0 when both eligible', find: "gnt = rr_ptr ? 2'b10 : 2'b01;", replace: "gnt = 2'b01;" },
+      { mutationId: 'FA-M04', title: 'Exhausted Port Still Granted', severity: 'CRITICAL', description: 'Port 0 eligible even when credit0==0', find: "assign elig[0] = req[0] && (credit0 > 4'd0);", replace: 'assign elig[0] = req[0];' },
     ],
   },
 ];
@@ -123,6 +145,11 @@ const extraSpecs = [
 const built = extraSpecs.map(s => {
   const goldenRtl = load(s.dutPath);
   const referenceGraderTb = load(s.tbPath);
+  const starterTb = s.starterTbPath
+    ? load(s.starterTbPath)
+    : `\`timescale 1ns/1ps\nmodule ${s.topModule};\n  // TODO: Implement independent verification testbench for ${s.id}\n  initial begin\n    $display("CHECKER_FAIL: Starter testbench incomplete");\n    $fatal(1);\n  end\nendmodule\n`;
+  const dutMod = s.rtlFile.replace(/\.sv$/, '');
+  const starterRtl = `\`timescale 1ns/1ps\nmodule ${dutMod}();\n  // TODO: Implement ${s.id} RTL\nendmodule\n`;
   const mutants = s.mutants.map(m => ({
     mutationId: m.mutationId,
     title: m.title,
@@ -134,6 +161,7 @@ const built = extraSpecs.map(s => {
     id: s.id,
     title: s.title,
     titleZh: s.titleZh,
+    rtlFile: s.rtlFile,
     rtlFilename: s.rtlFile,
     tbFilename: s.tbFile,
     topModule: s.topModule,
@@ -141,21 +169,27 @@ const built = extraSpecs.map(s => {
     requiredScenarios: s.requiredScenarios,
     coveragePlan: s.requiredScenarios.map((sc, i) => ({ id: `CP-${i + 1}`, scenario: sc, target: 'Verified via reference scoreboard & checker' })),
     goldenRtl,
+    starterRtl,
+    starterTb,
     referenceGraderTb,
     mutants,
     defaultFiles: {
       [s.rtlFile]: goldenRtl,
-      [s.tbFile]: referenceGraderTb,
+      [s.tbFile]: s.starterTbPath ? starterTb : referenceGraderTb,
     },
   };
 });
 
-const out = `// M4.1 P0-05 Unified 6-Project Playground Registry (FIFO + APB RegBank + UART + SPI + AXI4-Lite + Mini SoC)
+const CURRICULUM_EXTRA = built.filter(p => p.id !== 'final-credit-arbiter-v1');
+const FINAL_ASSESSMENT_PROJ = built.find(p => p.id === 'final-credit-arbiter-v1') || null;
+
+const out = `// M4.2 P0-05/07/08 Unified 6-Project Playground Registry + Independent Final Assessment DUT
 // Auto-generated by scripts/build-project-registry.mjs from projects/*/dut.sv & tb_ref.sv.
 import { FIFO_PLAYGROUND_PROJECT } from './fifoPlaygroundProject.js';
 import { FIFO_MUTANTS } from './fifoMutants.js';
 
-const EXTRA_PROJECTS = ${JSON.stringify(built, null, 2)};
+const EXTRA_PROJECTS = ${JSON.stringify(CURRICULUM_EXTRA, null, 2)};
+export const FINAL_ASSESSMENT_PLAYGROUND_PROJECT = Object.freeze(${JSON.stringify(FINAL_ASSESSMENT_PROJ, null, 2)});
 
 export const PLAYGROUND_PROJECT_REGISTRY = Object.freeze([
   {
@@ -168,9 +202,12 @@ export const PLAYGROUND_PROJECT_REGISTRY = Object.freeze([
 ]);
 
 export function getPlaygroundProjectById(projectId) {
+  if (projectId === 'final-credit-arbiter-v1' && FINAL_ASSESSMENT_PLAYGROUND_PROJECT) {
+    return FINAL_ASSESSMENT_PLAYGROUND_PROJECT;
+  }
   return PLAYGROUND_PROJECT_REGISTRY.find(p => p.id === projectId) || PLAYGROUND_PROJECT_REGISTRY[0];
 }
 `;
 
 fs.writeFileSync(path.join(rootDir, 'sv-uvm-app', 'src', 'data', 'playgroundProjectRegistry.js'), out, 'utf8');
-console.log(`Generated playgroundProjectRegistry.js with ${built.length + 1} projects.`);
+console.log(`Generated playgroundProjectRegistry.js with ${CURRICULUM_EXTRA.length + 1} curriculum projects + 1 Final Assessment DUT.`);

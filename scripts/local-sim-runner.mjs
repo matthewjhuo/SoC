@@ -394,22 +394,21 @@ export async function executeIsolatedSimulation(payload = {}) {
     const referenceGraderHash = hashTextCanonical(proj.referenceGraderTb);
     const defaultGoldenRtlHash = hashTextCanonical(proj.defaultFiles[rtlKey]);
     const defaultStarterTbHash = hashTextCanonical(proj.defaultFiles[tbKey]);
-    const submissionQualification = isFifo
-      ? qualifySubmission({
-          assessmentMode,
-          rtlCode: submittedRtl,
-          tbCode: submittedTb,
-          referenceSolutionLoaded: Boolean(payload.referenceSolutionLoaded),
-        })
-      : {
-          qualified: !payload.referenceSolutionLoaded && (
-            assessmentMode === 'rtl-challenge'
-              ? submittedRtlHash !== defaultGoldenRtlHash
-              : (assessmentMode === 'verification-challenge' ? submittedTbHash !== defaultStarterTbHash : false)
-          ),
-          status: !payload.referenceSolutionLoaded ? 'QUALIFIED' : 'REFERENCE_SOLUTION_NO_CREDIT',
-          reason: `Project ${proj.id} submission qualification checked.`,
-        };
+    const submissionQualification = qualifySubmission({
+      projectId: proj.id,
+      assessmentMode,
+      rtlCode: submittedRtl,
+      tbCode: submittedTb,
+      referenceSolutionLoaded: Boolean(payload.referenceSolutionLoaded),
+      ...(isFifo ? {} : {
+        goldenRtl: proj.defaultFiles[rtlKey],
+        starterRtl: proj.starterRtl || `// starter ${proj.id}`,
+        starterTb: proj.starterTb || proj.defaultFiles[tbKey],
+        refGraderTb: proj.referenceGraderTb,
+        dutModuleName: proj.rtlFile ? proj.rtlFile.replace(/\.sv$/, '') : null,
+        tbModuleName: proj.topModule || null,
+      }),
+    });
 
     if (!simVersion) {
       const { executionManifest, workspaceManifestHash } = buildExecutionManifest(files);
@@ -538,6 +537,8 @@ export async function executeIsolatedSimulation(payload = {}) {
         vcd: goldenRun.vcd,
         resourceUsage: goldenRun.resourceUsage,
         mutationReport,
+        score: cancelled ? null : (Number.isFinite(mutationReport.mutationScore) ? mutationReport.mutationScore : null),
+        normalizedScore: cancelled ? null : (Number.isFinite(mutationReport.normalizedScore) ? mutationReport.normalizedScore : null),
         grade: {
           verificationStatus: finalStatus,
           passed: !cancelled && mutationReport.passed,
@@ -633,7 +634,7 @@ export async function executeIsolatedSimulation(payload = {}) {
       testbenchHash: submittedTbHash,
       submittedRtlHash,
       submittedTbHash,
-      executedRtlHash: hashTextCanonical(effectiveFiles['sync_fifo.sv'] || submittedRtl),
+      executedRtlHash: hashTextCanonical(effectiveFiles[rtlKey] || submittedRtl),
       executedTbHash,
       referenceGraderHash: usedRefGrader ? referenceGraderHash : null,
       workspaceManifestHash,
@@ -651,6 +652,8 @@ export async function executeIsolatedSimulation(payload = {}) {
       cancelled,
       submissionQualification,
       dynamicEvidence,
+      score: (!cancelled && mode === 'run' && Number.isFinite(grade.score)) ? grade.score : null,
+      normalizedScore: (!cancelled && mode === 'run' && Number.isFinite(grade.score)) ? grade.score : null,
       isDefaultGoldenRtl: submittedRtlHash === defaultGoldenRtlHash,
       isDefaultStarterTb: submittedTbHash === defaultStarterTbHash,
       expectedResult: usedRefGrader

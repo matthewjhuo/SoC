@@ -58,11 +58,33 @@ const REF_TB_TOKENS = tokenizeHdl(CANON_REF_GRADER_TB_NORM);
  *   { qualified: boolean, status: 'QUALIFIED' | 'CREDIT_DENIED' | 'REVIEW_REQUIRED', code, similarity, reason }
  */
 export function qualifySubmission({
+  projectId = 'sync-fifo-v1',
   assessmentMode = 'demonstration',
   rtlCode = '',
   tbCode = '',
   referenceSolutionLoaded = false,
+  goldenRtl = null,
+  starterRtl = null,
+  starterTb = null,
+  refGraderTb = null,
+  dutModuleName = null,
+  tbModuleName = null,
 } = {}) {
+  const isDefaultFifo = !goldenRtl && !starterRtl && !starterTb && !refGraderTb && projectId === 'sync-fifo-v1';
+  const effGoldenRtl = isDefaultFifo ? FIFO_GOLDEN_RTL : String(goldenRtl ?? '');
+  const effStarterRtl = isDefaultFifo ? FIFO_STARTER_RTL : String(starterRtl ?? '');
+  const effStarterTb = isDefaultFifo ? FIFO_STARTER_TB : String(starterTb ?? '');
+  const effRefGraderTb = isDefaultFifo ? FIFO_REFERENCE_GRADER_TB : String(refGraderTb ?? '');
+  const effDutMod = dutModuleName || (isDefaultFifo ? 'sync_fifo' : null);
+  const effTbMod = tbModuleName || (isDefaultFifo ? 'tb_sync_fifo' : null);
+
+  const canonGoldenRtl = isDefaultFifo ? CANON_GOLDEN_RTL : canonicalizeHdlSource(effGoldenRtl);
+  const canonStarterRtl = isDefaultFifo ? CANON_STARTER_RTL : canonicalizeHdlSource(effStarterRtl);
+  const canonStarterTb = isDefaultFifo ? CANON_STARTER_TB : canonicalizeHdlSource(effStarterTb);
+  const canonRefTbNorm = isDefaultFifo ? CANON_REF_GRADER_TB_NORM : canonicalizeHdlSource(effRefGraderTb, { normalizeModuleName: true });
+  const goldenRtlTokens = isDefaultFifo ? GOLDEN_RTL_TOKENS : tokenizeHdl(canonGoldenRtl);
+  const refTbTokens = isDefaultFifo ? REF_TB_TOKENS : tokenizeHdl(canonRefTbNorm);
+
   if (referenceSolutionLoaded) {
     return {
       qualified: false,
@@ -85,17 +107,18 @@ export function qualifySubmission({
 
   if (assessmentMode === 'rtl-challenge') {
     const rawRtl = String(rtlCode ?? '');
-    if (!rawRtl.trim() || !/\bmodule\s+sync_fifo\b/.test(rawRtl)) {
+    const dutModRe = effDutMod ? new RegExp(`\\bmodule\\s+${effDutMod}\\b`) : /\bmodule\s+[A-Za-z_][A-Za-z0-9_]*/;
+    if (!rawRtl.trim() || !dutModRe.test(rawRtl)) {
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
         code: 'MISSING_DELIVERABLES',
         similarity: 0,
-        reason: 'Missing required assignment deliverable: module sync_fifo in sync_fifo.sv.',
+        reason: `Missing required assignment deliverable: module ${effDutMod || '<dut>'} for project ${projectId}.`,
       };
     }
     const canonRtl = canonicalizeHdlSource(rawRtl);
-    if (canonRtl === CANON_STARTER_RTL) {
+    if (canonStarterRtl && canonRtl === canonStarterRtl) {
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
@@ -104,8 +127,8 @@ export function qualifySubmission({
         reason: 'Submitted RTL matches unmodified incomplete Starter RTL skeleton.',
       };
     }
-    if (canonRtl === CANON_GOLDEN_RTL) {
-      const exactRaw = rawRtl.replace(/\r\n/g, '\n') === FIFO_GOLDEN_RTL.replace(/\r\n/g, '\n');
+    if (canonGoldenRtl && canonRtl === canonGoldenRtl) {
+      const exactRaw = rawRtl.replace(/\r\n/g, '\n') === effGoldenRtl.replace(/\r\n/g, '\n');
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
@@ -116,7 +139,7 @@ export function qualifySubmission({
           : 'Comment-only or whitespace-only modification of Golden Reference RTL cannot earn independent Project Credit.',
       };
     }
-    const sim = jaccardSimilarity(tokenizeHdl(canonRtl), GOLDEN_RTL_TOKENS);
+    const sim = canonGoldenRtl ? jaccardSimilarity(tokenizeHdl(canonRtl), goldenRtlTokens) : 0;
     if (sim >= 0.92) {
       return {
         qualified: false,
@@ -137,17 +160,18 @@ export function qualifySubmission({
 
   if (assessmentMode === 'verification-challenge') {
     const rawTb = String(tbCode ?? '');
-    if (!rawTb.trim() || !/\bmodule\s+tb_sync_fifo\b/.test(rawTb)) {
+    const tbModRe = effTbMod ? new RegExp(`\\bmodule\\s+${effTbMod}\\b`) : /\bmodule\s+[A-Za-z_][A-Za-z0-9_]*/;
+    if (!rawTb.trim() || !tbModRe.test(rawTb)) {
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
         code: 'MISSING_DELIVERABLES',
         similarity: 0,
-        reason: 'Missing required assignment deliverable: module tb_sync_fifo in tb_sync_fifo.sv.',
+        reason: `Missing required assignment deliverable: module ${effTbMod || '<tb>'} for project ${projectId}.`,
       };
     }
     const canonTb = canonicalizeHdlSource(rawTb);
-    if (canonTb === CANON_STARTER_TB) {
+    if (canonStarterTb && canonTb === canonStarterTb) {
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
@@ -157,7 +181,7 @@ export function qualifySubmission({
       };
     }
     const canonTbNorm = canonicalizeHdlSource(rawTb, { normalizeModuleName: true });
-    if (canonTbNorm === CANON_REF_GRADER_TB_NORM) {
+    if (canonRefTbNorm && canonTbNorm === canonRefTbNorm) {
       return {
         qualified: false,
         status: 'CREDIT_DENIED',
@@ -166,7 +190,7 @@ export function qualifySubmission({
         reason: 'Renamed or comment/whitespace-edited Reference Grader TB cannot earn independent Verification Challenge Credit.',
       };
     }
-    const sim = jaccardSimilarity(tokenizeHdl(canonTbNorm), REF_TB_TOKENS);
+    const sim = canonRefTbNorm ? jaccardSimilarity(tokenizeHdl(canonTbNorm), refTbTokens) : 0;
     if (sim >= 0.92) {
       return {
         qualified: false,

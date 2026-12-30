@@ -34,7 +34,24 @@ for (const d of emptyComp.dimensions) {
 // Single project (sync-fifo-v1) => MUST NOT grant AMBA Protocol / UVM Architecture / SoC Integration!
 const singleProjComp = computeFourteenDimensionCompetency({
   projectEvidence: {
-    'sync-fifo-v1': { status: 'completed', creditGranted: true, score: 92, provenance: 'Local Simulation Verified' },
+    'sync-fifo-v1': {
+      projectId: 'sync-fifo-v1',
+      status: 'completed',
+      creditGranted: true,
+      competencyVerified: true,
+      score: 92,
+      provenance: 'Local Simulation Verified',
+      assessmentMode: 'rtl-challenge',
+      runId: 'run-m47-fifo-1',
+      executionTimestamp: new Date().toISOString(),
+      submittedRtlHash: 'a'.repeat(64),
+      submittedTbHash: 'b'.repeat(64),
+      executedRtlHash: 'a'.repeat(64),
+      executedTbHash: 'b'.repeat(64),
+      graderVersion: '3.2.1',
+      simulatorVersion: 'Icarus Verilog 12.0',
+      verificationStatus: 'PASS',
+    },
   },
 });
 assert.equal(singleProjComp.assessmentLevel.level, 3);

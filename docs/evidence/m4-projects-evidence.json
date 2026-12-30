@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T00:35:59.322Z",
+  "generatedAt": "2026-12-30T01:01:30.300Z",
   "projectsVerified": 5,
   "allGoldenIcarusPass": true,
   "totalMutants": 25,
@@ -307,14 +307,14 @@
         },
         {
           "id": "SOC-M04",
-          "desc": "Unmapped address error suppressed",
+          "desc": "Unmapped address PSLVERR suppressed",
           "compiled": true,
           "detected": true,
           "status": "DETECTED"
         },
         {
           "id": "SOC-M05",
-          "desc": "Reset fails to clear sys_ctrl",
+          "desc": "APB bridge skips SETUP phase directly to ACCESS",
           "compiled": true,
           "detected": true,
           "status": "DETECTED"

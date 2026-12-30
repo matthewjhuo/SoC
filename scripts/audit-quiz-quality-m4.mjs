@@ -157,6 +157,40 @@ export function detectTemplateLeakage(items) {
   return { passed: suspicious.length === 0, suspiciousCount: suspicious.length, suspicious };
 }
 
+/**
+ * M4.2 P0-04: Semantic & Formatting Integrity Checker (zero auto-truncation artifacts).
+ */
+export function auditQuizSemanticIntegrity(items) {
+  const issues = [];
+  for (const item of items) {
+    const opts = Array.isArray(item.options) ? item.options : [];
+    for (let i = 0; i < opts.length; i++) {
+      const text = String(opts[i] || '');
+      const openFull = (text.match(/（/g) || []).length;
+      const closeFull = (text.match(/）/g) || []).length;
+      if (openFull !== closeFull) {
+        issues.push({ chapterId: item.chapterId, questionIndex: item.questionIndex, optionIndex: i, type: 'UNBALANCED_FULLWIDTH_PAREN', text });
+      }
+      // Strip valid Markdown triple/double/single code spans, then check if any stray unbalanced backticks remain
+      const cleaned = text
+        .replace(/```[^]*?```/g, '')
+        .replace(/``"`/g, '')
+        .replace(/``[^`]*`[^`]*``/g, '')
+        .replace(/``[^`]*``/g, '')
+        .replace(/`[^`]+`/g, '')
+        .replace(/`"(?:[^"]*`")?/g, '')
+        .replace(/`(?:uvm_\w+|define|include|ifdef|ifndef|endif|timescale|default_\w+)\b/g, '');
+      if (cleaned.includes('`')) {
+        issues.push({ chapterId: item.chapterId, questionIndex: item.questionIndex, optionIndex: i, type: 'UNBALANCED_BACKTICK', text });
+      }
+      if (/[（(、，：]\s*$/.test(text)) {
+        issues.push({ chapterId: item.chapterId, questionIndex: item.questionIndex, optionIndex: i, type: 'DANGLING_TRUNCATION', text });
+      }
+    }
+  }
+  return { passed: issues.length === 0, issueCount: issues.length, issues };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { items, chapters } = loadAllQuizzes();
   const chapterMetrics = computeM4QuizMetrics(items, chapters);
