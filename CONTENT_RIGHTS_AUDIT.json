@@ -796,7 +796,7 @@
     {
       "id": "sv-cv-98",
       "title": "Countones 限制四位元旗標",
-      "contentSha256": "a4ace2932503f1927040ee8df2751faf5be1097493cb3a2fb473f744b998ed54",
+      "contentSha256": "e4968f7461cdeaa9dccc838924d08732de2761f747fb044607440ccbf45e6aa4",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -912,7 +912,7 @@
     {
       "id": "sv-cv-105",
       "title": "Foreach 建構對角線為零的矩陣",
-      "contentSha256": "490a40134bc23a188f87b1fefae103a9a9838d9f7b87821cf81ae989fa4d8ea7",
+      "contentSha256": "a76b87e963eabb38f090881d00d735a691abd90af85f5b2f7b404f4e8db8b544",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1028,7 +1028,7 @@
     {
       "id": "sv-cv-127",
       "title": "巢狀執行緒等待所有工作收尾",
-      "contentSha256": "3ae535ce7491f974744afbb5622485b95fc1dab635f547340b04607f852c9b0e",
+      "contentSha256": "89cf7256f1eb626d80e374fc2f41080870e24b0fbcbab92a668438e2d8b86985",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -1249,7 +1249,7 @@
     {
       "id": "sv-cv-124",
       "title": "Default Clocking 等待兩個週期",
-      "contentSha256": "01c484f0dd2393bb9f12a725d8b3f423c984f7bfb3db6081e2130eca5f2388d9",
+      "contentSha256": "befd53f7a534ab92ffbf6261b0c9f455bf39107a4ddaf3c3111eb21e5cbcb9c0",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2040,7 +2040,7 @@
     {
       "id": "uvm-cv-104",
       "title": "Sequencer 仲裁模式切換",
-      "contentSha256": "8de8c1b0bee4e20ca4b97f76c10a9532c3c1c889b5c77c2158f1876d0141a936",
+      "contentSha256": "6704c3c5f8c0a177cb2d3e377aae11b5adf2d69b3d9470da278a42a0e82e8d43",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2126,7 +2126,7 @@
     {
       "id": "uvm-cv-80",
       "title": "自訂函式 Phase",
-      "contentSha256": "ae1eec54be61eca68aa5495704a35044a893f8eb8847cea27139575dffb96c2c",
+      "contentSha256": "28835ef672a06e87440964ae779529531b0f6c7b61c01d7ff037067bec820f9c",
       "primaryCodeExactMatch": false,
       "primaryCodeMatched160CharacterSpans": [],
       "lessonTextMatched120CharacterSpans": [],
@@ -2540,5 +2540,5 @@
       "rightsBasis": "本人 Matthew Jhuo 已審核上述 87 章教材，確認教材為自行創作或具備合法使用授權，未包含未經授權的第三方內容及公司機密，同意納入正式發布版本。"
     }
   ],
-  "m4_2_quiz_governance_updated_at": "2026-12-30T01:08:38.046Z"
+  "m4_2_quiz_governance_updated_at": "2026-12-30T12:33:18.126Z"
 }

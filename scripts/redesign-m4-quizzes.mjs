@@ -50,7 +50,8 @@ function flatten(sets) {
 const beforeData = flatten([['fnd', fnd], ['sv', sv], ['uvm', uvm], ['soc', soc]]);
 const beforeMetrics = computeM4QuizMetrics(beforeData.items, beforeData.chapters);
 
-// Hand-crafted, zero-template, zero-truncation semantic revisions (each option is a genuine engineering misconception)
+// Hand-crafted, zero-template, zero-truncation semantic revisions (M4.3 P0-02: 100% aligned with question & explanation!)
+// Note: options[0] is ALWAYS the correct answer here; the loop below places it at the chapter's original answer index!
 const HANDCRAFTED_REVISIONS = {
   'sv-cv-71': {
     0: {
@@ -60,73 +61,73 @@ const HANDCRAFTED_REVISIONS = {
         '兩者皆為 5（條件初始為假時兩者均不會進入迴圈本體）',
         '後者因初始條件為假而無法跳出，最終造成模擬無窮迴圈',
       ],
-      reason: '強化 `while` 與 `do...while` 初始條件為假時之工程誤解干擾選項，無截斷且完整保留技術語意',
+      reason: '保留完整正解語意，以真實 `while` 與 `do...while` 初始條件誤解強化干擾選項（無截斷、無模板）',
     },
   },
   'sv-cv-98': {
     0: {
       options: [
-        '`$countones(vec) == 1`（精確限制 1 的個數為 1，即 one-hot）',
-        '`$onehot(vec) == 1`（但在多數求解器中不支援直接作為約束運算）',
-        '`$countbits(vec, 1\'b0) == 1`（限制為 1 個 0，即 one-cold 而非 one-hot）',
-        '`vec.sum() == 1`（對 1-bit 向量直接加總會因位寬截斷為 1-bit 而失真）',
+        '因為 `10 < x < 20` 依左結合解析為 `(10 < x) < 20`，而 `(10 < x)` 只會產生 `0` 或 `1`，恆小於 `20` 使約束退化為恆真式',
+        '因為無號型別 `bit [7:0]` 禁止在單一約束運算式同時使用兩個比較運算子，求解器會直接略過該約束',
+        '這條約束實際上只會抽出 `11..19`，出現 `250` 或 `0` 是因 `x` 未標註 `randc` 導致的未初始化雜訊',
+        '因為約束求解器在遇到連續小於運算子時會改用位元遮罩比對，僅保留最高有效位元為 0 的區間',
       ],
-      reason: '以真實 SV 約束求解器常見誤解（`$onehot`、one-cold、1-bit sum 溢位）重建干擾選項',
+      reason: '修正 M4.2 跨題誤植，使正解與干擾選項 100% 對應連寫不等式 `10 < x < 20` 與 `(10 < x) < 20` 左結合語意',
     },
   },
   'sv-cv-105': {
     0: {
       options: [
-        '`foreach (mat[i, j])`（單一 `foreach` 依維度順序展開雙層索引）',
-        '`foreach (mat[i][j])`（SystemVerilog 不允許在單一 `foreach` 使用多組中括號）',
-        '`foreach (mat[i])` 單層寫法即可自動將二維陣列展平並存取所有純量元素',
-        '`for (i, j in mat)`（屬於 Python 風格語法，非 IEEE 1800 合法迭代語句）',
+        '當 `i == 3` 時 `a[i+1]` 越界存取 `a[4]`（視同 `0` 或報錯），使無號數比較 `a[3] < 0` 永遠無解而觸發 UNSAT 或求解錯誤',
+        '模擬器會自動偵測 `a[i+1]` 的上限並只展開 `i = 0, 1, 2`，不需要額外撰寫邊界條件保護',
+        '當 `i == 3` 時 `a[i+1]` 會自動依陣列長度取餘數回繞成 `a[0]`，形成四個元素的環狀遞增約束',
+        '這條約束可完全正常求解，只不過 `a[3]` 會被求解器自動固定為 `8\'hFF` 以維持嚴格遞增',
       ],
-      reason: '以真實二維陣列 `foreach` 語法錯誤設計干擾選項，保留完整語法規則',
+      reason: '修正 M4.2 跨題誤植，使正解與干擾選項 100% 對應 `foreach (a[i]) a[i] < a[i+1]` 越界存取 `a[4]` 問題',
     },
   },
   'sv-cv-124': {
     0: {
       options: [
-        '編譯期報錯，因 `##N` 週期延遲必須綁定有效的 `default clocking`',
+        '編譯期報錯，因獨立的 `##N` 週期延遲語句必須綁定當前作用域有效的 `default clocking`',
         '等待 2 個模擬器 delta cycle 後繼續執行下一個主動區間語句',
         '自動搜尋並綁定模組內第一個名為 `clk` 的時脈訊號作為取樣邊緣',
         '退化為 `#2` 絕對模擬時間單位延遲並略過時脈邊緣同步',
       ],
-      reason: '以真實 `default clocking` 與 `#2`/delta cycle 混淆情境設計干擾選項',
+      reason: '保留完整正解語意，以真實 `default clocking` 與 `#2`/delta cycle 混淆情境強化干擾選項',
     },
   },
   'sv-cv-127': {
     0: {
       options: [
-        '由模擬器在 Active 區間非決定性排程，不保證各分支的先後執行順序',
-        '嚴格依照程式碼由上而下的宣告順序依序執行完畢後再切換分支',
-        '優先執行延遲時間最短的分支，且保證零延遲分支必然晚於父程序',
-        '強制平行分配至多核心 CPU 執行緒，因此必定同時寫入共用變數',
+        '在單一模擬事件佇列上採**協作式多工 (Cooperative Multitasking)**：目前執行緒執行至阻塞點（`#`、`@`、`wait`、`get()`）或結束時才交出控制權',
+        '嚴格依照各分支程式碼字元長度由短到長依序排程，短分支必定先執行完畢',
+        '每一條 `fork` 執行緒都會綁定獨立作業系統核心 Thread 進行真正的硬體搶佔式平行運算',
+        '模擬器每執行完 1 行 SystemVerilog 敘述就會強制中斷並輪流切換至下一條分支',
       ],
-      reason: '以真實 IEEE 1800 `fork...join` 排程誤解重建干擾選項',
+      reason: '修正 M4.2 遺漏協作式多工之語意偏差，確保正解與詳解完全一致',
     },
   },
   'uvm-cv-80': {
     0: {
       options: [
-        '`uvm_task_phase`（用於需消耗模擬時間之自訂耗時 Phase）',
-        '`uvm_topdown_phase`（僅適用不耗時之函式型 Phase 如 `build_phase`）',
-        '`uvm_bottomup_phase`（僅適用由底向上執行之函式型 Phase 如 `connect_phase`）',
-        '`uvm_object`（基底資料物件類別，不具備 UVM Phase 排程掛鉤介面）',
+        '繼承 `uvm_topdown_phase` 或 `uvm_bottomup_phase`，並覆寫 `exec_func(uvm_component comp, uvm_phase phase)`',
+        '繼承 `uvm_task_phase`（耗時型 Phase 基底）並覆寫 `exec_task(uvm_component comp, uvm_phase phase)`',
+        '繼承 `uvm_component` 並覆寫 `body()` 方法以逐層觸發所有子元件的函式回呼',
+        '繼承 `uvm_object` 並覆寫 `do_execute()` 方法以註冊至全域 `uvm_domain` 排程器',
       ],
-      reason: '以真實 UVM Phase 繼承階層（function phase vs task phase）設計干擾選項',
+      reason: '修正 M4.2 正解誤植為 `uvm_task_phase` 之錯誤，恢復正確零耗時函式型 Phase 繼承與 `exec_func()` 覆寫規則',
     },
   },
   'uvm-cv-104': {
     0: {
       options: [
-        '`UVM_SEQ_ARB_FIFO`（依各 sequence 呼叫請求的先後順序先進先出仲裁）',
-        '`UVM_SEQ_ARB_STRICT_FIFO`（依最高優先權嚴格仲裁，同權重才採 FIFO）',
-        '`UVM_SEQ_ARB_WEIGHTED`（依各 sequence 所設定之優先權權重比例隨機抽籤）',
-        '`UVM_SEQ_ARB_RANDOM`（忽略優先權設定，在所有就緒 sequence 間均勻隨機選取）',
+        '`user_priority_arbitration()` 完全不會被呼叫，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO` 仲裁模式',
+        '編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`',
+        'UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將仲裁模式切換為 `UVM_SEQ_ARB_USER`',
+        '在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示仲裁模式與自訂方法不相容',
       ],
-      reason: '以真實 UVM Sequencer 仲裁模式差異設計干擾選項',
+      reason: '修正 M4.2 僅列舉仲裁模式名稱之語意不符，恢復忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER)` 之真實後果',
     },
   },
 };
@@ -250,6 +251,24 @@ for (const r of revisions) {
   diffLines.push('');
 }
 fs.writeFileSync(path.join(rootDir, 'QUIZ_REVISION_DIFF_REPORT.md'), diffLines.join('\n') + '\n', 'utf8');
+
+// M4.3 P0-02: Export M43_QUIZ_REVIEW.csv (UTF-8 BOM for spreadsheet compatibility)
+const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+const csvHeader = [
+  'chapterId', 'course', 'questionNumber', 'question',
+  'optionA', 'optionB', 'optionC', 'optionD',
+  'correctIndex', 'correctOption', 'explanation', 'revisionReason',
+  'origOptionA', 'origOptionB', 'origOptionC', 'origOptionD',
+  'origCorrectOption', 'reviewStatus',
+].join(',');
+const csvRows = revisions.map(r => [
+  r.chapterId, r.course.toUpperCase(), `Q${r.questionIndex + 1}`, r.question,
+  r.revisedOptions[0], r.revisedOptions[1], r.revisedOptions[2], r.revisedOptions[3],
+  r.correctAnswer, r.revisedOptions[r.correctAnswer], r.explanation, r.reason,
+  r.originalOptions[0], r.originalOptions[1], r.originalOptions[2], r.originalOptions[3],
+  r.originalOptions[r.correctAnswer], 'pending-human-signoff',
+].map(csvEsc).join(','));
+fs.writeFileSync(path.join(rootDir, 'M43_QUIZ_REVIEW.csv'), '\uFEFF' + [csvHeader, ...csvRows].join('\n') + '\n', 'utf8');
 
 // Generate offline CONTENT_REVIEW_DASHBOARD.html
 const escapeHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

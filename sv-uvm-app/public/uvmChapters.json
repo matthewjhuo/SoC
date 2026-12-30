@@ -4985,10 +4985,10 @@
       {
         "question": "在自訂 `rr_custom_sequencer` 覆寫 `user_priority_arbitration(integer avail_sequences[$])` 時，若忘記呼叫 `set_arbitration(UVM_SEQ_ARB_USER);`，會發生什麼事？",
         "options": [
-          "`UVM_SEQ_ARB_WEIGHTED`（依各 sequence 所設定之優先權權重比例隨機抽籤）",
-          "`UVM_SEQ_ARB_STRICT_FIFO`（依最高優先權嚴格仲裁，同權重才採 FIFO）",
-          "`UVM_SEQ_ARB_FIFO`（依各 sequence 呼叫請求的先後順序先進先出仲裁）",
-          "`UVM_SEQ_ARB_RANDOM`（忽略優先權設定，在所有就緒 sequence 間均勻隨機選取）"
+          "UVM 執行期透過虛擬函式表自動偵測覆寫，並主動將仲裁模式切換為 `UVM_SEQ_ARB_USER`",
+          "編譯期即會報錯，因 UVM 編譯檢查器要求覆寫自訂仲裁方法前必須靜態宣告 `UVM_SEQ_ARB_USER`",
+          "`user_priority_arbitration()` 完全不會被呼叫，Sequencer 仍會沿用預設的 `UVM_SEQ_ARB_FIFO` 仲裁模式",
+          "在第一個 sequence 送出請求時立即觸發 `UVM_FATAL`，提示仲裁模式與自訂方法不相容"
         ],
         "answer": 2,
         "explanation": "必須顯式設定 `set_arbitration(UVM_SEQ_ARB_USER)`，Sequencer 內的仲裁狀態機才會分派到 `user_priority_arbitration()`！"
@@ -5859,10 +5859,10 @@
       {
         "question": "撰寫一個「零耗時函式型」的自訂 Phase 時，應該繼承哪兩個標準基底類別之一，並且覆寫哪個分派方法？",
         "options": [
-          "`uvm_object`（基底資料物件類別，不具備 UVM Phase 排程掛鉤介面）",
-          "`uvm_topdown_phase`（僅適用不耗時之函式型 Phase 如 `build_phase`）",
-          "`uvm_bottomup_phase`（僅適用由底向上執行之函式型 Phase 如 `connect_phase`）",
-          "`uvm_task_phase`（用於需消耗模擬時間之自訂耗時 Phase）"
+          "繼承 `uvm_object` 並覆寫 `do_execute()` 方法以註冊至全域 `uvm_domain` 排程器",
+          "繼承 `uvm_task_phase`（耗時型 Phase 基底）並覆寫 `exec_task(uvm_component comp, uvm_phase phase)`",
+          "繼承 `uvm_component` 並覆寫 `body()` 方法以逐層觸發所有子元件的函式回呼",
+          "繼承 `uvm_topdown_phase` 或 `uvm_bottomup_phase`，並覆寫 `exec_func(uvm_component comp, uvm_phase phase)`"
         ],
         "answer": 3,
         "explanation": "Function-based Phase 覆寫 `exec_func()`；Task-based Phase 則繼承 `uvm_task_phase` 並覆寫 `exec_task()`。"

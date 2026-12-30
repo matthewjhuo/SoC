@@ -50,15 +50,35 @@ const SHA256_RE = /^[0-9a-f]{64}$/i;
 export const STORAGE_INTEGRITY_DISCLAIMER =
   'Browser LocalStorage 僅供本機學習紀錄保存，不構成防竄改或第三方認證之正式工程證據。';
 
+function isValidMutationReport(mut, expectedScore = null) {
+  if (!mut || typeof mut !== 'object') return false;
+  const req = mut.requiredMutantCount;
+  const exe = mut.executedMutantCount;
+  const det = mut.detectedCount;
+  if (!Number.isInteger(req) || req < 1) return false;
+  if (!Number.isInteger(exe) || exe !== req) return false;
+  if (!Number.isInteger(det) || det < 0 || det > req) return false;
+  if (mut.executionCompleteness !== 100) return false;
+  if (mut.goldenDutPassRate !== 100) return false;
+  if (mut.passed !== true) return false;
+  if (typeof mut.mutationScore !== 'number' || !Number.isFinite(mut.mutationScore)) return false;
+  const computed = (det / req) * 100;
+  if (Math.abs(computed - mut.mutationScore) > 1.0) return false;
+  if (expectedScore !== null && Math.abs(mut.mutationScore - expectedScore) > 0.5) return false;
+  return true;
+}
+
 /**
- * Strict fail-closed validator for a credited independent project record (M4.2 P0-02).
- * Rejects minimal payloads, missing mandatory hashes/versions/runId/timestamp, future timestamps,
- * unknown modes, stale/revoked/contradictory evidence.
+ * Strict fail-closed validator for a credited independent project record (M4.3 P0-04).
+ * Enforces projectId presence & match, mode-aware hash equality (submittedTbHash === executedTbHash
+ * for verification-challenge; submittedRtlHash === executedRtlHash for rtl-challenge),
+ * strict mutationScore (no score fallback), and mutationReport count/score consistency.
  */
 export function isVerifiedCreditedProject(projectId, record, options = {}) {
   if (!projectId || !KNOWN_PROJECT_IDS.has(projectId)) return false;
   if (!record || typeof record !== 'object') return false;
-  if (record.projectId && record.projectId !== projectId) return false;
+  // M4.3 P0-04: record.projectId MUST exist and strictly equal projectId
+  if (typeof record.projectId !== 'string' || record.projectId !== projectId) return false;
   if (record.status !== 'completed') return false;
   if (record.creditGranted !== true) return false;
   if (record.competencyVerified !== true) return false;
@@ -88,7 +108,7 @@ export function isVerifiedCreditedProject(projectId, record, options = {}) {
     return true;
   }
 
-  // Formal simulation evidence mandatory fields (M4.2 P0-02)
+  // Formal simulation evidence mandatory fields
   if (!SIM_ASSESSMENT_MODES.has(record.assessmentMode)) return false;
   if (typeof record.runId !== 'string' || !record.runId.trim()) return false;
   if (record.verificationStatus !== 'PASS') return false;
@@ -99,39 +119,79 @@ export function isVerifiedCreditedProject(projectId, record, options = {}) {
   if (!ts || typeof ts !== 'string') return false;
   const tsMs = Date.parse(ts);
   if (!Number.isFinite(tsMs)) return false;
-  if (tsMs > nowMs + FUTURE_SKEW_MS) return false; // Reject future timestamp
-  if ((nowMs - tsMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false; // Reject stale evidence
+  if (tsMs > nowMs + FUTURE_SKEW_MS) return false;
+  if ((nowMs - tsMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false;
 
-  // Submitted and executed source hashes must be valid SHA-256 digests
-  const subRtl = record.submittedRtlHash;
-  const subTb = record.submittedTbHash;
-  const exeRtl = record.executedRtlHash;
-  const exeTb = record.executedTbHash;
-  if (!SHA256_RE.test(String(subRtl || '')) || !SHA256_RE.test(String(subTb || ''))) return false;
-  if (!SHA256_RE.test(String(exeRtl || '')) || !SHA256_RE.test(String(exeTb || ''))) return false;
+  const subRtl = String(record.submittedRtlHash || '');
+  const subTb = String(record.submittedTbHash || '');
+  const exeRtl = String(record.executedRtlHash || '');
+  const exeTb = String(record.executedTbHash || '');
+  if (!SHA256_RE.test(subRtl) || !SHA256_RE.test(subTb)) return false;
+  if (!SHA256_RE.test(exeRtl) || !SHA256_RE.test(exeTb)) return false;
 
-  // Contradiction checks
+  // M4.3 P0-04: Mode-aware controlled reference replacement validation
+  if (record.assessmentMode === 'rtl-challenge') {
+    if (subRtl.toLowerCase() !== exeRtl.toLowerCase()) return false;
+  }
   if (record.assessmentMode === 'verification-challenge') {
-    const mutScore = record.mutationScore ?? record.score;
-    if (typeof mutScore !== 'number' || !Number.isFinite(mutScore) || mutScore < 75) return false;
+    if (subTb.toLowerCase() !== exeTb.toLowerCase()) return false;
+    // STRICT: NEVER fall back to general record.score when mutationScore is missing!
+    if (typeof record.mutationScore !== 'number' || !Number.isFinite(record.mutationScore) || record.mutationScore < 75 || record.mutationScore > 100) {
+      return false;
+    }
+    if (!isValidMutationReport(record.mutationReport, record.mutationScore)) {
+      return false;
+    }
   }
   return true;
 }
 
+/**
+ * Strict fail-closed validator for Independent Final Assessment (M4.3 P0-05).
+ * Rejects boolean-only payloads; requires complete simulationEvidence, hashes, mutationReport,
+ * AND human reviewer metadata (reviewer, reviewId, valid non-future reviewedAt).
+ */
 export function isVerifiedFinalAssessment(fa, options = {}) {
   if (!fa || typeof fa !== 'object') return false;
+  if (typeof fa.dutId !== 'string' || !fa.dutId.trim()) return false;
   if (fa.qualified !== true || fa.creditGranted !== true) return false;
   if (fa.revoked === true || fa.stale === true) return false;
   if (!VERIFIED_INDEPENDENT_PROVENANCE.has(fa.provenance || fa.evidenceProvenance)) return false;
+
+  // Human review record (mandatory non-empty reviewer, reviewId, valid non-future reviewedAt)
   if (fa.humanReviewCompleted !== true || fa.reviewStatus !== 'APPROVED') return false;
+  if (typeof fa.reviewer !== 'string' || !fa.reviewer.trim()) return false;
+  if (typeof fa.reviewId !== 'string' || !fa.reviewId.trim()) return false;
+  const maxAgeDays = options.maxAgeDays ?? 365;
+  const nowMs = options.nowMs ?? Date.now();
+  const FUTURE_SKEW_MS = 60 * 1000;
+  const revMs = Date.parse(fa.reviewedAt || '');
+  if (!Number.isFinite(revMs) || revMs > nowMs + FUTURE_SKEW_MS) return false;
+  if ((nowMs - revMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false;
+
   const deliv = fa.deliverables || {};
   if (!deliv.verificationPlan || !deliv.testbench || !deliv.verificationReport) return false;
-  const ts = fa.verifiedAt || fa.submittedAt;
-  if (ts) {
-    const tsMs = Date.parse(ts);
-    const nowMs = options.nowMs ?? Date.now();
-    if (!Number.isFinite(tsMs) || (nowMs - tsMs) / (1000 * 60 * 60 * 24) > (options.maxAgeDays ?? 365)) return false;
-  }
+
+  // Full simulationEvidence validation
+  const sim = fa.simulationEvidence;
+  if (!sim || typeof sim !== 'object') return false;
+  if (typeof sim.runId !== 'string' || !sim.runId.trim()) return false;
+  if (typeof sim.graderVersion !== 'string' || !sim.graderVersion.trim()) return false;
+  if (typeof sim.simulatorVersion !== 'string' || !sim.simulatorVersion.trim()) return false;
+  if (sim.verificationStatus !== 'PASS' || sim.creditGranted !== true) return false;
+
+  const simMs = Date.parse(sim.timestamp || '');
+  if (!Number.isFinite(simMs) || simMs > nowMs + FUTURE_SKEW_MS) return false;
+  if ((nowMs - simMs) / (1000 * 60 * 60 * 24) > maxAgeDays) return false;
+
+  const subTb = String(sim.submittedTbHash || '');
+  const exeRtl = String(sim.executedRtlHash || '');
+  const exeTb = String(sim.executedTbHash || '');
+  if (!SHA256_RE.test(subTb) || !SHA256_RE.test(exeRtl) || !SHA256_RE.test(exeTb)) return false;
+  if (subTb.toLowerCase() !== exeTb.toLowerCase()) return false;
+
+  if (!isValidMutationReport(sim.mutationReport)) return false;
+  if (sim.mutationReport.mutationScore < 75) return false;
   return true;
 }
 

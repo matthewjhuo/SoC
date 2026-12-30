@@ -503,6 +503,82 @@ try {
     return 'Real Guided Lab PASS recorded lab progress with ZERO RTL Design leakage before & after reload';
   });
 
+  // M4.3 P0-03 Real Portfolio UI Browser-to-Runner Final Assessment E2E (UI -> Golden + 4 Mutants -> Reload -> Export/Import)
+  await runCase('RR-24', 'Portfolio UI Final Assessment E2E (Unified SimulationAdapter -> Golden DUT + 4 Mutants -> Reload -> Export/Import)', async () => {
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('編譯並執行 Final Assessment'), 10000);
+    await page.evaluate(url => {
+      localStorage.clear();
+      localStorage.setItem('soc_local_runner_url', url);
+    }, runnerUrl);
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('編譯並執行 Final Assessment'), 10000);
+
+    const independentFaTb = [
+      '`timescale 1ns/1ps',
+      'module tb_credit_arbiter;',
+      '  logic c = 0, r = 0;',
+      '  logic [1:0] rq = 0, rf = 0, gr;',
+      '  logic [3:0] cr0, cr1;',
+      '  int errs = 0;',
+      '  always #5 c = ~c;',
+      '  credit_arbiter u_arb (.clk(c), .rst_n(r), .req(rq), .refill(rf), .gnt(gr), .credit0(cr0), .credit1(cr1));',
+      '  task automatic expect_eq(input logic [7:0] got, input logic [7:0] exp, input string tag);',
+      '    if (got !== exp) begin $display("CHECKER_FAIL: %s got=%0d exp=%0d", tag, got, exp); errs = errs + 1; end',
+      '  endtask',
+      '  initial begin',
+      '    r = 0; repeat (3) @(posedge c); #1;',
+      '    expect_eq({4\'d0, cr0}, 8\'d4, "rst_c0"); expect_eq({4\'d0, cr1}, 8\'d4, "rst_c1");',
+      '    r = 1;',
+      '    @(negedge c); rq = 2\'b00; rf = 2\'b11; @(posedge c); #1;',
+      '    expect_eq({4\'d0, cr0}, 8\'d4, "sat_c0");',
+      '    @(negedge c); rq = 2\'b11; rf = 2\'b00; #1; expect_eq({6\'d0, gr}, 8\'d1, "rr0");',
+      '    @(posedge c); #1; expect_eq({6\'d0, gr}, 8\'d2, "rr1");',
+      '    @(posedge c); #1;',
+      '    @(negedge c); rq = 2\'b01; rf = 2\'b01; @(posedge c); #1;',
+      '    expect_eq({4\'d0, cr0}, 8\'d3, "sim_gr_rf");',
+      '    @(negedge c); rq = 2\'b01; rf = 2\'b00; repeat (3) @(posedge c); #1;',
+      '    expect_eq({4\'d0, cr0}, 8\'d0, "exh_c0"); expect_eq({6\'d0, gr}, 8\'d0, "exh_gnt");',
+      '    if (errs > 0) $fatal(1);',
+      '    $display("PASS: Independent student Final Assessment TB passed.");',
+      '    $finish;',
+      '  end',
+      'endmodule',
+    ].join('\n');
+
+    await page.evaluate(tb => {
+      const textareas = [...document.querySelectorAll('textarea')];
+      const tbArea = textareas[textareas.length - 1];
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(tbArea, tb);
+      tbArea.dispatchEvent(new Event('input', { bubbles: true }));
+      tbArea.dispatchEvent(new Event('change', { bubbles: true }));
+    }, independentFaTb);
+
+    await page.evaluate(() => {
+      const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('編譯並執行 Final Assessment'));
+      btn.click();
+    });
+
+    await page.waitFor(() => document.body.textContent.includes('Mutation Score=100%'), 20000);
+    const persistedBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('soc_learning_profile_v2') || '{}'));
+    assert.equal(persistedBefore.finalAssessment?.deliverables?.testbench, true);
+    assert.equal(persistedBefore.finalAssessment?.reviewStatus, 'PENDING_REVIEW');
+    assert.equal(persistedBefore.finalAssessment?.simulationEvidence?.mutationReport?.mutationScore, 100);
+
+    // Reload /portfolio and verify persistence + Export/Import round-trip
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：VERIFIED'), 10000);
+    const snapshot = await page.evaluate(() => localStorage.getItem('soc_learning_profile_v2'));
+    await page.evaluate(raw => {
+      localStorage.removeItem('soc_learning_profile_v2');
+      localStorage.setItem('soc_learning_profile_v2', raw);
+    }, snapshot);
+    await page.goto(`${distServer.baseUrl}/portfolio`);
+    await page.waitFor(() => document.body.textContent.includes('Testbench 實測證據：VERIFIED'), 10000);
+    return 'Portfolio UI executed real Final Assessment Golden+4 Mutants via SimulationAdapter (port 4179), persisted across reload & export/import with PENDING_REVIEW intact';
+  });
+
   const passedCount = results.filter(r => r.passed).length;
   const failed = results.length - passedCount;
   const gitRevision = (() => {

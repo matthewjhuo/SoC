@@ -210,6 +210,17 @@ function sanitizeProjectEvidence(raw) {
       score,
       mutationScore,
       normalizedScore,
+      mutationReport: (rec.mutationReport && typeof rec.mutationReport === 'object' && !Array.isArray(rec.mutationReport))
+        ? {
+            requiredMutantCount: rec.mutationReport.requiredMutantCount ?? null,
+            executedMutantCount: rec.mutationReport.executedMutantCount ?? null,
+            detectedCount: rec.mutationReport.detectedCount ?? null,
+            executionCompleteness: rec.mutationReport.executionCompleteness ?? null,
+            goldenDutPassRate: rec.mutationReport.goldenDutPassRate ?? null,
+            mutationScore: rec.mutationReport.mutationScore ?? null,
+            passed: Boolean(rec.mutationReport.passed),
+          }
+        : null,
       executionTimestamp: typeof rec.executionTimestamp === 'string' ? rec.executionTimestamp : (typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null),
       verifiedAt: typeof rec.verifiedAt === 'string' ? rec.verifiedAt : null,
       revoked: Boolean(rec.revoked),
@@ -503,6 +514,15 @@ export function recordPlaygroundVerification(storage, projectId, runEvidence, op
         score: scores.score,
         mutationScore: scores.mutationScore,
         normalizedScore: scores.normalizedScore,
+        mutationReport: runEvidence.mutationReport ? {
+          requiredMutantCount: runEvidence.mutationReport.requiredMutantCount,
+          executedMutantCount: runEvidence.mutationReport.executedMutantCount,
+          detectedCount: runEvidence.mutationReport.detectedCount,
+          executionCompleteness: runEvidence.mutationReport.executionCompleteness,
+          goldenDutPassRate: runEvidence.mutationReport.goldenDutPassRate,
+          mutationScore: runEvidence.mutationReport.mutationScore,
+          passed: Boolean(runEvidence.mutationReport.passed),
+        } : null,
         runId: runEvidence.runId,
         sourceHash: runSummary.submittedRtlHash,
         submittedRtlHash: runSummary.submittedRtlHash,

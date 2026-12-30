@@ -76,10 +76,21 @@ export class BaseSimulationAdapter {
 /**
  * 1. Local Simulation Runner Adapter (connects strictly to localhost 127.0.0.1 runner)
  */
+export const DEFAULT_LOCAL_RUNNER_URL = 'http://127.0.0.1:4179';
+
+export function getLocalRunnerBaseUrl(overrideUrl = null) {
+  if (overrideUrl) return overrideUrl;
+  try {
+    const saved = globalThis.localStorage?.getItem?.('soc_local_runner_url');
+    if (saved && /^http:\/\/127\.0\.0\.1:\d+$/.test(saved)) return saved;
+  } catch {}
+  return DEFAULT_LOCAL_RUNNER_URL;
+}
+
 export class LocalSimulationAdapter extends BaseSimulationAdapter {
   constructor(options = {}) {
     super('local-runner');
-    this.baseUrl = options.baseUrl || 'http://127.0.0.1:4179';
+    this.baseUrl = getLocalRunnerBaseUrl(options.baseUrl);
     this.fetchImpl = options.fetchImpl || globalThis.fetch?.bind(globalThis);
   }
 
@@ -144,6 +155,8 @@ export class LocalSimulationAdapter extends BaseSimulationAdapter {
         evidenceProvenance: 'Local Simulation Verified',
         resourceUsage: data.resourceUsage || null,
         mutationReport: data.mutationReport || null,
+        score: data.score ?? null,
+        normalizedScore: data.normalizedScore ?? null,
         grade: data.grade || null,
       };
       this._status = this._evidence.verificationStatus;

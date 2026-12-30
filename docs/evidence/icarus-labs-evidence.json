@@ -5,8 +5,8 @@
   "sourceHashes": {
     "sv-uvm-app/data_sources/independentLabs.js": "935455db6215ef37ce138a660d9935bbf135c690b0fe84ed4d7c1e090d8dddaf",
     "sv-uvm-app/data_sources/socIndependentLabs.js": "4cacbba156e9ec52f45421e034343a44041dba7b079f7bfdcf1b3ddcbf56ea7d",
-    "sv-uvm-app/public/svChapters.json": "51e13489ba54bf0c6f0fbc87f0041ea0de15f65667080090b5efc6affdc78801",
-    "sv-uvm-app/public/uvmChapters.json": "5240868f804b952fb0b82e549778a80e8d8f5c0d3048cda9ccc7896bd191f208",
+    "sv-uvm-app/public/svChapters.json": "56835d30a35df40b27d417bf477a5f06b707e075bdf8e5347c902a29d04bcee5",
+    "sv-uvm-app/public/uvmChapters.json": "b5859e35c3df3e5d975f1c0a9ed583540f3ad6c3a35af49606882a9bf3c06ace",
     "sv-uvm-app/public/socChapters.json": "824e059192000bc1c1816fde8cf9bd7d4f949380dc97234379161eb4e85ca63e"
   },
   "sourceModes": {
@@ -16,15 +16,15 @@
     "sv-uvm-app/public/uvmChapters.json": "text-lf",
     "sv-uvm-app/public/socChapters.json": "text-lf"
   },
-  "sourceSnapshotSha256": "33c6d0b758f1482ffa568982fd9c3ff06743e1e8c6720f90645d74cbff9a7a80",
+  "sourceSnapshotSha256": "c7f312eed70c3321b2e2fb1e0ca3786dcf72dde6a1f8d87d023b45a265dd6ac5",
   "toolName": "Icarus Verilog",
   "toolVersion": "Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)",
   "command": "node sv-uvm-app/tests/independent_labs.test.mjs --write-evidence",
   "verifiedAt": "2026-12-30",
-  "timestamp": "2026-12-30T01:06:37.194Z",
+  "timestamp": "2026-12-30T12:37:56.201Z",
   "evidenceProvenanceVersion": 1,
-  "gitRevision": "721359f52e5dea764b80689dde74c0b5fc1dca55",
-  "gitRevisionShort": "721359f5",
+  "gitRevision": "340c6813e26607ccf81b919f8d979c44afda4f8a",
+  "gitRevisionShort": "340c6813",
   "gitBranch": "feature/m4-learning-quality",
   "gitWorkingTreeDirty": true,
   "sourceFilesDirty": [

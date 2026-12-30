@@ -9,6 +9,40 @@ import { computeFourteenDimensionCompetency } from '../utils/competencyMatrix14.
 import { FINAL_ASSESSMENT_DUT, evaluateFinalAssessmentRubric } from '../data/finalAssessment.js';
 import { buildPortfolioPayload, exportPortfolioMarkdown, exportPortfolioHtml } from '../utils/portfolioExporter.js';
 import { evaluateCreditEligibility } from '../utils/dvCompetencyRubric.js';
+import { LocalSimulationAdapter, getLocalRunnerBaseUrl } from '../utils/simulationAdapter.js';
+
+/**
+ * M4.3 P0-06: Derive each Final Assessment automated rubric dimension from its OWN
+ * independent, traceable dynamic evidence. Missing evidence strictly stays null (Not Assessed).
+ */
+export function deriveIndependentFinalRubricEvidence(result = {}, simQualified = false) {
+  const dyn = result.dynamicEvidence || {};
+  const mut = result.mutationReport || {};
+  const scenariosCount = Array.isArray(dyn.scenariosPassed) ? dyn.scenariosPassed.length : 0;
+  const sbChecks = Number.isFinite(dyn.scoreboardChecksExecuted) ? dyn.scoreboardChecksExecuted : 0;
+  const assertChecks = Number.isFinite(dyn.assertionChecksExecuted) ? dyn.assertionChecksExecuted : 0;
+  const hasCompleteMutation =
+    mut.executionCompleteness === 100 &&
+    mut.goldenDutPassRate === 100 &&
+    typeof mut.mutationScore === 'number' &&
+    Number.isFinite(mut.mutationScore);
+
+  return {
+    'stimulus-quality': (simQualified && scenariosCount > 0)
+      ? { score: Math.min(100, Math.round((scenariosCount / 5) * 100)), evidenceSource: `Dynamic scenarios (${scenariosCount}/5)` }
+      : { score: null, evidenceSource: 'None' },
+    'scoreboard-ref-model': (simQualified && sbChecks > 0)
+      ? { score: Math.min(100, Math.round(Math.min(1, sbChecks / 5) * 100)), evidenceSource: `Dynamic scoreboard checks (${sbChecks})` }
+      : { score: null, evidenceSource: 'None' },
+    'assertion-checker': (simQualified && assertChecks > 0)
+      ? { score: Math.min(100, Math.round(Math.min(1, assertChecks / 5) * 100)), evidenceSource: `Dynamic assertion checks (${assertChecks})` }
+      : { score: null, evidenceSource: 'None' },
+    'debugging': (simQualified && hasCompleteMutation)
+      ? { score: Math.round(mut.mutationScore), evidenceSource: `Mutation detection (${mut.detectedCount}/${mut.requiredMutantCount})` }
+      : { score: null, evidenceSource: 'None' },
+    'coverage-analysis': { toolSupported: false },
+  };
+}
 
 const FINAL_ASSESSMENT_STARTER_TB = `// Final Assessment Starter Testbench (tb_credit_arbiter.sv)
 \`timescale 1ns/1ps
@@ -52,24 +86,24 @@ export default function PortfolioPage() {
     [state.finalAssessment]
   );
 
-  // M4.2 P0-08: Real SV Testbench compilation, Golden DUT simulation & Mutation Testing via Local Runner
+  // M4.3 P0-03 & P0-06: Real SV Testbench execution via unified LocalSimulationAdapter (port 4179)
   const handleRunFinalAssessmentSim = async () => {
     setFaRunning(true);
-    setFaMessage('正在透過本機模擬器編譯並執行 Final Assessment Golden DUT + 4 Mutants...');
+    setFaMessage('正在透過統一 SimulationAdapter 編譯並執行 Final Assessment Golden DUT + 4 Mutants...');
     try {
-      const resp = await fetch('http://127.0.0.1:4177/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          projectId: FINAL_ASSESSMENT_DUT.id,
-          assessmentMode: 'verification-challenge',
-          mode: 'run',
-          simulator: 'iverilog',
-          files: { 'tb_credit_arbiter.sv': tbSource },
-          topModule: 'tb_credit_arbiter',
-        }),
+      const adapter = new LocalSimulationAdapter({ baseUrl: getLocalRunnerBaseUrl() });
+      const result = await adapter.run({
+        projectId: FINAL_ASSESSMENT_DUT.id,
+        assessmentMode: 'verification-challenge',
+        mode: 'run',
+        simulator: 'icarus',
+        files: { 'tb_credit_arbiter.sv': tbSource },
+        topModule: 'tb_credit_arbiter',
       });
-      const result = await resp.json();
+      if (result.verificationStatus === 'BLOCKED') {
+        setFaMessage(`⚠ 無法連線本機模擬器（${adapter.baseUrl}）。文字草稿無法替代真實模擬證據，請啟動 Local Runner 後再驗證。`);
+        return;
+      }
       const eligibility = evaluateCreditEligibility(result, { assessmentMode: 'verification-challenge' });
       const mutScore = result.mutationReport?.mutationScore ?? null;
       const simQualified = Boolean(
@@ -79,6 +113,7 @@ export default function PortfolioPage() {
         typeof mutScore === 'number' &&
         mutScore >= 75
       );
+      const independentRubric = deriveIndependentFinalRubricEvidence(result, simQualified);
       const res = saveFinalAssessmentRecord(undefined, {
         dutId: FINAL_ASSESSMENT_DUT.id,
         startedAt: state.finalAssessment?.startedAt || new Date().toISOString(),
@@ -96,6 +131,7 @@ export default function PortfolioPage() {
           verificationStatus: result.verificationStatus || 'FAIL',
           creditGranted: eligibility.creditGranted,
           mutationReport: result.mutationReport || null,
+          dynamicEvidence: result.dynamicEvidence || null,
           timestamp: result.timestamp || new Date().toISOString(),
         },
         deliverables: {
@@ -104,13 +140,7 @@ export default function PortfolioPage() {
           testbench: simQualified,
           verificationReport: Boolean(reflection.trim().length >= 10),
         },
-        rubricEvidence: {
-          'stimulus-quality': simQualified ? { score: mutScore } : { score: 0 },
-          'scoreboard-ref-model': simQualified ? { score: mutScore } : { score: 0 },
-          'assertion-checker': simQualified ? { score: mutScore } : { score: 0 },
-          'debugging': simQualified ? { score: mutScore } : { score: 0 },
-          'coverage-analysis': { toolSupported: false },
-        },
+        rubricEvidence: independentRubric,
         provenance: simQualified ? 'Local Simulation Verified' : 'Self-Reported',
         creditGranted: simQualified,
         qualified: simQualified,
@@ -126,7 +156,7 @@ export default function PortfolioPage() {
         );
       }
     } catch {
-      setFaMessage('⚠ 無法連線本機模擬器（127.0.0.1:4177）。文字草稿無法替代真實模擬證據，請啟動 Local Runner 後再驗證。');
+      setFaMessage(`⚠ 無法連線本機模擬器（${getLocalRunnerBaseUrl()}）。文字草稿無法替代真實模擬證據，請啟動 Local Runner 後再驗證。`);
     } finally {
       setFaRunning(false);
     }
